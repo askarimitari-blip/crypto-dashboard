@@ -423,11 +423,11 @@
     lastMarketData = d;
     const unit = (d.symbol && d.symbol.includes("VST")) ? " VST" : " USDT";
     document.getElementById("sym").innerText = d.symbol + " (" + d.timeframe + ")";
-     const selectedTf = document.getElementById("timeframe").value;
+    const selectedTf = document.getElementById("timeframe").value;
     document.getElementById("chart-tf-badge").innerText = (selectedTf && selectedTf !== d.timeframe)
       ? ("(" + selectedTf + " ⏳ در انتظار آپدیت ربات...)")
       : ("(" + d.timeframe + ")");
-   document.getElementById("prc").innerText = "$ " + Number(d.current_price).toFixed(2);
+    document.getElementById("prc").innerText = "$ " + Number(d.current_price).toFixed(2);
     document.getElementById("gold-prc").innerText = d.gold_price ? ("$ " + Number(d.gold_price).toFixed(2)) : "---";
     document.getElementById("oil-prc").innerText = d.oil_price ? ("$ " + Number(d.oil_price).toFixed(2)) : "---";
     document.getElementById("wallet-bal").innerText = (d.wallet_balance || 0) + unit;
@@ -587,10 +587,10 @@
       enforceAllRules();
       const data = { symbol: document.getElementById("symbol").value, timeframe: document.getElementById("timeframe").value, btc_multi_lev: Number(document.getElementById("btc_multi_lev").value), leverage: Number(document.getElementById("leverage").value), ema_period: Number(document.getElementById("ema_period").value), rsi_period: Number(document.getElementById("rsi_period").value), alloc_mode: document.getElementById("alloc_mode").value, alloc_value: Number(document.getElementById("alloc_value").value), vault_enabled: document.getElementById("vault_enabled").value === "true", base_capital: Number(document.getElementById("base_capital").value), vault_percent: Number(document.getElementById("vault_percent").value), risk_percent: Number(document.getElementById("risk").value), auto_trade: document.getElementById("auto").value === "true", sound_enabled: document.getElementById("sound_enabled").value === "true", missed_alert: document.getElementById("missed_alert").value === "true", tg_enabled: document.getElementById("tg_enabled").value === "true", tg_token: document.getElementById("tg_token").value.trim(), tg_chat_id: document.getElementById("tg_chat_id").value.trim(), api_key: document.getElementById("api_key").value.trim(), api_secret: document.getElementById("api_secret").value.trim() };
       const res = await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: data }) });
-      if (!res.ok) throw new Error("Server error: " + res.status);
+      if (!res.ok) throw new Error("HTTP " + res.status);
       if (!silent) alert("تنظیمات با موفقیت ذخیره شد! ✅");
-    } catch (err) {
-      alert("خطا در ذخیره تنظیمات: " + err.message + "\n(لینک GSHEET_URL را در فایل index.html بررسی کنید)");
+    } catch (e) {
+      if (!silent) alert("خطا در ذخیره: " + e.message);
     }
   }
 
