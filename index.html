@@ -112,7 +112,7 @@
       <div class="grid-2">
         <div>
           <label>انتخاب بازار و حالت ترید</label>
-          <select id="symbol" class="ltr" onchange="onMarketSelectChange()">
+          <select id="symbol" class="ltr" onchange="onMarketSelectChange(); save(true);">
             <option value="TRIPLE_USDT" selected>BTC + XAU + OIL سه‌گانه (واقعی USDT)</option>
             <option value="TRIPLE_VST">BTC + XAU + OIL سه‌گانه (دمو VST)</option>
             <option value="DUAL_USDT">BTC + XAU دوتایی (واقعی USDT)</option>
@@ -121,7 +121,7 @@
             <option value="WTI/USDT">WTI/OIL (فقط نفت خام)</option>
           </select>
         </div>
-        <div><label>تایم‌فریم</label><select id="timeframe" class="ltr"><option value="15m">15m</option><option value="1h">1h</option><option value="4h" selected>4h</option><option value="1d">1d</option></select></div>
+        <div><label>تایم‌فریم (اعمال خودکار)</label><select id="timeframe" class="ltr" onchange="save(true)"><option value="15m">15m</option><option value="1h">1h</option><option value="4h" selected>4h</option><option value="1d">1d</option></select></div>
       </div>
       <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #334155; text-align:right;">
         <div style="color:#38bdf8; font-weight:bold; margin-bottom:4px;">⚖️ اهرم هوشمند سبد ترکیبی: طلا روی 3x و نفت روی 2x قفل است</div>
@@ -168,14 +168,14 @@
       </div>
       <label>کلید API صرافی BingX</label><input id="api_key" class="ltr" type="password" placeholder="API Key">
       <label>کلید Secret صرافی BingX</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key">
-      <button type="button" class="btn-primary" onclick="save()">💾 ذخیره و اعمال تنظیمات</button>
+      <button type="button" class="btn-primary" onclick="save(false)">💾 ذخیره و اعمال تنظیمات</button>
       <button type="button" class="btn-reset" onclick="resetDefaults()">🔄 بازگشت کلیه پارامترها به حالت استاندارد</button>
     </div>
   </div>
   <div class="tab-content" id="tab-1">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت (زوم لمسی و دکمه‌ای)</h4>
+        <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت <span id="chart-tf-badge" style="color:#fbbf24;"></span></h4>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
           <button type="button" id="btn-chart-btc" class="tab-btn active" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('BTC', true)">₿ بیت‌کوین</button>
           <button type="button" id="btn-chart-gold" class="tab-btn" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('GOLD', true)">🪙 طلا</button>
@@ -197,6 +197,7 @@
       <div id="rsi-container" style="margin-top:10px;"><canvas id="rsiChart"></canvas></div>
     </div>
   </div>
+
   <div class="tab-content" id="tab-2">
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -212,10 +213,13 @@
 
   <div class="tab-content" id="tab-3">
     <div class="card" style="overflow-x:auto;">
-      <h4 style="margin:0 0 10px 0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و ارزیابی پیش‌بینی</h4>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و ارزیابی پیش‌بینی</h4>
+        <button type="button" onclick="deleteMissed(null, true)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🧹 حذف همه</button>
+      </div>
       <table>
-        <thead><tr><th>زمان</th><th>ارز</th><th>سیگنال</th><th>ورود / SL / TP</th><th>نتیجه پیش‌بینی</th></tr></thead>
-        <tbody id="missed-body"><tr><td colspan="5">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان</th><th>ارز</th><th>سیگنال</th><th>ورود / SL / TP</th><th>نتیجه</th><th>حذف</th></tr></thead>
+        <tbody id="missed-body"><tr><td colspan="6">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -254,15 +258,9 @@
       new Notification(title, { body: body });
     }
   }
-  function changeZoom(delta) {
-    zoomCount = Math.min(150, Math.max(15, zoomCount + delta));
-    redrawChart();
-  }
 
-  function resetZoom() {
-    zoomCount = 50; panOffset = 0;
-    redrawChart();
-  }
+  function changeZoom(delta) { zoomCount = Math.min(150, Math.max(15, zoomCount + delta)); redrawChart(); }
+  function resetZoom() { zoomCount = 50; panOffset = 0; redrawChart(); }
 
   function setupChartGestures() {
     const c = document.getElementById("priceChart");
@@ -275,11 +273,8 @@
       if (Math.abs(dx) > 12) { panOffset = Math.max(0, Math.min(120, panOffset + (dx > 0 ? 2 : -2))); dragStartX = e.clientX; redrawChart(); }
     });
     c.addEventListener("touchstart", e => {
-      if (e.touches.length === 2) {
-        pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      } else if (e.touches.length === 1) {
-        isDragging = true; dragStartX = e.touches[0].clientX;
-      }
+      if (e.touches.length === 2) pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+      else if (e.touches.length === 1) { isDragging = true; dragStartX = e.touches[0].clientX; }
     }, { passive: true });
     c.addEventListener("touchmove", e => {
       if (e.touches.length === 2) {
@@ -292,26 +287,15 @@
     }, { passive: true });
     c.addEventListener("touchend", () => { isDragging = false; });
   }
+
   function switchTab(idx) {
     document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
     if (idx === 1 && lastMarketData) setTimeout(redrawChart, 50);
   }
 
-  function setZoneColor(el, zone) {
-    el.classList.remove("zone-green", "zone-yellow", "zone-red");
-    el.classList.add("zone-" + zone);
-  }
-
-  function clampVal(el, minV, maxV) {
-    let v = parseFloat(el.value);
-    if (isNaN(v)) v = minV;
-    if (v < minV) v = minV;
-    if (v > maxV) v = maxV;
-    el.value = v;
-    return v;
-  }
-
+  function setZoneColor(el, zone) { el.classList.remove("zone-green", "zone-yellow", "zone-red"); el.classList.add("zone-" + zone); }
+  function clampVal(el, minV, maxV) { let v = parseFloat(el.value); if (isNaN(v)) v = minV; if (v < minV) v = minV; if (v > maxV) v = maxV; el.value = v; return v; }
   function enforceAllRules() {
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("TRIPLE") || mode.startsWith("DUAL");
@@ -319,8 +303,7 @@
     const isGold = mode.includes("PAXG") || mode.includes("XAU");
 
     document.getElementById("multi-lev-box").style.display = isMulti ? "block" : "none";
-    const mLevEl = document.getElementById("btc_multi_lev");
-    const mLev = clampVal(mLevEl, 1, 10);
+    const mLevEl = document.getElementById("btc_multi_lev"), mLev = clampVal(mLevEl, 1, 10);
     setZoneColor(mLevEl, (mLev >= 4 && mLev <= 5) ? "green" : (mLev <= 3 ? "yellow" : "red"));
 
     const levEl = document.getElementById("leverage"), levLbl = document.getElementById("lev-label");
@@ -410,9 +393,10 @@
     document.getElementById("alloc_mode").value = "percent"; document.getElementById("alloc_value").value = 10;
     document.getElementById("vault_enabled").value = "true"; document.getElementById("base_capital").value = 1000;
     document.getElementById("vault_percent").value = 10; document.getElementById("risk").value = 2;
-    toggleAllocInput(); toggleVaultInputs(); onMarketSelectChange();
-    alert("تنظیمات به مقادیر استاندارد بازگشت. دکمه ذخیره را بزنید.");
+    toggleAllocInput(); toggleVaultInputs(); onMarketSelectChange(); save(true);
+    alert("تنظیمات به مقادیر استاندارد بازگشت و ذخیره شد. ✅");
   }
+
   function renderPrimaryStats() {
     if (!lastMarketData) return;
     const d = lastMarketData;
@@ -433,6 +417,7 @@
     lastMarketData = d;
     const unit = (d.symbol && d.symbol.includes("VST")) ? " VST" : " USDT";
     document.getElementById("sym").innerText = d.symbol + " (" + d.timeframe + ")";
+    document.getElementById("chart-tf-badge").innerText = "(" + d.timeframe + ")";
     document.getElementById("prc").innerText = "$ " + Number(d.current_price).toFixed(2);
     document.getElementById("gold-prc").innerText = d.gold_price ? ("$ " + Number(d.gold_price).toFixed(2)) : "---";
     document.getElementById("oil-prc").innerText = d.oil_price ? ("$ " + Number(d.oil_price).toFixed(2)) : "---";
@@ -536,7 +521,14 @@
       posDiv.innerHTML = "<div style='display:flex; justify-content:space-between; margin-bottom:8px;'><span>" + pos.symbol + " (" + pos.side + " " + pos.leverage + "x)</span><span class='" + pnlClass + "'>" + pnlSign + pos.unrealized_pnl + " $</span></div><div class='grid-2'><div class='box'>Entry: " + pos.entry_price + "</div><div class='box'>Margin: " + pos.margin + " $</div><div class='box'>TP: " + pos.tp + "</div><div class='box'>SL: " + pos.sl + "</div></div>";
     } else { posDiv.innerHTML = "در حال حاضر معامله بازی وجود ندارد."; }
     if (all.trade_history) { globalTrades = Object.values(all.trade_history).reverse(); document.getElementById("trades-body").innerHTML = globalTrades.map(t => { const w = t.pnl >= 0; return "<tr><td>" + t.time + "</td><td>" + (t.symbol || "BTC") + "</td><td>" + t.side + "</td><td>" + t.invested + "</td><td class='" + (w ? "pos-green" : "neg-red") + "'>" + (w ? "+" : "") + t.pnl + "</td><td style='color:#fbbf24;'>" + (t.vault_saved || 0) + "</td><td><b>" + t.balance_after + "</b></td></tr>"; }).join(""); }
-    if (all.missed_signals) { const mList = Object.values(all.missed_signals).reverse(); document.getElementById("missed-body").innerHTML = mList.map(m => { let b = m.outcome === "SUCCESS" ? "<span class='pos-green'>موفق ✅</span>" : (m.outcome === "FAILED" ? "<span class='neg-red'>ناموفق ❌</span>" : "در انتظار ⏳"); return "<tr><td>" + m.time + "</td><td>" + m.symbol + "</td><td>" + m.side + "</td><td style='direction:ltr;'>" + m.entry + "/" + m.sl + "/" + m.tp + "</td><td>" + b + "</td></tr>"; }).join(""); }
+    if (all.missed_signals) {
+      const mList = Object.values(all.missed_signals).reverse();
+      document.getElementById("missed-body").innerHTML = mList.map(m => {
+        const rowId = m.id || m.time;
+        let b = m.outcome === "SUCCESS" ? "<span class='pos-green'>موفق ✅</span>" : (m.outcome === "FAILED" ? "<span class='neg-red'>ناموفق ❌</span>" : "در انتظار ⏳");
+        return "<tr><td>" + m.time + "</td><td>" + m.symbol + "</td><td>" + m.side + "</td><td style='direction:ltr;'>" + m.entry + "/" + m.sl + "/" + m.tp + "</td><td>" + b + "</td><td><button type='button' onclick=\"deleteMissed('" + rowId + "', false)\" style='background:#dc2626; color:white; border:none; border-radius:4px; padding:3px 7px; cursor:pointer;'>🗑️</button></td></tr>";
+      }).join("");
+    }
     if (all.last_notif && all.last_notif.id && all.last_notif.id !== lastNotifId) {
       lastNotifId = all.last_notif.id; localStorage.setItem("lastNotifId", lastNotifId);
       playAlertBell(all.last_notif.title, all.last_notif.body);
@@ -548,6 +540,12 @@
     let csv = "Time,Symbol,Side,Invested($),PnL($),VaultSaved($),Fee($),BalanceAfter($)\n";
     globalTrades.forEach(t => { csv += t.time + "," + (t.symbol || "BTC") + "," + t.side + "," + t.invested + "," + t.pnl + "," + (t.vault_saved || 0) + "," + t.fee + "," + t.balance_after + "\n"; });
     const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); link.download = "Triple_Portfolio_Report.csv"; link.click();
+  }
+
+  async function deleteMissed(rowId, allFlag) {
+    if (!confirm(allFlag ? "آیا مطمئن هستید که همه اعلان‌ها حذف شوند؟" : "این اعلان حذف شود؟")) return;
+    await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "delete_missed", target_id: rowId, delete_all: allFlag }) });
+    syncAll();
   }
 
   async function testTelegram() {
@@ -567,7 +565,7 @@
       tg_enabled: document.getElementById("tg_enabled").value === "true",
       tg_token: document.getElementById("tg_token").value.trim(),
       tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
-      missed: { time: nowStr, symbol: "BTC/USDT (تست)", side: "LONG", entry: btcP, sl: (btcP * 0.99).toFixed(2), tp: (btcP * 1.02).toFixed(2), outcome: "PENDING" },
+      missed: { id: String(Date.now()), time: nowStr, symbol: "BTC/USDT (تست)", side: "LONG", entry: btcP, sl: (btcP * 0.99).toFixed(2), tp: (btcP * 1.02).toFixed(2), outcome: "PENDING" },
       notif: { id: String(Date.now()), title: "تست شبیه‌سازی سیگنال", body: msg }
     };
     await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "simulate_signal", sim_data: simData }) });
@@ -575,11 +573,11 @@
     alert("سیگنال آزمایشی ساخته شد! زنگ داشبورد، پیام تلگرام و تب اعلان‌های از دست رفته را بررسی کنید.");
   }
 
-  async function save() {
+  async function save(silent) {
     enforceAllRules();
     const data = { symbol: document.getElementById("symbol").value, timeframe: document.getElementById("timeframe").value, btc_multi_lev: Number(document.getElementById("btc_multi_lev").value), leverage: Number(document.getElementById("leverage").value), ema_period: Number(document.getElementById("ema_period").value), rsi_period: Number(document.getElementById("rsi_period").value), alloc_mode: document.getElementById("alloc_mode").value, alloc_value: Number(document.getElementById("alloc_value").value), vault_enabled: document.getElementById("vault_enabled").value === "true", base_capital: Number(document.getElementById("base_capital").value), vault_percent: Number(document.getElementById("vault_percent").value), risk_percent: Number(document.getElementById("risk").value), auto_trade: document.getElementById("auto").value === "true", sound_enabled: document.getElementById("sound_enabled").value === "true", missed_alert: document.getElementById("missed_alert").value === "true", tg_enabled: document.getElementById("tg_enabled").value === "true", tg_token: document.getElementById("tg_token").value.trim(), tg_chat_id: document.getElementById("tg_chat_id").value.trim(), api_key: document.getElementById("api_key").value.trim(), api_secret: document.getElementById("api_secret").value.trim() };
     await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: data }) });
-    alert("تنظیمات با موفقیت ذخیره شد! ✅");
+    if (!silent) alert("تنظیمات با موفقیت ذخیره شد! ✅");
   }
 
   async function syncAll() {
