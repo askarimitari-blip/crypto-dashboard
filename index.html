@@ -423,8 +423,11 @@
     lastMarketData = d;
     const unit = (d.symbol && d.symbol.includes("VST")) ? " VST" : " USDT";
     document.getElementById("sym").innerText = d.symbol + " (" + d.timeframe + ")";
-    document.getElementById("chart-tf-badge").innerText = "(" + d.timeframe + ")";
-    document.getElementById("prc").innerText = "$ " + Number(d.current_price).toFixed(2);
+     const selectedTf = document.getElementById("timeframe").value;
+    document.getElementById("chart-tf-badge").innerText = (selectedTf && selectedTf !== d.timeframe)
+      ? ("(" + selectedTf + " ⏳ در انتظار آپدیت ربات...)")
+      : ("(" + d.timeframe + ")");
+   document.getElementById("prc").innerText = "$ " + Number(d.current_price).toFixed(2);
     document.getElementById("gold-prc").innerText = d.gold_price ? ("$ " + Number(d.gold_price).toFixed(2)) : "---";
     document.getElementById("oil-prc").innerText = d.oil_price ? ("$ " + Number(d.oil_price).toFixed(2)) : "---";
     document.getElementById("wallet-bal").innerText = (d.wallet_balance || 0) + unit;
