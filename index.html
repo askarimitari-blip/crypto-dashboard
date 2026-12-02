@@ -121,7 +121,7 @@
             <option value="WTI/USDT">WTI/OIL (فقط نفت خام)</option>
           </select>
         </div>
-        <div><label>تایم‌فریم (اعمال خودکار)</label><select id="timeframe" class="ltr" onchange="save(true)"><option value="15m">15m</option><option value="1h">1h</option><option value="4h" selected>4h</option><option value="1d">1d</option></select></div>
+        <div><label>تایم‌فریم (اعمال خودکار)</label><select id="timeframe" class="ltr" onchange="onTfChange()"><option value="15m">15m</option><option value="1h">1h</option><option value="4h" selected>4h</option><option value="1d">1d</option></select></div>
       </div>
       <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #334155; text-align:right;">
         <div style="color:#38bdf8; font-weight:bold; margin-bottom:4px;">⚖️ اهرم هوشمند سبد ترکیبی: طلا روی 3x و نفت روی 2x قفل است</div>
@@ -372,6 +372,12 @@
     else if (m.includes("PAXG") || m.includes("XAU")) document.getElementById("leverage").value = 3;
     else if (m.includes("BTC")) document.getElementById("leverage").value = 5;
     setChartAsset(getTargetAssetFromMode(m), false); enforceAllRules();
+  }
+
+  function onTfChange() {
+    const tfVal = document.getElementById("timeframe").value;
+    document.getElementById("chart-tf-badge").innerText = "(" + tfVal + " ⏳ در حال دریافت...)";
+    save(true);
   }
 
   function toggleAllocInput() {
