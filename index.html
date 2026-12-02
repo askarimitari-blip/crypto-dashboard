@@ -82,8 +82,7 @@
         <div style="margin-bottom:6px;">رنگ کادرها سطح ایمنی تنظیمات را نشان می‌دهد: <span style="color:#4ade80;">🟢 سبز = ایمن/استاندارد</span> | <span style="color:#fde047;">🟡 زرد = احتیاط</span> | <span style="color:#fca5a5;">🔴 قرمز = پرریسک</span></div>
         <ul style="margin:0; padding-right:18px;">
           <li><b>استاندارد ایمن اهرم هر دارایی:</b> بیت‌کوین در سبد سه‌گانه پیش‌فرض <b>5x</b> (بازه 4 تا 5)، طلا روی <b>3x</b> و نفت خام روی <b>2x</b> قفل است.</li>
-          <li><b>تطابق ۱۵۰ کندلی:</b> خطوط حمایت (زیر قیمت) و مقاومت (بالای قیمت) بر اساس ۱۵۰ کندل اخیر هم در نمودار و هم در خرید و فروش خودکار صرافی اعمال می‌شوند.</li>
-          <li><b>زوم و اسکرول نمودار:</b> در گوشی با باز و بسته کردن دو انگشت زوم کنید و با کشیدن یک انگشت در تاریخچه حرکت کنید.</li>
+          <li><b>زوم افقی و عمودی نمودار:</b> با دکمه‌های <code>🔍+ / 🔍-</code> یا دو انگشت در زمان زوم کنید و با دکمه‌های <code>↕+ / ↕-</code> در قیمت زوم کنید.</li>
         </ul>
       </div>
 
@@ -188,16 +187,17 @@
         <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
         <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> پنجره RSI</label>
         <div style="margin-right:auto; display:flex; gap:4px;">
-          <button type="button" class="zoom-btn" onclick="changeZoom(-15)">🔍+</button>
-          <button type="button" class="zoom-btn" onclick="changeZoom(15)">🔍-</button>
-          <button type="button" class="zoom-btn" onclick="resetZoom()">↺</button>
+          <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
+          <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
+          <button type="button" class="zoom-btn" title="زوم قیمت +" onclick="changePriceZoom(0.8)">↕+</button>
+          <button type="button" class="zoom-btn" title="زوم قیمت -" onclick="changePriceZoom(1.25)">↕-</button>
+          <button type="button" class="zoom-btn" title="بازنشانی" onclick="resetZoom()">↺</button>
         </div>
       </div>
       <canvas id="priceChart"></canvas>
       <div id="rsi-container" style="margin-top:10px;"><canvas id="rsiChart"></canvas></div>
     </div>
   </div>
-
   <div class="tab-content" id="tab-2">
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -228,7 +228,7 @@
   const GSHEET_URL = "https://script.google.com/macros/s/AKfycbydFBPW-R9L_9Ic4W1gaNvH2RLLiptT5p1aTKgfT8W4AbB2Z828ZOh0iImi-fAZ2AXz_g/exec";
   let globalTrades = [], lastMarketData = null, lastOpenPos = null, settingsLoaded = false;
   let activeChartAsset = "BTC", userPickedChart = false, lastNotifId = localStorage.getItem("lastNotifId") || "";
-  let zoomCount = 50, panOffset = 0, isDragging = false, dragStartX = 0, pinchStartDist = 0;
+  let zoomCount = 50, panOffset = 0, priceZoom = 1.0, isDragging = false, dragStartX = 0, pinchStartDist = 0;
 
   function toggleHelp() {
     const hp = document.getElementById("help-panel");
@@ -258,9 +258,9 @@
       new Notification(title, { body: body });
     }
   }
-
   function changeZoom(delta) { zoomCount = Math.min(150, Math.max(15, zoomCount + delta)); redrawChart(); }
-  function resetZoom() { zoomCount = 50; panOffset = 0; redrawChart(); }
+  function changePriceZoom(factor) { priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * factor)); redrawChart(); }
+  function resetZoom() { zoomCount = 50; panOffset = 0; priceZoom = 1.0; redrawChart(); }
 
   function setupChartGestures() {
     const c = document.getElementById("priceChart");
@@ -287,7 +287,6 @@
     }, { passive: true });
     c.addEventListener("touchend", () => { isDragging = false; });
   }
-
   function switchTab(idx) {
     document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
@@ -296,6 +295,7 @@
 
   function setZoneColor(el, zone) { el.classList.remove("zone-green", "zone-yellow", "zone-red"); el.classList.add("zone-" + zone); }
   function clampVal(el, minV, maxV) { let v = parseFloat(el.value); if (isNaN(v)) v = minV; if (v < minV) v = minV; if (v > maxV) v = maxV; el.value = v; return v; }
+
   function enforceAllRules() {
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("TRIPLE") || mode.startsWith("DUAL");
@@ -316,7 +316,6 @@
       else if (isGold) { levLbl.innerText = "اهرم طلا (۱ تا ۶ | ایمن: ۲ تا ۳)"; effectiveLev = clampVal(levEl, 1, 6); setZoneColor(levEl, effectiveLev <= 3 ? "green" : (effectiveLev === 4 ? "yellow" : "red")); }
       else { levLbl.innerText = "اهرم بیت‌کوین (۱ تا ۱۰ | استاندارد: ۴ تا ۵)"; effectiveLev = clampVal(levEl, 1, 10); setZoneColor(levEl, effectiveLev <= 5 ? "green" : (effectiveLev <= 7 ? "yellow" : "red")); }
     }
-
     const emaEl = document.getElementById("ema_period"), rsiEl = document.getElementById("rsi_period"), rkEl = document.getElementById("risk");
     if (isMulti) {
       emaEl.value = 200; emaEl.disabled = true; emaEl.style.opacity = "0.4"; setZoneColor(emaEl, "green");
@@ -346,7 +345,6 @@
       setZoneColor(allocEl, ((curFix / wBal) * 100) <= 20 ? "green" : (((curFix / wBal) * 100) <= 50 ? "yellow" : "red"));
     }
   }
-
   function getTargetAssetFromMode(m) {
     if (!m) return "BTC";
     if (m.includes("WTI") || m.includes("OIL")) return "OIL";
@@ -379,7 +377,6 @@
     document.getElementById("chart-tf-badge").innerText = "(" + tfVal + " ⏳ در حال دریافت...)";
     save(true);
   }
-
   function toggleAllocInput() {
     const m = document.getElementById("alloc_mode").value, box = document.getElementById("alloc-val-box");
     box.style.visibility = (m === "all") ? "hidden" : "visible";
@@ -417,7 +414,6 @@
     document.getElementById("ema-box").innerText = "EMA(" + (d.ema_period || 200) + "): " + (ema ? Number(ema).toFixed(2) : "---");
     document.getElementById("rsi-box").innerText = "RSI(" + (d.rsi_period || 14) + "): " + (rsi ? Number(rsi).toFixed(1) : "---");
   }
-
   function updateMarket(d) {
     if (!d) return;
     lastMarketData = d;
@@ -445,7 +441,6 @@
     enforceAllRules(); renderPrimaryStats();
     if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
   }
-
   function redrawChart() {
     if (!lastMarketData) return;
     let c = lastMarketData.chart, supsList = lastMarketData.supports || [], ressList = lastMarketData.resistances || [], activeP = lastMarketData.current_price;
@@ -468,20 +463,37 @@
     if (showSup && supsList.length) allVals = allVals.concat(supsList);
     if (showRes && ressList.length) allVals = allVals.concat(ressList);
 
-    const maxP = Math.max.apply(null, allVals), minP = Math.min.apply(null, allVals), rangeP = (maxP - minP) || 1;
+    const rawMax = Math.max.apply(null, allVals), rawMin = Math.min.apply(null, allVals);
+    const midP = (rawMax + rawMin) / 2, halfSpan = ((rawMax - rawMin) || 1) * 0.5 * priceZoom;
+    const maxP = midP + halfSpan, minP = midP - halfSpan, rangeP = (maxP - minP) || 1;
     const toY = p => padT + plotH - ((p - minP) / rangeP) * plotH;
+
     ctx.strokeStyle = "#334155"; ctx.fillStyle = "#94a3b8"; ctx.font = "11px Tahoma"; ctx.lineWidth = 0.5;
     for (let g = 0; g <= 5; g++) { const pVal = minP + (rangeP * g / 5), y = toY(pVal); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillText(pVal.toFixed(2), W - padR + 6, y + 4); }
-    if (showSup) supsList.forEach(s => { const y = toY(s); ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); });
-    if (showRes) ressList.forEach(r => { const y = toY(r); ctx.strokeStyle = "#f87171"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); });
+    if (showSup) supsList.forEach(s => { const y = toY(s); if (y >= padT && y <= H - padB) { ctx.strokeStyle = "#4ade80"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); } });
+    if (showRes) ressList.forEach(r => { const y = toY(r); if (y >= padT && y <= H - padB) { ctx.strokeStyle = "#f87171"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); } });
+    ctx.strokeStyle = "#475569"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+    const n = closes.length, step = plotW / n, candleW = Math.max(2, step * 0.65), tf = lastMarketData.timeframe || "4h";
+    const tickInterval = tf === "15m" ? 4 : (tf === "1h" ? 3 : Math.max(1, Math.floor(n / 6)));
 
-    const n = closes.length, step = plotW / n, candleW = Math.max(2, step * 0.65), tf = lastMarketData.timeframe || "4h", tickInterval = Math.max(1, Math.floor(n / 6));
     for (let i = 0; i < n; i++) {
-      const x = padL + i * step + step / 2, yO = toY(opens[i]), yC = toY(closes[i]), yH = toY(highs[i]), yL = toY(lows[i]), isUp = closes[i] >= opens[i];
+      const x = padL + i * step + step / 2, isMajor = (i % tickInterval === 0);
+      if (isMajor) {
+        ctx.strokeStyle = "rgba(71, 85, 105, 0.35)"; ctx.lineWidth = 0.6;
+        ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke();
+      }
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, H - padB); ctx.lineTo(x, H - padB + (isMajor ? 7 : 3)); ctx.stroke();
+
+      const yO = toY(opens[i]), yC = toY(closes[i]), yH = toY(highs[i]), yL = toY(lows[i]), isUp = closes[i] >= opens[i];
       ctx.strokeStyle = isUp ? "#4ade80" : "#f87171"; ctx.fillStyle = isUp ? "#4ade80" : "#f87171"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(x, yH); ctx.lineTo(x, yL); ctx.stroke();
       ctx.fillRect(x - candleW / 2, Math.min(yO, yC), candleW, Math.max(1.5, Math.abs(yC - yO)));
-      if (i % tickInterval === 0 && timesArr[i]) { ctx.fillStyle = "#94a3b8"; ctx.font = "10px Tahoma"; const parts = timesArr[i].split(" "); ctx.fillText((tf === "1d" || tf === "4h") ? timesArr[i] : parts[parts.length - 1], x - 20, H - 8); }
+      if (isMajor && timesArr[i]) {
+        ctx.fillStyle = "#94a3b8"; ctx.font = "10px Tahoma";
+        const parts = timesArr[i].split(" ");
+        ctx.fillText((tf === "1d" || tf === "4h") ? timesArr[i] : parts[parts.length - 1], x - 16, H - 8);
+      }
     }
     if (showEma && emaArr) { ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.8; ctx.beginPath(); emaArr.forEach((val, i) => { const x = padL + i * step + step / 2, y = toY(val); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); }
     const curY = toY(activeP); ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, curY); ctx.lineTo(W - padR, curY); ctx.stroke();
@@ -543,7 +555,6 @@
       playAlertBell(all.last_notif.title, all.last_notif.body);
     }
   }
-
   function exportExcel() {
     if (!globalTrades.length) { alert("معامله‌ای برای خروجی اکسل وجود ندارد."); return; }
     let csv = "Time,Symbol,Side,Invested($),PnL($),VaultSaved($),Fee($),BalanceAfter($)\n";
