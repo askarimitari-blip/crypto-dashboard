@@ -57,26 +57,16 @@
 </head>
 <body>
 <div class="container">
+
+  <!-- ۱. بنر قوانین (خارج از بخش قفل‌شده تا همیشه قابل کلیک باشد) -->
   <div id="terms-lock-banner" style="background:rgba(234,179,8,0.12); border:1px solid #eab308; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
-    <span style="color:#fde047; font-size:12px;">⚠️ برای فعال‌سازی امکانات سامانه، مطالعه و تایید قوانین و سلب مسئولیت در پایین صفحه الزامی است.</span>
+    <span style="color:#fde047; font-size:12px;">⚠️ برای فعال‌سازی اتصال به دیتابیس و امکانات سامانه، مطالعه و تایید قوانین الزامی است.</span>
     <button type="button" onclick="openTermsModal()" style="background:#f59e0b; color:#0f172a; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">مطالعه قوانین</button>
   </div>
- 
- <!-- کل محیط کاری شامل باکس اتصال و داشبورد (تا زمان تایید قوانین قفل است) -->
-  <div id="workspace-wrapper" style="opacity:0.45; pointer-events:none;">
 
-    <!-- باکس اتصال به دیتابیس اختصاصی -->
-    <div class="card" style="border-color: #0284c7; padding: 12px;">
+  <!-- ۲. شروع ناحیه قفل‌شده (شامل باکس دیتابیس، تب‌ها و کل داشبورد) -->
+  <div id="workspace-wrapper" style="opacity:0.45; pointer-events:none; transition: opacity 0.3s ease;">
 
-  <div id="live-notif-banner" class="notif-banner">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-      <b id="notif-title" style="color:#38bdf8;">🔔 هشدار جدید</b>
-      <button type="button" onclick="document.getElementById('live-notif-banner').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
-    </div>
-    <div id="notif-body"></div>
-  </div>
-
-  <div id="workspace-wrapper" style="opacity:0.45; pointer-events:none;">
     <div class="tabs">
       <button class="tab-btn active" onclick="switchTab(0)">📊 بازار و تنظیمات</button>
       <button class="tab-btn" onclick="switchTab(1)">📈 نمودار گرافیکی</button>
