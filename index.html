@@ -70,26 +70,6 @@
 </head>
 <body>
 <div class="container">
-  <!-- Personal Google Sheet Connection (Isolated per user) -->
-  <div class="db-connect-bar">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;">
-      <b style="color:#38bdf8;">🔗 اتصال به دیتابیس اختصاصی شما (Google Apps Script Web App URL):</b>
-      <span id="db-conn-status" style="color:#fde047; font-size:10px;">در انتظار ثبت لینک دیتابیس شخصی</span>
-    </div>
-    <div class="db-connect-row">
-      <input type="text" id="personal-gsheet-input" class="ltr" placeholder="https://google.com">
-      <button type="button" class="btn-db-save" onclick="savePersonalDbUrl()">اتصال و ذخیره</button>
-      <button type="button" class="btn-db-clear" onclick="clearPersonalDbUrl()">قطع اتصال</button>
-    </div>
-    <div style="color:#94a3b8; font-size:10px; margin-top:4px;">این لینک فقط در مرورگر شخصی شما ذخیره می‌شود و هر کاربر به دیتابیس و کلیدهای API مستقل خودش متصل است.</div>
-  </div>
-
-  <!-- Lock Notice until Terms Accepted -->
-  <div id="terms-lock-banner" class="lock-alert">
-    <span>⚠️ برای فعال‌سازی امکانات سامانه، مطالعه کامل و تیک زدن پذیرش قوانین و سلب مسئولیت در پایین صفحه الزامی است.</span>
-    <button type="button" onclick="openTermsModal()" style="background:#f59e0b; color:#0f172a; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">مطالعه قوانین</button>
-  </div>
-
   <div id="live-notif-banner" class="notif-banner">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
       <b id="notif-title" style="color:#38bdf8;">🔔 هشدار جدید</b>
@@ -98,13 +78,16 @@
     <div id="notif-body"></div>
   </div>
 
-  <!-- نوار اتصال به دیتابیس اختصاصی هر کاربر -->
+  <!-- نوار اتصال به دیتابیس اختصاصی هر کاربر + دکمه آموزش گام‌به‌گام -->
   <div class="card" style="background: rgba(2, 132, 199, 0.12); border: 1px solid #0284c7; padding: 12px; margin-bottom: 12px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
       <b style="color:#38bdf8; font-size:12px;">🔗 اتصال به دیتابیس اختصاصی شما (Google Apps Script Web App URL):</b>
-      <span id="db-conn-status" style="font-size:11px; color:#f87171;">متصل نشده</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button type="button" onclick="openDbGuideModal()" style="background:#f59e0b; color:#0f172a; border:none; border-radius:6px; padding:4px 10px; cursor:pointer; font-weight:bold; font-size:11px;">📘 آموزش ساخت دیتابیس شخصی</button>
+        <span id="db-conn-status" style="font-size:11px; color:#f87171;">متصل نشده ❌</span>
+      </div>
     </div>
-    <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+    <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
       <input type="text" id="personal_gsheet_url" class="ltr" placeholder="https://google.com" style="flex:1; min-width:200px; margin:0; font-size:11px; padding:7px;">
       <button type="button" onclick="savePersonalGsheetUrl()" style="background:#0284c7; color:white; border:none; border-radius:6px; padding:7px 12px; cursor:pointer; font-weight:bold; font-size:11px;">اتصال و ذخیره</button>
       <button type="button" onclick="disconnectPersonalGsheetUrl()" style="background:#475569; color:white; border:none; border-radius:6px; padding:7px 10px; cursor:pointer; font-size:11px;">قطع اتصال</button>
@@ -400,7 +383,86 @@
     </div>
   </div>
 </div>
+<!-- پنجره راهنمای ساخت دیتابیس شخصی (Modal) -->
+<div id="db-guide-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(15, 23, 42, 0.85); z-index:9999; justify-content:center; align-items:center; padding:15px; box-sizing:border-box;">
+  <div style="background:#1e293b; border:1px solid #38bdf8; border-radius:12px; max-width:650px; width:100%; max-height:90vh; overflow-y:auto; padding:20px; color:#f8fafc; box-shadow:0 10px 25px rgba(0,0,0,0.5);">
+    
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:10px; margin-bottom:15px;">
+      <h3 style="margin:0; color:#38bdf8; font-size:16px;">📘 آموزش گام‌به‌گام ساخت دیتابیس شخصی (رایگان)</h3>
+      <button type="button" onclick="closeDbGuideModal()" style="background:#ef4444; color:white; border:none; border-radius:6px; padding:4px 10px; cursor:pointer; font-weight:bold;">بستن ✖</button>
+    </div>
+
+    <div style="font-size:13px; line-height:1.8; color:#cbd5e1;">
+      <p><b style="color:#fde047;">مرحله ۱: ساخت فایل گوگل شیت</b><br>
+      وارد سایت <a href="https://sheets.new" target="_blank" style="color:#38bdf8; text-decoration:underline;">sheets.new</a> شوید تا یک فایل اکسل آنلاین (Google Sheet) جدید ساخته شود. یک نام دلخواه (مثلاً <code>CryptoBot_DB</code>) برای آن بگذارید.</p>
+
+      <p><b style="color:#fde047;">مرحله ۲: باز کردن محیط کدنویسی (Apps Script)</b><br>
+      در منوی بالای صفحه گوگل شیت، روی گزینه <b>Extensions</b> (افزونه‌ها) کلیک کرده و گزینه <b>Apps Script</b> را انتخاب کنید. در صفحه جدید، تمام کدهای پیش‌فرض را پاک کنید و کد زیر را جایگزین کنید:</p>
+
+      <!-- باکس کد آماده همراه با دکمه کپی -->
+      <div style="position:relative; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px; margin:10px 0;">
+        <button type="button" onclick="copyAppsScriptCode()" id="copy-gs-btn" style="position:absolute; top:8px; left:8px; background:#10b981; color:#0f172a; border:none; border-radius:5px; padding:4px 10px; font-size:11px; font-weight:bold; cursor:pointer;">📋 کپی کد</button>
+        <pre id="gs-template-code" dir="ltr" style="margin:0; font-size:11px; color:#38bdf8; overflow-x:auto; padding-top:22px;">function doGet(e) { return handleResponse(e); }
+function doPost(e) { return handleResponse(e); }
+
+function handleResponse(e) {
+  var lock = LockService.getScriptLock();
+  lock.tryLock(10000);
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var action = e.parameter.action;
+    if (action == "read") {
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success", data: sheet.getDataRange().getValues()
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    if (action == "write" && e.postData) {
+      var payload = JSON.parse(e.postData.contents);
+      sheet.appendRow([new Date(), payload.symbol || "", payload.type || "", payload.amount || "", payload.status || ""]);
+      return ContentService.createTextOutput(JSON.stringify({
+        status: "success", message: "Saved"
+      })).setMimeType(ContentService.MimeType.JSON);
+    }
+    return ContentService.createTextOutput(JSON.stringify({
+      status: "connected", message: "Connected"
+    })).setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: "error", message: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+  } finally { lock.releaseLock(); }
+}</pre>
+      </div>
+
+      <p><b style="color:#fde047;">مرحله ۳: دریافت لینک اتصال (Deploy)</b><br>
+      ۱. آیکون دیسکت (<b>Save</b>) را بزنید.<br>
+      ۲. از گوشه بالا سمت راست روی دکمه آبی <b>Deploy</b> و سپس <b>New deployment</b> کلیک کنید.<br>
+      ۳. روی آیکون چرخ‌دنده کنار <i>Select type</i> بزنید و <b>Web app</b> را انتخاب کنید.<br>
+      ۴. بخش <i>Execute as</i> را روی <b>Me</b> و بخش <i>Who has access</i> را حتماً روی <b>Anyone</b> قرار دهید.<br>
+      ۵. دکمه <b>Deploy</b> را بزنید، دسترسی‌های اکانت گوگل را تایید کنید (Authorize access > Advanced > Go to unsafe > Allow) و در نهایت لینک <b>Web app URL</b> را کپی کرده و در کادر بالای داشبورد وارد کنید.</p>
+    </div>
+
+  </div>
+</div>
+
 <script>
+  function openDbGuideModal() {
+    document.getElementById('db-guide-modal').style.display = 'flex';
+  }
+  function closeDbGuideModal() {
+    document.getElementById('db-guide-modal').style.display = 'none';
+  }
+  function copyAppsScriptCode() {
+    var codeText = document.getElementById('gs-template-code').innerText;
+    navigator.clipboard.writeText(codeText).then(function() {
+      var btn = document.getElementById('copy-gs-btn');
+      btn.innerText = '✅ کپی شد!';
+      btn.style.background = '#38bdf8';
+      setTimeout(function() {
+        btn.innerText = '📋 کپی کد';
+        btn.style.background = '#10b981';
+      }, 2000);
+    });
+  }
+</script>
   const TERMS_KEY = "akt_triple_terms_ok_v1";
   const PERSONAL_DB_KEY = "akt_triple_personal_gsheet_url";
   let termsScrolledEnd = false;
