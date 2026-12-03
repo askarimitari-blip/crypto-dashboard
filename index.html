@@ -5,255 +5,386 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>دستیار هوشمند ترید بیت‌کوین، طلا و نفت</title>
   <style>
-    :root {
-      --bg-main: #0b1120;
-      --bg-card: #131c31;
-      --bg-input: #0f172a;
-      --border-color: #26334d;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-blue: #3b82f6;
-      --accent-green: #22c55e;
-      --accent-red: #ef4444;
-      --accent-yellow: #eab308;
-    }
-    * { box-sizing: border-box; font-family: Tahoma, Arial, sans-serif; }
-    body {
-      background-color: var(--bg-main);
-      color: var(--text-main);
-      margin: 0;
-      padding: 15px;
-      direction: rtl;
-    }
-    .container { max-width: 1100px; margin: 0 auto; }
-    .card {
-      background-color: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .card-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      font-weight: bold;
-      font-size: 14px;
-    }
-    .input-group { display: flex; gap: 8px; flex-wrap: wrap; }
-    input[type="text"], input[type="number"], select {
-      background-color: var(--bg-input);
-      border: 1px solid var(--border-color);
-      color: #fff;
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 13px;
-      flex: 1;
-    }
-    button {
-      padding: 8px 16px;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: bold;
-      font-size: 13px;
-      transition: 0.2s;
-    }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .btn-blue { background-color: var(--accent-blue); color: #fff; }
-    .btn-red { background-color: #475569; color: #fff; }
-    .btn-yellow { background-color: var(--accent-yellow); color: #000; }
-    .btn-green { background-color: var(--accent-green); color: #000; }
-    .terms-banner {
-      background-color: rgba(234, 179, 8, 0.12);
-      border: 1px solid var(--accent-yellow);
-      border-radius: 8px;
-      padding: 12px 16px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 16px;
-    }
-    #workspace-wrapper { transition: 0.3s; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
-    .stat-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border-color);
-      padding: 12px;
-      border-radius: 8px;
-      text-align: center;
-    }
-    /* Modal Styles */
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.8);
-      z-index: 9999;
-      justify-content: center;
-      align-items: center;
-    }
-    .modal-box {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      width: 90%;
-      max-width: 550px;
-      border-radius: 12px;
-      padding: 20px;
-    }
-    .terms-scroll-area {
-      max-height: 220px;
-      overflow-y: auto;
-      background: var(--bg-input);
-      padding: 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-color);
-      font-size: 13px;
-      line-height: 1.8;
-      margin: 12px 0;
-    }
+    body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; padding: 12px; margin: 0; }
+    .container { max-width: 820px; margin: 0 auto; }
+    button { transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease; box-shadow: 0 3px 0 rgba(0,0,0,0.45); user-select: none; }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(3px) scale(0.97); box-shadow: 0 0 0 rgba(0,0,0,0.45); filter: brightness(0.92); }
+    .tabs { display: flex; gap: 5px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab-btn { flex: 1; min-width: 95px; padding: 10px 6px; background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 11px; }
+    .tab-btn.active { background: #0284c7; color: white; border-color: #0284c7; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .card { background: #1e293b; padding: 16px; border-radius: 12px; border: 1px solid #334155; margin-bottom: 14px; }
+    .price { font-size: 20px; font-weight: bold; color: #4ade80; text-align: center; margin: 4px 0; direction: ltr; }
+    .gold-price { font-size: 20px; font-weight: bold; color: #fbbf24; text-align: center; margin: 4px 0; direction: ltr; }
+    .oil-price { font-size: 20px; font-weight: bold; color: #38bdf8; text-align: center; margin: 4px 0; direction: ltr; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .box { background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; font-size: 12px; }
+    .asset-card { background: #0f172a; padding: 10px; border-radius: 10px; text-align: center; font-size: 12px; border: 2px solid #334155; box-shadow: 0 4px 0 rgba(0,0,0,0.5); cursor: pointer; transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.2s; user-select: none; }
+    .asset-card:hover { filter: brightness(1.1); border-color: #64748b; }
+    .asset-card:active { transform: translateY(3px) scale(0.98); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+    .asset-card.selected-asset { border-color: #38bdf8; background: #172554; box-shadow: 0 3px 10px rgba(56, 189, 248, 0.25); }
+    label { display: block; font-size: 12px; color: #94a3b8; margin-top: 8px; }
+    input, select { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 2px solid #475569; background: #0f172a; color: white; box-sizing: border-box; font-weight: bold; transition: 0.2s; }
+    .zone-green { border-color: #22c55e !important; color: #4ade80 !important; background: #052e16 !important; }
+    .zone-yellow { border-color: #eab308 !important; color: #fde047 !important; background: #422006 !important; }
+    .zone-red { border-color: #ef4444 !important; color: #fca5a5 !important; background: #450a0a !important; }
+    .ltr { direction: ltr; text-align: left; }
+    .btn-primary { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 14px; }
+    .btn-reset { width: 100%; padding: 10px; background: #475569; color: #f8fafc; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 12px; }
+    .btn-tg { width: 100%; padding: 10px; background: #0ea5e9; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 12px; }
+    .btn-sim { width: 100%; padding: 10px; background: #8b5cf6; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 12px; }
+    .btn-help { background: #f59e0b; color: #0f172a; border: none; padding: 5px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 11px; }
+    .zoom-btn { background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 5px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
+    .help-box { display: none; background: #0f172a; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 12px; line-height: 1.7; }
+    .notif-banner { display: none; background: #1e3a8a; border: 2px solid #38bdf8; color: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 12px; white-space: pre-line; }
+    .btn-excel { background: #16a34a; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; margin-top: 10px; }
+    th, td { padding: 8px 4px; border-bottom: 1px solid #334155; }
+    th { background: #0f172a; color: #38bdf8; }
+    .pos-green { color: #4ade80; font-weight: bold; direction: ltr; }
+    .neg-red { color: #f87171; font-weight: bold; direction: ltr; }
+    .chart-toggles { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; background: #0f172a; padding: 10px; border-radius: 8px; }
+    .chart-toggles label { margin: 0; display: flex; align-items: center; gap: 4px; cursor: pointer; color: #f8fafc; }
+    .chart-toggles input { width: auto; margin: 0; }
+    canvas { background: #0b1120; border-radius: 8px; border: 1px solid #334155; width: 100%; display: block; direction: ltr; cursor: crosshair; touch-action: none; }
+    .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 9999; justify-content: center; align-items: center; padding: 12px; box-sizing: border-box; }
+    .modal-box { background: #1e293b; border: 1px solid #475569; width: 100%; max-width: 550px; border-radius: 12px; padding: 18px; }
+    .terms-scroll-area { max-height: 220px; overflow-y: auto; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; font-size: 12px; line-height: 1.8; margin: 12px 0; }
   </style>
 </head>
 <body>
 <div class="container">
-
-  <!-- باکس اتصال به دیتابیس -->
-  <div class="card" style="border-color: #3b82f6;">
-    <div class="card-header">
-      <span>🔗 اتصال به دیتابیس اختصاصی شما (Google Apps Script Web App URL)</span>
-      <span id="db-conn-status" style="color: #f87171;">متصل نشده ❌</span>
+  <!-- باکس اتصال به دیتابیس اختصاصی -->
+  <div class="card" style="border-color: #0284c7; padding: 12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+      <b style="color:#38bdf8; font-size:12px;">🔗 اتصال به دیتابیس اختصاصی شما (Google Apps Script Web App URL):</b>
+      <span id="db-conn-status" style="font-size:12px; font-weight:bold; color:#f87171;">متصل نشده ❌</span>
     </div>
-    <div class="input-group">
-      <input type="text" id="personal_gsheet_url" dir="ltr" placeholder="https://google.com">
-      <button class="btn-blue" onclick="savePersonalGsheetUrl()">اتصال و ذخیره</button>
-      <button class="btn-red" onclick="disconnectPersonalGsheetUrl()">قطع اتصال</button>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <input type="text" id="personal_gsheet_url" class="ltr" style="flex:1; min-width:200px; margin-top:0; font-size:11px;" placeholder="https://google.com">
+      <button type="button" onclick="savePersonalGsheetUrl()" style="background:#0284c7; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer; font-size:11px;">اتصال و ذخیره</button>
+      <button type="button" onclick="disconnectPersonalGsheetUrl()" style="background:#475569; color:white; border:none; border-radius:8px; padding:9px 12px; font-weight:bold; cursor:pointer; font-size:11px;">قطع اتصال</button>
     </div>
-    <div style="font-size: 11px; color: var(--text-muted); margin-top: 8px;">
-      این آدرس فقط در مرورگر شخصی شما ذخیره می‌شود و هیچ کاربری به دیتابیس و تنظیمات شما دسترسی ندارد.
-    </div>
+    <div style="font-size:10px; color:#94a3b8; margin-top:6px;">این آدرس فقط در مرورگر شخصی شما ذخیره می‌شود؛ هیچ کاربری به دیتابیس و تنظیمات API شما دسترسی ندارد.</div>
   </div>
 
-  <!-- بنر اخطار قوانین -->
-  <div id="terms-lock-banner" class="terms-banner">
-    <span style="color: #fde047; font-size: 13px;">⚠️ برای فعال‌سازی امکانات سامانه، مطالعه و تایید قوانین و سلب مسئولیت الزامی است.</span>
-    <button class="btn-yellow" onclick="openTermsModal()">مطالعه قوانین</button>
+  <!-- بنر قفل قوانین -->
+  <div id="terms-lock-banner" style="background:rgba(234,179,8,0.12); border:1px solid #eab308; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
+    <span style="color:#fde047; font-size:12px;">⚠️ برای فعال‌سازی امکانات سامانه، مطالعه و تایید قوانین و سلب مسئولیت در پایین صفحه الزامی است.</span>
+    <button type="button" onclick="openTermsModal()" style="background:#f59e0b; color:#0f172a; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">مطالعه قوانین</button>
   </div>
-  <!-- کل محیط کاری داشبورد (تا زمان تایید قوانین قفل است) -->
-  <div id="workspace-wrapper" style="opacity: 0.45; pointer-events: none;">
 
-    <!-- وضعیت بازار -->
-    <div class="card">
-      <div class="card-header">
-        <span>📊 وضعیت لحظه‌ای بازار و سیگنال‌ها</span>
-        <span id="last-sync-time" style="font-size: 12px; color: var(--text-muted);">در انتظار اتصال...</span>
+  <div id="live-notif-banner" class="notif-banner">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <b id="notif-title" style="color:#38bdf8;">🔔 هشدار جدید</b>
+      <button type="button" onclick="document.getElementById('live-notif-banner').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
+    </div>
+    <div id="notif-body"></div>
+  </div>
+
+  <div id="workspace-wrapper" style="opacity:0.45; pointer-events:none;">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(0)">📊 بازار و تنظیمات</button>
+      <button class="tab-btn" onclick="switchTab(1)">📈 نمودار گرافیکی</button>
+      <button class="tab-btn" onclick="switchTab(2)">📜 تاریخچه و اکسل</button>
+      <button class="tab-btn" onclick="switchTab(3)">🔔 اعلان‌های از دست رفته</button>
+    </div>
+
+    <div class="tab-content active" id="tab-0">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00</b></span>
+          <span>🏦 صندوق ذخیره سود: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
+          <span id="sym" style="color:#38bdf8; font-weight:bold;">در حال اتصال...</span>
+          <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
+        </div>
+  <!-- بنر قفل قوانین (اولین بخش بالای صفحه) -->
+  <div id="terms-lock-banner" style="background:rgba(234,179,8,0.12); border:1px solid #eab308; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
+    <span style="color:#fde047; font-size:12px;">⚠️ برای فعال‌سازی اتصال به دیتابیس و امکانات سامانه، مطالعه و تایید قوانین الزامی است.</span>
+    <button type="button" onclick="openTermsModal()" style="background:#f59e0b; color:#0f172a; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">مطالعه قوانین</button>
+  </div>
+
+  <!-- کل محیط کاری شامل باکس اتصال و داشبورد (تا زمان تایید قوانین قفل است) -->
+  <div id="workspace-wrapper" style="opacity:0.45; pointer-events:none;">
+
+    <!-- باکس اتصال به دیتابیس اختصاصی -->
+    <div class="card" style="border-color: #0284c7; padding: 12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+        <b style="color:#38bdf8; font-size:12px;">🔗 اتصال به دیتابیس اختصاصی شما (Google Apps Script Web App URL):</b>
+        <span id="db-conn-status" style="font-size:12px; font-weight:bold; color:#f87171;">متصل نشده ❌</span>
       </div>
-      <div class="grid-3">
-        <div class="stat-box">
-          <div style="color: var(--text-muted); font-size: 12px;">بیت‌کوین (BTC)</div>
-          <div id="price-btc" style="font-size: 18px; font-weight: bold; margin: 6px 0;">---</div>
-          <div id="trend-btc" style="font-size: 12px; color: #38bdf8;">وضعیت روند: نامشخص</div>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="personal_gsheet_url" class="ltr" style="flex:1; min-width:200px; margin-top:0; font-size:11px;" placeholder="https://google.com">
+        <button type="button" onclick="savePersonalGsheetUrl()" style="background:#0284c7; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer; font-size:11px;">اتصال و ذخیره</button>
+        <button type="button" onclick="disconnectPersonalGsheetUrl()" style="background:#475569; color:white; border:none; border-radius:8px; padding:9px 12px; font-weight:bold; cursor:pointer; font-size:11px;">قطع اتصال</button>
+      </div>
+      <div style="font-size:10px; color:#94a3b8; margin-top:6px;">این آدرس فقط در مرورگر شخصی شما ذخیره می‌شود؛ هیچ کاربری به دیتابیس و تنظیمات API شما دسترسی ندارد.</div>
+    </div>
+
+    <div id="live-notif-banner" class="notif-banner">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <b id="notif-title" style="color:#38bdf8;">🔔 هشدار جدید</b>
+        <button type="button" onclick="document.getElementById('live-notif-banner').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
+      </div>
+      <div id="notif-body"></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(0)">📊 بازار و تنظیمات</button>
+      <button class="tab-btn" onclick="switchTab(1)">📈 نمودار گرافیکی</button>
+      <button class="tab-btn" onclick="switchTab(2)">📜 تاریخچه و اکسل</button>
+      <button class="tab-btn" onclick="switchTab(3)">🔔 اعلان‌های از دست رفته</button>
+    </div>
+
+    <div class="tab-content active" id="tab-0">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+          <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00</b></span>
+          <span>🏦 صندوق ذخیره سود: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
+          <span id="sym" style="color:#38bdf8; font-weight:bold;">در حال اتصال...</span>
+          <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
         </div>
-        <div class="stat-box">
-          <div style="color: var(--text-muted); font-size: 12px;">طلا (XAU)</div>
-          <div id="price-xau" style="font-size: 18px; font-weight: bold; margin: 6px 0;">---</div>
-          <div id="trend-xau" style="font-size: 12px; color: #38bdf8;">وضعیت روند: نامشخص</div>
+        <div id="help-panel" class="help-box">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:6px;">
+            <b style="color:#fbbf24; font-size:13px;">📘 راهنمای جامع سیستم، استاندارد پارامترها و مقادیر اندیکاتورها</b>
+            <button type="button" onclick="toggleHelp()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
+          </div>
+          <div style="margin-bottom:8px;">
+            <b>۱. مفهوم رنگ کادرهای تنظیمات:</b>
+            <span style="color:#4ade80;">🟢 سبز = استاندارد و ایمن</span> |
+            <span style="color:#fde047;">🟡 زرد = نیاز به احتیاط</span> |
+            <span style="color:#fca5a5;">🔴 قرمز = پرریسک</span>
+          </div>
+          <div style="margin-bottom:8px;">
+            <b>۲. جدول استاندارد پارامترهای قابل تغییر برای هر دارایی:</b>
+            <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:4px; background:#1e293b;">
+              <thead>
+                <tr style="background:#0284c7; color:white;">
+                  <th>پارامتر</th>
+                  <th>₿ بیت‌کوین (BTC)</th>
+                  <th>🪙 طلا (XAU/PAXG)</th>
+                  <th>🛢️ نفت خام (WTI)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><b>اهرم استاندارد (ایمن)</b></td><td style="color:#4ade80;">4x تا 5x (سقف 10x)</td><td style="color:#4ade80;">2x تا 3x (سقف 6x)</td><td style="color:#4ade80;">1x تا 2x (سقف 5x)</td></tr>
+                <tr><td><b>تایم‌فریم پیشنهادی</b></td><td style="color:#4ade80;">1h یا 4h</td><td style="color:#4ade80;">1h یا 4h</td><td style="color:#4ade80;">4h یا 1d</td></tr>
+                <tr><td><b>دوره میانگین (EMA)</b></td><td style="color:#4ade80;">200 (بازه 150-250)</td><td style="color:#4ade80;">200 (بازه 150-250)</td><td style="color:#4ade80;">200 (بازه 150-250)</td></tr>
+                <tr><td><b>دوره قدرت نسبی (RSI)</b></td><td style="color:#4ade80;">14 (بازه 12-16)</td><td style="color:#4ade80;">14 (بازه 12-16)</td><td style="color:#4ade80;">14 (بازه 12-16)</td></tr>
+                <tr><td><b>درصد سرمایه هر معامله</b></td><td style="color:#4ade80;">5% تا 20%</td><td style="color:#4ade80;">5% تا 20%</td><td style="color:#4ade80;">5% تا 15%</td></tr>
+                <tr><td><b>سقف ریسک مجاز (SL)</b></td><td style="color:#4ade80;">1% تا 2.5%</td><td style="color:#4ade80;">1% تا 2%</td><td style="color:#4ade80;">1% تا 2%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="margin-bottom:8px; background:#1e293b; padding:8px; border-radius:8px; border-right:3px solid #38bdf8;">
+            <b>۳. مقادیر استاندارد اندیکاتورها برای انتخاب پوزیشن مطمئن:</b>
+            <ul style="margin:4px 0 0 0; padding-right:18px;">
+              <li><b>میانگین متحرک نمایی (EMA 200):</b> خط تشخیص روند اصلی است. وقتی <b>قیمت بالای EMA</b> باشد روند <b>صعودی (فقط مجاز به خرید LONG)</b> و وقتی <b>قیمت زیر EMA</b> باشد روند <b>نزولی (فقط مجاز به فروش SHORT)</b> است.</li>
+              <li><b>شاخص قدرت نسبی (RSI 14):</b> بازه نرمال بین <b>30 تا 70</b> است. برای خرید (<b>LONG</b>) بهترین محدوده <b>RSI بین 35 تا 55</b> (حتماً زیر 70) و برای فروش (<b>SHORT</b>) بهترین محدوده <b>RSI بین 45 تا 65</b> (حتماً بالای 30) است.</li>
+            </ul>
+          </div>
+          <ul style="margin:0; padding-right:18px; line-height:1.8;">
+            <li><b>۴. نوع قیمت نفت و طلا:</b> قیمت نفت بر اساس شاخص جهانی <b>WTI (نفت خام سبک آمریکا)</b> و قیمت طلا بر اساس انس جهانی <b>XAU/PAXG</b> محاسبه می‌شود.</li>
+            <li><b>۵. کلیدهای تعاملی بازار:</b> با لمس یا کلیک روی کارت قیمت <b>بیت‌کوین، طلا یا نفت</b> در صفحه اصلی، اندیکاتورها و نمودار روی همان دارایی تنظیم می‌گردد.</li>
+            <li><b>۶. صندوق ذخیره سود (Vault) و استعلام ورود:</b> در حالت فعال بودن صندوق، درصد تعیین‌شده از سود مازاد به صندوق امن منتقل می‌شود. در تب اعلان‌ها قبل از ورود دستی دکمه <b>«🔍 استعلام»</b> را بزنید.</li>
+            <li><b>۷. کنترل و انتخاب روی نمودار:</b> با لمس یا کلیک روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> مشخصات کامل آن در پایین نمودار نمایش داده می‌شود.</li>
+          </ul>
         </div>
-        <div class="stat-box">
-          <div style="color: var(--text-muted); font-size: 12px;">نفت (WTI)</div>
-          <div id="price-oil" style="font-size: 18px; font-weight: bold; margin: 6px 0;">---</div>
-          <div id="trend-oil" style="font-size: 12px; color: #38bdf8;">وضعیت روند: نامشخص</div>
+
+        <div class="grid-3" style="margin-bottom:10px;">
+          <div id="card-asset-btc" class="asset-card selected-asset" onclick="setChartAsset('BTC', true)"><div style="color:#94a3b8;">₿ بیت‌کوین <span id="btc-tr">---</span></div><div class="price" id="prc">---</div></div>
+          <div id="card-asset-gold" class="asset-card" onclick="setChartAsset('GOLD', true)"><div style="color:#94a3b8;">🪙 طلا (XAU) <span id="gold-tr">---</span></div><div class="gold-price" id="gold-prc">---</div></div>
+          <div id="card-asset-oil" class="asset-card" onclick="setChartAsset('OIL', true)"><div style="color:#94a3b8;">🛢️ نفت (WTI) <span id="oil-tr">---</span></div><div class="oil-price" id="oil-prc">---</div></div>
         </div>
+        <div class="grid-3" style="margin: 10px 0;">
+          <div class="box"><div>وضعیت روند اصلی</div><b id="trend-box" style="font-size:13px;">---</b></div>
+          <div class="box"><div>اندیکاتور EMA</div><b id="ema-box" style="color:#38bdf8; direction:ltr;">---</b></div>
+          <div class="box"><div>اندیکاتور RSI</div><b id="rsi-box" style="color:#fbbf24; direction:ltr;">---</b></div>
+        </div>
+        <div class="grid-2">
+          <div class="box"><div>🟢 حمایت‌های کلیدی (زیر قیمت)</div><div id="sup" style="color:#4ade80; direction:ltr; margin-top:4px;">---</div></div>
+          <div class="box"><div>🔴 مقاومت‌های کلیدی (بالای قیمت)</div><div id="res" style="color:#f87171; direction:ltr; margin-top:4px;">---</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚡ آخرین معامله باز (پوزیشن فعال)</h4>
+        <div id="open-pos-body" style="text-align:center; color:#94a3b8; font-size:13px;">در حال حاضر معامله بازی وجود ندارد.</div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، اهرم هوشمند و صندوق ذخیره سود</h4>
+        <div class="grid-2">
+          <div>
+            <label>انتخاب بازار و حالت ترید</label>
+            <select id="symbol" class="ltr" onchange="onMarketSelectChange(); save(true);">
+              <option value="TRIPLE_USDT" selected>BTC + XAU + OIL سه‌گانه (واقعی USDT)</option>
+              <option value="TRIPLE_VST">BTC + XAU + OIL سه‌گانه (دمو VST)</option>
+              <option value="DUAL_USDT">BTC + XAU دوتایی (واقعی USDT)</option>
+              <option value="BTC/USDT">BTC/USDT (فقط بیت‌کوین)</option>
+              <option value="PAXG/USDT">XAU/PAXG (فقط طلا)</option>
+              <option value="WTI/USDT">WTI/OIL (فقط نفت خام)</option>
+            </select>
+          </div>
+          <div><label>تایم‌فریم (اعمال خودکار)</label><select id="timeframe" class="ltr" onchange="onTfChange()"><option value="15m">15m</option><option value="1h">1h</option><option value="4h" selected>4h</option><option value="1d">1d</option></select></div>
+        </div>
+        <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #334155; text-align:right;">
+          <div style="color:#38bdf8; font-weight:bold; margin-bottom:4px;">⚖️ اهرم هوشمند سبد ترکیبی: طلا روی 3x و نفت روی 2x قفل است</div>
+          <label style="margin-top:2px;">اهرم هوشمند بیت‌کوین در سبد ترکیبی (پیشنهاد استاندارد: 4 یا 5)</label>
+          <input id="btc_multi_lev" class="ltr" type="number" value="5" min="1" max="10" onchange="enforceAllRules()">
+        </div>
+        <div class="grid-3">
+          <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="3" min="1" max="10" onchange="enforceAllRules()"></div>
+          <div><label>دوره EMA (۲۰ تا ۳۰۰)</label><input id="ema_period" class="ltr" type="number" value="200" min="20" max="300" onchange="enforceAllRules()"></div>
+          <div><label>دوره RSI (۵ تا ۳۰)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="30" onchange="enforceAllRules()"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>نحوه ورود سرمایه در هر معامله</label><select id="alloc_mode" onchange="toggleAllocInput(); enforceAllRules();"><option value="percent">درصدی از موجودی صرافی (%)</option><option value="fixed">مبلغ ثابت دلاری دستی ($)</option><option value="all">کل موجودی صرافی (All-In)</option></select></div>
+          <div id="alloc-val-box"><label id="alloc-val-label">مقدار درصد سرمایه (%)</label><input id="alloc_value" class="ltr" type="number" value="10" min="1" max="100" onchange="enforceAllRules()"></div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>صندوق ذخیره سود</label>
+            <select id="vault_enabled" onchange="toggleVaultInputs()">
+              <option value="true" selected>فعال (ذخیره سود)</option>
+              <option value="false">غیرفعال (مرکب)</option>
+            </select>
+          </div>
+          <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="1000" min="10"></div>
+          <div><label>درصد سود به صندوق (۱ تا ۹۰٪)</label><input id="vault_percent" class="ltr" type="number" value="10" min="1" max="90" onchange="enforceAllRules()"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>سقف ریسک مجاز (۰.۵ تا ۱۰٪)</label><input id="risk" class="ltr" type="number" value="2" min="0.5" max="10" step="0.5" onchange="enforceAllRules()"></div>
+          <div><label>معامله خودکار</label><select id="auto"><option value="false">خاموش (فقط هشدار و پیشنهاد)</option><option value="true">روشن (اجرای خودکار)</option></select></div>
+        </div>
+        <h4 style="margin:14px 0 6px 0; color:#fbbf24;">🔔 تنظیمات هشدار، زنگ صوتی و گزارش تلگرام</h4>
+              <div class="grid-3">
+          <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="3" min="1" max="10" onchange="enforceAllRules()"></div>
+          <div><label>دوره EMA (۲۰ تا ۳۰۰)</label><input id="ema_period" class="ltr" type="number" value="200" min="20" max="300" onchange="enforceAllRules()"></div>
+          <div><label>دوره RSI (۵ تا ۳۰)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="30" onchange="enforceAllRules()"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>نحوه ورود سرمایه در هر معامله</label><select id="alloc_mode" onchange="toggleAllocInput(); enforceAllRules();"><option value="percent">درصدی از موجودی صرافی (%)</option><option value="fixed">مبلغ ثابت دلاری دستی ($)</option><option value="all">کل موجودی صرافی (All-In)</option></select></div>
+          <div id="alloc-val-box"><label id="alloc-val-label">مقدار درصد سرمایه (%)</label><input id="alloc_value" class="ltr" type="number" value="10" min="1" max="100" onchange="enforceAllRules()"></div>
+        </div>
+        <div class="grid-3">
+          <div>
+            <label>صندوق ذخیره سود</label>
+            <select id="vault_enabled" onchange="toggleVaultInputs()">
+              <option value="true" selected>فعال (ذخیره سود)</option>
+              <option value="false">غیرفعال (مرکب)</option>
+            </select>
+          </div>
+          <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="1000" min="10"></div>
+          <div><label>درصد سود به صندوق (۱ تا ۹۰٪)</label><input id="vault_percent" class="ltr" type="number" value="10" min="1" max="90" onchange="enforceAllRules()"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>سقف ریسک مجاز (۰.۵ تا ۱۰٪)</label><input id="risk" class="ltr" type="number" value="2" min="0.5" max="10" step="0.5" onchange="enforceAllRules()"></div>
+          <div><label>معامله خودکار</label><select id="auto"><option value="false">خاموش (فقط هشدار و پیشنهاد)</option><option value="true">روشن (اجرای خودکار)</option></select></div>
+        </div>
+        <h4 style="margin:14px 0 6px 0; color:#fbbf24;">🔔 تنظیمات هشدار، زنگ صوتی و گزارش تلگرام</h4>
+        <div class="grid-3">
+          <div><label>زنگ صوتی و اعلان مرورگر</label><select id="sound_enabled" onchange="requestNotifPerm()"><option value="true" selected>روشن (پخش زنگ)</option><option value="false">خاموش</option></select></div>
+          <div><label>هشدار موقعیت از دست رفته</label><select id="missed_alert"><option value="true" selected>روشن (اعلام فرصت‌ها)</option><option value="false">خاموش</option></select></div>
+          <div><label>ارسال گزارش به تلگرام</label><select id="tg_enabled"><option value="false" selected>خاموش</option><option value="true">روشن</option></select></div>
+        </div>
+        <div class="grid-2">
+          <div><label>توکن ربات تلگرام (Bot Token)</label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..."></div>
+          <div><label>شناسه عددی چت تلگرام (Chat ID)</label><input id="tg_chat_id" class="ltr" type="text" placeholder="123456789"></div>
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn-tg" onclick="testTelegram()">📨 تست اتصال تلگرام</button>
+          <button type="button" class="btn-sim" onclick="simulateSignal()">🧪 تست شبیه‌سازی سیگنال</button>
+        </div>
+        <label>کلید API صرافی BingX</label><input id="api_key" class="ltr" type="password" placeholder="API Key">
+        <label>کلید Secret صرافی BingX</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key">
+        <button type="button" class="btn-primary" onclick="save(false)">💾 ذخیره و اعمال تنظیمات</button>
+        <button type="button" class="btn-reset" onclick="resetDefaults()">🔄 بازگشت کلیه پارامترها به حالت استاندارد</button>
       </div>
     </div>
 
-    <!-- تنظیمات بازار و مدیریت سرمایه -->
-    <div class="card">
-      <div class="card-header">
-        <span>⚙️ تنظیمات بازار، اهرم هوشمند و مدیریت سرمایه</span>
-      </div>
-      <div class="grid-2" style="margin-bottom: 12px;">
-        <div>
-          <label style="font-size: 12px; color: var(--text-muted);">تایم‌فریم تحلیل:</label>
-          <select id="timeframe">
-            <option value="1h">1h</option>
-            <option value="4h" selected>4h</option>
-            <option value="1d">1d</option>
-          </select>
+    <div class="tab-content" id="tab-1">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت <span id="chart-tf-badge" style="color:#fbbf24;"></span></h4>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button type="button" id="btn-chart-btc" class="tab-btn active" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('BTC', true)">₿ بیت‌کوین</button>
+            <button type="button" id="btn-chart-gold" class="tab-btn" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('GOLD', true)">🪙 طلا</button>
+            <button type="button" id="btn-chart-oil" class="tab-btn" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('OIL', true)">🛢️ نفت</button>
+          </div>
         </div>
-        <div>
-          <label style="font-size: 12px; color: var(--text-muted);">بازارهای فعال:</label>
-          <select id="active_markets">
-            <option value="ALL">سه گانه (BTC + XAU + OIL)</option>
-            <option value="BTC">فقط بیت‌کوین (BTC)</option>
-            <option value="XAU">فقط طلا (XAU)</option>
-          </select>
+        <div class="chart-toggles">
+          <label><input type="checkbox" id="chk-ema" checked onchange="redrawChart()"> خط EMA</label>
+          <label><input type="checkbox" id="chk-sup" checked onchange="redrawChart()"> حمایت‌ها</label>
+          <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
+          <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> پنجره RSI</label>
+          <div style="margin-right:auto; display:flex; gap:4px;">
+            <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
+            <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
+            <button type="button" class="zoom-btn" title="زوم قیمت +" onclick="changePriceZoom(0.8)">↕+</button>
+            <button type="button" class="zoom-btn" title="زوم قیمت -" onclick="changePriceZoom(1.25)">↕-</button>
+            <button type="button" class="zoom-btn" title="بازنشانی" onclick="resetZoom()">↺</button>
+          </div>
         </div>
-      </div>
-      <div class="grid-3">
-        <div>
-          <label style="font-size: 12px; color: var(--text-muted);">اهرم پیش‌فرض:</label>
-          <input type="number" id="leverage" value="5" min="1" max="50">
+        <canvas id="priceChart"></canvas>
+        <div id="chart-inspector" style="margin-top:8px; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; padding:10px; font-size:12px; text-align:center; color:#e2e8f0;">
+          👆 برای مشاهده جزئیات کامل، روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> کلیک یا لمس کنید.
         </div>
-        <div>
-          <label style="font-size: 12px; color: var(--text-muted);">دوره RSI:</label>
-          <input type="number" id="rsi_period" value="14">
-        </div>
-        <div>
-          <label style="font-size: 12px; color: var(--text-muted);">دوره EMA:</label>
-          <input type="number" id="ema_period" value="200">
-        </div>
+        <div id="rsi-container" style="margin-top:10px;"><canvas id="rsiChart"></canvas></div>
       </div>
     </div>
 
-    <!-- تنظیمات تلگرام و ذخیره -->
-    <div class="card">
-      <div class="card-header">
-        <span>✈️ تنظیمات هشدار تلگرام</span>
-      </div>
-      <div class="grid-2" style="margin-bottom: 14px;">
-        <div>
-          <label style="font-size: 12px; color: var(--text-muted);">توکن ربات تلگرام (Bot Token):</label>
-          <input type="text" id="tg_token" dir="ltr" placeholder="123456:ABC-DEF...">
+    <div class="tab-content" id="tab-2">
+      <div class="card" style="overflow-x:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <h4 style="margin:0; color:#38bdf8;">📜 گزارش کامل معاملات</h4>
+          <button type="button" class="btn-excel" onclick="exportExcel()">📥 خروجی اکسل</button>
         </div>
-        <div>
-          <label style="font-size: 12px; color: var(--text-muted);">آیدی عددی تلگرام (Chat ID):</label>
-          <input type="text" id="tg_chat_id" dir="ltr" placeholder="123456789">
-        </div>
-      </div>
-      <div style="display: flex; gap: 10px;">
-        <button class="btn-green" style="flex: 2;" onclick="saveAllSettings()">💾 ذخیره و اعمال تنظیمات در دیتابیس</button>
-        <button class="btn-blue" style="flex: 1;" onclick="testTelegram()">🔔 تست ارسال تلگرام</button>
+        <table>
+          <thead><tr><th>تاریخ</th><th>نماد</th><th>جهت</th><th>سرمایه ($)</th><th>سود/زیان ($)</th><th>ذخیره صندوق ($)</th><th>موجودی بعد ($)</th></tr></thead>
+          <tbody id="trades-body"><tr><td colspan="7">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+        </table>
       </div>
     </div>
 
-    <div style="text-align: center; font-size: 12px; color: var(--text-muted); margin-top: 20px;">
-      <label style="cursor: pointer;">
-        <input type="checkbox" id="chk-accept-terms" onchange="onTermsCheckboxChange(this)">
-        قوانین، شرایط استفاده و سلب مسئولیت را مطالعه کرده و می‌پذیرم.
-      </label>
+    <div class="tab-content" id="tab-3">
+      <div class="card" style="overflow-x:auto;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و ارزیابی پیش‌بینی</h4>
+          <button type="button" onclick="deleteMissed(null, true)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🧹 حذف همه</button>
+        </div>
+        <table>
+          <thead><tr><th>زمان</th><th>ارز</th><th>سیگنال</th><th>ورود / SL / TP</th><th>EMA / RSI</th><th>نتیجه</th><th>بررسی لحظه‌ای</th><th>حذف</th></tr></thead>
+          <tbody id="missed-body"><tr><td colspan="8">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+        </table>
+      </div>
     </div>
-
   </div> <!-- پایان workspace-wrapper -->
-</div> <!-- پایان container -->
 
-<!-- پنجره مودال قوانین -->
+  <div style="text-align:center; font-size:12px; color:#94a3b8; margin-top:14px;">
+    <label style="cursor:pointer; display:inline-flex; align-items:center; gap:6px;">
+      <input type="checkbox" id="chk-accept-terms" style="width:auto; margin:0;" onchange="onTermsCheckboxChange(this)">
+      قوانین، شرایط استفاده و سلب مسئولیت را مطالعه کرده و می‌پذیرم.
+    </label>
+  </div>
+</div>
+
 <div id="modal-terms" class="modal-overlay">
   <div class="modal-box">
-    <h3 style="margin-top: 0; color: var(--accent-yellow);">📜 قوانین، شرایط استفاده و سلب مسئولیت</h3>
+    <h3 style="margin-top:0; color:#fbbf24; font-size:15px;">📜 قوانین، شرایط استفاده و سلب مسئولیت</h3>
     <div id="terms-text-box" class="terms-scroll-area" onscroll="checkTermsScrollBottom()">
       <p>۱. این سامانه صرفاً یک ابزار دستیار تحلیل تکنیکال و مدیریت داده شخصی است و هیچ‌گونه سیگنال قطعی یا توصیه مالی ارائه نمی‌دهد.</p>
       <p>۲. مسئولیت تمامی معاملات، مدیریت سرمایه، تعیین اهرم و سود و زیان احتمالی در بازارهای مالی تماماً بر عهده شخص کاربر است.</p>
       <p>۳. تمامی اطلاعات، کلیدهای API و توکن تلگرام در گوگل شیت شخصی شما ذخیره می‌شود و توسعه دهندگان سامانه هیچ دسترسی به داده‌ها یا دارایی شما ندارند.</p>
       <p>۴. با تایید این قوانین، شما می‌پذیرید که با آگاهی کامل از ریسک‌های بازارهای مالی از این ابزار استفاده می‌کنید.</p>
     </div>
-    <div id="terms-scroll-hint" style="font-size: 12px; color: #fde047; margin-bottom: 10px;">
-      ⬇️ لطفاً برای فعال شدن دکمه تایید، متن قوانین را تا انتها اسکرول کنید.
-    </div>
-    <div style="display: flex; gap: 10px; justify-content: flex-end;">
-      <button class="btn-red" onclick="closeTermsModal()">بستن</button>
-      <button id="btn-confirm-terms" class="btn-green" disabled onclick="acceptTermsFinal()">تایید قوانین و فعال‌سازی</button>
+    <div id="terms-scroll-hint" style="font-size:12px; color:#fde047; margin-bottom:10px;">⬇️ لطفاً برای فعال شدن دکمه تایید، متن قوانین را تا انتها اسکرول کنید.</div>
+    <div style="display:flex; gap:8px; justify-content:flex-end;">
+      <button type="button" onclick="closeTermsModal()" style="background:#475569; color:white; border:none; border-radius:6px; padding:8px 14px; cursor:pointer; font-weight:bold;">بستن</button>
+      <button type="button" id="btn-confirm-terms" disabled onclick="acceptTermsFinal()" style="background:#16a34a; color:white; border:none; border-radius:6px; padding:8px 16px; cursor:pointer; font-weight:bold; opacity:0.45;">تایید قوانین و فعال‌سازی</button>
     </div>
   </div>
 </div>
@@ -261,6 +392,10 @@
   const TERMS_KEY = "akl_triple_terms_ok_v1";
   const PERSONAL_DB_KEY = "akl_triple_personal_gsheet_url";
   let termsScrolledEnd = false;
+  let globalTrades = [], lastMarketData = null, lastOpenPos = null, settingsLoaded = false;
+  let activeChartAsset = "BTC", userPickedChart = false, lastNotifId = localStorage.getItem("lastNotifId") || "";
+  let zoomCount = 50, panOffset = 0, priceZoom = 1.0, isDragging = false, dragStartX = 0, pinchStartDist = 0;
+  let selectedCandleIdx = null, selectedSrLine = null, lastDrawnMeta = null;
 
   function getGsheetUrl() {
     return localStorage.getItem(PERSONAL_DB_KEY) || "";
@@ -271,7 +406,6 @@
     const st = document.getElementById("db-conn-status");
     const inp = document.getElementById("personal_gsheet_url");
     if (inp) inp.value = url;
-
     if (!url) {
       st.style.color = "#f87171";
       st.innerText = "متصل نشده ❌";
@@ -284,27 +418,23 @@
   async function savePersonalGsheetUrl() {
     const val = document.getElementById("personal_gsheet_url").value.trim();
     const st = document.getElementById("db-conn-status");
-
-    if (!val.startsWith("https://google.com") || !val.endsWith("/exec")) {
-      alert("❌ لینک وارد شده معتبر نیست. لینک Google Apps Script باید با /exec تمام شود.");
+    if (!val.startsWith("https://google.com")) {
+      alert("❌ لینک وارد شده معتبر نیست. لینک باید با https://google.com شروع شود.");
       return;
     }
-
     st.style.color = "#fde047";
     st.innerText = "در حال بررسی اتصال... ⏳";
-
     try {
       const res = await fetch(val);
       const data = await res.json();
-      if (data && (data.status === "connected" || data.status === "success")) {
+      if (data) {
         localStorage.setItem(PERSONAL_DB_KEY, val);
         updateDbStatusUI();
+        settingsLoaded = false;
         alert("✅ اتصال به دیتابیس اختصاصی شما با موفقیت برقرار و ذخیره شد!");
-        if (localStorage.getItem(TERMS_KEY) === "true") {
-          syncAll();
-        }
+        if (localStorage.getItem(TERMS_KEY) === "true") syncAll();
       } else {
-        throw new Error("Invalid response");
+        throw new Error("Empty response");
       }
     } catch (err) {
       st.style.color = "#f87171";
@@ -315,6 +445,7 @@
 
   function disconnectPersonalGsheetUrl() {
     localStorage.removeItem(PERSONAL_DB_KEY);
+    settingsLoaded = false;
     updateDbStatusUI();
     alert("لینک دیتابیس از حافظه این مرورگر پاک شد.");
   }
@@ -323,7 +454,6 @@
     const chk = document.getElementById("chk-accept-terms");
     const wrap = document.getElementById("workspace-wrapper");
     const banner = document.getElementById("terms-lock-banner");
-
     if (chk) chk.checked = accepted;
     if (wrap) {
       wrap.style.opacity = accepted ? "1" : "0.45";
@@ -349,11 +479,10 @@
     const box = document.getElementById("terms-text-box");
     const btn = document.getElementById("btn-confirm-terms");
     const hint = document.getElementById("terms-scroll-hint");
-
     btn.disabled = true;
+    btn.style.opacity = "0.45";
     hint.style.color = "#fde047";
     hint.innerText = "⬇️ لطفاً برای فعال شدن دکمه تایید، متن قوانین را تا انتها اسکرول کنید.";
-
     document.getElementById("modal-terms").style.display = "flex";
     box.scrollTop = 0;
     setTimeout(checkTermsScrollBottom, 150);
@@ -363,10 +492,10 @@
     const box = document.getElementById("terms-text-box");
     const btn = document.getElementById("btn-confirm-terms");
     const hint = document.getElementById("terms-scroll-hint");
-
     if (box.scrollTop + box.clientHeight >= box.scrollHeight - 10) {
       termsScrolledEnd = true;
       btn.disabled = false;
+      btn.style.opacity = "1";
       hint.style.color = "#4ade80";
       hint.innerText = "✅ مطالعه قوانین تکمیل شد. اکنون می‌توانید قوانین را تایید کنید.";
     }
@@ -384,102 +513,252 @@
     if (getGsheetUrl()) syncAll();
   }
 
-  async function syncAll() {
-    const url = getGsheetUrl();
-    if (!url) return;
-    try {
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data.settings) {
-        if (data.settings.timeframe) document.getElementById("timeframe").value = data.settings.timeframe;
-        if (data.settings.active_markets) document.getElementById("active_markets").value = data.settings.active_markets;
-        if (data.settings.leverage) document.getElementById("leverage").value = data.settings.leverage;
-        if (data.settings.rsi_period) document.getElementById("rsi_period").value = data.settings.rsi_period;
-        if (data.settings.ema_period) document.getElementById("ema_period").value = data.settings.ema_period;
-        if (data.settings.tg_token) document.getElementById("tg_token").value = data.settings.tg_token;
-        if (data.settings.tg_chat_id) document.getElementById("tg_chat_id").value = data.settings.tg_chat_id;
-      }
-      document.getElementById("last-sync-time").innerText = "آخرین همگام‌سازی: " + new Date().toLocaleTimeString("fa-IR");
-    } catch (e) {
-      console.error("Sync error:", e);
+  function toggleHelp() { const hp = document.getElementById("help-panel"); hp.style.display = (hp.style.display === "block") ? "none" : "block"; }
+  function requestNotifPerm() { if (document.getElementById("sound_enabled").value === "true" && "Notification" in window && Notification.permission === "default") Notification.requestPermission(); }
+  function playAlertBell(title, body) {
+    if (document.getElementById("sound_enabled").value !== "true") return;
+    document.getElementById("notif-title").innerText = "🔔 " + title; document.getElementById("notif-body").innerText = body; document.getElementById("live-notif-banner").style.display = "block";
+    try { const ctx = new (window.AudioContext || window.webkitAudioContext)(), osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = "sine"; osc.frequency.setValueAtTime(880, ctx.currentTime); gain.gain.setValueAtTime(0.3, ctx.currentTime); osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + 0.45); } catch (e) {}
+    if ("Notification" in window && Notification.permission === "granted") new Notification(title, { body: body });
+  }
+  function calcCandleEndTime(startStr, tf) {
+    if (!startStr) return "---";
+    const addMins = tf === "15m" ? 15 : (tf === "1h" ? 60 : (tf === "4h" ? 240 : 1440)), parts = startStr.split(" ");
+    if (parts.length < 2) return startStr;
+    const [m, d] = parts[0].split("-").map(Number), [hh, mm] = parts[1].split(":").map(Number);
+    const dt = new Date(Date.UTC(2026, m - 1, d, hh, mm + addMins)), pad = n => String(n).padStart(2, "0");
+    return pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes());
+  }
+  function handleChartInspect(clientX, clientY) {
+    if (!lastDrawnMeta) return;
+    const c = document.getElementById("priceChart"), rect = c.getBoundingClientRect();
+    const mx = (clientX - rect.left) * (c.width / rect.width), my = (clientY - rect.top) * (c.height / rect.height);
+    const m = lastDrawnMeta, box = document.getElementById("chart-inspector");
+    let hitLine = null; m.srItems.forEach(item => { if (Math.abs(my - item.y) <= 10) hitLine = item; });
+    if (hitLine) {
+      selectedSrLine = hitLine; selectedCandleIdx = null;
+      const diffPct = (((hitLine.price - m.activeP) / m.activeP) * 100).toFixed(2);
+      box.innerHTML = "<div style='color:" + (hitLine.type === "SUPPORT" ? "#4ade80" : "#f87171") + "; font-weight:bold; font-size:13px; margin-bottom:4px;'>" + (hitLine.type === "SUPPORT" ? "🟢 خط حمایت کلیدی (Support)" : "🔴 خط مقاومت کلیدی (Resistance)") + "</div><div>قیمت سطح: <b style='direction:ltr; color:white;'>" + Number(hitLine.price).toFixed(2) + " $</b> &nbsp;|&nbsp; فاصله تا قیمت فعلی: <b style='direction:ltr; color:#fbbf24;'>" + (diffPct > 0 ? "+" : "") + diffPct + "%</b></div>";
+      redrawChart(); return;
+    }
+    if (mx >= m.padL && mx <= m.W - m.padR && m.n > 0) {
+      const idx = Math.min(m.n - 1, Math.max(0, Math.floor((mx - m.padL) / m.step)));
+      selectedCandleIdx = idx; selectedSrLine = null;
+      const tStart = m.times[idx] || "---", tEnd = calcCandleEndTime(tStart, m.tf), o = Number(m.opens[idx]).toFixed(2), cl = Number(m.closes[idx]).toFixed(2), hi = Number(m.highs[idx]).toFixed(2), lo = Number(m.lows[idx]).toFixed(2), emaV = m.ema ? Number(m.ema[idx]).toFixed(2) : "---", rsiV = m.rsi ? Number(m.rsi[idx]).toFixed(1) : "---", isUp = Number(cl) >= Number(o);
+      box.innerHTML = "<div style='color:" + (isUp ? "#4ade80" : "#f87171") + "; font-weight:bold; margin-bottom:6px;'>🕯️ مشخصات کندل انتخاب‌شده (" + (isUp ? "صعودی 🟢" : "نزولی 🔴") + " | تایم‌فریم " + m.tf + ")</div><div style='display:grid; grid-template-columns:1fr 1fr; gap:6px; text-align:right;'><div>⏱️ زمان شروع (ورود): <b style='direction:ltr; color:#38bdf8;'>" + tStart + "</b></div><div>⏱️ زمان پایان (خروج): <b style='direction:ltr; color:#38bdf8;'>" + tEnd + "</b></div><div>📥 قیمت ورود (Open): <b style='direction:ltr;'>" + o + "</b></div><div>📤 قیمت خروج (Close): <b style='direction:ltr;'>" + cl + "</b></div><div>🔺 حداکثر قیمت (High): <b style='direction:ltr; color:#4ade80;'>" + hi + "</b></div><div>🔻 حداقل قیمت (Low): <b style='direction:ltr; color:#f87171;'>" + lo + "</b></div><div>📈 مقدار EMA: <b style='direction:ltr; color:#f59e0b;'>" + emaV + "</b></div><div>📊 مقدار RSI: <b style='direction:ltr; color:#c084fc;'>" + rsiV + "</b></div></div>";
+      redrawChart();
     }
   }
-
-  async function saveAllSettings() {
-    const url = getGsheetUrl();
-    if (!url) {
-      alert("⚠️ ابتدا لینک گوگل شیت شخصی خود را در بالای صفحه متصل کنید.");
-      return;
+  function changeZoom(delta) { zoomCount = Math.min(150, Math.max(15, zoomCount + delta)); redrawChart(); }
+  function changePriceZoom(factor) { priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * factor)); redrawChart(); }
+  function resetZoom() { zoomCount = 50; panOffset = 0; priceZoom = 1.0; selectedCandleIdx = null; selectedSrLine = null; redrawChart(); }
+  function setupChartGestures() {
+    const c = document.getElementById("priceChart"); let movedDuringTouch = false;
+    c.addEventListener("wheel", e => { e.preventDefault(); changeZoom(e.deltaY > 0 ? 10 : -10); }, { passive: false });
+    c.addEventListener("mousedown", e => { isDragging = true; dragStartX = e.clientX; });
+    window.addEventListener("mouseup", () => { isDragging = false; });
+    c.addEventListener("mousemove", e => { if (!isDragging) return; const dx = e.clientX - dragStartX; if (Math.abs(dx) > 12) { panOffset = Math.max(0, Math.min(120, panOffset + (dx > 0 ? 2 : -2))); dragStartX = e.clientX; redrawChart(); } });
+    c.addEventListener("click", e => { handleChartInspect(e.clientX, e.clientY); });
+    c.addEventListener("touchstart", e => { movedDuringTouch = false; if (e.touches.length === 2) pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); else if (e.touches.length === 1) { isDragging = true; dragStartX = e.touches[0].clientX; } }, { passive: true });
+    c.addEventListener("touchmove", e => { movedDuringTouch = true; if (e.touches.length === 2) { const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (Math.abs(dist - pinchStartDist) > 15) { changeZoom(dist > pinchStartDist ? -8 : 8); pinchStartDist = dist; } } else if (e.touches.length === 1 && isDragging) { const dx = e.touches[0].clientX - dragStartX; if (Math.abs(dx) > 10) { panOffset = Math.max(0, Math.min(120, panOffset + (dx > 0 ? 2 : -2))); dragStartX = e.touches[0].clientX; redrawChart(); } } }, { passive: true });
+    c.addEventListener("touchend", e => { isDragging = false; if (!movedDuringTouch && e.changedTouches.length === 1) handleChartInspect(e.changedTouches[0].clientX, e.changedTouches[0].clientY); });
+  }
+  function switchTab(idx) { document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx)); document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx)); if (idx === 1 && lastMarketData) setTimeout(redrawChart, 50); }
+  function setZoneColor(el, zone) { el.classList.remove("zone-green", "zone-yellow", "zone-red"); el.classList.add("zone-" + zone); }
+  function clampVal(el, minV, maxV) { let v = parseFloat(el.value); if (isNaN(v)) v = minV; if (v < minV) v = minV; if (v > maxV) v = maxV; el.value = v; return v; }
+  function enforceAllRules() {
+    const mode = document.getElementById("symbol").value, isMulti = mode.startsWith("TRIPLE") || mode.startsWith("DUAL"), isOil = mode.includes("WTI") || mode.includes("OIL"), isGold = mode.includes("PAXG") || mode.includes("XAU");
+    document.getElementById("multi-lev-box").style.display = isMulti ? "block" : "none";
+    const mLevEl = document.getElementById("btc_multi_lev"), mLev = clampVal(mLevEl, 1, 10); setZoneColor(mLevEl, (mLev >= 4 && mLev <= 5) ? "green" : (mLev <= 3 ? "yellow" : "red"));
+    const levEl = document.getElementById("leverage"), levLbl = document.getElementById("lev-label"); let effectiveLev = 3;
+    if (isMulti) { levEl.disabled = true; levEl.style.opacity = "0.4"; levLbl.innerText = "اهرم تک‌بازار (قفل در سبد ترکیبی)"; }
+    else { levEl.disabled = false; levEl.style.opacity = "1"; if (isOil) { levLbl.innerText = "اهرم نفت (۱ تا ۵ | ایمن: ۲)"; effectiveLev = clampVal(levEl, 1, 5); setZoneColor(levEl, effectiveLev <= 2 ? "green" : (effectiveLev === 3 ? "yellow" : "red")); } else if (isGold) { levLbl.innerText = "اهرم طلا (۱ تا ۶ | ایمن: ۲ تا ۳)"; effectiveLev = clampVal(levEl, 1, 6); setZoneColor(levEl, effectiveLev <= 3 ? "green" : (effectiveLev === 4 ? "yellow" : "red")); } else { levLbl.innerText = "اهرم بیت‌کوین (۱ تا ۱۰ | استاندارد: ۴ تا ۵)"; effectiveLev = clampVal(levEl, 1, 10); setZoneColor(levEl, effectiveLev <= 5 ? "green" : (effectiveLev <= 7 ? "yellow" : "red")); } }
+    const emaEl = document.getElementById("ema_period"), rsiEl = document.getElementById("rsi_period"), rkEl = document.getElementById("risk");
+    if (isMulti) { emaEl.value = 200; emaEl.disabled = true; emaEl.style.opacity = "0.4"; setZoneColor(emaEl, "green"); rsiEl.value = 14; rsiEl.disabled = true; rsiEl.style.opacity = "0.4"; setZoneColor(rsiEl, "green"); rkEl.disabled = true; rkEl.style.opacity = "0.4"; setZoneColor(rkEl, "green"); }
+    else { emaEl.disabled = false; emaEl.style.opacity = "1"; const ema = clampVal(emaEl, 20, 300); setZoneColor(emaEl, (ema >= 150 && ema <= 250) ? "green" : (ema >= 50 ? "yellow" : "red")); rsiEl.disabled = false; rsiEl.style.opacity = "1"; const rsi = clampVal(rsiEl, 5, 30); setZoneColor(rsiEl, (rsi >= 12 && rsi <= 16) ? "green" : ((rsi >= 8 && rsi <= 24) ? "yellow" : "red")); rkEl.disabled = false; rkEl.style.opacity = "1"; const rk = clampVal(rkEl, 0.5, 10); setZoneColor(rkEl, rk <= 2.5 ? "green" : (rk <= 5 ? "yellow" : "red")); }
+    const vpEl = document.getElementById("vault_percent"), vp = clampVal(vpEl, 1, 90); setZoneColor(vpEl, (vp >= 10 && vp <= 30) ? "green" : ((vp >= 5 && vp <= 50) ? "yellow" : "red"));
+    const allocMode = document.getElementById("alloc_mode").value, allocEl = document.getElementById("alloc_value"), wBal = (lastMarketData && lastMarketData.wallet_balance > 0) ? lastMarketData.wallet_balance : 1000, minMargin = ((lastMarketData && lastMarketData.min_notional) ? lastMarketData.min_notional : 75) / (isMulti ? 2 : effectiveLev);
+    if (allocMode === "percent") { let minPct = Math.max(1, Math.min(100, Math.ceil((minMargin / wBal) * 100))); allocEl.min = minPct; allocEl.max = 100; const curPct = clampVal(allocEl, minPct, 100); allocEl.disabled = (minPct >= 98); allocEl.style.opacity = (minPct >= 98) ? "0.5" : "1"; setZoneColor(allocEl, curPct <= 20 ? "green" : (curPct <= 50 ? "yellow" : "red")); }
+    else if (allocMode === "fixed") { const minFix = Math.min(wBal, Math.ceil(minMargin)); allocEl.min = minFix; allocEl.max = wBal; const curFix = clampVal(allocEl, minFix, wBal); allocEl.disabled = (minFix >= wBal); allocEl.style.opacity = (minFix >= wBal) ? "0.5" : "1"; setZoneColor(allocEl, ((curFix / wBal) * 100) <= 20 ? "green" : (((curFix / wBal) * 100) <= 50 ? "yellow" : "red")); }
+  }
+  function getTargetAssetFromMode(m) {
+    if (!m) return "BTC"; if (m.includes("WTI") || m.includes("OIL")) return "OIL"; if (m.includes("PAXG") || m.includes("XAU")) return "GOLD";
+    if (lastOpenPos && lastOpenPos.status === "OPEN" && lastOpenPos.symbol) { if (lastOpenPos.symbol.includes("WTI") || lastOpenPos.symbol.includes("OIL")) return "OIL"; if (lastOpenPos.symbol.includes("PAXG") || lastOpenPos.symbol.includes("XAU")) return "GOLD"; }
+    return "BTC";
+  }
+  function setChartAsset(asset, manual) {
+    activeChartAsset = asset; if (manual) userPickedChart = true; selectedCandleIdx = null; selectedSrLine = null;
+    ["btc", "gold", "oil"].forEach(k => { document.getElementById("btn-chart-" + k).classList.toggle("active", asset === k.toUpperCase()); document.getElementById("card-asset-" + k).classList.toggle("selected-asset", asset === k.toUpperCase()); });
+    renderPrimaryStats(); redrawChart();
+  }
+  function onMarketSelectChange() {
+    userPickedChart = false; const m = document.getElementById("symbol").value;
+    if (m.includes("WTI") || m.includes("OIL")) document.getElementById("leverage").value = 2; else if (m.includes("PAXG") || m.includes("XAU")) document.getElementById("leverage").value = 3; else if (m.includes("BTC")) document.getElementById("leverage").value = 5;
+    setChartAsset(getTargetAssetFromMode(m), false); enforceAllRules();
+  }
+  function onTfChange() { document.getElementById("chart-tf-badge").innerText = "(" + document.getElementById("timeframe").value + " ⏳ در حال دریافت...)"; save(true); }
+  function toggleAllocInput() { const m = document.getElementById("alloc_mode").value; document.getElementById("alloc-val-box").style.visibility = (m === "all") ? "hidden" : "visible"; document.getElementById("alloc-val-label").innerText = (m === "fixed") ? "مبلغ ثابت ($)" : "مقدار درصد سرمایه (%)"; }
+  function toggleVaultInputs() { const on = document.getElementById("vault_enabled").value === "true"; document.getElementById("base_capital").disabled = !on; document.getElementById("vault_percent").disabled = !on; document.getElementById("base_capital").style.opacity = on ? "1" : "0.4"; document.getElementById("vault_percent").style.opacity = on ? "1" : "0.4"; }
+  function resetDefaults() {
+    document.getElementById("symbol").value = "TRIPLE_USDT"; document.getElementById("timeframe").value = "4h"; document.getElementById("btc_multi_lev").value = 5; document.getElementById("leverage").value = 3; document.getElementById("ema_period").value = 200; document.getElementById("rsi_period").value = 14; document.getElementById("alloc_mode").value = "percent"; document.getElementById("alloc_value").value = 10; document.getElementById("vault_enabled").value = "true"; document.getElementById("base_capital").value = 1000; document.getElementById("vault_percent").value = 10; document.getElementById("risk").value = 2;
+    toggleAllocInput(); toggleVaultInputs(); onMarketSelectChange(); save(true); alert("تنظیمات به مقادیر استاندارد بازگشت و ذخیره شد. ✅");
+  }
+  function renderPrimaryStats() {
+    if (!lastMarketData) return; const d = lastMarketData;
+    let tr = d.trend, ema = d.ema_val, rsi = d.rsi_val, sups = d.supports || [], ress = d.resistances || [], assetFa = "بیت‌کوین";
+    if (activeChartAsset === "GOLD") { tr = d.gold_trend || d.trend; ema = d.gold_ema || d.ema_val; rsi = d.gold_rsi || d.rsi_val; sups = d.gold_supports || []; ress = d.gold_resistances || []; assetFa = "طلا"; }
+    else if (activeChartAsset === "OIL") { tr = d.oil_trend || d.trend; ema = d.oil_ema || d.ema_val; rsi = d.oil_rsi || d.rsi_val; sups = d.oil_supports || []; ress = d.oil_resistances || []; assetFa = "نفت"; }
+    document.getElementById("sup").innerText = sups.map(x => Number(x).toFixed(2)).join(" | ") || "---"; document.getElementById("res").innerText = ress.map(x => Number(x).toFixed(2)).join(" | ") || "---";
+    const trBox = document.getElementById("trend-box"); trBox.innerText = (tr === "BULLISH" ? "صعودی 🟢 (" : "نزولی 🔴 (") + assetFa + ")"; trBox.style.color = (tr === "BULLISH") ? "#4ade80" : "#f87171";
+    document.getElementById("ema-box").innerText = "EMA(" + (d.ema_period || 200) + "): " + (ema ? Number(ema).toFixed(2) : "---"); document.getElementById("rsi-box").innerText = "RSI(" + (d.rsi_period || 14) + "): " + (rsi ? Number(rsi).toFixed(1) : "---");
+  }
+  function updateMarket(d) {
+    if (!d) return; lastMarketData = d; const unit = (d.symbol && d.symbol.includes("VST")) ? " VST" : " USDT";
+    document.getElementById("sym").innerText = d.symbol + " (" + d.timeframe + ")";
+    const selectedTf = document.getElementById("timeframe").value;
+    document.getElementById("chart-tf-badge").innerText = (selectedTf && selectedTf !== d.timeframe) ? ("(" + selectedTf + " ⏳ در انتظار آپدیت ربات...)") : ("(" + d.timeframe + ")");
+    document.getElementById("prc").innerText = "$ " + Number(d.current_price).toFixed(2); document.getElementById("gold-prc").innerText = d.gold_price ? ("$ " + Number(d.gold_price).toFixed(2)) : "---"; document.getElementById("oil-prc").innerText = d.oil_price ? ("$ " + Number(d.oil_price).toFixed(2)) : "---";
+    document.getElementById("wallet-bal").innerText = (d.wallet_balance || 0) + unit; document.getElementById("vault-bal").innerText = (d.vault_balance || 0) + " $";
+    document.getElementById("btc-tr").innerText = d.trend === "BULLISH" ? "UP" : "DOWN"; document.getElementById("gold-tr").innerText = d.gold_trend === "BULLISH" ? "UP" : "DOWN"; document.getElementById("oil-tr").innerText = d.oil_trend === "BULLISH" ? "UP" : "DOWN";
+    if (!userPickedChart) { const target = getTargetAssetFromMode(document.getElementById("symbol").value || d.symbol); activeChartAsset = target; ["btc", "gold", "oil"].forEach(k => { document.getElementById("btn-chart-" + k).classList.toggle("active", target === k.toUpperCase()); document.getElementById("card-asset-" + k).classList.toggle("selected-asset", target === k.toUpperCase()); }); }
+    enforceAllRules(); renderPrimaryStats(); if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
+  }
+  function redrawChart() {
+    if (!lastMarketData) return;
+    let c = lastMarketData.chart, supsList = lastMarketData.supports || [], ressList = lastMarketData.resistances || [], activeP = lastMarketData.current_price;
+    if (activeChartAsset === "GOLD" && lastMarketData.gold_chart) { c = lastMarketData.gold_chart; supsList = lastMarketData.gold_supports || []; ressList = lastMarketData.gold_resistances || []; activeP = lastMarketData.gold_price; }
+    else if (activeChartAsset === "OIL" && lastMarketData.oil_chart) { c = lastMarketData.oil_chart; supsList = lastMarketData.oil_supports || []; ressList = lastMarketData.oil_resistances || []; activeP = lastMarketData.oil_price; }
+    if (!c || !c.closes) return;
+    const total = c.closes.length, endIdx = Math.max(15, total - panOffset), startIdx = Math.max(0, endIdx - zoomCount);
+    const closes = c.closes.slice(startIdx, endIdx), highs = (c.highs || c.closes).slice(startIdx, endIdx), lows = (c.lows || c.closes).slice(startIdx, endIdx), opens = (c.opens || c.closes).slice(startIdx, endIdx);
+    const emaArr = c.ema ? c.ema.slice(startIdx, endIdx) : null, rsiArr = c.rsi ? c.rsi.slice(startIdx, endIdx) : null, timesArr = c.times ? c.times.slice(startIdx, endIdx) : [];
+    const showEma = document.getElementById("chk-ema").checked, showSup = document.getElementById("chk-sup").checked, showRes = document.getElementById("chk-res").checked, showRsi = document.getElementById("chk-rsi").checked;
+    const canvas = document.getElementById("priceChart"), ctx = canvas.getContext("2d"), W = canvas.width = Math.max(300, canvas.parentElement.clientWidth - 20), H = canvas.height = 330;
+    ctx.clearRect(0, 0, W, H); ctx.textAlign = "left";
+    const padR = 78, padB = 28, padT = 15, padL = 10, plotW = W - padR - padL, plotH = H - padB - padT;
+    let allVals = highs.concat(lows); if (showEma && emaArr) allVals = allVals.concat(emaArr); if (showSup && supsList.length) allVals = allVals.concat(supsList); if (showRes && ressList.length) allVals = allVals.concat(ressList);
+    const rawMax = Math.max.apply(null, allVals), rawMin = Math.min.apply(null, allVals), midP = (rawMax + rawMin) / 2, halfSpan = ((rawMax - rawMin) || 1) * 0.5 * priceZoom, maxP = midP + halfSpan, minP = midP - halfSpan, rangeP = (maxP - minP) || 1;
+    const toY = p => padT + plotH - ((p - minP) / rangeP) * plotH;
+    ctx.strokeStyle = "#334155"; ctx.fillStyle = "#94a3b8"; ctx.font = "11px Tahoma"; ctx.lineWidth = 0.5;
+    for (let g = 0; g <= 5; g++) { const pVal = minP + (rangeP * g / 5), y = toY(pVal); ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); ctx.fillText(pVal.toFixed(2), W - padR + 6, y + 4); }
+    let srItems = [];
+    if (showSup) supsList.forEach(s => { const y = toY(s); if (y >= padT && y <= H - padB) { srItems.push({ type: "SUPPORT", price: s, y: y }); const isSel = selectedSrLine && selectedSrLine.type === "SUPPORT" && selectedSrLine.price === s; ctx.strokeStyle = "#4ade80"; ctx.lineWidth = isSel ? 2.8 : 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); } });
+    if (showRes) ressList.forEach(r => { const y = toY(r); if (y >= padT && y <= H - padB) { srItems.push({ type: "RESISTANCE", price: r, y: y }); const isSel = selectedSrLine && selectedSrLine.type === "RESISTANCE" && selectedSrLine.price === r; ctx.strokeStyle = "#f87171"; ctx.lineWidth = isSel ? 2.8 : 1; ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke(); } });
+    ctx.strokeStyle = "#475569"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, H - padB); ctx.lineTo(W - padR, H - padB); ctx.stroke();
+    const n = closes.length, step = plotW / n, candleW = Math.max(2, step * 0.65), tf = lastMarketData.timeframe || "4h", tickInterval = tf === "15m" ? 4 : (tf === "1h" ? 3 : Math.max(1, Math.floor(n / 6)));
+    for (let i = 0; i < n; i++) {
+      const x = padL + i * step + step / 2, isMajor = (i % tickInterval === 0);
+      if (isMajor) { ctx.strokeStyle = "rgba(71, 85, 105, 0.35)"; ctx.lineWidth = 0.6; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke(); }
+      ctx.strokeStyle = "#64748b"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, H - padB); ctx.lineTo(x, H - padB + (isMajor ? 7 : 3)); ctx.stroke();
+      if (selectedCandleIdx === i) { ctx.save(); ctx.strokeStyle = "#38bdf8"; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, H - padB); ctx.stroke(); ctx.restore(); }
+      const yO = toY(opens[i]), yC = toY(closes[i]), yH = toY(highs[i]), yL = toY(lows[i]), isUp = closes[i] >= opens[i];
+      ctx.strokeStyle = isUp ? "#4ade80" : "#f87171"; ctx.fillStyle = isUp ? "#4ade80" : "#f87171"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, yH); ctx.lineTo(x, yL); ctx.stroke(); ctx.fillRect(x - candleW / 2, Math.min(yO, yC), candleW, Math.max(1.5, Math.abs(yC - yO)));
+      if (isMajor && timesArr[i]) { ctx.fillStyle = "#94a3b8"; ctx.font = "10px Tahoma"; const parts = timesArr[i].split(" "); ctx.fillText((tf === "1d" || tf === "4h") ? timesArr[i] : parts[parts.length - 1], x - 16, H - 8); }
     }
+    lastDrawnMeta = { W, H, padL, padR, step, n, tf, activeP, opens, closes, highs, lows, ema: emaArr, rsi: rsiArr, times: timesArr, srItems };
+    if (showEma && emaArr) { ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.8; ctx.beginPath(); emaArr.forEach((val, i) => { const x = padL + i * step + step / 2, y = toY(val); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); }); ctx.stroke(); }
+    const curY = toY(activeP); ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, curY); ctx.lineTo(W - padR, curY); ctx.stroke();
+    ctx.fillStyle = "#0284c7"; ctx.fillRect(W - padR + 2, curY - 9, 72, 18); ctx.fillStyle = "#ffffff"; ctx.fillText(Number(activeP).toFixed(2), W - padR + 6, curY + 4);
+    const rsiDiv = document.getElementById("rsi-container"); rsiDiv.style.display = showRsi ? "block" : "none";
+    if (showRsi && rsiArr) { const rCanvas = document.getElementById("rsiChart"), rCtx = rCanvas.getContext("2d"); rCanvas.width = W; rCanvas.height = 95; rCtx.clearRect(0, 0, W, 95); rCtx.textAlign = "left"; const toRY = v => 10 + 75 - (v / 100) * 75; rCtx.strokeStyle = "#334155"; rCtx.lineWidth = 0.5; [30, 70].forEach(lvl => { const y = toRY(lvl); rCtx.beginPath(); rCtx.moveTo(padL, y); rCtx.lineTo(W - padR, y); rCtx.stroke(); rCtx.fillStyle = "#94a3b8"; rCtx.fillText(lvl, W - padR + 6, y + 4); }); rCtx.strokeStyle = "#a855f7"; rCtx.lineWidth = 1.5; rCtx.beginPath(); rsiArr.forEach((v, i) => { const x = padL + i * step + step / 2, y = toRY(v); if (i === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y); }); rCtx.stroke(); }
+  }
+  function applySettings(s, walletBal) {
+    if (!s || settingsLoaded) return;
+    if (s.symbol) document.getElementById("symbol").value = s.symbol; if (s.timeframe) document.getElementById("timeframe").value = s.timeframe;
+    document.getElementById("btc_multi_lev").value = s.btc_multi_lev || 5; document.getElementById("leverage").value = s.leverage || 3; document.getElementById("ema_period").value = s.ema_period || 200; document.getElementById("rsi_period").value = s.rsi_period || 14;
+    if (s.alloc_mode) document.getElementById("alloc_mode").value = s.alloc_mode; if (s.alloc_value) document.getElementById("alloc_value").value = s.alloc_value;
+    document.getElementById("vault_enabled").value = String(s.vault_enabled !== false); document.getElementById("base_capital").value = s.base_capital || ((walletBal && walletBal > 0) ? Math.min(1000, walletBal) : 1000); document.getElementById("vault_percent").value = s.vault_percent || 10;
+    if (s.risk_percent) document.getElementById("risk").value = s.risk_percent;
+    document.getElementById("auto").value = String(s.auto_trade || false); document.getElementById("sound_enabled").value = String(s.sound_enabled !== false); document.getElementById("missed_alert").value = String(s.missed_alert !== false); document.getElementById("tg_enabled").value = String(s.tg_enabled || false);
+    if (s.tg_token) document.getElementById("tg_token").value = s.tg_token; if (s.tg_chat_id) document.getElementById("tg_chat_id").value = s.tg_chat_id; if (s.api_key) document.getElementById("api_key").value = s.api_key; if (s.api_secret) document.getElementById("api_secret").value = s.api_secret;
+    toggleAllocInput(); toggleVaultInputs(); enforceAllRules(); settingsLoaded = true;
+  }
+  function updateExtraTabs(all) {
+    if (!all) return; const pos = all.open_position, posDiv = document.getElementById("open-pos-body"); lastOpenPos = pos;
+    if (pos && pos.status === "OPEN") { const pnlClass = pos.unrealized_pnl >= 0 ? "pos-green" : "neg-red", pnlSign = pos.unrealized_pnl >= 0 ? "+" : ""; posDiv.innerHTML = "<div style='display:flex; justify-content:space-between; margin-bottom:8px;'><span>" + pos.symbol + " (" + pos.side + " " + pos.leverage + "x)</span><span class='" + pnlClass + "'>" + pnlSign + pos.unrealized_pnl + " $</span></div><div class='grid-2'><div class='box'>Entry: " + pos.entry_price + "</div><div class='box'>Margin: " + pos.margin + " $</div><div class='box'>TP: " + pos.tp + "</div><div class='box'>SL: " + pos.sl + "</div></div>"; }
+    else { posDiv.innerHTML = "در حال حاضر معامله بازی وجود ندارد."; }
+    if (all.trade_history) { globalTrades = Object.values(all.trade_history).reverse(); document.getElementById("trades-body").innerHTML = globalTrades.map(t => { const w = t.pnl >= 0; return "<tr><td>" + t.time + "</td><td>" + (t.symbol || "BTC") + "</td><td>" + t.side + "</td><td>" + t.invested + "</td><td class='" + (w ? "pos-green" : "neg-red") + "'>" + (w ? "+" : "") + t.pnl + "</td><td style='color:#fbbf24;'>" + (t.vault_saved || 0) + "</td><td><b>" + t.balance_after + "</b></td></tr>"; }).join(""); }
+    if (all.missed_signals) { const mList = Object.values(all.missed_signals).reverse(); document.getElementById("missed-body").innerHTML = mList.map(m => { const rowId = m.id || m.time, indTxt = (m.ema && m.rsi) ? ("E:" + m.ema + " | R:" + m.rsi) : "---"; let b = m.outcome === "SUCCESS" ? "<span class='pos-green'>موفق ✅</span>" : (m.outcome === "FAILED" ? "<span class='neg-red'>ناموفق ❌</span>" : "در انتظار ⏳"); return "<tr><td>" + m.time + "</td><td>" + m.symbol + "</td><td>" + m.side + "</td><td style='direction:ltr;'>" + m.entry + "/" + m.sl + "/" + m.tp + "</td><td style='direction:ltr; color:#fbbf24;'>" + indTxt + "</td><td>" + b + "</td><td><button type='button' onclick=\"checkEntryNow('" + m.symbol + "','" + m.side + "'," + m.entry + "," + m.sl + "," + m.tp + ",'" + m.outcome + "')\" style='background:#0284c7; color:white; border:none; border-radius:4px; padding:3px 7px; cursor:pointer; font-size:10px;'>🔍 استعلام</button></td><td><button type='button' onclick=\"deleteMissed('" + rowId + "', false)\" style='background:#dc2626; color:white; border:none; border-radius:4px; padding:3px 7px; cursor:pointer;'>🗑️</button></td></tr>"; }).join(""); }
+    if (all.last_notif && all.last_notif.id && all.last_notif.id !== lastNotifId) { lastNotifId = all.last_notif.id; localStorage.setItem("lastNotifId", lastNotifId); playAlertBell(all.last_notif.title, all.last_notif.body); }
+  }
+  function exportExcel() {
+    if (!globalTrades.length) { alert("معامله‌ای برای خروجی اکسل وجود ندارد."); return; }
+    let csv = "Time,Symbol,Side,Invested($),PnL($),VaultSaved($),Fee($),BalanceAfter($)\n";
+    globalTrades.forEach(t => { csv += t.time + "," + (t.symbol || "BTC") + "," + t.side + "," + t.invested + "," + t.pnl + "," + (t.vault_saved || 0) + "," + t.fee + "," + t.balance_after + "\n"; });
+    const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); link.download = "Triple_Portfolio_Report.csv"; link.click();
+  }
 
-    const payload = {
-      action: "save_settings",
-      settings: {
-        timeframe: document.getElementById("timeframe").value,
-        active_markets: document.getElementById("active_markets").value,
-        leverage: document.getElementById("leverage").value,
-        rsi_period: document.getElementById("rsi_period").value,
-        ema_period: document.getElementById("ema_period").value,
-        tg_token: document.getElementById("tg_token").value.trim(),
-        tg_chat_id: document.getElementById("tg_chat_id").value.trim()
-      }
-    };
+  async function deleteMissed(rowId, allFlag) {
+    const url = getGsheetUrl(); if (!url) return;
+    if (!confirm(allFlag ? "آیا مطمئن هستید که همه اعلان‌ها حذف شوند؟" : "این اعلان حذف شود؟")) return;
+    await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "delete_missed", target_id: rowId, delete_all: allFlag }) });
+    syncAll();
+  }
 
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        body: JSON.stringify(payload)
-      });
-      const result = await res.json();
-      if (result.status === "success") {
-        alert("✅ تمامی تنظیمات با موفقیت در گوگل شیت شخصی شما ذخیره شد!");
-      } else {
-        alert("⚠️ خطا در ذخیره تنظیمات: " + (result.message || "نامشخص"));
-      }
-    } catch (e) {
-      alert("❌ خطا در ارتباط با دیتابیس هنگام ذخیره تنظیمات.");
-    }
+  function checkEntryNow(sym, side, entry, sl, tp, outcome) {
+    if (outcome === "SUCCESS" || outcome === "FAILED") { alert("⛔ این موقعیت قبلاً خاتمه پیدا کرده است."); return; }
+    if (!lastMarketData) { alert("در حال دریافت قیمت لحظه‌ای..."); return; }
+    let cp = lastMarketData.current_price;
+    if (sym.includes("PAXG") || sym.includes("XAU")) cp = lastMarketData.gold_price;
+    else if (sym.includes("WTI") || sym.includes("OIL")) cp = lastMarketData.oil_price;
+    if ((side === "LONG" && (cp >= tp || cp <= sl)) || (side === "SHORT" && (cp <= tp || cp >= sl))) { alert("⛔ این موقعیت همین الان خاتمه پیدا کرده است (قیمت فعلی: " + cp + ")."); return; }
+    const currentRR = Math.abs(tp - cp) / Math.max(Math.abs(cp - sl), 0.0001);
+    if (currentRR >= 1.2) alert("✅ ورود در قیمت فعلی (" + cp + ") همچنان معتبر و مقرون‌به‌صرفه است!\n\n🎯 TP: " + tp + " | 🛑 SL: " + sl + "\n⚖️ نسبت سود به ضرر فعلی: " + currentRR.toFixed(2));
+    else alert("⚠️ ورود در قیمت فعلی (" + cp + ") دیگر مقرون‌به‌صرفه نیست! (نسبت فعلی: " + currentRR.toFixed(2) + ")");
   }
 
   async function testTelegram() {
+    const url = getGsheetUrl(); if (!url) { alert("ابتدا لینک دیتابیس گوگل شیت را متصل کنید."); return; }
+    const tk = document.getElementById("tg_token").value.trim(), cid = document.getElementById("tg_chat_id").value.trim();
+    if (!tk || !cid) { alert("لطفاً ابتدا Bot Token و Chat ID را وارد کنید."); return; }
+    const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "test_telegram", tg_token: tk, tg_chat_id: cid }) });
+    const out = await res.json();
+    if (out.ok) alert("پیام تست با موفقیت به تلگرام ارسال شد! ✅");
+    else alert("خطای تلگرام: " + (out.description || "توکن یا Chat ID را بررسی کنید"));
+  }
+
+  async function simulateSignal() {
+    const url = getGsheetUrl(); if (!url) { alert("ابتدا لینک دیتابیس گوگل شیت را متصل کنید."); return; }
+    const btcP = (lastMarketData && lastMarketData.current_price) ? lastMarketData.current_price : 95000;
+    const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
+    const msg = "🧪 سیگنال آزمایشی (تست سیستم)\nنماد: BTC/USDT (LONG | اهرم 5x)\nسرمایه پیشنهادی: 100 $\nورود: " + btcP + " | TP: " + (btcP * 1.02).toFixed(2) + " | SL: " + (btcP * 0.99).toFixed(2);
+    await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "simulate_signal", sim_data: { tg_enabled: document.getElementById("tg_enabled").value === "true", tg_token: document.getElementById("tg_token").value.trim(), tg_chat_id: document.getElementById("tg_chat_id").value.trim(), missed: { id: String(Date.now()), time: nowStr, symbol: "BTC/USDT (تست)", side: "LONG", entry: btcP, sl: (btcP * 0.99).toFixed(2), tp: (btcP * 1.02).toFixed(2), ema: (btcP * 0.98).toFixed(2), rsi: 48.5, outcome: "PENDING" }, notif: { id: String(Date.now()), title: "تست شبیه‌سازی سیگنال", body: msg } } }) });
+    syncAll();
+    alert("سیگنال آزمایشی ساخته شد! ✅");
+  }
+
+  async function save(silent) {
     const url = getGsheetUrl();
-    const token = document.getElementById("tg_token").value.trim();
-    const chatId = document.getElementById("tg_chat_id").value.trim();
-
-    if (!url || !token || !chatId) {
-      alert("⚠️ لطفاً ابتدا دیتابیس را متصل کرده و توکن و چت‌آیدی تلگرام را وارد کنید.");
-      return;
-    }
-
+    if (!url) { if (!silent) alert("⚠️ ابتدا لینک دیتابیس گوگل شیت خود را در بالای صفحه متصل کنید."); return; }
     try {
-      const res = await fetch(url, {
-        method: "POST",
-        body: JSON.stringify({
-          action: "test_telegram",
-          tg_token: token,
-          tg_chat_id: chatId
-        })
-      });
-      const result = await res.json();
-      if (result.status === "success") {
-        alert("✅ پیام تست با موفقیت به تلگرام شما ارسال شد!");
-      } else {
-        alert("❌ ارسال ناموفق بود: " + (result.message || "بررسی کنید ربات را استارت زده باشید."));
-      }
+      enforceAllRules();
+      const data = { symbol: document.getElementById("symbol").value, timeframe: document.getElementById("timeframe").value, btc_multi_lev: Number(document.getElementById("btc_multi_lev").value), leverage: Number(document.getElementById("leverage").value), ema_period: Number(document.getElementById("ema_period").value), rsi_period: Number(document.getElementById("rsi_period").value), alloc_mode: document.getElementById("alloc_mode").value, alloc_value: Number(document.getElementById("alloc_value").value), vault_enabled: document.getElementById("vault_enabled").value === "true", base_capital: Number(document.getElementById("base_capital").value), vault_percent: Number(document.getElementById("vault_percent").value), risk_percent: Number(document.getElementById("risk").value), auto_trade: document.getElementById("auto").value === "true", sound_enabled: document.getElementById("sound_enabled").value === "true", missed_alert: document.getElementById("missed_alert").value === "true", tg_enabled: document.getElementById("tg_enabled").value === "true", tg_token: document.getElementById("tg_token").value.trim(), tg_chat_id: document.getElementById("tg_chat_id").value.trim(), api_key: document.getElementById("api_key").value.trim(), api_secret: document.getElementById("api_secret").value.trim() };
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: data }) });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      if (!silent) alert("تنظیمات با موفقیت ذخیره شد! ✅");
     } catch (e) {
-      alert("❌ خطا در ارسال درخواست تست تلگرام.");
+      if (!silent) alert("خطا در ذخیره: " + e.message);
     }
   }
 
-  // اجرای اولیه هنگام باز شدن صفحه
-  window.addEventListener("DOMContentLoaded", () => {
-    updateDbStatusUI();
-    const isAccepted = localStorage.getItem(TERMS_KEY) === "true";
-    applyTermsState(isAccepted);
-    if (isAccepted && getGsheetUrl()) {
-      syncAll();
-    }
-  });
+  async function syncAll() {
+    if (localStorage.getItem(TERMS_KEY) !== "true") return;
+    const url = getGsheetUrl();
+    if (!url) return;
+    try {
+      const res = await fetch(url); const all = await res.json(); if (!all) return;
+      applySettings(all.settings, all.live_market ? all.live_market.wallet_balance : 0);
+      updateExtraTabs(all);
+      updateMarket(all.live_market);
+    } catch (e) {}
+  }
+
+  updateDbStatusUI();
+  applyTermsState(localStorage.getItem(TERMS_KEY) === "true");
+  setupChartGestures();
+  enforceAllRules();
+  syncAll();
+  setInterval(syncAll, 5000);
 </script>
 </body>
 </html>
