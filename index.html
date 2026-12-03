@@ -85,7 +85,6 @@
           <li><b>زوم افقی و عمودی نمودار:</b> با دکمه‌های <code>🔍+ / 🔍-</code> یا دو انگشت در زمان زوم کنید و با دکمه‌های <code>↕+ / ↕-</code> در قیمت زوم کنید.</li>
         </ul>
       </div>
-
       <div class="grid-3" style="margin-bottom:10px;">
         <div class="box"><div style="color:#94a3b8;">₿ بیت‌کوین <span id="btc-tr">---</span></div><div class="price" id="prc">---</div></div>
         <div class="box"><div style="color:#94a3b8;">🪙 طلا (XAU) <span id="gold-tr">---</span></div><div class="gold-price" id="gold-prc">---</div></div>
@@ -218,8 +217,8 @@
         <button type="button" onclick="deleteMissed(null, true)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🧹 حذف همه</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>ارز</th><th>سیگنال</th><th>ورود / SL / TP</th><th>نتیجه</th><th>حذف</th></tr></thead>
-        <tbody id="missed-body"><tr><td colspan="6">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان</th><th>ارز</th><th>سیگنال</th><th>ورود / SL / TP</th><th>نتیجه</th><th>بررسی لحظه‌ای</th><th>حذف</th></tr></thead>
+        <tbody id="missed-body"><tr><td colspan="7">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -547,7 +546,7 @@
       document.getElementById("missed-body").innerHTML = mList.map(m => {
         const rowId = m.id || m.time;
         let b = m.outcome === "SUCCESS" ? "<span class='pos-green'>موفق ✅</span>" : (m.outcome === "FAILED" ? "<span class='neg-red'>ناموفق ❌</span>" : "در انتظار ⏳");
-        return "<tr><td>" + m.time + "</td><td>" + m.symbol + "</td><td>" + m.side + "</td><td style='direction:ltr;'>" + m.entry + "/" + m.sl + "/" + m.tp + "</td><td>" + b + "</td><td><button type='button' onclick=\"deleteMissed('" + rowId + "', false)\" style='background:#dc2626; color:white; border:none; border-radius:4px; padding:3px 7px; cursor:pointer;'>🗑️</button></td></tr>";
+        return "<tr><td>" + m.time + "</td><td>" + m.symbol + "</td><td>" + m.side + "</td><td style='direction:ltr;'>" + m.entry + "/" + m.sl + "/" + m.tp + "</td><td>" + b + "</td><td><button type='button' onclick=\"checkEntryNow('" + m.symbol + "','" + m.side + "'," + m.entry + "," + m.sl + "," + m.tp + ",'" + m.outcome + "')\" style='background:#0284c7; color:white; border:none; border-radius:4px; padding:3px 7px; cursor:pointer; font-size:10px;'>🔍 استعلام</button></td><td><button type='button' onclick=\"deleteMissed('" + rowId + "', false)\" style='background:#dc2626; color:white; border:none; border-radius:4px; padding:3px 7px; cursor:pointer;'>🗑️</button></td></tr>";
       }).join("");
     }
     if (all.last_notif && all.last_notif.id && all.last_notif.id !== lastNotifId) {
@@ -566,6 +565,31 @@
     if (!confirm(allFlag ? "آیا مطمئن هستید که همه اعلان‌ها حذف شوند؟" : "این اعلان حذف شود؟")) return;
     await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "delete_missed", target_id: rowId, delete_all: allFlag }) });
     syncAll();
+  }
+
+  function checkEntryNow(sym, side, entry, sl, tp, outcome) {
+    if (outcome === "SUCCESS" || outcome === "FAILED") {
+      alert("⛔ این موقعیت قبلاً خاتمه پیدا کرده است (" + (outcome === "SUCCESS" ? "به حد سود رسیده" : "به حد ضرر خورده") + ") و دیگر قابل ورود نیست.");
+      return;
+    }
+    if (!lastMarketData) { alert("در حال دریافت قیمت لحظه‌ای..."); return; }
+    let cp = lastMarketData.current_price;
+    if (sym.includes("PAXG") || sym.includes("XAU")) cp = lastMarketData.gold_price;
+    else if (sym.includes("WTI") || sym.includes("OIL")) cp = lastMarketData.oil_price;
+
+    const hitTp = (side === "LONG" && cp >= tp) || (side === "SHORT" && cp <= tp);
+    const hitSl = (side === "LONG" && cp <= sl) || (side === "SHORT" && cp >= sl);
+    if (hitTp || hitSl) {
+      alert("⛔ این موقعیت همین الان خاتمه پیدا کرده است (قیمت فعلی: " + cp + ").");
+      return;
+    }
+    const remReward = Math.abs(tp - cp), remRisk = Math.abs(cp - sl);
+    const currentRR = remReward / Math.max(remRisk, 0.0001);
+    if (currentRR >= 1.2) {
+      alert("✅ ورود در قیمت فعلی (" + cp + ") همچنان معتبر و مقرون‌به‌صرفه است!\n\n🎯 حد سود (TP): " + tp + "\n🛑 حد ضرر (SL): " + sl + "\n⚖️ نسبت سود به ضرر فعلی: " + currentRR.toFixed(2));
+    } else {
+      alert("⚠️ ورود در قیمت فعلی (" + cp + ") دیگر مقرون‌به‌صرفه نیست!\n\nبخش عمده حرکت به سمت TP انجام شده و ریسک باقیمانده از سود احتمالی بیشتر است (نسبت فعلی: " + currentRR.toFixed(2) + "). منتظر سیگنال جدید بمانید.");
+    }
   }
 
   async function testTelegram() {
