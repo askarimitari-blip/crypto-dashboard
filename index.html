@@ -90,33 +90,121 @@
   <!-- کارت اتصال دیتابیس اختصاصی و راهنمای گام به گام -->
   <div class="card" id="db-conn-card" style="border: 1px solid #fbbf24;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-      <b style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی (askarimitari_CryptoBot_DB)</b>
+      <b style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی</b>
       <div style="display:flex; gap:6px; align-items:center;">
         <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
         <button type="button" class="btn-help" style="background:#38bdf8; color:#0f172a;" onclick="toggleDbGuide()">📘 آموزش گام‌به‌گام ساخت دیتابیس</button>
       </div>
     </div>
 
-    <div id="db-guide-panel" class="help-box" style="border-color:#38bdf8; margin-top:10px;">
+    <div id="db-guide-panel" class="help-box" style="border-color:#38bdf8; margin-top:10px; display:none;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #334155; padding-bottom:6px;">
         <b style="color:#38bdf8;">🛠️ راهنمای گام‌به‌گام ساخت دیتابیس شخصی (رایگان در گوگل)</b>
         <button type="button" onclick="toggleDbGuide()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
       </div>
       <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:12px;">
-        <li>وارد سایت <b style="color:#fbbf24; direction:ltr;">://google.com</b> شوید و با حساب گوگل خود وارد گردید.</li>
-        <li>روی دکمه <b>New Project</b> (پروژه جدید) کلیک کنید و نام پروژه را <b style="color:#4ade80; direction:ltr;">askarimitari_CryptoBot_DB</b> بگذارید.</li>
-        <li>کل کد داخل فایل <b style="color:#38bdf8;">code.gs</b> را کپی کرده و به جای کدهای پیش‌فرض در ویرایشگر قرار دهید و دکمه ذخیره (💾) را بزنید.</li>
+        <li>وارد <b>Google Sheets</b> (<span style="color:#fbbf24; direction:ltr;">sheets.google.com</span>) شوید و یک صفحه گسترده جدید (<b>Blank spreadsheet</b>) بسازید. نام دلخواه مثلاً <b style="color:#4ade80; direction:ltr;">My_CryptoBot_DB</b> (اختیاری) برای آن بگذارید.</li>
+        <li>از منوی بالای صفحه وارد بخش <b>Extensions &gt; Apps Script</b> شوید.</li>
+        <li>کد زیر را با زدن دکمه <b>«📋 کپی کد code.gs»</b> کپی کرده و به جای کدهای پیش‌فرض در ویرایشگر قرار دهید و دکمه ذخیره (💾) را بزنید:
+          <div style="margin:6px 0;">
+            <button type="button" onclick="copyCodeGs()" style="background:#0284c7; color:white; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer; font-size:11px;">📋 کپی کد code.gs</button>
+            <textarea id="code-gs-source" readonly style="width:100%; height:95px; margin-top:6px; background:#020617; color:#4ade80; border:1px solid #334155; border-radius:6px; padding:6px; font-family:monospace; font-size:10px; direction:ltr; text-align:left; box-sizing:border-box;">function doGet(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName("State");
+  if (!sh) {
+    sh = ss.insertSheet("State");
+    sh.getRange("A1").setValue("{}");
+  }
+  const raw = sh.getRange("A1").getValue() || "{}";
+  return ContentService.createTextOutput(raw).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName("State");
+  if (!sh) sh = ss.insertSheet("State");
+  const incoming = JSON.parse(e.postData.contents);
+  const current = JSON.parse(sh.getRange("A1").getValue() || "{}");
+
+  if (incoming.action === "save_settings") {
+    current.settings = incoming.data;
+  } else if (incoming.action === "test_telegram") {
+    const cleanToken = String(incoming.tg_token || "").replace(/[^a-zA-Z0-9:_-]/g, "");
+    const cleanChatId = String(incoming.tg_chat_id || "").replace(/[^0-9-]/g, "");
+    try {
+      const tgUrl = ["https://", "api.", "telegram.org/bot", cleanToken, "/sendMessage"].join("");
+      const res = UrlFetchApp.fetch(tgUrl, {
+        method: "post", contentType: "application/json",
+        payload: JSON.stringify({ chat_id: cleanChatId, text: "✅ تست اتصال مستقل تلگرام با موفقیت انجام شد!" }),
+        muteHttpExceptions: true
+      });
+      return ContentService.createTextOutput(res.getContentText()).setMimeType(ContentService.MimeType.JSON);
+    } catch (err) {
+      return ContentService.createTextOutput(JSON.stringify({ ok: false, description: err.toString() })).setMimeType(ContentService.MimeType.JSON);
+    }
+  } else if (incoming.action === "send_custom_tg") {
+    const cleanToken = String(incoming.tg_token || "").replace(/[^a-zA-Z0-9:_-]/g, "");
+    const cleanChatId = String(incoming.tg_chat_id || "").replace(/[^0-9-]/g, "");
+    const tgUrl = ["https://", "api.", "telegram.org/bot", cleanToken, "/sendMessage"].join("");
+    UrlFetchApp.fetch(tgUrl, { method: "post", contentType: "application/json", payload: JSON.stringify({ chat_id: cleanChatId, text: incoming.text }), muteHttpExceptions: true });
+    return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+  } else if (incoming.action === "simulate_signal") {
+    const sim = incoming.sim_data;
+    current.missed_signals = current.missed_signals || [];
+    current.missed_signals.push(sim.missed);
+    current.last_notif = sim.notif;
+    if (sim.tg_enabled && sim.tg_token && sim.tg_chat_id) {
+      try {
+        const cleanToken = String(sim.tg_token).replace(/[^a-zA-Z0-9:_-]/g, "");
+        const cleanChatId = String(sim.tg_chat_id).replace(/[^0-9-]/g, "");
+        const tgUrl = ["https://", "api.", "telegram.org/bot", cleanToken, "/sendMessage"].join("");
+        UrlFetchApp.fetch(tgUrl, { method: "post", contentType: "application/json", payload: JSON.stringify({ chat_id: cleanChatId, text: sim.notif.body }), muteHttpExceptions: true });
+      } catch (e) {}
+    }
+  } else if (incoming.action === "delete_missed") {
+    if (incoming.delete_all) current.missed_signals = [];
+    else if (incoming.target_id) current.missed_signals = (current.missed_signals || []).filter(m => String(m.id || m.time) !== String(incoming.target_id));
+  } else if (incoming.action === "bot_sync") {
+    current.live_market = incoming.live_market;
+    current.open_position = incoming.open_position;
+    if (incoming.vault_balance !== undefined) current.vault_balance = incoming.vault_balance;
+    if (incoming.new_trade) {
+      current.trade_history = current.trade_history || [];
+      current.trade_history.push(incoming.new_trade);
+      if (current.trade_history.length > 200) current.trade_history.shift();
+      let tSh = ss.getSheetByName("Trades");
+      if (!tSh) {
+        tSh = ss.insertSheet("Trades");
+        tSh.appendRow(["Time", "Symbol", "Side", "Invested($)", "PnL($)", "VaultSaved($)", "Fee($)", "BalanceAfter($)"]);
+      }
+      const t = incoming.new_trade;
+      tSh.appendRow([t.time, t.symbol, t.side, t.invested, t.pnl, t.vault_saved, t.fee, t.balance_after]);
+    }
+    if (incoming.new_missed) {
+      current.missed_signals = current.missed_signals || [];
+      current.missed_signals.push(incoming.new_missed);
+      if (current.missed_signals.length > 100) current.missed_signals.shift();
+    }
+    if (incoming.updated_missed) current.missed_signals = incoming.updated_missed;
+    if (incoming.last_notif) current.last_notif = incoming.last_notif;
+  }
+
+  sh.getRange("A1").setValue(JSON.stringify(current));
+  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
+}</textarea>
+          </div>
+        </li>
         <li>از منوی بالا سمت راست روی <b>Deploy &gt; New deployment</b> کلیک کنید.</li>
         <li>روی آیکون چرخ‌دنده کنار <i>Select type</i> کلیک کرده و گزینه <b>Web app</b> را انتخاب نمایید.</li>
         <li>در بخش <b>Execute as</b> گزینه <b>Me</b> و در بخش <b>Who has access</b> حتماً گزینه <b>Anyone</b> را انتخاب کنید.</li>
-        <li>روی دکمه <b>Deploy</b> کلیک کنید، مجوزهای امنیتی گوگل را تایید (Allow) نمایید و در نهایت لینک <b>Web app URL</b> (که با <code style="direction:ltr;">https://://google.com/macros/s/.../exec</code> شروع می‌شود) را کپی کنید.</li>
+        <li>روی دکمه <b>Deploy</b> کلیک کنید، مجوزهای امنیتی گوگل (Authorize access &gt; Advanced &gt; Go to...) را تایید نمایید و لینک <b>Web app URL</b> (که با <code style="direction:ltr;">https://google.com</code> شروع می‌شود) را کپی کنید.</li>
         <li>لینک کپی‌شده را در کادر زیر بچسبانید و دکمه <b>«🔗 اتصال و ذخیره دیتابیس»</b> را بزنید.</li>
       </ol>
     </div>
 
     <label style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
     <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
-      <input id="custom_db_url" class="ltr" type="text" placeholder="https://://google.com/macros/s/.../exec" style="flex:1; min-width:220px; margin-top:0;">
+      <input id="custom_db_url" class="ltr" type="text" placeholder="https://google.com" style="flex:1; min-width:220px; margin-top:0;">
       <button type="button" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره دیتابیس</button>
       <button type="button" onclick="disconnectCustomDb()" style="background:#dc2626; color:white; border:none; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer;" title="قطع اتصال و پاک کردن آدرس">✖</button>
     </div>
@@ -374,21 +462,34 @@
     }
   }
 
+  function copyCodeGs() {
+    const ta = document.getElementById("code-gs-source");
+    ta.select();
+    ta.setSelectionRange(0, 99999);
+    navigator.clipboard.writeText(ta.value).then(() => {
+      alert("✅ کد code.gs در حافظه (Clipboard) کپی شد! حالا آن را در ویرایشگر Apps Script بچسبانید.");
+    }).catch(() => {
+      document.execCommand("copy");
+      alert("✅ کد code.gs کپی شد!");
+    });
+  }
+
   function initDbState() {
+    document.getElementById("db-guide-panel").style.display = "none";
     if (USER_GSHEET_URL) {
       document.getElementById("custom_db_url").value = USER_GSHEET_URL;
       updateDbBadge(false, "🟡 در حال اتصال...");
       syncAll();
     } else {
       updateDbBadge(false, "🔴 آدرس دیتابیس وارد نشده");
-      document.getElementById("db-guide-panel").style.display = "block";
     }
   }
 
   async function connectCustomDb() {
     const rawUrl = document.getElementById("custom_db_url").value.trim();
-    if (!rawUrl || !rawUrl.startsWith("https://google.com") || !rawUrl.endsWith("/exec")) {
-      alert("⚠️ آدرس وارد شده معتبر نیست!\nآدرس باید با https://google.com شروع و به /exec ختم شود.");
+    const isValidScriptUrl = /^https:\/\/script\.google\.com\/.*\/exec(\?.*)?$/i.test(rawUrl);
+    if (!isValidScriptUrl) {
+      alert("⚠️ آدرس وارد شده معتبر نیست!\nآدرس باید با https://google.com... شروع و به /exec ختم شود.");
       return;
     }
     USER_GSHEET_URL = rawUrl;
