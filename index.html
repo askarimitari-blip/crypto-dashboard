@@ -50,362 +50,225 @@
     .chart-toggles label { margin: 0; display: flex; align-items: center; gap: 4px; cursor: pointer; color: #f8fafc; }
     .chart-toggles input { width: auto; margin: 0; }
     canvas { background: #0b1120; border-radius: 8px; border: 1px solid #334155; width: 100%; display: block; direction: ltr; cursor: crosshair; touch-action: none; }
-    /* استایل مودال قوانین */
-    .terms-modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.85); z-index: 99999; align-items: center; justify-content: center; padding: 14px; }
-    .terms-modal-card { background: #1e293b; border: 2px solid #eab308; border-radius: 14px; max-width: 580px; width: 100%; max-height: 85vh; overflow-y: auto; padding: 18px; line-height: 1.8; color: #f8fafc; }
   </style>
 </head>
 <body>
 <div class="container">
-
-  <!-- بنر قوانین: تنها بخش فعال قبل از تایید -->
-  <div id="terms-lock-banner" style="background:rgba(234,179,8,0.14); border:1px solid #eab308; border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:14px;">
-    <span style="color:#fde047; font-size:12px; font-weight:bold;">⚠️ برای فعال‌سازی اتصال به دیتابیس و امکانات سامانه، مطالعه و تایید قوانین الزامی است.</span>
-    <button type="button" onclick="openTermsModal()" style="background:#f59e0b; color:#0f172a; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">مطالعه قوانین</button>
+  <div id="live-notif-banner" class="notif-banner">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <b id="notif-title" style="color:#38bdf8;">🔔 هشدار جدید</b>
+      <button type="button" onclick="document.getElementById('live-notif-banner').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
+    </div>
+    <div id="notif-body"></div>
   </div>
 
-  <!-- کل محیط برنامه داخل این باکس قفل است تا زمانی که قوانین تایید شوند -->
-  <div id="workspace-wrapper" style="opacity:0.35; pointer-events:none; user-select:none; transition: opacity 0.3s ease;">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(0)">📊 بازار و تنظیمات</button>
+    <button class="tab-btn" onclick="switchTab(1)">📈 نمودار گرافیکی</button>
+    <button class="tab-btn" onclick="switchTab(2)">📜 تاریخچه و اکسل</button>
+    <button class="tab-btn" onclick="switchTab(3)">🔔 اعلان‌های از دست رفته</button>
+  </div>
 
-    <div id="live-notif-banner" class="notif-banner">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
-        <b id="notif-title" style="color:#38bdf8;">🔔 هشدار جدید</b>
-        <button type="button" onclick="document.getElementById('live-notif-banner').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
+  <div class="tab-content active" id="tab-0">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
+        <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00</b></span>
+        <span>🏦 صندوق ذخیره سود: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
+        <span id="sym" style="color:#38bdf8; font-weight:bold;">در حال اتصال...</span>
+        <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
       </div>
-      <div id="notif-body"></div>
-    </div>
-
-    <div class="tabs">
-      <button type="button" class="tab-btn active" onclick="switchTab(0)">📊 بازار و تنظیمات</button>
-      <button type="button" class="tab-btn" onclick="switchTab(1)">📈 نمودار گرافیکی</button>
-      <button type="button" class="tab-btn" onclick="switchTab(2)">📜 تاریخچه و اکسل</button>
-      <button type="button" class="tab-btn" onclick="switchTab(3)">🔔 اعلان‌های از دست رفته</button>
-    </div>
-
-    <div class="tab-content active" id="tab-0">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-          <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00</b></span>
-          <span>🏦 صندوق ذخیره سود: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
-          <span id="sym" style="color:#38bdf8; font-weight:bold;">در حال اتصال...</span>
-          <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
+      <div id="help-panel" class="help-box">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:6px;">
+          <b style="color:#fbbf24; font-size:13px;">📘 راهنمای جامع سیستم، استاندارد پارامترها و مقادیر اندیکاتورها</b>
+          <button type="button" onclick="toggleHelp()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
         </div>
 
-        <!-- باکس اتصال به دیتابیس اختصاصی کاربر -->
-        <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-            <span style="font-size:12px; color:#38bdf8; font-weight:bold;">🔗 اتصال به دیتابیس اختصاصی شما (Google Apps Script Web App URL)</span>
-            <span id="db-conn-badge" style="font-size:11px; color:#4ade80; font-weight:bold;">متصل (پیش‌فرض)</span>
-          </div>
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <input type="text" id="custom_gsheet_url" class="ltr" placeholder="https://google.com" style="flex:1; min-width:200px; margin-top:0; font-size:11px;">
-            <button type="button" onclick="saveCustomSheetUrl()" style="background:#0284c7; color:white; border:none; border-radius:8px; padding:8px 12px; font-weight:bold; cursor:pointer; font-size:11px;">اتصال و ذخیره</button>
-            <button type="button" onclick="clearCustomSheetUrl()" style="background:#475569; color:white; border:none; border-radius:8px; padding:8px 12px; font-weight:bold; cursor:pointer; font-size:11px;">بازنشانی</button>
-          </div>
+        <div style="margin-bottom:8px;">
+          <b>۱. مفهوم رنگ کادرهای تنظیمات:</b>
+          <span style="color:#4ade80;">🟢 سبز = استاندارد و ایمن</span> |
+          <span style="color:#fde047;">🟡 زرد = نیاز به احتیاط</span> |
+          <span style="color:#fca5a5;">🔴 قرمز = پرریسک</span>
         </div>
-        <div id="help-panel" class="help-box">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:6px;">
-            <b style="color:#fbbf24; font-size:13px;">📘 راهنمای جامع سیستم، استاندارد پارامترها و مقادیر اندیکاتورها</b>
-            <button type="button" onclick="toggleHelp()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
-          </div>
 
-          <div style="margin-bottom:8px;">
-            <b>۱. مفهوم رنگ کادرهای تنظیمات:</b>
-            <span style="color:#4ade80;">🟢 سبز = استاندارد و ایمن</span> |
-            <span style="color:#fde047;">🟡 زرد = نیاز به احتیاط</span> |
-            <span style="color:#fca5a5;">🔴 قرمز = پرریسک</span>
-          </div>
-
-          <div style="margin-bottom:8px;">
-            <b>۲. جدول استاندارد پارامترهای قابل تغییر برای هر دارایی:</b>
-            <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:4px; background:#1e293b;">
-              <thead>
-                <tr style="background:#0284c7; color:white;">
-                  <th>پارامتر</th>
-                  <th>₿ بیت‌کوین (BTC)</th>
-                  <th>🪙 طلا (XAU/PAXG)</th>
-                  <th>🛢️ نفت خام (WTI)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr><td><b>اهرم استاندارد (ایمن)</b></td><td style="color:#4ade80;">4x تا 5x (سقف 10x)</td><td style="color:#4ade80;">2x تا 3x (سقف 6x)</td><td style="color:#4ade80;">1x تا 2x (سقف 5x)</td></tr>
-                <tr><td><b>تایم‌فریم پیشنهادی</b></td><td style="color:#4ade80;">1h یا 4h</td><td style="color:#4ade80;">1h یا 4h</td><td style="color:#4ade80;">4h یا 1d</td></tr>
-                <tr><td><b>دوره میانگین (EMA)</b></td><td style="color:#4ade80;">200 (بازه 150-250)</td><td style="color:#4ade80;">200 (بازه 150-250)</td><td style="color:#4ade80;">200 (بازه 150-250)</td></tr>
-                <tr><td><b>دوره قدرت نسبی (RSI)</b></td><td style="color:#4ade80;">14 (بازه 12-16)</td><td style="color:#4ade80;">14 (بازه 12-16)</td><td style="color:#4ade80;">14 (بازه 12-16)</td></tr>
-                <tr><td><b>درصد سرمایه هر معامله</b></td><td style="color:#4ade80;">5% تا 20%</td><td style="color:#4ade80;">5% تا 20%</td><td style="color:#4ade80;">5% تا 15%</td></tr>
-                <tr><td><b>سقف ریسک مجاز (SL)</b></td><td style="color:#4ade80;">1% تا 2.5%</td><td style="color:#4ade80;">1% تا 2%</td><td style="color:#4ade80;">1% تا 2%</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div style="margin-bottom:8px; background:#1e293b; padding:8px; border-radius:8px; border-right:3px solid #38bdf8;">
-            <b>۳. مقادیر استاندارد اندیکاتورها برای انتخاب پوزیشن مطمئن:</b>
-            <ul style="margin:4px 0 0 0; padding-right:18px;">
-              <li><b>میانگین متحرک نمایی (EMA 200):</b> خط تشخیص روند اصلی است. وقتی <b>قیمت بالای EMA</b> باشد روند <b>صعودی (فقط مجاز به خرید LONG)</b> و وقتی <b>قیمت زیر EMA</b> باشد روند <b>نزولی (فقط مجاز به فروش SHORT)</b> است.</li>
-              <li><b>شاخص قدرت نسبی (RSI 14):</b> بازه نرمال بین <b>30 تا 70</b> است. برای خرید (<b>LONG</b>) بهترین محدوده <b>RSI بین 35 تا 55</b> (حتماً زیر 70) و برای فروش (<b>SHORT</b>) بهترین محدوده <b>RSI بین 45 تا 65</b> (حتماً بالای 30) است.</li>
-            </ul>
-          </div>
-
-          <ul style="margin:0; padding-right:18px; line-height:1.8;">
-            <li><b>۴. نوع قیمت نفت و طلا:</b> قیمت نفت بر اساس شاخص جهانی <b>WTI (نفت خام سبک آمریکا)</b> و قیمت طلا بر اساس انس جهانی <b>XAU/PAXG</b> محاسبه می‌شود (نفت WTI حدود ۲ تا ۴ دلار از نفت برنت ارزان‌تر است اما روند آن‌ها یکسان است).</li>
-            <li><b>۵. کلیدهای تعاملی بازار:</b> با لمس یا کلیک روی کارت قیمت <b>بیت‌کوین، طلا یا نفت</b> در صفحه اصلی، هم روند، EMA، RSI و حمایت/مقاومت همان دارایی نمایش داده می‌شود و هم نمودار روی همان دارایی تنظیم می‌گردد.</li>
-            <li><b>۶. صندوق ذخیره سود (Vault) و استعلام ورود:</b> در حالت فعال بودن صندوق، درصد تعیین‌شده از سود مازاد به صندوق امن منتقل می‌شود. در تب اعلان‌ها قبل از ورود دستی دکمه <b>«🔍 استعلام»</b> را بزنید.</li>
-            <li><b>۷. کنترل و انتخاب روی نمودار:</b> با لمس یا کلیک روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> مشخصات کامل آن در پایین نمودار نمایش داده می‌شود.</li>
+        <div style="margin-bottom:8px;">
+          <b>۲. جدول استاندارد پارامترهای قابل تغییر برای هر دارایی:</b>
+          <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:4px; background:#1e293b;">
+            <thead>
+              <tr style="background:#0284c7; color:white;">
+                <th>پارامتر</th>
+                <th>₿ بیت‌کوین (BTC)</th>
+                <th>🪙 طلا (XAU/PAXG)</th>
+                <th>🛢️ نفت خام (WTI)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><b>اهرم استاندارد (ایمن)</b></td><td style="color:#4ade80;">4x تا 5x (سقف 10x)</td><td style="color:#4ade80;">2x تا 3x (سقف 6x)</td><td style="color:#4ade80;">1x تا 2x (سقف 5x)</td></tr>
+              <tr><td><b>تایم‌فریم پیشنهادی</b></td><td style="color:#4ade80;">1h یا 4h</td><td style="color:#4ade80;">1h یا 4h</td><td style="color:#4ade80;">4h یا 1d</td></tr>
+              <tr><td><b>دوره میانگین (EMA)</b></td><td style="color:#4ade80;">200 (بازه 150-250)</td><td style="color:#4ade80;">200 (بازه 150-250)</td><td style="color:#4ade80;">200 (بازه 150-250)</td></tr>
+              <tr><td><b>دوره قدرت نسبی (RSI)</b></td><td style="color:#4ade80;">14 (بازه 12-16)</td><td style="color:#4ade80;">14 (بازه 12-16)</td><td style="color:#4ade80;">14 (بازه 12-16)</td></tr>
+              <tr><td><b>درصد سرمایه هر معامله</b></td><td style="color:#4ade80;">5% تا 20%</td><td style="color:#4ade80;">5% تا 20%</td><td style="color:#4ade80;">5% تا 15%</td></tr>
+              <tr><td><b>سقف ریسک مجاز (SL)</b></td><td style="color:#4ade80;">1% تا 2.5%</td><td style="color:#4ade80;">1% تا 2%</td><td style="color:#4ade80;">1% تا 2%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div style="margin-bottom:8px; background:#1e293b; padding:8px; border-radius:8px; border-right:3px solid #38bdf8;">
+          <b>۳. مقادیر استاندارد اندیکاتورها برای انتخاب پوزیشن مطمئن:</b>
+          <ul style="margin:4px 0 0 0; padding-right:18px;">
+            <li><b>میانگین متحرک نمایی (EMA 200):</b> خط تشخیص روند اصلی است. وقتی <b>قیمت بالای EMA</b> باشد روند <b>صعودی (فقط مجاز به خرید LONG)</b> و وقتی <b>قیمت زیر EMA</b> باشد روند <b>نزولی (فقط مجاز به فروش SHORT)</b> است.</li>
+            <li><b>شاخص قدرت نسبی (RSI 14):</b> بازه نرمال بین <b>30 تا 70</b> است. برای خرید (<b>LONG</b>) بهترین محدوده <b>RSI بین 35 تا 55</b> (حتماً زیر 70) و برای فروش (<b>SHORT</b>) بهترین محدوده <b>RSI بین 45 تا 65</b> (حتماً بالای 30) است.</li>
           </ul>
         </div>
 
-        <div class="grid-3" style="margin-bottom:10px;">
-          <div id="card-asset-btc" class="asset-card selected-asset" onclick="setChartAsset('BTC', true)"><div style="color:#94a3b8;">₿ بیت‌کوین <span id="btc-tr">---</span></div><div class="price" id="prc">---</div></div>
-          <div id="card-asset-gold" class="asset-card" onclick="setChartAsset('GOLD', true)"><div style="color:#94a3b8;">🪙 طلا (XAU) <span id="gold-tr">---</span></div><div class="gold-price" id="gold-prc">---</div></div>
-          <div id="card-asset-oil" class="asset-card" onclick="setChartAsset('OIL', true)"><div style="color:#94a3b8;">🛢️ نفت (WTI) <span id="oil-tr">---</span></div><div class="oil-price" id="oil-prc">---</div></div>
-        </div>
-        <div class="grid-3" style="margin: 10px 0;">
-          <div class="box"><div>وضعیت روند اصلی</div><b id="trend-box" style="font-size:13px;">---</b></div>
-          <div class="box"><div>اندیکاتور EMA</div><b id="ema-box" style="color:#38bdf8; direction:ltr;">---</b></div>
-          <div class="box"><div>اندیکاتور RSI</div><b id="rsi-box" style="color:#fbbf24; direction:ltr;">---</b></div>
-        </div>
-        <div class="grid-2">
-          <div class="box"><div>🟢 حمایت‌های کلیدی (زیر قیمت)</div><div id="sup" style="color:#4ade80; direction:ltr; margin-top:4px;">---</div></div>
-          <div class="box"><div>🔴 مقاومت‌های کلیدی (بالای قیمت)</div><div id="res" style="color:#f87171; direction:ltr; margin-top:4px;">---</div></div>
-        </div>
+        <ul style="margin:0; padding-right:18px; line-height:1.8;">
+          <li><b>۴. نوع قیمت نفت و طلا:</b> قیمت نفت بر اساس شاخص جهانی <b>WTI (نفت خام سبک آمریکا)</b> و قیمت طلا بر اساس انس جهانی <b>XAU/PAXG</b> محاسبه می‌شود (نفت WTI حدود ۲ تا ۴ دلار از نفت برنت ارزان‌تر است اما روند آن‌ها یکسان است).</li>
+          <li><b>۵. کلیدهای تعاملی بازار:</b> با لمس یا کلیک روی کارت قیمت <b>بیت‌کوین، طلا یا نفت</b> در صفحه اصلی، هم روند، EMA، RSI و حمایت/مقاومت همان دارایی نمایش داده می‌شود و هم نمودار روی همان دارایی تنظیم می‌گردد.</li>
+          <li><b>۶. صندوق ذخیره سود (Vault) و استعلام ورود:</b> در حالت فعال بودن صندوق، درصد تعیین‌شده از سود مازاد به صندوق امن منتقل می‌شود. در تب اعلان‌ها قبل از ورود دستی دکمه <b>«🔍 استعلام»</b> را بزنید.</li>
+          <li><b>۷. کنترل و انتخاب روی نمودار:</b> با لمس یا کلیک روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> مشخصات کامل آن در پایین نمودار نمایش داده می‌شود.</li>
+        </ul>
       </div>
-
-      <div class="card">
-        <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚡ آخرین معامله باز (پوزیشن فعال)</h4>
-        <div id="open-pos-body" style="text-align:center; color:#94a3b8; font-size:13px;">در حال حاضر معامله بازی وجود ندارد.</div>
+      <div class="grid-3" style="margin-bottom:10px;">
+        <div id="card-asset-btc" class="asset-card selected-asset" onclick="setChartAsset('BTC', true)"><div style="color:#94a3b8;">₿ بیت‌کوین <span id="btc-tr">---</span></div><div class="price" id="prc">---</div></div>
+        <div id="card-asset-gold" class="asset-card" onclick="setChartAsset('GOLD', true)"><div style="color:#94a3b8;">🪙 طلا (XAU) <span id="gold-tr">---</span></div><div class="gold-price" id="gold-prc">---</div></div>
+        <div id="card-asset-oil" class="asset-card" onclick="setChartAsset('OIL', true)"><div style="color:#94a3b8;">🛢️ نفت (WTI) <span id="oil-tr">---</span></div><div class="oil-price" id="oil-prc">---</div></div>
       </div>
-      <div class="card">
-        <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، اهرم هوشمند و صندوق ذخیره سود</h4>
-        <div class="grid-2">
-          <div>
-            <label>انتخاب بازار و حالت ترید</label>
-            <select id="symbol" class="ltr" onchange="onMarketSelectChange(); save(true);">
-              <option value="TRIPLE_USDT" selected>BTC + XAU + OIL سه‌گانه (واقعی USDT)</option>
-              <option value="TRIPLE_VST">BTC + XAU + OIL سه‌گانه (دمو VST)</option>
-              <option value="DUAL_USDT">BTC + XAU دوتایی (واقعی USDT)</option>
-              <option value="BTC/USDT">BTC/USDT (فقط بیت‌کوین)</option>
-              <option value="PAXG/USDT">XAU/PAXG (فقط طلا)</option>
-              <option value="WTI/USDT">WTI/OIL (فقط نفت خام)</option>
-            </select>
-          </div>
-          <div><label>تایم‌فریم (اعمال خودکار)</label><select id="timeframe" class="ltr" onchange="onTfChange()"><option value="15m">15m</option><option value="1h">1h</option><option value="4h" selected>4h</option><option value="1d">1d</option></select></div>
-        </div>
-        <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #334155; text-align:right;">
-          <div style="color:#38bdf8; font-weight:bold; margin-bottom:4px;">⚖️ اهرم هوشمند سبد ترکیبی: طلا روی 3x و نفت روی 2x قفل است</div>
-          <label style="margin-top:2px;">اهرم هوشمند بیت‌کوین در سبد ترکیبی (پیشنهاد استاندارد: 4 یا 5)</label>
-          <input id="btc_multi_lev" class="ltr" type="number" value="5" min="1" max="10" onchange="enforceAllRules()">
-        </div>
-        <div class="grid-3">
-          <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="3" min="1" max="10" onchange="enforceAllRules()"></div>
-          <div><label>دوره EMA (۲۰ تا ۳۰۰)</label><input id="ema_period" class="ltr" type="number" value="200" min="20" max="300" onchange="enforceAllRules()"></div>
-          <div><label>دوره RSI (۵ تا ۳۰)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="30" onchange="enforceAllRules()"></div>
-        </div>
-        <div class="grid-2">
-          <div><label>نحوه ورود سرمایه در هر معامله</label><select id="alloc_mode" onchange="toggleAllocInput(); enforceAllRules();"><option value="percent">درصدی از موجودی صرافی (%)</option><option value="fixed">مبلغ ثابت دلاری دستی ($)</option><option value="all">کل موجودی صرافی (All-In)</option></select></div>
-          <div id="alloc-val-box"><label id="alloc-val-label">مقدار درصد سرمایه (%)</label><input id="alloc_value" class="ltr" type="number" value="10" min="1" max="100" onchange="enforceAllRules()"></div>
-        </div>
-        <div class="grid-3">
-          <div>
-            <label>صندوق ذخیره سود</label>
-            <select id="vault_enabled" onchange="toggleVaultInputs()">
-              <option value="true" selected>فعال (ذخیره سود)</option>
-              <option value="false">غیرفعال (مرکب)</option>
-            </select>
-          </div>
-          <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="1000" min="10"></div>
-          <div><label>درصد سود به صندوق (۱ تا ۹۰٪)</label><input id="vault_percent" class="ltr" type="number" value="10" min="1" max="90" onchange="enforceAllRules()"></div>
-        </div>
-        <div class="grid-2">
-          <div class="box"><div>🟢 حمایت‌های کلیدی (زیر قیمت)</div><div id="sup" style="color:#4ade80; direction:ltr; margin-top:4px;">---</div></div>
-          <div class="box"><div>🔴 مقاومت‌های کلیدی (بالای قیمت)</div><div id="res" style="color:#f87171; direction:ltr; margin-top:4px;">---</div></div>
-        </div>
+      <div class="grid-3" style="margin: 10px 0;">
+        <div class="box"><div>وضعیت روند اصلی</div><b id="trend-box" style="font-size:13px;">---</b></div>
+        <div class="box"><div>اندیکاتور EMA</div><b id="ema-box" style="color:#38bdf8; direction:ltr;">---</b></div>
+        <div class="box"><div>اندیکاتور RSI</div><b id="rsi-box" style="color:#fbbf24; direction:ltr;">---</b></div>
       </div>
-
-      <div class="card">
-        <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚡ آخرین معامله باز (پوزیشن فعال)</h4>
-        <div id="open-pos-body" style="text-align:center; color:#94a3b8; font-size:13px;">در حال حاضر معامله بازی وجود ندارد.</div>
-      </div>
-      <div class="card">
-        <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، اهرم هوشمند و صندوق ذخیره سود</h4>
-        <div class="grid-2">
-          <div>
-            <label>انتخاب بازار و حالت ترید</label>
-            <select id="symbol" class="ltr" onchange="onMarketSelectChange(); save(true);">
-              <option value="TRIPLE_USDT" selected>BTC + XAU + OIL سه‌گانه (واقعی USDT)</option>
-              <option value="TRIPLE_VST">BTC + XAU + OIL سه‌گانه (دمو VST)</option>
-              <option value="DUAL_USDT">BTC + XAU دوتایی (واقعی USDT)</option>
-              <option value="BTC/USDT">BTC/USDT (فقط بیت‌کوین)</option>
-              <option value="PAXG/USDT">XAU/PAXG (فقط طلا)</option>
-              <option value="WTI/USDT">WTI/OIL (فقط نفت خام)</option>
-            </select>
-          </div>
-          <div><label>تایم‌فریم (اعمال خودکار)</label><select id="timeframe" class="ltr" onchange="onTfChange()"><option value="15m">15m</option><option value="1h">1h</option><option value="4h" selected>4h</option><option value="1d">1d</option></select></div>
-        </div>
-        <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #334155; text-align:right;">
-          <div style="color:#38bdf8; font-weight:bold; margin-bottom:4px;">⚖️ اهرم هوشمند سبد ترکیبی: طلا روی 3x و نفت روی 2x قفل است</div>
-          <label style="margin-top:2px;">اهرم هوشمند بیت‌کوین در سبد ترکیبی (پیشنهاد استاندارد: 4 یا 5)</label>
-          <input id="btc_multi_lev" class="ltr" type="number" value="5" min="1" max="10" onchange="enforceAllRules()">
-        </div>
-        <div class="grid-3">
-          <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="3" min="1" max="10" onchange="enforceAllRules()"></div>
-          <div><label>دوره EMA (۲۰ تا ۳۰۰)</label><input id="ema_period" class="ltr" type="number" value="200" min="20" max="300" onchange="enforceAllRules()"></div>
-          <div><label>دوره RSI (۵ تا ۳۰)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="30" onchange="enforceAllRules()"></div>
-        </div>
-        <div class="grid-2">
-          <div><label>نحوه ورود سرمایه در هر معامله</label><select id="alloc_mode" onchange="toggleAllocInput(); enforceAllRules();"><option value="percent">درصدی از موجودی صرافی (%)</option><option value="fixed">مبلغ ثابت دلاری دستی ($)</option><option value="all">کل موجودی صرافی (All-In)</option></select></div>
-          <div id="alloc-val-box"><label id="alloc-val-label">مقدار درصد سرمایه (%)</label><input id="alloc_value" class="ltr" type="number" value="10" min="1" max="100" onchange="enforceAllRules()"></div>
-        </div>
-        <div class="grid-3">
-          <div>
-            <label>صندوق ذخیره سود</label>
-            <select id="vault_enabled" onchange="toggleVaultInputs()">
-              <option value="true" selected>فعال (ذخیره سود)</option>
-              <option value="false">غیرفعال (مرکب)</option>
-            </select>
-          </div>
-          <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="1000" min="10"></div>
-          <div><label>درصد سود به صندوق (۱ تا ۹۰٪)</label><input id="vault_percent" class="ltr" type="number" value="10" min="1" max="90" onchange="enforceAllRules()"></div>
-        </div>
-        <div class="grid-2">
-          <div><label>سقف ریسک مجاز (۰.۵ تا ۱۰٪)</label><input id="risk" class="ltr" type="number" value="2" min="0.5" max="10" step="0.5" onchange="enforceAllRules()"></div>
-          <div><label>معامله خودکار</label><select id="auto"><option value="false">خاموش (فقط هشدار و پیشنهاد)</option><option value="true">روشن (اجرای خودکار)</option></select></div>
-        </div>
-        <h4 style="margin:14px 0 6px 0; color:#fbbf24;">🔔 تنظیمات هشدار، زنگ صوتی و گزارش تلگرام</h4>
-        <div class="grid-3">
-          <div><label>زنگ صوتی و اعلان مرورگر</label><select id="sound_enabled" onchange="requestNotifPerm()"><option value="true" selected>روشن (پخش زنگ)</option><option value="false">خاموش</option></select></div>
-          <div><label>هشدار موقعیت از دست رفته</label><select id="missed_alert"><option value="true" selected>روشن (اعلام فرصت‌ها)</option><option value="false">خاموش</option></select></div>
-          <div><label>ارسال گزارش به تلگرام</label><select id="tg_enabled"><option value="false" selected>خاموش</option><option value="true">روشن</option></select></div>
-        </div>
-        <div class="grid-2">
-          <div><label>توکن ربات تلگرام (Bot Token)</label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..."></div>
-          <div><label>شناسه عددی چت تلگرام (Chat ID)</label><input id="tg_chat_id" class="ltr" type="text" placeholder="123456789"></div>
-        </div>
-        <div class="grid-2">
-          <button type="button" class="btn-tg" onclick="testTelegram()">📨 تست اتصال تلگرام</button>
-          <button type="button" class="btn-sim" onclick="simulateSignal()">🧪 تست شبیه‌سازی سیگنال</button>
-        </div>
-        <label>کلید API صرافی BingX</label><input id="api_key" class="ltr" type="password" placeholder="API Key">
-        <label>کلید Secret صرافی BingX</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key">
-        <button type="button" class="btn-primary" onclick="save(false)">💾 ذخیره و اعمال تنظیمات</button>
-        <button type="button" class="btn-reset" onclick="resetDefaults()">🔄 بازگشت کلیه پارامترها به حالت استاندارد</button>
-      </div>
-    </div>
-    <div class="tab-content" id="tab-1">
-      <div class="card">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-          <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت <span id="chart-tf-badge" style="color:#fbbf24;"></span></h4>
-          <div style="display:flex; gap:5px; flex-wrap:wrap;">
-            <button type="button" id="btn-chart-btc" class="tab-btn active" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('BTC', true)">₿ بیت‌کوین</button>
-            <button type="button" id="btn-chart-gold" class="tab-btn" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('GOLD', true)">🪙 طلا</button>
-            <button type="button" id="btn-chart-oil" class="tab-btn" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('OIL', true)">🛢️ نفت</button>
-          </div>
-        </div>
-        <div class="chart-toggles">
-          <label><input type="checkbox" id="chk-ema" checked onchange="redrawChart()"> خط EMA</label>
-          <label><input type="checkbox" id="chk-sup" checked onchange="redrawChart()"> حمایت‌ها</label>
-          <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
-          <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> پنجره RSI</label>
-          <div style="margin-right:auto; display:flex; gap:4px;">
-            <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
-            <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
-            <button type="button" class="zoom-btn" title="زوم قیمت +" onclick="changePriceZoom(0.8)">↕+</button>
-            <button type="button" class="zoom-btn" title="زوم قیمت -" onclick="changePriceZoom(1.25)">↕-</button>
-            <button type="button" class="zoom-btn" title="بازنشانی" onclick="resetZoom()">↺</button>
-          </div>
-        </div>
-        <canvas id="priceChart"></canvas>
-        <div id="chart-inspector" style="margin-top:8px; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; padding:10px; font-size:12px; text-align:center; color:#e2e8f0;">
-          👆 برای مشاهده جزئیات کامل، روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> کلیک یا لمس کنید.
-        </div>
-        <div id="rsi-container" style="margin-top:10px;"><canvas id="rsiChart"></canvas></div>
+      <div class="grid-2">
+        <div class="box"><div>🟢 حمایت‌های کلیدی (زیر قیمت)</div><div id="sup" style="color:#4ade80; direction:ltr; margin-top:4px;">---</div></div>
+        <div class="box"><div>🔴 مقاومت‌های کلیدی (بالای قیمت)</div><div id="res" style="color:#f87171; direction:ltr; margin-top:4px;">---</div></div>
       </div>
     </div>
 
-    <div class="tab-content" id="tab-2">
-      <div class="card" style="overflow-x:auto;">
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-          <h4 style="margin:0; color:#38bdf8;">📜 گزارش کامل معاملات</h4>
-          <button type="button" class="btn-excel" onclick="exportExcel()">📥 خروجی اکسل</button>
-        </div>
-        <table>
-          <thead><tr><th>تاریخ</th><th>نماد</th><th>جهت</th><th>سرمایه ($)</th><th>سود/زیان ($)</th><th>ذخیره صندوق ($)</th><th>موجودی بعد ($)</th></tr></thead>
-          <tbody id="trades-body"><tr><td colspan="7">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
-        </table>
-      </div>
+    <div class="card">
+      <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚡ آخرین معامله باز (پوزیشن فعال)</h4>
+      <div id="open-pos-body" style="text-align:center; color:#94a3b8; font-size:13px;">در حال حاضر معامله بازی وجود ندارد.</div>
     </div>
-
-    <div class="tab-content" id="tab-3">
-      <div class="card" style="overflow-x:auto;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و ارزیابی پیش‌بینی</h4>
-          <button type="button" onclick="deleteMissed(null, true)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🧹 حذف همه</button>
+    <div class="card">
+      <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، اهرم هوشمند و صندوق ذخیره سود</h4>
+      <div class="grid-2">
+        <div>
+          <label>انتخاب بازار و حالت ترید</label>
+          <select id="symbol" class="ltr" onchange="onMarketSelectChange(); save(true);">
+            <option value="TRIPLE_USDT" selected>BTC + XAU + OIL سه‌گانه (واقعی USDT)</option>
+            <option value="TRIPLE_VST">BTC + XAU + OIL سه‌گانه (دمو VST)</option>
+            <option value="DUAL_USDT">BTC + XAU دوتایی (واقعی USDT)</option>
+            <option value="BTC/USDT">BTC/USDT (فقط بیت‌کوین)</option>
+            <option value="PAXG/USDT">XAU/PAXG (فقط طلا)</option>
+            <option value="WTI/USDT">WTI/OIL (فقط نفت خام)</option>
+          </select>
         </div>
-        <table>
-          <thead><tr><th>زمان</th><th>ارز</th><th>سیگنال</th><th>ورود / SL / TP</th><th>EMA / RSI</th><th>نتیجه</th><th>بررسی لحظه‌ای</th><th>حذف</th></tr></thead>
-          <tbody id="missed-body"><tr><td colspan="8">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
-        </table>
+        <div><label>تایم‌فریم (اعمال خودکار)</label><select id="timeframe" class="ltr" onchange="onTfChange()"><option value="15m">15m</option><option value="1h">1h</option><option value="4h" selected>4h</option><option value="1d">1d</option></select></div>
       </div>
+      <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #334155; text-align:right;">
+        <div style="color:#38bdf8; font-weight:bold; margin-bottom:4px;">⚖️ اهرم هوشمند سبد ترکیبی: طلا روی 3x و نفت روی 2x قفل است</div>
+        <label style="margin-top:2px;">اهرم هوشمند بیت‌کوین در سبد ترکیبی (پیشنهاد استاندارد: 4 یا 5)</label>
+        <input id="btc_multi_lev" class="ltr" type="number" value="5" min="1" max="10" onchange="enforceAllRules()">
+      </div>
+      <div class="grid-3">
+        <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="3" min="1" max="10" onchange="enforceAllRules()"></div>
+        <div><label>دوره EMA (۲۰ تا ۳۰۰)</label><input id="ema_period" class="ltr" type="number" value="200" min="20" max="300" onchange="enforceAllRules()"></div>
+        <div><label>دوره RSI (۵ تا ۳۰)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="30" onchange="enforceAllRules()"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>نحوه ورود سرمایه در هر معامله</label><select id="alloc_mode" onchange="toggleAllocInput(); enforceAllRules();"><option value="percent">درصدی از موجودی صرافی (%)</option><option value="fixed">مبلغ ثابت دلاری دستی ($)</option><option value="all">کل موجودی صرافی (All-In)</option></select></div>
+        <div id="alloc-val-box"><label id="alloc-val-label">مقدار درصد سرمایه (%)</label><input id="alloc_value" class="ltr" type="number" value="10" min="1" max="100" onchange="enforceAllRules()"></div>
+      </div>
+      <div class="grid-3">
+        <div>
+          <label>صندوق ذخیره سود</label>
+          <select id="vault_enabled" onchange="toggleVaultInputs()">
+            <option value="true" selected>فعال (ذخیره سود)</option>
+            <option value="false">غیرفعال (مرکب)</option>
+          </select>
+        </div>
+        <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="1000" min="10"></div>
+        <div><label>درصد سود به صندوق (۱ تا ۹۰٪)</label><input id="vault_percent" class="ltr" type="number" value="10" min="1" max="90" onchange="enforceAllRules()"></div>
+      </div>
+      <div class="grid-2">
+        <div><label>سقف ریسک مجاز (۰.۵ تا ۱۰٪)</label><input id="risk" class="ltr" type="number" value="2" min="0.5" max="10" step="0.5" onchange="enforceAllRules()"></div>
+        <div><label>معامله خودکار</label><select id="auto"><option value="false">خاموش (فقط هشدار و پیشنهاد)</option><option value="true">روشن (اجرای خودکار)</option></select></div>
+      </div>
+      <h4 style="margin:14px 0 6px 0; color:#fbbf24;">🔔 تنظیمات هشدار، زنگ صوتی و گزارش تلگرام</h4>
+      <div class="grid-3">
+        <div><label>زنگ صوتی و اعلان مرورگر</label><select id="sound_enabled" onchange="requestNotifPerm()"><option value="true" selected>روشن (پخش زنگ)</option><option value="false">خاموش</option></select></div>
+        <div><label>هشدار موقعیت از دست رفته</label><select id="missed_alert"><option value="true" selected>روشن (اعلام فرصت‌ها)</option><option value="false">خاموش</option></select></div>
+        <div><label>ارسال گزارش به تلگرام</label><select id="tg_enabled"><option value="false" selected>خاموش</option><option value="true">روشن</option></select></div>
+      </div>
+      <div class="grid-2">
+        <div><label>توکن ربات تلگرام (Bot Token)</label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..."></div>
+        <div><label>شناسه عددی چت تلگرام (Chat ID)</label><input id="tg_chat_id" class="ltr" type="text" placeholder="123456789"></div>
+      </div>
+      <div class="grid-2">
+        <button type="button" class="btn-tg" onclick="testTelegram()">📨 تست اتصال تلگرام</button>
+        <button type="button" class="btn-sim" onclick="simulateSignal()">🧪 تست شبیه‌سازی سیگنال</button>
+      </div>
+      <label>کلید API صرافی BingX</label><input id="api_key" class="ltr" type="password" placeholder="API Key">
+      <label>کلید Secret صرافی BingX</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key">
+      <button type="button" class="btn-primary" onclick="save(false)">💾 ذخیره و اعمال تنظیمات</button>
+      <button type="button" class="btn-reset" onclick="resetDefaults()">🔄 بازگشت کلیه پارامترها به حالت استاندارد</button>
     </div>
+  </div>
+  <div class="tab-content" id="tab-1">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت <span id="chart-tf-badge" style="color:#fbbf24;"></span></h4>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button type="button" id="btn-chart-btc" class="tab-btn active" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('BTC', true)">₿ بیت‌کوین</button>
+          <button type="button" id="btn-chart-gold" class="tab-btn" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('GOLD', true)">🪙 طلا</button>
+          <button type="button" id="btn-chart-oil" class="tab-btn" style="padding:6px 10px; min-width:75px;" onclick="setChartAsset('OIL', true)">🛢️ نفت</button>
+        </div>
+      </div>
+      <div class="chart-toggles">
+        <label><input type="checkbox" id="chk-ema" checked onchange="redrawChart()"> خط EMA</label>
+        <label><input type="checkbox" id="chk-sup" checked onchange="redrawChart()"> حمایت‌ها</label>
+        <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
+        <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> پنجره RSI</label>
+        <div style="margin-right:auto; display:flex; gap:4px;">
+          <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
+          <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
+          <button type="button" class="zoom-btn" title="زوم قیمت +" onclick="changePriceZoom(0.8)">↕+</button>
+          <button type="button" class="zoom-btn" title="زوم قیمت -" onclick="changePriceZoom(1.25)">↕-</button>
+          <button type="button" class="zoom-btn" title="بازنشانی" onclick="resetZoom()">↺</button>
+        </div>
+      </div>
+      <canvas id="priceChart"></canvas>
+      <div id="chart-inspector" style="margin-top:8px; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; padding:10px; font-size:12px; text-align:center; color:#e2e8f0;">
+        👆 برای مشاهده جزئیات کامل، روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> کلیک یا لمس کنید.
+      </div>
+      <div id="rsi-container" style="margin-top:10px;"><canvas id="rsiChart"></canvas></div>
+    </div>
+  </div>
+  <div class="tab-content" id="tab-2">
+    <div class="card" style="overflow-x:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h4 style="margin:0; color:#38bdf8;">📜 گزارش کامل معاملات</h4>
+        <button type="button" class="btn-excel" onclick="exportExcel()">📥 خروجی اکسل</button>
+      </div>
+      <table>
+        <thead><tr><th>تاریخ</th><th>نماد</th><th>جهت</th><th>سرمایه ($)</th><th>سود/زیان ($)</th><th>ذخیره صندوق ($)</th><th>موجودی بعد ($)</th></tr></thead>
+        <tbody id="trades-body"><tr><td colspan="7">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
 
-  </div><!-- پایان workspace-wrapper -->
-</div><!-- پایان container -->
-
-<div id="terms-modal" class="terms-modal-overlay">
-  <div class="terms-modal-card">
-    <h3 style="margin-top:0; color:#fbbf24;">⚖️ قوانین، مقررات و سلب مسئولیت سامانه</h3>
-    <p style="font-size:12px;">۱. این سامانه صرفاً یک ابزار دستیار تحلیل تکنیکال و مدیریت داده شخصی است و هیچ‌گونه مشاوره مالی یا تضمین سود ارائه نمی‌دهد.</p>
-    <p style="font-size:12px;">۲. تمامی معاملات و تصمیمات مالی در بازارهای پرریسک رمزارز، طلا و نفت با مسئولیت مستقیم شخص کاربر انجام می‌شود.</p>
-    <p style="font-size:12px;">۳. لینک دیتابیس Google Sheet شما صرفاً در مرورگر شخصی خودتان ذخیره می‌شود و هیچ شخص دیگری به کلیدهای API یا اطلاعات حساب شما دسترسی ندارد.</p>
-    <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
-      <button type="button" onclick="closeTermsModal()" style="background:#475569; color:white; border:none; border-radius:8px; padding:8px 14px; cursor:pointer; font-weight:bold; font-size:12px;">بستن</button>
-      <button type="button" onclick="acceptTerms()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:8px 16px; cursor:pointer; font-weight:bold; font-size:12px;">✅ قوانین را مطالعه کردم و می‌پذیرم</button>
+  <div class="tab-content" id="tab-3">
+    <div class="card" style="overflow-x:auto;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و ارزیابی پیش‌بینی</h4>
+        <button type="button" onclick="deleteMissed(null, true)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🧹 حذف همه</button>
+      </div>
+      <table>
+        <thead><tr><th>زمان</th><th>ارز</th><th>سیگنال</th><th>ورود / SL / TP</th><th>EMA / RSI</th><th>نتیجه</th><th>بررسی لحظه‌ای</th><th>حذف</th></tr></thead>
+        <tbody id="missed-body"><tr><td colspan="8">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+      </table>
     </div>
   </div>
 </div>
 <script>
-  const DEFAULT_GSHEET_URL = "https://google.com";
-  function getActiveGsheetUrl() {
-    const saved = localStorage.getItem("custom_gsheet_url");
-    return (saved && saved.startsWith("https://google.com")) ? saved : DEFAULT_GSHEET_URL;
-  }
-
-  function openTermsModal() { document.getElementById("terms-modal").style.display = "flex"; }
-  function closeTermsModal() { document.getElementById("terms-modal").style.display = "none"; }
-  function acceptTerms() {
-    localStorage.setItem("crypto_terms_accepted_v1", "true");
-    const banner = document.getElementById("terms-lock-banner");
-    const wrapper = document.getElementById("workspace-wrapper");
-    const modal = document.getElementById("terms-modal");
-    if (banner) banner.style.display = "none";
-    if (modal) modal.style.display = "none";
-    if (wrapper) {
-      wrapper.style.opacity = "1";
-      wrapper.style.pointerEvents = "auto";
-      wrapper.style.userSelect = "auto";
-    }
-    syncAll();
-  }
-
-  function saveCustomSheetUrl() {
-    const val = document.getElementById("custom_gsheet_url").value.trim();
-    if (!val || !val.startsWith("https://google.com")) {
-      alert("لطفاً یک لینک معتبر Google Apps Script وارد کنید.");
-      return;
-    }
-    localStorage.setItem("custom_gsheet_url", val);
-    document.getElementById("db-conn-badge").innerText = "متصل (دیتابیس شخصی)";
-    settingsLoaded = false;
-    syncAll();
-    alert("لینک دیتابیس اختصاصی ذخیره و متصل شد! ✅");
-  }
-
-  function clearCustomSheetUrl() {
-    localStorage.removeItem("custom_gsheet_url");
-    document.getElementById("custom_gsheet_url").value = "";
-    document.getElementById("db-conn-badge").innerText = "متصل (پیش‌فرض)";
-    settingsLoaded = false;
-    syncAll();
-  }
-
+  const GSHEET_URL = "https://script.google.com/macros/s/AKfycbydFBPW-R9L_9Ic4W1gaNvH2RLLiptT5p1aTKgfT8W4AbB2Z828ZOh0iImi-fAZ2AXz_g/exec";
   let globalTrades = [], lastMarketData = null, lastOpenPos = null, settingsLoaded = false;
   let activeChartAsset = "BTC", userPickedChart = false, lastNotifId = localStorage.getItem("lastNotifId") || "";
   let zoomCount = 50, panOffset = 0, priceZoom = 1.0, isDragging = false, dragStartX = 0, pinchStartDist = 0;
@@ -585,11 +448,13 @@
     globalTrades.forEach(t => { csv += t.time + "," + (t.symbol || "BTC") + "," + t.side + "," + t.invested + "," + t.pnl + "," + (t.vault_saved || 0) + "," + t.fee + "," + t.balance_after + "\n"; });
     const link = document.createElement("a"); link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" })); link.download = "Triple_Portfolio_Report.csv"; link.click();
   }
+
   async function deleteMissed(rowId, allFlag) {
     if (!confirm(allFlag ? "آیا مطمئن هستید که همه اعلان‌ها حذف شوند؟" : "این اعلان حذف شود؟")) return;
-    await fetch(getActiveGsheetUrl(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "delete_missed", target_id: rowId, delete_all: allFlag }) });
+    await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "delete_missed", target_id: rowId, delete_all: allFlag }) });
     syncAll();
   }
+
   function checkEntryNow(sym, side, entry, sl, tp, outcome) {
     if (outcome === "SUCCESS" || outcome === "FAILED") { alert("⛔ این موقعیت قبلاً خاتمه پیدا کرده است."); return; }
     if (!lastMarketData) { alert("در حال دریافت قیمت لحظه‌ای..."); return; }
@@ -601,53 +466,45 @@
     if (currentRR >= 1.2) alert("✅ ورود در قیمت فعلی (" + cp + ") همچنان معتبر و مقرون‌به‌صرفه است!\n\n🎯 TP: " + tp + " | 🛑 SL: " + sl + "\n⚖️ نسبت سود به ضرر فعلی: " + currentRR.toFixed(2));
     else alert("⚠️ ورود در قیمت فعلی (" + cp + ") دیگر مقرون‌به‌صرفه نیست! (نسبت فعلی: " + currentRR.toFixed(2) + ")");
   }
+
   async function testTelegram() {
     const tk = document.getElementById("tg_token").value.trim(), cid = document.getElementById("tg_chat_id").value.trim();
     if (!tk || !cid) { alert("لطفاً ابتدا Bot Token و Chat ID را وارد کنید."); return; }
-    const res = await fetch(getActiveGsheetUrl(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "test_telegram", tg_token: tk, tg_chat_id: cid }) });
+    const res = await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "test_telegram", tg_token: tk, tg_chat_id: cid }) });
     const out = await res.json();
     if (out.ok) alert("پیام تست با موفقیت به تلگرام ارسال شد! ✅");
     else alert("خطای تلگرام: " + (out.description || "توکن یا Chat ID را بررسی کنید"));
   }
+
   async function simulateSignal() {
     const btcP = (lastMarketData && lastMarketData.current_price) ? lastMarketData.current_price : 95000;
     const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
     const msg = "🧪 سیگنال آزمایشی (تست سیستم)\nنماد: BTC/USDT (LONG | اهرم 5x)\nسرمایه پیشنهادی: 100 $\nورود: " + btcP + " | TP: " + (btcP * 1.02).toFixed(2) + " | SL: " + (btcP * 0.99).toFixed(2);
-    await fetch(getActiveGsheetUrl(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "simulate_signal", sim_data: { tg_enabled: document.getElementById("tg_enabled").value === "true", tg_token: document.getElementById("tg_token").value.trim(), tg_chat_id: document.getElementById("tg_chat_id").value.trim(), missed: { id: String(Date.now()), time: nowStr, symbol: "BTC/USDT (تست)", side: "LONG", entry: btcP, sl: (btcP * 0.99).toFixed(2), tp: (btcP * 1.02).toFixed(2), ema: (btcP * 0.98).toFixed(2), rsi: 48.5, outcome: "PENDING" }, notif: { id: String(Date.now()), title: "تست شبیه‌سازی سیگنال", body: msg } } }) });
+    await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "simulate_signal", sim_data: { tg_enabled: document.getElementById("tg_enabled").value === "true", tg_token: document.getElementById("tg_token").value.trim(), tg_chat_id: document.getElementById("tg_chat_id").value.trim(), missed: { id: String(Date.now()), time: nowStr, symbol: "BTC/USDT (تست)", side: "LONG", entry: btcP, sl: (btcP * 0.99).toFixed(2), tp: (btcP * 1.02).toFixed(2), ema: (btcP * 0.98).toFixed(2), rsi: 48.5, outcome: "PENDING" }, notif: { id: String(Date.now()), title: "تست شبیه‌سازی سیگنال", body: msg } } }) });
     syncAll();
     alert("سیگنال آزمایشی ساخته شد! ✅");
   }
+
   async function save(silent) {
     try {
       enforceAllRules();
       const data = { symbol: document.getElementById("symbol").value, timeframe: document.getElementById("timeframe").value, btc_multi_lev: Number(document.getElementById("btc_multi_lev").value), leverage: Number(document.getElementById("leverage").value), ema_period: Number(document.getElementById("ema_period").value), rsi_period: Number(document.getElementById("rsi_period").value), alloc_mode: document.getElementById("alloc_mode").value, alloc_value: Number(document.getElementById("alloc_value").value), vault_enabled: document.getElementById("vault_enabled").value === "true", base_capital: Number(document.getElementById("base_capital").value), vault_percent: Number(document.getElementById("vault_percent").value), risk_percent: Number(document.getElementById("risk").value), auto_trade: document.getElementById("auto").value === "true", sound_enabled: document.getElementById("sound_enabled").value === "true", missed_alert: document.getElementById("missed_alert").value === "true", tg_enabled: document.getElementById("tg_enabled").value === "true", tg_token: document.getElementById("tg_token").value.trim(), tg_chat_id: document.getElementById("tg_chat_id").value.trim(), api_key: document.getElementById("api_key").value.trim(), api_secret: document.getElementById("api_secret").value.trim() };
-      const res = await fetch(getActiveGsheetUrl(), { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: data }) });
+      const res = await fetch(GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: data }) });
       if (!res.ok) throw new Error("HTTP " + res.status);
       if (!silent) alert("تنظیمات با موفقیت ذخیره شد! ✅");
     } catch (e) {
       if (!silent) alert("خطا در ذخیره: " + e.message);
     }
   }
+
   async function syncAll() {
-    if (localStorage.getItem("crypto_terms_accepted_v1") !== "true") return;
     try {
-      const res = await fetch(getActiveGsheetUrl()); const all = await res.json(); if (!all) return;
+      const res = await fetch(GSHEET_URL); const all = await res.json(); if (!all) return;
       applySettings(all.settings, all.live_market ? all.live_market.wallet_balance : 0);
       updateExtraTabs(all);
       updateMarket(all.live_market);
     } catch (e) {}
   }
-
-  window.addEventListener("DOMContentLoaded", () => {
-    const savedUrl = localStorage.getItem("custom_gsheet_url");
-    if (savedUrl) {
-      document.getElementById("custom_gsheet_url").value = savedUrl;
-      document.getElementById("db-conn-badge").innerText = "متصل (دیتابیس شخصی)";
-    }
-    if (localStorage.getItem("crypto_terms_accepted_v1") === "true") {
-      acceptTerms();
-    }
-  });
 
   setupChartGestures(); enforceAllRules(); syncAll(); setInterval(syncAll, 5000);
 </script>
