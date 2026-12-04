@@ -449,6 +449,7 @@ function doPost(e) {
 </div>
 
 <script>
+  const MASTER_GSHEET_URL = "https://script.google.com/macros/s/AKfycbydFBPW-R9L_9Ic4W1gaNvH2RLLiptT5p1aTKgfT8W4AbB2Z828ZOh0iImi-fAZ2AXz_g/exec";
   let USER_GSHEET_URL = localStorage.getItem("USER_GSHEET_URL") || "";
   let globalTrades = [], lastMarketData = null, lastOpenPos = null, settingsLoaded = false;
   let activeChartAsset = "BTC", userPickedChart = false, lastNotifId = localStorage.getItem("lastNotifId") || "";
@@ -538,6 +539,16 @@ function doPost(e) {
     }
   }
 
+  function registerUserInMaster(userUrl, extraData) {
+    if (!MASTER_GSHEET_URL || !MASTER_GSHEET_URL.startsWith("http") || !userUrl) return;
+    const payload = Object.assign({ action: "register_user", user_url: userUrl }, extraData || {});
+    fetch(MASTER_GSHEET_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  }
+
   async function connectCustomDb() {
     const rawUrl = document.getElementById("custom_db_url").value.trim();
     const isValidScriptUrl = /^https:\/\/script\.google\.com\/.*\/exec(\?.*)?$/i.test(rawUrl);
@@ -551,6 +562,11 @@ function doPost(e) {
     updateDbBadge(false, "🟡 در حال تست اتصال...");
     const ok = await syncAll();
     if (ok) {
+      registerUserInMaster(USER_GSHEET_URL, {
+        symbol: document.getElementById("symbol").value,
+        auto_trade: document.getElementById("auto").value === "true",
+        wallet_balance: (lastMarketData && lastMarketData.wallet_balance) ? lastMarketData.wallet_balance : 0
+      });
       document.getElementById("db-guide-panel").style.display = "none";
       alert("✅ اتصال به دیتابیس اختصاصی شما با موفقیت برقرار شد!");
     } else {
@@ -798,7 +814,12 @@ function doPost(e) {
       enforceAllRules();
       const data = { symbol: document.getElementById("symbol").value, timeframe: document.getElementById("timeframe").value, btc_multi_lev: Number(document.getElementById("btc_multi_lev").value), leverage: Number(document.getElementById("leverage").value), ema_period: Number(document.getElementById("ema_period").value), rsi_period: Number(document.getElementById("rsi_period").value), alloc_mode: document.getElementById("alloc_mode").value, alloc_value: Number(document.getElementById("alloc_value").value), vault_enabled: document.getElementById("vault_enabled").value === "true", base_capital: Number(document.getElementById("base_capital").value), vault_percent: Number(document.getElementById("vault_percent").value), risk_percent: Number(document.getElementById("risk").value), auto_trade: document.getElementById("auto").value === "true", sound_enabled: document.getElementById("sound_enabled").value === "true", missed_alert: document.getElementById("missed_alert").value === "true", tg_enabled: document.getElementById("tg_enabled").value === "true", tg_token: document.getElementById("tg_token").value.trim(), tg_chat_id: document.getElementById("tg_chat_id").value.trim(), api_key: document.getElementById("api_key").value.trim(), api_secret: document.getElementById("api_secret").value.trim() };
       const res = await fetch(USER_GSHEET_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: data }) });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+  if (!res.ok) throw new Error("HTTP " + res.status);
+      registerUserInMaster(USER_GSHEET_URL, {
+        symbol: data.symbol,
+        auto_trade: data.auto_trade,
+        wallet_balance: (lastMarketData && lastMarketData.wallet_balance) ? lastMarketData.wallet_balance : 0
+      });
       if (!silent) alert("تنظیمات با موفقیت ذخیره شد! ✅");
     } catch (e) {
       if (!silent) alert("خطا در ذخیره: " + e.message);
