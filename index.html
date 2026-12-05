@@ -59,6 +59,12 @@
     .modal-box { background: #1e293b; border: 2px solid #f59e0b; border-radius: 14px; max-width: 600px; width: 100%; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.7); max-height: 90vh; overflow-y: auto; }
     .save-toast { position: fixed; bottom: 18px; left: 18px; background: rgba(5, 46, 22, 0.95); color: #4ade80; border: 1px solid #22c55e; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: bold; z-index: 9998; box-shadow: 0 6px 20px rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; transform: translateY(10px); }
     .save-toast.show { opacity: 1; transform: translateY(0); }
+    .chart-loading-pill { display: none; align-items: center; gap: 5px; background: rgba(2, 132, 199, 0.18); border: 1px solid #38bdf8; color: #38bdf8; padding: 3px 9px; border-radius: 6px; font-size: 10px; font-weight: bold; }
+    .chart-loading-pill.active { display: inline-flex; }
+    .spin-mini { width: 10px; height: 10px; border: 2px solid rgba(56, 189, 248, 0.3); border-top-color: #38bdf8; border-radius: 50%; animation: spinMini 0.7s linear infinite; }
+    @keyframes spinMini { to { transform: rotate(360deg); } }
+    .anim-dots::after { content: ''; animation: dotsCycle 1.2s steps(4, end) infinite; display: inline-block; width: 14px; text-align: right; }
+    @keyframes dotsCycle { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } 100% { content: ''; } }
   </style>
 </head>
 <body>
@@ -491,14 +497,16 @@ function doPost(e) {
         <label><input type="checkbox" id="chk-sup" checked onchange="redrawChart()"> حمایت‌ها</label>
         <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
         <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> <span id="rsi-chk-label">پنجره RSI(14)</span></label>
-        <div style="margin-right:auto; display:flex; gap:4px;">
-          <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
-          <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
-          <button type="button" class="zoom-btn" title="زوم قیمت +" onclick="changePriceZoom(0.8)">↕+</button>
-          <button type="button" class="zoom-btn" title="زوم قیمت -" onclick="changePriceZoom(1.25)">↕-</button>
-          <button type="button" class="zoom-btn" title="بازنشانی" onclick="resetZoom()">↺</button>
+        <div style="margin-right:auto; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span id="chart-loading-badge" class="chart-loading-pill"><span class="spin-mini"></span><span>در حال آپدیت<span class="anim-dots"></span></span></span>
+          <div style="display:flex; gap:4px;">
+            <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
+            <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
+            <button type="button" class="zoom-btn" title="زوم قیمت +" onclick="changePriceZoom(0.8)">↕+</button>
+            <button type="button" class="zoom-btn" title="زوم قیمت -" onclick="changePriceZoom(1.25)">↕-</button>
+            <button type="button" class="zoom-btn" title="بازنشانی" onclick="resetZoom()">↺</button>
+          </div>
         </div>
-      </div>
       <canvas id="priceChart"></canvas>
       <div id="chart-inspector" style="margin-top:8px; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; padding:10px; font-size:12px; text-align:center; color:#e2e8f0;">
         👆 برای مشاهده جزئیات کامل، روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> کلیک یا لمس کنید.
@@ -1286,13 +1294,21 @@ function doPost(e) {
     };
   }
 
+  function setChartLoading(isLoading) {
+    const el = document.getElementById("chart-loading-badge");
+    if (el) el.classList.toggle("active", Boolean(isLoading));
+  }
+
   async function fetchInstantChartData(asset, tf) {
     const key = asset + "_" + tf;
-    if (liveChartCache[key] && (Date.now() - liveChartCache[key].ts < 15000)) {
+    if (liveChartCache[key] && (Date.now() - liveChartCache[key].ts < 5000)) {
+      setChartLoading(false);
       renderPrimaryStats();
       redrawChart();
       return;
     }
+    setChartLoading(true);
+    try {
     const pad = n => String(n).padStart(2, "0");
 
     // 1. اولویت اول: دریافت مستقیم از سرور گوگل شخصی شما (۱۰۰٪ بدون فیلترشکن از داخل ایران برای هر ۵ بازار)
@@ -1379,6 +1395,9 @@ function doPost(e) {
 
     renderPrimaryStats();
     redrawChart();
+    } finally {
+      setChartLoading(false);
+    }
   }
 
   function setChartAsset(asset, manual) {
