@@ -1295,43 +1295,7 @@ function doPost(e) {
     }
     const pad = n => String(n).padStart(2, "0");
 
-    // 1. دریافت مستقیم از CryptoCompare (آدرس کامل بدون کوتاه‌سازی - باز در ایران بدون فیلترشکن)
-    const ccMap = { "BTC": "BTC", "GOLD": "PAXG" };
-    if (ccMap[asset]) {
-      const fsym = ccMap[asset];
-      let endpoint = "histoday", agg = 1;
-      if (tf === "15m") { endpoint = "histominute"; agg = 15; }
-      else if (tf === "1h") { endpoint = "histohour"; agg = 1; }
-      else if (tf === "4h") { endpoint = "histohour"; agg = 4; }
-      const ccUrl = ["https://", "min-api.", "https://cryptocompare.com", endpoint, "?fsym=", fsym, "&tsym=USD&limit=200&aggregate=", agg].join("");
-      try {
-        const resp = await fetch(ccUrl);
-        if (resp.ok) {
-          const j = await resp.json();
-          const rows = j && j.Data && j.Data.Data;
-          if (Array.isArray(rows) && rows.length > 20) {
-            const times = [], opens = [], highs = [], lows = [], closes = [];
-            rows.forEach(r => {
-              if (!r || !r.close) return;
-              const dt = new Date(r.time * 1000);
-              times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
-              opens.push(Number(r.open));
-              highs.push(Number(r.high));
-              lows.push(Number(r.low));
-              closes.push(Number(r.close));
-            });
-            if (closes.length > 20) {
-              liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
-              renderPrimaryStats();
-              redrawChart();
-              return;
-            }
-          }
-        }
-      } catch (e) {}
-    }
-
-    // 2. دریافت از سرور گوگل‌اسکریپت شخصی کاربر (۱۰۰٪ بدون فیلترشکن از ایران برای همه ۵ بازار)
+    // 1. اولویت اول: دریافت مستقیم از سرور گوگل شخصی شما (۱۰۰٪ بدون فیلترشکن از داخل ایران برای هر ۵ بازار)
     if (USER_GSHEET_URL) {
       try {
         const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
@@ -1350,10 +1314,10 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    // 3. پشتیبان از Binance Vision با مسیر کامل
+    // 2. پشتیبان مستقیم از Binance Vision برای BTC و GOLD
     if (asset === "BTC" || asset === "GOLD") {
       const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-      const bvUrl = ["https://", "data-api.", "binance.vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=200"].join("");
+      const bvUrl = "https://binance.vision" + pair + "&interval=" + tf + "&limit=200";
       try {
         const resp = await fetch(bvUrl);
         if (resp.ok) {
@@ -1651,17 +1615,24 @@ function doPost(e) {
           rawMin = Math.min.apply(null, allVals),
           naturalMid = (rawMax + rawMin) / 2;
 
-    const recentSlice = closes.slice(-Math.min(10, closes.length));
-    const recentMid = (Math.max.apply(null, recentSlice) + Math.min.apply(null, recentSlice)) / 2;
-    const focusWeight = priceZoom < 1 ? Math.min(1, (1 - priceZoom) * 1.45) : 0;
+    const tailCount = Math.min(12, closes.length);
+    const tailHigh = Math.max.apply(null, highs.slice(-tailCount).concat([activeP]));
+    const tailLow = Math.min.apply(null, lows.slice(-tailCount).concat([activeP]));
+    const recentMid = (tailHigh + tailLow) / 2;
+
+    const focusWeight = priceZoom < 1 ? Math.min(1, (1 - priceZoom) * 1.6) : 0;
     const midP = naturalMid * (1 - focusWeight) + recentMid * focusWeight;
 
-    const halfSpan = ((rawMax - rawMin) || 1) * 0.62 * priceZoom;
+    let halfSpan = ((rawMax - rawMin) || 1) * 0.62 * priceZoom;
+    const minSafeHalf = Math.max(tailHigh - midP, midP - tailLow) * 1.15;
+    if (halfSpan < minSafeHalf) halfSpan = minSafeHalf;
+
     const maxP = midP + halfSpan,
           minP = midP - halfSpan,
           rangeP = (maxP - minP) || 1;
     const toY = p => padT + plotH - ((p - minP) / rangeP) * plotH;
 
+    // خطوط شبکه و برچسب قیمت محور عمودی
     ctx.strokeStyle = "#334155";
     ctx.fillStyle = "#94a3b8";
     ctx.font = "11px Tahoma";
@@ -1759,7 +1730,7 @@ function doPost(e) {
       ctx.stroke();
     }
 
-    const curY = Math.min(H - padB - 6, Math.max(padT + 6, toY(activeP)));
+    const curY = toY(activeP);
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 1;
     ctx.beginPath();
