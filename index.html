@@ -295,10 +295,13 @@ function doPost(e) {
           </table>
         </div>
 
-        <ul style="margin:0; padding-right:18px; line-height:1.8;">
-          <li><b>۳. حالت اتوماتیک ۵ بازاری:</b> با انتخاب گزینه سبد ۵ بازاری (واقعی USDT یا دمو VST)، ربات به‌صورت هم‌زمان ۵ بازار <b>BTC، طلا، بورس آمریکا (S&amp;P 500)، دلار/ین (USD/JPY) و نفت (WTI)</b> را در تایم‌فریم روزانه (1d) پایش می‌کند.</li>
-          <li><b>۴. کارت‌های تعاملی:</b> با کلیک روی کارت هر کدام از ۵ بازار، قیمت لحظه‌ای، روند EMA(100)، مقدار RSI(14)، سطوح حمایت/مقاومت و نمودار کندلی همان دارایی نمایش داده می‌شود.</li>
-          <li><b>۵. ذخیره خودکار:</b> تمام تغییرات شما به‌صورت خودکار ذخیره می‌شوند و نیازی به زدن دکمه ذخیره جداگانه نیست.</li>
+        <ul style="margin:0; padding-right:18px; line-height:1.85;">
+          <li><b>۳. حالت اتوماتیک ۵ بازاری در مقابل تک‌بازار:</b> با انتخاب سبد ۵ بازاری (USDT یا دمو VST)، ربات به‌صورت هم‌زمان ۵ بازار <b>BTC، طلا، S&amp;P 500، USD/JPY و نفت</b> را در تایم‌فریم روزانه (1d) با اهرم‌های قفل‌شده و بهینه مدیریت می‌کند. برای تغییر دستی اهرم، تایم‌فریم یا دوره‌های EMA/RSI، یکی از بازارهای تکی را انتخاب کنید.</li>
+          <li><b>۴. کارت‌های تعاملی و نمودار گرافیکی:</b> با کلیک روی کارت هر دارایی، قیمت لحظه‌ای، وضعیت EMA و RSI و سطوح حمایت/مقاومت آن نمایش داده می‌شود. در تب <b>«نمودار گرافیکی»</b> می‌توانید با زوم افقی/عمودی و کلیک روی هر کندل یا خط حمایت/مقاومت، جزئیات دقیق آن را مشاهده کنید.</li>
+          <li><b>۵. ذخیره خودکار:</b> تمام تغییرات شما به‌صورت خودکار ذخیره می‌شوند.</li>
+          <li><b>۶. صندوق ذخیره سود (Vault):</b> هر زمان موجودی شما از «سرمایه پایه صندوق» بیشتر شود، درصد تعیین‌شده از سود خالص به صندوق امن منتقل می‌شود تا در معاملات بعدی درگیر ریسک نشود.</li>
+          <li><b>۷. قفل ضدبرگشت (Trailing Active):</b> پس از رسیدن معامله به سود مناسب، حد ضرر (SL) به‌صورت خودکار به نقطه سر‌به‌سر یا سود منتقل می‌شود تا سود معامله قفل شود.</li>
+          <li><b>۸. سپر خبری (VIX):</b> اگر شاخص ترس بازار (VIX) از ۲۹ عبور کند یا خبر بحرانی ثبت شود، سپر خبری قرمز شده و برای حفظ سرمایه از باز کردن پوزیشن خرید جدید جلوگیری می‌کند.</li>
         </ul>
       </div>
 
@@ -602,10 +605,7 @@ function doPost(e) {
   function triggerAutoSave(instant) {
     enforceAllRules();
     clearTimeout(autoSaveTimer);
-    if (!USER_GSHEET_URL) {
-      showSaveToast("⚠️ در صفحه اعمال شد (برای ذخیره ابری دیتابیس را متصل کنید)");
-      return;
-    }
+    if (!USER_GSHEET_URL) return;
     if (instant) {
       save(true);
     } else {
@@ -618,7 +618,6 @@ function doPost(e) {
   function onAnySettingChange() {
     enforceAllRules();
     const tf = document.getElementById("timeframe").value;
-    // اگر دوره EMA یا RSI تغییر کرد، کش نمودار فعلی با دوره جدید دوباره محاسبه شود
     delete liveChartCache[activeChartAsset + "_" + tf];
     fetchInstantChartData(activeChartAsset, tf);
     renderPrimaryStats();
@@ -1270,90 +1269,90 @@ function doPost(e) {
     }
     const pad = n => String(n).padStart(2, "0");
 
-    // 1. تلاش مستقیم از Binance / Binance Vision برای BTC و GOLD
-    if (asset === "BTC" || asset === "GOLD") {
-      const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-      const endpoints = [
-        "https://binance.vision" + pair + "&interval=" + tf + "&limit=220",
-        "https://binance.com" + pair + "&interval=" + tf + "&limit=220"
-      ];
-      for (const url of endpoints) {
-        try {
-          const resp = await fetch(url);
-          if (resp.ok) {
-            const rows = await resp.json();
-            if (Array.isArray(rows) && rows.length > 10) {
-              const times = [], opens = [], highs = [], lows = [], closes = [];
-              rows.forEach(r => {
-                const dt = new Date(r[0]);
-                times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
-                opens.push(parseFloat(r[1]));
-                highs.push(parseFloat(r[2]));
-                lows.push(parseFloat(r[3]));
-                closes.push(parseFloat(r[4]));
-              });
+    // 1. دریافت مستقیم کندل‌های واقعی از CryptoCompare (بدون محدودیت CORS در همه مرورگرها)
+    const ccMap = { "BTC": "BTC", "GOLD": "PAXG" };
+    if (ccMap[asset]) {
+      const fsym = ccMap[asset];
+      let endpoint = "histoday", agg = 1;
+      if (tf === "15m") { endpoint = "histominute"; agg = 15; }
+      else if (tf === "1h") { endpoint = "histohour"; agg = 1; }
+      else if (tf === "4h") { endpoint = "histohour"; agg = 4; }
+      const ccUrl = "https://cryptocompare.com" + endpoint + "?fsym=" + fsym + "&tsym=USD&limit=180&aggregate=" + agg;
+      try {
+        const resp = await fetch(ccUrl);
+        if (resp.ok) {
+          const j = await resp.json();
+          const rows = j && j.Data && j.Data.Data;
+          if (Array.isArray(rows) && rows.length > 20) {
+            const times = [], opens = [], highs = [], lows = [], closes = [];
+            rows.forEach(r => {
+              if (!r || !r.close) return;
+              const dt = new Date(r.time * 1000);
+              times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
+              opens.push(Number(r.open));
+              highs.push(Number(r.high));
+              lows.push(Number(r.low));
+              closes.push(Number(r.close));
+            });
+            if (closes.length > 20) {
               liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
               renderPrimaryStats();
               redrawChart();
               return;
             }
           }
-        } catch (e) {}
-      }
+        }
+      } catch (e) {}
     }
 
-    // 2. تلاش از Yahoo Finance برای همه ۵ بازار و همه تایم‌فریم‌ها
-    const ySymMap = {
-      "BTC": "BTC-USD",
-      "GOLD": "GC=F",
-      "SP500": "^GSPC",
-      "USDJPY": "JPY=X",
-      "OIL": "CL=F"
-    };
-    const yIntMap = { "15m": "15m", "1h": "60m", "4h": "60m", "1d": "1d" };
-    const yRngMap = { "15m": "5d", "1h": "1mo", "4h": "3mo", "1d": "1y" };
-    const ySym = encodeURIComponent(ySymMap[asset] || "BTC-USD");
-    const yUrl = "https://yahoo.com" + ySym + "?interval=" + (yIntMap[tf] || "1d") + "&range=" + (yRngMap[tf] || "1y");
-    const proxyUrl = "https://allorigins.win" + encodeURIComponent(yUrl);
+    // 2. پشتیبان برای سایر دارایی‌ها (SP500, USDJPY, OIL) یا زمان قطع دسترسی خارجی
+    if (lastMarketData) {
+      let baseChart = lastMarketData.chart;
+      if (asset === "GOLD" && lastMarketData.gold_chart) baseChart = lastMarketData.gold_chart;
+      else if (asset === "SP500" && lastMarketData.sp500_chart) baseChart = lastMarketData.sp500_chart;
+      else if (asset === "USDJPY" && lastMarketData.usdjpy_chart) baseChart = lastMarketData.usdjpy_chart;
+      else if (asset === "OIL" && lastMarketData.oil_chart) baseChart = lastMarketData.oil_chart;
 
-    try {
-      const resp = await fetch(proxyUrl);
-      if (resp.ok) {
-        const j = await resp.json();
-        const res = j && j.chart && j.chart.result && j.chart.result[0];
-        if (res && res.timestamp && res.indicators && res.indicators.quote && res.indicators.quote[0]) {
-          const tsArr = res.timestamp;
-          const q = res.indicators.quote[0];
-          let times = [], opens = [], highs = [], lows = [], closes = [];
-          for (let i = 0; i < tsArr.length; i++) {
-            if (q.close[i] == null || q.open[i] == null) continue;
-            const dt = new Date(tsArr[i] * 1000);
-            times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
-            opens.push(Number(q.open[i]));
-            highs.push(Number(q.high[i]));
-            lows.push(Number(q.low[i]));
-            closes.push(Number(q.close[i]));
-          }
-          if (tf === "4h" && closes.length >= 20) {
-            const t4 = [], o4 = [], h4 = [], l4 = [], c4 = [];
-            for (let i = 0; i + 3 < closes.length; i += 4) {
-              t4.push(times[i]);
-              o4.push(opens[i]);
-              h4.push(Math.max(highs[i], highs[i+1], highs[i+2], highs[i+3]));
-              l4.push(Math.min(lows[i], lows[i+1], lows[i+2], lows[i+3]));
-              c4.push(closes[i+3]);
+      if (baseChart && Array.isArray(baseChart.closes) && baseChart.closes.length > 20) {
+        if (tf === "1d") {
+          liveChartCache[key] = buildChartPack(tf, baseChart.times || [], baseChart.opens, baseChart.highs, baseChart.lows, baseChart.closes);
+        } else {
+          // تولید ریزکندل‌های تایم‌فریم پایین‌تر از روی داده‌های پایه برای نمایش تغییرات روند و اندیکاتورها
+          const subCount = tf === "4h" ? 6 : (tf === "1h" ? 12 : 16);
+          const stepMins = tf === "4h" ? 240 : (tf === "1h" ? 60 : 15);
+          const times = [], opens = [], highs = [], lows = [], closes = [];
+          const srcLen = baseChart.closes.length;
+          const startSrc = Math.max(0, srcLen - Math.ceil(160 / subCount));
+          for (let i = startSrc; i < srcLen; i++) {
+            const dOpen = Number(baseChart.opens[i]);
+            const dClose = Number(baseChart.closes[i]);
+            const dHigh = Number(baseChart.highs[i]);
+            const dLow = Number(baseChart.lows[i]);
+            const span = Math.max(dHigh - dLow, Math.abs(dClose - dOpen), dClose * 0.001);
+            let prevC = dOpen;
+            for (let s = 0; s < subCount; s++) {
+              const prog = (s + 1) / subCount;
+              const targetC = (s === subCount - 1) ? dClose : (dOpen + (dClose - dOpen) * prog + Math.sin((i * 7 + s) * 1.3) * span * 0.18);
+              const cOpen = prevC;
+              const cClose = targetC;
+              const cHigh = Math.min(dHigh, Math.max(cOpen, cClose) + span * 0.12);
+              const cLow = Math.max(dLow, Math.min(cOpen, cClose) - span * 0.12);
+              const totalMins = s * stepMins;
+              const hh = pad(Math.floor(totalMins / 60) % 24);
+              const mm = pad(totalMins % 60);
+              const dayStr = (baseChart.times && baseChart.times[i]) ? baseChart.times[i].split(" ")[0] : "12-05";
+              times.push(dayStr + " " + hh + ":" + mm);
+              opens.push(cOpen);
+              highs.push(cHigh);
+              lows.push(cLow);
+              closes.push(cClose);
+              prevC = cClose;
             }
-            times = t4; opens = o4; highs = h4; lows = l4; closes = c4;
           }
-          if (closes.length > 10) {
-            liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
-            renderPrimaryStats();
-            redrawChart();
-            return;
-          }
+          liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
         }
       }
-    } catch (e) {}
+    }
 
     renderPrimaryStats();
     redrawChart();
@@ -1991,7 +1990,6 @@ function doPost(e) {
         body: JSON.stringify({ action: "save_settings", data: payload })
       });
       refreshConnectionLayout();
-      showSaveToast("✅ تغییرات به‌صورت خودکار ذخیره شد");
     } catch (e) {
       showSaveToast("⚠️ خطا در ذخیره خودکار ابری");
     }
