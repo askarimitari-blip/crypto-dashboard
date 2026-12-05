@@ -1277,7 +1277,7 @@ function doPost(e) {
       if (tf === "15m") { endpoint = "histominute"; agg = 15; }
       else if (tf === "1h") { endpoint = "histohour"; agg = 1; }
       else if (tf === "4h") { endpoint = "histohour"; agg = 4; }
-      const ccUrl = "https://cryptocompare.com" + endpoint + "?fsym=" + fsym + "&tsym=USD&limit=180&aggregate=" + agg;
+      const ccUrl = "https://cryptocompare.com" + endpoint + "?fsym=" + fsym + "&tsym=USD&limit=200&aggregate=" + agg;
       try {
         const resp = await fetch(ccUrl);
         if (resp.ok) {
@@ -1305,54 +1305,58 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    // 2. پشتیبان برای سایر دارایی‌ها (SP500, USDJPY, OIL) یا زمان قطع دسترسی خارجی
-    if (lastMarketData) {
-      let baseChart = lastMarketData.chart;
-      if (asset === "GOLD" && lastMarketData.gold_chart) baseChart = lastMarketData.gold_chart;
-      else if (asset === "SP500" && lastMarketData.sp500_chart) baseChart = lastMarketData.sp500_chart;
-      else if (asset === "USDJPY" && lastMarketData.usdjpy_chart) baseChart = lastMarketData.usdjpy_chart;
-      else if (asset === "OIL" && lastMarketData.oil_chart) baseChart = lastMarketData.oil_chart;
+    // 2. دریافت داده واقعی برای S&P 500، USD/JPY و OIL از Yahoo Finance
+    const ySymMap = {
+      "BTC": "BTC-USD",
+      "GOLD": "GC=F",
+      "SP500": "^GSPC",
+      "USDJPY": "JPY=X",
+      "OIL": "CL=F"
+    };
+    const yIntMap = { "15m": "15m", "1h": "60m", "4h": "60m", "1d": "1d" };
+    const yRngMap = { "15m": "5d", "1h": "1mo", "4h": "3mo", "1d": "1y" };
+    const ySym = encodeURIComponent(ySymMap[asset] || "BTC-USD");
+    const yUrl = "https://yahoo.com" + ySym + "?interval=" + (yIntMap[tf] || "1d") + "&range=" + (yRngMap[tf] || "1y");
+    const proxyUrl = "https://allorigins.win" + encodeURIComponent(yUrl);
 
-      if (baseChart && Array.isArray(baseChart.closes) && baseChart.closes.length > 20) {
-        if (tf === "1d") {
-          liveChartCache[key] = buildChartPack(tf, baseChart.times || [], baseChart.opens, baseChart.highs, baseChart.lows, baseChart.closes);
-        } else {
-          // تولید ریزکندل‌های تایم‌فریم پایین‌تر از روی داده‌های پایه برای نمایش تغییرات روند و اندیکاتورها
-          const subCount = tf === "4h" ? 6 : (tf === "1h" ? 12 : 16);
-          const stepMins = tf === "4h" ? 240 : (tf === "1h" ? 60 : 15);
-          const times = [], opens = [], highs = [], lows = [], closes = [];
-          const srcLen = baseChart.closes.length;
-          const startSrc = Math.max(0, srcLen - Math.ceil(160 / subCount));
-          for (let i = startSrc; i < srcLen; i++) {
-            const dOpen = Number(baseChart.opens[i]);
-            const dClose = Number(baseChart.closes[i]);
-            const dHigh = Number(baseChart.highs[i]);
-            const dLow = Number(baseChart.lows[i]);
-            const span = Math.max(dHigh - dLow, Math.abs(dClose - dOpen), dClose * 0.001);
-            let prevC = dOpen;
-            for (let s = 0; s < subCount; s++) {
-              const prog = (s + 1) / subCount;
-              const targetC = (s === subCount - 1) ? dClose : (dOpen + (dClose - dOpen) * prog + Math.sin((i * 7 + s) * 1.3) * span * 0.18);
-              const cOpen = prevC;
-              const cClose = targetC;
-              const cHigh = Math.min(dHigh, Math.max(cOpen, cClose) + span * 0.12);
-              const cLow = Math.max(dLow, Math.min(cOpen, cClose) - span * 0.12);
-              const totalMins = s * stepMins;
-              const hh = pad(Math.floor(totalMins / 60) % 24);
-              const mm = pad(totalMins % 60);
-              const dayStr = (baseChart.times && baseChart.times[i]) ? baseChart.times[i].split(" ")[0] : "12-05";
-              times.push(dayStr + " " + hh + ":" + mm);
-              opens.push(cOpen);
-              highs.push(cHigh);
-              lows.push(cLow);
-              closes.push(cClose);
-              prevC = cClose;
-            }
+    try {
+      const resp = await fetch(proxyUrl);
+      if (resp.ok) {
+        const j = await resp.json();
+        const res = j && j.chart && j.chart.result && j.chart.result[0];
+        if (res && res.timestamp && res.indicators && res.indicators.quote && res.indicators.quote[0]) {
+          const tsArr = res.timestamp;
+          const q = res.indicators.quote[0];
+          let times = [], opens = [], highs = [], lows = [], closes = [];
+          for (let i = 0; i < tsArr.length; i++) {
+            if (q.close[i] == null || q.open[i] == null) continue;
+            const dt = new Date(tsArr[i] * 1000);
+            times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
+            opens.push(Number(q.open[i]));
+            highs.push(Number(q.high[i]));
+            lows.push(Number(q.low[i]));
+            closes.push(Number(q.close[i]));
           }
-          liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
+          if (tf === "4h" && closes.length >= 20) {
+            const t4 = [], o4 = [], h4 = [], l4 = [], c4 = [];
+            for (let i = 0; i + 3 < closes.length; i += 4) {
+              t4.push(times[i]);
+              o4.push(opens[i]);
+              h4.push(Math.max(highs[i], highs[i+1], highs[i+2], highs[i+3]));
+              l4.push(Math.min(lows[i], lows[i+1], lows[i+2], lows[i+3]));
+              c4.push(closes[i+3]);
+            }
+            times = t4; opens = o4; highs = h4; lows = l4; closes = c4;
+          }
+          if (closes.length > 10) {
+            liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
+            renderPrimaryStats();
+            redrawChart();
+            return;
+          }
         }
       }
-    }
+    } catch (e) {}
 
     renderPrimaryStats();
     redrawChart();
@@ -1602,31 +1606,43 @@ function doPost(e) {
     const canvas = document.getElementById("priceChart"),
           ctx = canvas.getContext("2d"),
           W = canvas.width = Math.max(300, canvas.parentElement.clientWidth - 20),
-          H = canvas.height = 330;
+          H = canvas.height = 340;
 
     ctx.clearRect(0, 0, W, H);
     ctx.textAlign = "left";
     const padR = 78,
-          padB = 28,
-          padT = 18,
+          padB = 32,
+          padT = 24,
           padL = 10,
           plotW = W - padR - padL,
           plotH = H - padB - padT;
-    let allVals = highs.concat(lows, [activeP]);
-    const candleSpan = (Math.max.apply(null, allVals) - Math.min.apply(null, allVals)) || (activeP * 0.02);
-    const cMaxLimit = Math.max.apply(null, allVals) + candleSpan * 0.6,
-          cMinLimit = Math.min.apply(null, allVals) - candleSpan * 0.6;
+
+    const cHigh = Math.max.apply(null, highs.concat([activeP]));
+    const cLow = Math.min.apply(null, lows.concat([activeP]));
+    const candleSpan = (cHigh - cLow) || (activeP * 0.02);
+
+    let allVals = [cHigh, cLow];
+    const cMaxLimit = cHigh + candleSpan * 0.45,
+          cMinLimit = cLow - candleSpan * 0.45;
     if (showEma && emaArr) allVals = allVals.concat(emaArr.filter(v => v >= cMinLimit && v <= cMaxLimit));
     if (showSup && supsList.length) allVals = allVals.concat(supsList.filter(v => v >= cMinLimit && v <= cMaxLimit));
     if (showRes && ressList.length) allVals = allVals.concat(ressList.filter(v => v >= cMinLimit && v <= cMaxLimit));
+
     const rawMax = Math.max.apply(null, allVals),
           rawMin = Math.min.apply(null, allVals),
-          midP = (rawMax + rawMin) / 2,
-          halfSpan = ((rawMax - rawMin) || 1) * 0.65 * priceZoom,
-          maxP = midP + halfSpan,
+          naturalMid = (rawMax + rawMin) / 2;
+
+    const recentSlice = closes.slice(-Math.min(10, closes.length));
+    const recentMid = (Math.max.apply(null, recentSlice) + Math.min.apply(null, recentSlice)) / 2;
+    const focusWeight = priceZoom < 1 ? Math.min(1, (1 - priceZoom) * 1.45) : 0;
+    const midP = naturalMid * (1 - focusWeight) + recentMid * focusWeight;
+
+    const halfSpan = ((rawMax - rawMin) || 1) * 0.62 * priceZoom;
+    const maxP = midP + halfSpan,
           minP = midP - halfSpan,
           rangeP = (maxP - minP) || 1;
     const toY = p => padT + plotH - ((p - minP) / rangeP) * plotH;
+
     ctx.strokeStyle = "#334155";
     ctx.fillStyle = "#94a3b8";
     ctx.font = "11px Tahoma";
@@ -1640,6 +1656,26 @@ function doPost(e) {
       ctx.stroke();
       ctx.fillText(pVal.toFixed(dec), W - padR + 6, y + 4);
     }
+
+    const n = closes.length,
+          step = plotW / Math.max(n, 1),
+          cw = Math.max(2, step * 0.65);
+    const labelStep = Math.max(1, Math.floor(n / 5));
+
+    closes.forEach((cl, i) => {
+      const x = padL + i * step + step / 2;
+      if (timesArr[i] && i % labelStep === 0) {
+        ctx.fillStyle = "#94a3b8";
+        ctx.font = "10px Tahoma";
+        ctx.fillText(timesArr[i], Math.max(padL, x - 28), H - 8);
+      }
+    });
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(padL, padT - 4, plotW, plotH + 8);
+    ctx.clip();
+
     let srItems = [];
     if (showSup) supsList.forEach(s => {
       const y = toY(s);
@@ -1667,10 +1703,7 @@ function doPost(e) {
         ctx.stroke();
       }
     });
-    const n = closes.length,
-          step = plotW / Math.max(n, 1),
-          cw = Math.max(2, step * 0.65);
-    const labelStep = Math.max(1, Math.floor(n / 5));
+
     closes.forEach((cl, i) => {
       const op = opens[i],
             hi = highs[i],
@@ -1692,14 +1725,8 @@ function doPost(e) {
             bH = Math.max(1.5, yBot - yTop);
       ctx.fillStyle = isUp ? "#22c55e" : "#ef4444";
       ctx.fillRect(x - cw / 2, yTop, cw, bH);
-      if (timesArr[i] && i % labelStep === 0) {
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "10px Tahoma";
-        ctx.fillText(timesArr[i], Math.max(padL, x - 28), H - 8);
-      }
     });
 
-    lastDrawnMeta = { W, H, padL, padR, step, n, tf, activeP, opens, closes, highs, lows, ema: emaArr, rsi: rsiArr, times: timesArr, srItems };
     if (showEma && emaArr) {
       ctx.strokeStyle = "#f59e0b";
       ctx.lineWidth = 1.8;
@@ -1712,17 +1739,23 @@ function doPost(e) {
       });
       ctx.stroke();
     }
-    const curY = toY(activeP);
+
+    const curY = Math.min(H - padB - 6, Math.max(padT + 6, toY(activeP)));
     ctx.strokeStyle = "#38bdf8";
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(padL, curY);
     ctx.lineTo(W - padR, curY);
     ctx.stroke();
+    ctx.restore();
+
+    lastDrawnMeta = { W, H, padL, padR, step, n, tf, activeP, opens, closes, highs, lows, ema: emaArr, rsi: rsiArr, times: timesArr, srItems };
+
     ctx.fillStyle = "#0284c7";
     ctx.fillRect(W - padR + 2, curY - 9, 72, 18);
     ctx.fillStyle = "#ffffff";
     ctx.fillText(Number(activeP).toFixed(dec), W - padR + 6, curY + 4);
+
     const rsiDiv = document.getElementById("rsi-container");
     rsiDiv.style.display = showRsi ? "block" : "none";
     if (showRsi && rsiArr) {
