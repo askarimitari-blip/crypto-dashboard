@@ -25,16 +25,16 @@
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
     .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
     .box { background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; font-size: 12px; }
-    .asset-card { background: #0f172a; padding: 9px 6px; border-radius: 10px; text-align: center; font-size: 11px; border: 2px solid #334155; box-shadow: 0 4px 0 rgba(0,0,0,0.5); cursor: pointer; transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.2s; user-select: none; }
+    .asset-card { background: #0f172a; padding: 9px 6px; border-radius: 10px; text-align: center; font-size: 11px; border: 2px solid #334155; box-shadow: 0 4px 0 rgba(0,0,0,0.5); cursor: pointer; transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s; user-select: none; }
     .asset-card:hover { filter: brightness(1.1); border-color: #64748b; }
     .asset-card:active { transform: translateY(3px) scale(0.98); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
     .asset-card.selected-asset { border-color: #38bdf8; background: #172554; box-shadow: 0 3px 10px rgba(56, 189, 248, 0.25); }
     label { display: block; font-size: 12px; color: #94a3b8; margin-top: 8px; }
-    input, select { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 2px solid #475569; background: #0f172a; color: white; box-sizing: border-box; font-weight: bold; transition: 0.2s; }
-    .zone-green { border-color: #22c55e !important; color: #4ade80 !important; background: #052e16 !important; }
-    .zone-orange { border-color: #f97316 !important; color: #fdba74 !important; background: #431407 !important; }
-    .zone-yellow { border-color: #eab308 !important; color: #fde047 !important; background: #422006 !important; }
-    .zone-red { border-color: #ef4444 !important; color: #fca5a5 !important; background: #450a0a !important; }
+    input, select { width: 100%; padding: 9px; margin-top: 4px; border-radius: 8px; border: 2px solid #475569; background: #0f172a; color: white; box-sizing: border-box; font-weight: bold; transition: none !important; }
+    .zone-green { border-color: #22c55e !important; color: #ffffff !important; background: #14532d !important; box-shadow: 0 0 0 1px #22c55e; }
+    .zone-orange { border-color: #fb923c !important; color: #ffffff !important; background: #9a3412 !important; box-shadow: 0 0 0 1px #fb923c; }
+    .zone-yellow { border-color: #facc15 !important; color: #ffffff !important; background: #854d0e !important; box-shadow: 0 0 0 1px #facc15; }
+    .zone-red { border-color: #f87171 !important; color: #ffffff !important; background: #991b1b !important; box-shadow: 0 0 0 1px #f87171; }
     .zone-neutral { border-color: #cbd5e1 !important; color: #ffffff !important; background: #1e293b !important; }
     .ltr { direction: ltr; text-align: left; }
     .btn-primary { width: 100%; padding: 12px; background: #0284c7; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 14px; }
@@ -110,7 +110,7 @@
           <button type="button" onclick="toggleDbGuide()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
         </div>
         <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:12px;">
-          <li>وارد <b>Google Sheets</b> (<span style="color:#fbbf24; direction:ltr;">https://google.com</span>) شوید و یک صفحه گسترده جدید (<b>Blank spreadsheet</b>) بسازید. نام دلخواه مثلاً <b style="color:#4ade80; direction:ltr;">My_CryptoBot_DB</b> (اختیاری) برای آن بگذارید.</li>
+          <li>وارد <b>Google Sheets</b> (<span style="color:#fbbf24; direction:ltr;">https://google.com</span>) شوید و یک صفحه گسترده جدید (<b>Blank spreadsheet</b>) بسازید.</li>
           <li>از منوی بالای صفحه وارد بخش <b>Extensions &gt; Apps Script</b> شوید.</li>
           <li>کد زیر را با زدن دکمه <b>«📋 کپی کد code.gs»</b> کپی کرده و به جای کدهای پیش‌فرض در ویرایشگر قرار دهید و دکمه ذخیره (💾) را بزنید:
             <div style="margin:6px 0;">
@@ -202,11 +202,9 @@ function doPost(e) {
 }</textarea>
             </div>
           </li>
-          <li>از منوی بالا سمت راست روی <b>Deploy &gt; New deployment</b> کلیک کنید.</li>
-          <li>روی آیکون چرخ‌دنده کنار <i>Select type</i> کلیک کرده و گزینه <b>Web app</b> را انتخاب نمایید.</li>
+          <li>از منوی بالا سمت راست روی <b>Deploy &gt; New deployment</b> کلیک کنید و نوع را روی <b>Web app</b> بگذارید.</li>
           <li>در بخش <b>Execute as</b> گزینه <b>Me</b> و در بخش <b>Who has access</b> حتماً گزینه <b>Anyone</b> را انتخاب کنید.</li>
-          <li>روی دکمه <b>Deploy</b> کلیک کنید، مجوزهای امنیتی گوگل (Authorize access &gt; Advanced &gt; Go to...) را تایید نمایید و لینک <b>Web app URL</b> (که با <code style="direction:ltr;">https://google.com</code> شروع می‌شود) را کپی کنید.</li>
-          <li>لینک کپی‌شده را در کادر زیر بچسبانید و دکمه <b>«🔗 اتصال و ذخیره دیتابیس»</b> را بزنید.</li>
+          <li>لینک <b>Web app URL</b> را کپی کرده و در کادر زیر بچسبانید و دکمه اتصال را بزنید.</li>
         </ol>
       </div>
 
@@ -329,8 +327,8 @@ function doPost(e) {
 
       <div class="grid-3" style="margin: 10px 0;">
         <div class="box"><div>وضعیت روند اصلی</div><b id="trend-box" style="font-size:13px;">---</b></div>
-        <div class="box"><div>اندیکاتور EMA(100)</div><b id="ema-box" style="color:#38bdf8; direction:ltr;">EMA(100): ---</b></div>
-        <div class="box"><div>اندیکاتور RSI(14)</div><b id="rsi-box" style="color:#fbbf24; direction:ltr;">RSI(14): ---</b></div>
+        <div class="box"><div id="ema-title-lbl">اندیکاتور EMA(100)</div><b id="ema-box" style="color:#38bdf8; direction:ltr;">---</b></div>
+        <div class="box"><div id="rsi-title-lbl">اندیکاتور RSI(14)</div><b id="rsi-box" style="color:#fbbf24; direction:ltr;">---</b></div>
       </div>
       <div class="grid-2">
         <div class="box"><div>🟢 حمایت‌های کلیدی (زیر قیمت)</div><div id="sup" style="color:#4ade80; direction:ltr; margin-top:4px;">---</div></div>
@@ -355,25 +353,25 @@ function doPost(e) {
             <option value="AUTO_5_USDT" selected>اتوماتیک ۵ بازاری (واقعی USDT)</option>
             <option value="AUTO_5_VST">اتوماتیک ۵ بازاری (دمو VST)</option>
             <option value="BTC/USDT">BTC/USDT (فقط بیت‌کوین)</option>
-            <option value="PAXG/USDT">XAU/PAXG (فقط طلا)</option>
-            <option value="SP500/USDT">SP500/USDT (بورس آمریکا)</option>
+            <option value="XAUT/USDT">XAU/PAXG/XAUT (فقط طلا)</option>
+            <option value="SP500/USDT">SP500/USDT (شاخص بورس آمریکا)</option>
             <option value="USDJPY/USDT">USDJPY/USDT (دلار / ین ژاپن)</option>
-            <option value="WTI/USDT">WTI/OIL (فقط نفت خام)</option>
+            <option value="WTI/USDT">WTI/USOIL (فقط نفت خام)</option>
           </select>
         </div>
         <div>
-          <label>تایم‌فریم (اعمال فوری روی نمودار)</label>
+          <label>تایم‌فریم</label>
           <select id="timeframe" class="ltr" onchange="onTfChange()">
-            <option value="15m">15m (قرمز)</option>
-            <option value="1h">1h (قرمز)</option>
-            <option value="4h">4h (نارنجی)</option>
-            <option value="1d" selected>1d (سبز)</option>
+            <option value="15m">15m</option>
+            <option value="1h">1h</option>
+            <option value="4h">4h</option>
+            <option value="1d" selected>1d</option>
           </select>
         </div>
       </div>
 
-      <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:right; background:#052e16;">
-        <div style="color:#4ade80; font-weight:bold; margin-bottom:4px;">⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:</div>
+      <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:right; background:#14532d;">
+        <div style="color:#ffffff; font-weight:bold; margin-bottom:4px;">⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:</div>
         <div style="color:#f8fafc; font-size:12px; direction:ltr; text-align:center; background:#0f172a; padding:6px; border-radius:6px; border:1px solid #334155;">
           ₿ BTC: <b style="color:#4ade80;">4x</b> &nbsp;|&nbsp; 🪙 GOLD: <b style="color:#4ade80;">3x</b> &nbsp;|&nbsp; 📈 S&amp;P 500: <b style="color:#4ade80;">4x</b> &nbsp;|&nbsp; 💱 USD/JPY: <b style="color:#4ade80;">5x</b> &nbsp;|&nbsp; 🛢️ OIL: <b style="color:#4ade80;">2x</b>
         </div>
@@ -382,7 +380,7 @@ function doPost(e) {
 
       <div class="grid-3">
         <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="4" min="1" max="10" oninput="onAnySettingChange()"></div>
-        <div><label>دوره EMA (پیشنهاد: 100)</label><input id="ema_period" class="ltr" type="number" value="100" min="20" max="300" oninput="onAnySettingChange()"></div>
+        <div><label>دوره EMA (پیشنهاد: 100)</label><input id="ema_period" class="ltr" type="number" value="100" min="20" max="300" step="10" oninput="onAnySettingChange()"></div>
         <div><label>دوره RSI (پیشنهاد: 14)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="30" oninput="onAnySettingChange()"></div>
       </div>
 
@@ -396,7 +394,10 @@ function doPost(e) {
             <option value="all">کل موجودی صرافی (All-In)</option>
           </select>
         </div>
-        <div id="alloc-val-box"><label id="alloc-val-label">مقدار درصد سرمایه (%)</label><input id="alloc_value" class="ltr" type="number" value="15" min="1" max="100" oninput="onAnySettingChange()"></div>
+        <div id="alloc-val-box">
+          <label id="alloc-val-label">مقدار درصد سرمایه (%)</label>
+          <input id="alloc_value" class="ltr" type="number" value="20" min="1" max="100" oninput="onAnySettingChange()">
+        </div>
       </div>
 
       <div class="grid-3">
@@ -407,16 +408,16 @@ function doPost(e) {
             <option value="false">غیرفعال (مرکب)</option>
           </select>
         </div>
-        <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="100" min="10" oninput="onAnySettingChange()"></div>
+        <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="100" min="0" step="10" oninput="onAnySettingChange()"></div>
         <div><label>درصد سود به صندوق (۰ تا ۱۰۰٪)</label><input id="vault_percent" class="ltr" type="number" value="10" min="0" max="100" step="5" oninput="onAnySettingChange()"></div>
       </div>
 
       <div class="grid-2">
-        <div><label>ضریب حد ضرر ATR (استاندارد: 2.0)</label><input id="risk" class="ltr" type="number" value="2" min="0.5" max="10" step="0.5" oninput="onAnySettingChange()"></div>
+        <div><label id="risk-label">ضریب حد ضرر ATR (استاندارد: 2.0)</label><input id="risk" class="ltr" type="number" value="2" min="0.5" max="10" step="0.5" oninput="onAnySettingChange()"></div>
         <div>
           <label>معامله خودکار</label>
           <select id="auto" onchange="onAutoTradeChange()">
-            <option value="false">خاموش (فقط هشدار و پیشنهاد)</option>
+            <option value="false">خاموش (دستی)</option>
             <option value="true" selected>روشن (اجرای خودکار)</option>
           </select>
         </div>
@@ -478,7 +479,7 @@ function doPost(e) {
         <label><input type="checkbox" id="chk-ema" checked onchange="redrawChart()"> <span id="ema-chk-label">خط EMA(100)</span></label>
         <label><input type="checkbox" id="chk-sup" checked onchange="redrawChart()"> حمایت‌ها</label>
         <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
-        <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> پنجره RSI(14)</label>
+        <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> <span id="rsi-chk-label">پنجره RSI(14)</span></label>
         <div style="margin-right:auto; display:flex; gap:4px;">
           <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
           <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
@@ -589,26 +590,39 @@ function doPost(e) {
   let selectedCandleIdx = null, selectedSrLine = null, lastDrawnMeta = null;
   let liveChartCache = {}, autoSaveTimer = null, toastTimer = null;
 
-  function showToast(msg) {
+  function showSaveToast(msg) {
     const t = document.getElementById("save-toast");
     if (!t) return;
     t.innerText = msg || "✅ تغییرات به‌صورت خودکار ذخیره شد";
     t.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    toastTimer = setTimeout(() => { t.classList.remove("show"); }, 2200);
   }
 
   function triggerAutoSave(instant) {
     enforceAllRules();
     clearTimeout(autoSaveTimer);
+    if (!USER_GSHEET_URL) {
+      showSaveToast("⚠️ در صفحه اعمال شد (برای ذخیره ابری دیتابیس را متصل کنید)");
+      return;
+    }
     if (instant) {
       save(true);
     } else {
-      autoSaveTimer = setTimeout(() => save(true), 600);
+      autoSaveTimer = setTimeout(() => {
+        save(true);
+      }, 600);
     }
   }
 
   function onAnySettingChange() {
+    enforceAllRules();
+    const tf = document.getElementById("timeframe").value;
+    // اگر دوره EMA یا RSI تغییر کرد، کش نمودار فعلی با دوره جدید دوباره محاسبه شود
+    delete liveChartCache[activeChartAsset + "_" + tf];
+    fetchInstantChartData(activeChartAsset, tf);
+    renderPrimaryStats();
+    if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
     triggerAutoSave(false);
   }
 
@@ -703,41 +717,6 @@ function doPost(e) {
     refreshConnectionLayout(connected);
   }
 
-  function showSaveToast(msg) {
-    const t = document.getElementById("save-toast");
-    if (!t) return;
-    t.innerText = msg || "✅ تغییرات به‌صورت خودکار ذخیره شد";
-    t.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.classList.remove("show"); }, 2200);
-  }
-
-  function triggerAutoSave(instant) {
-    enforceAllRules();
-    clearTimeout(autoSaveTimer);
-    if (!USER_GSHEET_URL) {
-      showSaveToast("⚠️ در صفحه اعمال شد (برای ذخیره ابری دیتابیس را متصل کنید)");
-      return;
-    }
-    if (instant) {
-      save(true);
-    } else {
-      autoSaveTimer = setTimeout(() => {
-        save(true);
-      }, 600);
-    }
-  }
-
-  function onAnySettingChange() {
-    const emaPeriod = document.getElementById("ema_period").value || 100;
-    const emaLbl = document.getElementById("ema-chk-label");
-    if (emaLbl) emaLbl.innerText = "خط EMA(" + emaPeriod + ")";
-    enforceAllRules();
-    renderPrimaryStats();
-    if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
-    triggerAutoSave(false);
-  }
-
   function copyCodeGs() {
     const ta = document.getElementById("code-gs-source");
     ta.select();
@@ -765,7 +744,7 @@ function doPost(e) {
   }
 
   function registerUserInMaster(userUrl, extraData) {
-    if (!MASTER_GSHEET_URL || !MASTER_GSHEET_URL.startsWith("http") || !userUrl) return;
+    if (!MASTER_GSHEET_URL || !MASTER_GSHEET_URL.startsWith("http") || MASTER_GSHEET_URL.includes("PLACEHOLDER") || !userUrl) return;
     const payload = Object.assign({ action: "register_user", user_url: userUrl }, extraData || {});
     fetch(MASTER_GSHEET_URL, {
       method: "POST",
@@ -1052,7 +1031,7 @@ function doPost(e) {
     if (isMulti) {
       tfEl.value = "1d";
       tfEl.disabled = true;
-      tfEl.style.opacity = "0.75";
+      tfEl.style.opacity = "0.85";
     } else {
       tfEl.disabled = false;
       tfEl.style.opacity = "1";
@@ -1101,15 +1080,15 @@ function doPost(e) {
     if (isMulti) {
       emaEl.value = 100;
       emaEl.disabled = true;
-      emaEl.style.opacity = "0.5";
+      emaEl.style.opacity = "0.55";
       setZoneColor(emaEl, "green");
       rsiEl.value = 14;
       rsiEl.disabled = true;
-      rsiEl.style.opacity = "0.5";
+      rsiEl.style.opacity = "0.55";
       setZoneColor(rsiEl, "green");
       rkEl.value = 2;
       rkEl.disabled = true;
-      rkEl.style.opacity = "0.5";
+      rkEl.style.opacity = "0.55";
       setZoneColor(rkEl, "green");
     } else {
       emaEl.disabled = false;
@@ -1126,10 +1105,22 @@ function doPost(e) {
       setZoneColor(rkEl, rk <= 2.5 ? "green" : (rk <= 4.5 ? "orange" : "red"));
     }
 
-    // 4. درصد سود به صندوق (۰ تا ۱۰۰ با گام ۵)
+    // به‌روزرسانی برچسب‌های EMA و RSI
+    const emaTitle = document.getElementById("ema-title-lbl");
+    const rsiTitle = document.getElementById("rsi-title-lbl");
+    const emaChk = document.getElementById("ema-chk-label");
+    const rsiChk = document.getElementById("rsi-chk-label");
+    if (emaTitle) emaTitle.innerText = "اندیکاتور EMA(" + emaEl.value + ")";
+    if (rsiTitle) rsiTitle.innerText = "اندیکاتور RSI(" + rsiEl.value + ")";
+    if (emaChk) emaChk.innerText = "خط EMA(" + emaEl.value + ")";
+    if (rsiChk) rsiChk.innerText = "پنجره RSI(" + rsiEl.value + ")";
+
+    // 4. صندوق ذخیره سود (سرمایه پایه از ۰ به بالا، درصد سود ۰ تا ۱۰۰ با گام ۵)
+    const bcEl = document.getElementById("base_capital");
+    clampVal(bcEl, 0, 100000000);
     const vpEl = document.getElementById("vault_percent"),
           vp = clampVal(vpEl, 0, 100);
-    setZoneColor(vpEl, (vp >= 10 && vp <= 30) ? "green" : ((vp >= 5 && vp <= 50) ? "orange" : "red"));
+    setZoneColor(vpEl, (vp >= 10 && vp <= 30) ? "green" : ((vp > 30 && vp <= 50) ? "orange" : (vp > 50 ? "red" : "neutral")));
 
     // 5. نحوه ورود سرمایه، مقدار درصد سرمایه و رنگ‌بندی معامله خودکار
     const allocModeEl = document.getElementById("alloc_mode"),
@@ -1156,9 +1147,9 @@ function doPost(e) {
     if (activeAllocMode === "smart_5_25") {
       allocBox.style.visibility = "visible";
       allocLbl.innerText = "مقدار درصد سرمایه (هوشمند خودکار 5% تا 25%)";
-      allocEl.value = 15;
+      allocEl.value = 20;
       allocEl.disabled = true;
-      allocEl.style.opacity = "0.45";
+      allocEl.style.opacity = "0.5";
       setZoneColor(allocEl, "green");
     } else if (activeAllocMode === "all") {
       allocBox.style.visibility = "hidden";
@@ -1243,60 +1234,127 @@ function doPost(e) {
     };
   }
 
+  function buildChartPack(tf, times, opens, highs, lows, closes) {
+    const emaLen = parseInt(document.getElementById("ema_period").value) || 100;
+    const rsiLen = parseInt(document.getElementById("rsi_period").value) || 14;
+    const { emaArr, rsiArr } = computeClientIndicators(closes, emaLen, rsiLen);
+    const curP = closes[closes.length - 1];
+    const sr = computeClientSR(highs.slice(-150), lows.slice(-150), curP);
+    return {
+      ts: Date.now(),
+      tf: tf,
+      price: curP,
+      ema_val: emaArr[emaArr.length - 1],
+      rsi_val: rsiArr[rsiArr.length - 1],
+      trend: curP >= emaArr[emaArr.length - 1] ? "BULLISH" : "BEARISH",
+      supports: sr.sups,
+      resistances: sr.ress,
+      chart: {
+        times: times.slice(-150),
+        opens: opens.slice(-150),
+        highs: highs.slice(-150),
+        lows: lows.slice(-150),
+        closes: closes.slice(-150),
+        ema: emaArr.slice(-150),
+        rsi: rsiArr.slice(-150)
+      }
+    };
+  }
+
   async function fetchInstantChartData(asset, tf) {
     const key = asset + "_" + tf;
-    if (liveChartCache[key] && (Date.now() - liveChartCache[key].ts < 20000)) {
+    if (liveChartCache[key] && (Date.now() - liveChartCache[key].ts < 15000)) {
       renderPrimaryStats();
       redrawChart();
       return;
     }
-    const emaLen = parseInt(document.getElementById("ema_period").value) || 100;
-    const rsiLen = parseInt(document.getElementById("rsi_period").value) || 14;
     const pad = n => String(n).padStart(2, "0");
-    try {
-      if (asset === "BTC" || asset === "GOLD") {
-        const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const url = `https://binance.com{pair}&interval=${tf}&limit=220`;
-        const resp = await fetch(url);
-        if (resp.ok) {
-          const rows = await resp.json();
-          const times = [], opens = [], highs = [], lows = [], closes = [];
-          rows.forEach(r => {
-            const dt = new Date(r[0]);
-            times.push(`${pad(dt.getUTCMonth()+1)}-${pad(dt.getUTCDate())} ${pad(dt.getUTCHours())}:${pad(dt.getUTCMinutes())}`);
-            opens.push(parseFloat(r[1]));
-            highs.push(parseFloat(r[2]));
-            lows.push(parseFloat(r[3]));
-            closes.push(parseFloat(r[4]));
-          });
-          const { emaArr, rsiArr } = computeClientIndicators(closes, emaLen, rsiLen);
-          const curP = closes[closes.length - 1];
-          const sr = computeClientSR(highs.slice(-150), lows.slice(-150), curP);
-          liveChartCache[key] = {
-            ts: Date.now(),
-            tf: tf,
-            price: curP,
-            ema_val: emaArr[emaArr.length - 1],
-            rsi_val: rsiArr[rsiArr.length - 1],
-            trend: curP >= emaArr[emaArr.length - 1] ? "BULLISH" : "BEARISH",
-            supports: sr.sups,
-            resistances: sr.ress,
-            chart: {
-              times: times.slice(-150),
-              opens: opens.slice(-150),
-              highs: highs.slice(-150),
-              lows: lows.slice(-150),
-              closes: closes.slice(-150),
-              ema: emaArr.slice(-150),
-              rsi: rsiArr.slice(-150)
+
+    // 1. تلاش مستقیم از Binance / Binance Vision برای BTC و GOLD
+    if (asset === "BTC" || asset === "GOLD") {
+      const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
+      const endpoints = [
+        "https://binance.vision" + pair + "&interval=" + tf + "&limit=220",
+        "https://binance.com" + pair + "&interval=" + tf + "&limit=220"
+      ];
+      for (const url of endpoints) {
+        try {
+          const resp = await fetch(url);
+          if (resp.ok) {
+            const rows = await resp.json();
+            if (Array.isArray(rows) && rows.length > 10) {
+              const times = [], opens = [], highs = [], lows = [], closes = [];
+              rows.forEach(r => {
+                const dt = new Date(r[0]);
+                times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
+                opens.push(parseFloat(r[1]));
+                highs.push(parseFloat(r[2]));
+                lows.push(parseFloat(r[3]));
+                closes.push(parseFloat(r[4]));
+              });
+              liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
+              renderPrimaryStats();
+              redrawChart();
+              return;
             }
-          };
-          renderPrimaryStats();
-          redrawChart();
-          return;
+          }
+        } catch (e) {}
+      }
+    }
+
+    // 2. تلاش از Yahoo Finance برای همه ۵ بازار و همه تایم‌فریم‌ها
+    const ySymMap = {
+      "BTC": "BTC-USD",
+      "GOLD": "GC=F",
+      "SP500": "^GSPC",
+      "USDJPY": "JPY=X",
+      "OIL": "CL=F"
+    };
+    const yIntMap = { "15m": "15m", "1h": "60m", "4h": "60m", "1d": "1d" };
+    const yRngMap = { "15m": "5d", "1h": "1mo", "4h": "3mo", "1d": "1y" };
+    const ySym = encodeURIComponent(ySymMap[asset] || "BTC-USD");
+    const yUrl = "https://yahoo.com" + ySym + "?interval=" + (yIntMap[tf] || "1d") + "&range=" + (yRngMap[tf] || "1y");
+    const proxyUrl = "https://allorigins.win" + encodeURIComponent(yUrl);
+
+    try {
+      const resp = await fetch(proxyUrl);
+      if (resp.ok) {
+        const j = await resp.json();
+        const res = j && j.chart && j.chart.result && j.chart.result[0];
+        if (res && res.timestamp && res.indicators && res.indicators.quote && res.indicators.quote[0]) {
+          const tsArr = res.timestamp;
+          const q = res.indicators.quote[0];
+          let times = [], opens = [], highs = [], lows = [], closes = [];
+          for (let i = 0; i < tsArr.length; i++) {
+            if (q.close[i] == null || q.open[i] == null) continue;
+            const dt = new Date(tsArr[i] * 1000);
+            times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
+            opens.push(Number(q.open[i]));
+            highs.push(Number(q.high[i]));
+            lows.push(Number(q.low[i]));
+            closes.push(Number(q.close[i]));
+          }
+          if (tf === "4h" && closes.length >= 20) {
+            const t4 = [], o4 = [], h4 = [], l4 = [], c4 = [];
+            for (let i = 0; i + 3 < closes.length; i += 4) {
+              t4.push(times[i]);
+              o4.push(opens[i]);
+              h4.push(Math.max(highs[i], highs[i+1], highs[i+2], highs[i+3]));
+              l4.push(Math.min(lows[i], lows[i+1], lows[i+2], lows[i+3]));
+              c4.push(closes[i+3]);
+            }
+            times = t4; opens = o4; highs = h4; lows = l4; closes = c4;
+          }
+          if (closes.length > 10) {
+            liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
+            renderPrimaryStats();
+            redrawChart();
+            return;
+          }
         }
       }
     } catch (e) {}
+
     renderPrimaryStats();
     redrawChart();
   }
@@ -1354,7 +1412,7 @@ function doPost(e) {
     document.getElementById("ema_period").value = 100;
     document.getElementById("rsi_period").value = 14;
     document.getElementById("alloc_mode").value = "smart_5_25";
-    document.getElementById("alloc_value").value = 15;
+    document.getElementById("alloc_value").value = 20;
     document.getElementById("vault_enabled").value = "true";
     document.getElementById("base_capital").value = 100;
     document.getElementById("vault_percent").value = 10;
@@ -1415,8 +1473,6 @@ function doPost(e) {
       ress = instant.resistances;
     }
 
-    const emaP = document.getElementById("ema_period").value || 100;
-    const rsiP = document.getElementById("rsi_period").value || 14;
     document.getElementById("sup").innerText = sups.map(x => Number(x).toFixed(dec)).join(" | ") || "---";
     document.getElementById("res").innerText = ress.map(x => Number(x).toFixed(dec)).join(" | ") || "---";
     const trBox = document.getElementById("trend-box");
@@ -1424,8 +1480,8 @@ function doPost(e) {
       trBox.innerText = (tr === "BULLISH" ? "صعودی 🟢 (" : "نزولی 🔴 (") + assetFa + ")";
       trBox.style.color = (tr === "BULLISH") ? "#4ade80" : "#f87171";
     }
-    document.getElementById("ema-box").innerText = "EMA(" + emaP + "): " + (ema ? Number(ema).toFixed(dec) : "---");
-    document.getElementById("rsi-box").innerText = "RSI(" + rsiP + "): " + (rsi ? Number(rsi).toFixed(1) : "---");
+    document.getElementById("ema-box").innerText = ema ? Number(ema).toFixed(dec) : "---";
+    document.getElementById("rsi-box").innerText = rsi ? Number(rsi).toFixed(1) : "---";
   }
 
   function updateMarket(d) {
@@ -1713,7 +1769,7 @@ function doPost(e) {
     if (s.alloc_mode) document.getElementById("alloc_mode").value = s.alloc_mode;
     if (s.alloc_value) document.getElementById("alloc_value").value = s.alloc_value;
     document.getElementById("vault_enabled").value = String(s.vault_enabled !== false);
-    document.getElementById("base_capital").value = s.base_capital || ((walletBal && walletBal > 0) ? Math.min(100, walletBal) : 100);
+    document.getElementById("base_capital").value = (s.base_capital !== undefined && s.base_capital !== 1000) ? s.base_capital : 100;
     document.getElementById("vault_percent").value = (s.vault_percent !== undefined) ? s.vault_percent : 10;
     if (s.risk_percent) document.getElementById("risk").value = s.risk_percent;
     document.getElementById("auto").value = String(s.auto_trade !== undefined ? s.auto_trade : true);
@@ -1914,7 +1970,7 @@ function doPost(e) {
       ema_period: parseInt(document.getElementById("ema_period").value) || 100,
       rsi_period: parseInt(document.getElementById("rsi_period").value) || 14,
       alloc_mode: document.getElementById("alloc_mode").value,
-      alloc_value: parseFloat(document.getElementById("alloc_value").value) || 15,
+      alloc_value: parseFloat(document.getElementById("alloc_value").value) || 20,
       vault_enabled: document.getElementById("vault_enabled").value === "true",
       base_capital: parseFloat(document.getElementById("base_capital").value) || 100,
       vault_percent: parseFloat(document.getElementById("vault_percent").value) || 0,
