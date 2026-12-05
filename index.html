@@ -469,7 +469,15 @@ function doPost(e) {
   <div class="tab-content" id="tab-1">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
-        <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت <span id="chart-tf-badge" style="color:#fbbf24;"></span></h4>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت</h4>
+          <div style="display:flex; gap:3px; background:#0f172a; padding:3px; border-radius:7px; border:1px solid #334155;">
+            <button type="button" id="btn-ctf-15m" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('15m')">15m</button>
+            <button type="button" id="btn-ctf-1h" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('1h')">1h</button>
+            <button type="button" id="btn-ctf-4h" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('4h')">4h</button>
+            <button type="button" id="btn-ctf-1d" class="tab-btn active" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('1d')">1d</button>
+          </div>
+        </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
           <button type="button" id="btn-chart-btc" class="tab-btn active" style="padding:6px 10px; min-width:65px;" onclick="setChartAsset('BTC', true)">₿ BTC</button>
           <button type="button" id="btn-chart-gold" class="tab-btn" style="padding:6px 10px; min-width:65px;" onclick="setChartAsset('GOLD', true)">🪙 GOLD</button>
@@ -993,7 +1001,25 @@ function doPost(e) {
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PENTA") || mode.startsWith("TRIPLE") || mode.startsWith("DUAL");
     const tf = isMulti ? "1d" : document.getElementById("timeframe").value;
     document.getElementById("sym").innerText = mode + " (" + tf + ")";
-    document.getElementById("chart-tf-badge").innerText = "(" + activeChartAsset + " | " + tf + ")";
+    ["15m", "1h", "4h", "1d"].forEach(t => {
+      const b = document.getElementById("btn-ctf-" + t);
+      if (b) {
+        b.classList.toggle("active", tf === t);
+        b.style.opacity = isMulti && t !== "1d" ? "0.45" : "1";
+      }
+    });
+  }
+
+  function setChartTimeframe(tf) {
+    const mode = document.getElementById("symbol").value;
+    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PENTA") || mode.startsWith("TRIPLE") || mode.startsWith("DUAL");
+    if (isMulti && tf !== "1d") {
+      alert("ℹ️ در حالت «اتوماتیک ۵ بازاری» تایم‌فریم روی 1d قفل است. برای بررسی تایم‌فریم‌های 15m، 1h و 4h یکی از بازارهای تکی (مثل BTC/USDT یا XAUT/USDT) را انتخاب کنید.");
+      return;
+    }
+    const tfEl = document.getElementById("timeframe");
+    tfEl.value = tf;
+    onTfChange();
   }
 
   function onAllocModeChange() {
@@ -1269,7 +1295,7 @@ function doPost(e) {
     }
     const pad = n => String(n).padStart(2, "0");
 
-    // 1. دریافت مستقیم کندل‌های واقعی از CryptoCompare (بدون محدودیت CORS در همه مرورگرها)
+    // 1. دریافت مستقیم از CryptoCompare (بدون فیلترشکن در ایران و بدون خطای CORS)
     const ccMap = { "BTC": "BTC", "GOLD": "PAXG" };
     if (ccMap[asset]) {
       const fsym = ccMap[asset];
@@ -1305,58 +1331,49 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    // 2. دریافت داده واقعی برای S&P 500، USD/JPY و OIL از Yahoo Finance
-    const ySymMap = {
-      "BTC": "BTC-USD",
-      "GOLD": "GC=F",
-      "SP500": "^GSPC",
-      "USDJPY": "JPY=X",
-      "OIL": "CL=F"
-    };
-    const yIntMap = { "15m": "15m", "1h": "60m", "4h": "60m", "1d": "1d" };
-    const yRngMap = { "15m": "5d", "1h": "1mo", "4h": "3mo", "1d": "1y" };
-    const ySym = encodeURIComponent(ySymMap[asset] || "BTC-USD");
-    const yUrl = "https://yahoo.com" + ySym + "?interval=" + (yIntMap[tf] || "1d") + "&range=" + (yRngMap[tf] || "1y");
-    const proxyUrl = "https://allorigins.win" + encodeURIComponent(yUrl);
+    // 2. دریافت از طریق سرور گوگل‌اسکریپت شخصی کاربر (۱۰۰٪ بدون فیلترشکن از ایران برای همه ۵ بازار)
+    if (USER_GSHEET_URL) {
+      try {
+        const gsUrl = USER_GSHEET_URL + (USER_GSHEET_URL.includes("?") ? "&" : "?") + "chart_asset=" + asset + "&chart_tf=" + tf;
+        const resp = await fetch(gsUrl);
+        if (resp.ok) {
+          const j = await resp.json();
+          if (j && j.chart_data && Array.isArray(j.chart_data.closes) && j.chart_data.closes.length > 10) {
+            const cd = j.chart_data;
+            liveChartCache[key] = buildChartPack(tf, cd.times || [], cd.opens, cd.highs, cd.lows, cd.closes);
+            renderPrimaryStats();
+            redrawChart();
+            return;
+          }
+        }
+      } catch (e) {}
+    }
 
-    try {
-      const resp = await fetch(proxyUrl);
-      if (resp.ok) {
-        const j = await resp.json();
-        const res = j && j.chart && j.chart.result && j.chart.result[0];
-        if (res && res.timestamp && res.indicators && res.indicators.quote && res.indicators.quote[0]) {
-          const tsArr = res.timestamp;
-          const q = res.indicators.quote[0];
-          let times = [], opens = [], highs = [], lows = [], closes = [];
-          for (let i = 0; i < tsArr.length; i++) {
-            if (q.close[i] == null || q.open[i] == null) continue;
-            const dt = new Date(tsArr[i] * 1000);
-            times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
-            opens.push(Number(q.open[i]));
-            highs.push(Number(q.high[i]));
-            lows.push(Number(q.low[i]));
-            closes.push(Number(q.close[i]));
-          }
-          if (tf === "4h" && closes.length >= 20) {
-            const t4 = [], o4 = [], h4 = [], l4 = [], c4 = [];
-            for (let i = 0; i + 3 < closes.length; i += 4) {
-              t4.push(times[i]);
-              o4.push(opens[i]);
-              h4.push(Math.max(highs[i], highs[i+1], highs[i+2], highs[i+3]));
-              l4.push(Math.min(lows[i], lows[i+1], lows[i+2], lows[i+3]));
-              c4.push(closes[i+3]);
-            }
-            times = t4; opens = o4; highs = h4; lows = l4; closes = c4;
-          }
-          if (closes.length > 10) {
+    // 3. دریافت پشتیبان از Binance Vision (باز در ایران بدون VPN)
+    if (asset === "BTC" || asset === "GOLD") {
+      const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
+      try {
+        const resp = await fetch("https://binance.vision" + pair + "&interval=" + tf + "&limit=200");
+        if (resp.ok) {
+          const rows = await resp.json();
+          if (Array.isArray(rows) && rows.length > 10) {
+            const times = [], opens = [], highs = [], lows = [], closes = [];
+            rows.forEach(r => {
+              const dt = new Date(r[0]);
+              times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
+              opens.push(parseFloat(r[1]));
+              highs.push(parseFloat(r[2]));
+              lows.push(parseFloat(r[3]));
+              closes.push(parseFloat(r[4]));
+            });
             liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
             renderPrimaryStats();
             redrawChart();
             return;
           }
         }
-      }
-    } catch (e) {}
+      } catch (e) {}
+    }
 
     renderPrimaryStats();
     redrawChart();
