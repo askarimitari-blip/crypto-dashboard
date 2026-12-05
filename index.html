@@ -1314,10 +1314,10 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    // 2. پشتیبان مستقیم از Binance Vision برای BTC و GOLD
+    // 2. پشتیبان مستقیم از Binance Vision با مسیر کامل
     if (asset === "BTC" || asset === "GOLD") {
       const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-      const bvUrl = "https://binance.vision" + pair + "&interval=" + tf + "&limit=200";
+      const bvUrl = "https://data-api." + "binance.vision/api/v3/klines?symbol=" + pair + "&interval=" + tf + "&limit=200";
       try {
         const resp = await fetch(bvUrl);
         if (resp.ok) {
@@ -1336,6 +1336,42 @@ function doPost(e) {
             renderPrimaryStats();
             redrawChart();
             return;
+          }
+        }
+      } catch (e) {}
+    }
+
+    // 3. پشتیبان دوم از CryptoCompare با مسیر کامل
+    const ccMap = { "BTC": "BTC", "GOLD": "PAXG" };
+    if (ccMap[asset]) {
+      const fsym = ccMap[asset];
+      let endpoint = "histoday", agg = 1;
+      if (tf === "15m") { endpoint = "histominute"; agg = 15; }
+      else if (tf === "1h") { endpoint = "histohour"; agg = 1; }
+      else if (tf === "4h") { endpoint = "histohour"; agg = 4; }
+      const ccUrl = "https://min-api." + "https://cryptocompare.com" + endpoint + "?fsym=" + fsym + "&tsym=USD&limit=200&aggregate=" + agg;
+      try {
+        const resp = await fetch(ccUrl);
+        if (resp.ok) {
+          const j = await resp.json();
+          const rows = j && j.Data && j.Data.Data;
+          if (Array.isArray(rows) && rows.length > 20) {
+            const times = [], opens = [], highs = [], lows = [], closes = [];
+            rows.forEach(r => {
+              if (!r || !r.close) return;
+              const dt = new Date(r.time * 1000);
+              times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
+              opens.push(Number(r.open));
+              highs.push(Number(r.high));
+              lows.push(Number(r.low));
+              closes.push(Number(r.close));
+            });
+            if (closes.length > 20) {
+              liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
+              renderPrimaryStats();
+              redrawChart();
+              return;
+            }
           }
         }
       } catch (e) {}
