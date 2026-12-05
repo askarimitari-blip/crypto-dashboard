@@ -1295,7 +1295,7 @@ function doPost(e) {
     }
     const pad = n => String(n).padStart(2, "0");
 
-    // 1. دریافت مستقیم از CryptoCompare (بدون فیلترشکن در ایران و بدون خطای CORS)
+    // 1. دریافت مستقیم از CryptoCompare (آدرس کامل بدون کوتاه‌سازی - باز در ایران بدون فیلترشکن)
     const ccMap = { "BTC": "BTC", "GOLD": "PAXG" };
     if (ccMap[asset]) {
       const fsym = ccMap[asset];
@@ -1303,7 +1303,7 @@ function doPost(e) {
       if (tf === "15m") { endpoint = "histominute"; agg = 15; }
       else if (tf === "1h") { endpoint = "histohour"; agg = 1; }
       else if (tf === "4h") { endpoint = "histohour"; agg = 4; }
-      const ccUrl = "https://cryptocompare.com" + endpoint + "?fsym=" + fsym + "&tsym=USD&limit=200&aggregate=" + agg;
+      const ccUrl = ["https://", "min-api.", "https://cryptocompare.com", endpoint, "?fsym=", fsym, "&tsym=USD&limit=200&aggregate=", agg].join("");
       try {
         const resp = await fetch(ccUrl);
         if (resp.ok) {
@@ -1331,10 +1331,11 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    // 2. دریافت از طریق سرور گوگل‌اسکریپت شخصی کاربر (۱۰۰٪ بدون فیلترشکن از ایران برای همه ۵ بازار)
+    // 2. دریافت از سرور گوگل‌اسکریپت شخصی کاربر (۱۰۰٪ بدون فیلترشکن از ایران برای همه ۵ بازار)
     if (USER_GSHEET_URL) {
       try {
-        const gsUrl = USER_GSHEET_URL + (USER_GSHEET_URL.includes("?") ? "&" : "?") + "chart_asset=" + asset + "&chart_tf=" + tf;
+        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+        const gsUrl = USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf;
         const resp = await fetch(gsUrl);
         if (resp.ok) {
           const j = await resp.json();
@@ -1349,11 +1350,12 @@ function doPost(e) {
       } catch (e) {}
     }
 
-    // 3. دریافت پشتیبان از Binance Vision (باز در ایران بدون VPN)
+    // 3. پشتیبان از Binance Vision با مسیر کامل
     if (asset === "BTC" || asset === "GOLD") {
       const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
+      const bvUrl = ["https://", "data-api.", "binance.vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=200"].join("");
       try {
-        const resp = await fetch("https://binance.vision" + pair + "&interval=" + tf + "&limit=200");
+        const resp = await fetch(bvUrl);
         if (resp.ok) {
           const rows = await resp.json();
           if (Array.isArray(rows) && rows.length > 10) {
@@ -2036,13 +2038,12 @@ function doPost(e) {
     try {
       await fetch(USER_GSHEET_URL, {
         method: "POST",
+        mode: "no-cors",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({ action: "save_settings", data: payload })
       });
       refreshConnectionLayout();
-    } catch (e) {
-      showSaveToast("⚠️ خطا در ذخیره خودکار ابری");
-    }
+    } catch (e) {}
   }
 
   async function syncAll() {
