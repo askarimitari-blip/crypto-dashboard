@@ -73,6 +73,12 @@
     @keyframes spinMini { to { transform: rotate(360deg); } }
     .anim-dots::after { content: ''; animation: dotsCycle 1.2s steps(4, end) infinite; display: inline-block; width: 14px; text-align: right; }
     @keyframes dotsCycle { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } 100% { content: ''; } }
+    .news-item-row { background: #0f172a; border: 1px solid #334155; border-right-width: 4px; border-radius: 8px; padding: 8px 10px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
+    .news-sev-HIGH { border-right-color: #ef4444; background: rgba(127, 29, 29, 0.22); }
+    .news-sev-MEDIUM { border-right-color: #eab308; background: rgba(113, 63, 18, 0.20); }
+    .news-sev-LOW { border-right-color: #22c55e; }
+    .news-meta-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 10px; }
+    .news-badge { padding: 2px 6px; border-radius: 5px; background: #1e293b; border: 1px solid #475569; white-space: nowrap; }
   </style>
 </head>
 <body>
@@ -155,7 +161,6 @@
   }
   const raw = sh.getRange("A1").getValue() || "{}";
   return ContentService.createTextOutput(raw).setMimeType(ContentService.MimeType.JSON);
-}
 }
 
 function doPost(e) {
@@ -249,11 +254,21 @@ function doPost(e) {
     </div>
   </div>
 
-  <!-- نوار وضعیت سپر خبری (VIX) و رادار خبرهای بحرانی -->
-  <div id="news-shield-bar" class="card" style="padding:10px 14px; border-color:#38bdf8; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:12px;">
-    <div>🛡️ <b>وضعیت سپر خبری:</b> <span id="shield-status" style="color:#4ade80;">عادی (آماده ترید)</span></div>
-    <div>📊 <b>شاخص ترس (VIX):</b> <span id="vix-val" style="color:#fbbf24; direction:ltr;">---</span></div>
-    <div>📰 <b>رادار خبرهای بحرانی:</b> <span id="news-radar-txt" style="color:#94a3b8;">بدون هشدار فوری</span></div>
+  <!-- نوار وضعیت سپر خبری (VIX) و باکس اخبار ترجمه‌شده و اولویت‌بندی‌شده بر اساس بازار -->
+  <div id="news-shield-bar" class="card" style="padding:10px 14px; border-color:#38bdf8; font-size:12px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>🛡️ <b>وضعیت سپر خبری:</b> <span id="shield-status" style="color:#4ade80;">🟢 عادی و امن (آماده ترید)</span></div>
+      <div>📊 <b>شاخص ترس (VIX):</b> <span id="vix-val" style="color:#fbbf24; direction:ltr;">---</span></div>
+      <div>📰 <b>پوشش خبری:</b> <span id="news-market-badge" style="color:#38bdf8; font-weight:bold;">کل سبد ۵ بازاری</span></div>
+    </div>
+    <div id="turbulence-wait-box" style="display:none; margin-top:8px; background:#450a0a; border:1px solid #f87171; color:#fecaca; padding:7px 10px; border-radius:8px; font-size:11.5px; line-height:1.6;">
+      ⏳ <b>هشدار تلاطم بازار (سیستم فعال است و هنگ نکرده):</b> به دلیل ریسک بالای خبری، ورود جدید موقتاً متوقف شده است. زمان تقریبی باقی‌مانده تا آرام شدن بازار و بازگشایی مجدد: <b id="turbulence-eta" style="color:#fbbf24;">حدود ۴۵ دقیقه</b>
+    </div>
+    <div id="news-items-container" style="margin-top:6px;">
+      <div class="news-item-row news-sev-LOW">
+        <span style="color:#94a3b8;">در حال دریافت و ترجمه خودکار اخبار مرتبط با بازار...</span>
+      </div>
+    </div>
   </div>
 
   <div class="tabs">
@@ -371,12 +386,19 @@ function doPost(e) {
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
         <h4 style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال (سبد ۵ بازاری)</h4>
         <span id="open-pos-count" style="font-size:11px; background:#0f172a; padding:3px 8px; border-radius:6px; color:#fbbf24;">0 پوزیشن فعال</span>
       </div>
-      <div id="open-pos-body" style="text-align:center; color:#94a3b8; font-size:13px;">در حال حاضر معامله بازی وجود ندارد.</div>
+      <table>
+        <thead>
+          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>سرمایه ($)</th><th>ورود / SL / TP</th><th>وضعیت / سود و زیان</th></tr>
+        </thead>
+        <tbody id="open-pos-body">
+          <tr><td colspan="6" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
+        </tbody>
+      </table>
     </div>
 
     <div class="card">
@@ -533,7 +555,7 @@ function doPost(e) {
           <button type="button" class="zoom-btn" title="زوم قیمت -" onclick="changePriceZoom(1.25)">↕-</button>
           <button type="button" class="zoom-btn" title="بازنشانی" onclick="resetZoom()">↺</button>
         </div>
-        </div>
+      </div>
       <canvas id="priceChart"></canvas>
       <div id="chart-inspector" style="margin-top:8px; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; padding:10px; font-size:12px; text-align:center; color:#e2e8f0;">
         👆 برای مشاهده جزئیات کامل، روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> کلیک یا لمس کنید.
@@ -549,8 +571,8 @@ function doPost(e) {
         <button type="button" class="btn-excel" onclick="exportExcel()">📥 خروجی اکسل</button>
       </div>
       <table>
-        <thead><tr><th>تاریخ</th><th>نماد</th><th>جهت</th><th>سرمایه ($)</th><th>سود/زیان ($)</th><th>ذخیره صندوق ($)</th><th>موجودی بعد ($)</th></tr></thead>
-        <tbody id="trades-body"><tr><td colspan="7">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>سرمایه ($)</th><th>ورود / SL / TP</th><th>وضعیت / سود و زیان</th></tr></thead>
+        <tbody id="trades-body"><tr><td colspan="6">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -562,8 +584,8 @@ function doPost(e) {
         <button type="button" onclick="deleteMissed(null, true)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🧹 حذف همه</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>ارز</th><th>سیگنال</th><th>ورود / SL / TP</th><th>EMA / RSI</th><th>نتیجه</th><th>بررسی لحظه‌ای</th><th>حذف</th></tr></thead>
-        <tbody id="missed-body"><tr><td colspan="8">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>سرمایه ($)</th><th>ورود / SL / TP</th><th>وضعیت / عملیات</th></tr></thead>
+        <tbody id="missed-body"><tr><td colspan="6">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -635,6 +657,7 @@ function doPost(e) {
   let zoomCount = 50, panOffset = 0, priceZoom = 1.0, isDragging = false, dragStartX = 0, pinchStartDist = 0;
   let selectedCandleIdx = null, selectedSrLine = null, lastDrawnMeta = null;
   let liveChartCache = {}, autoSaveTimer = null, toastTimer = null;
+  let clientNewsCache = { ts: 0, data: null }, newsFaCache = {};
 
   function showSaveToast(msg) {
     const t = document.getElementById("save-toast");
@@ -785,11 +808,175 @@ function doPost(e) {
     });
   }
 
+  async function translateHeadlineClient(text) {
+    const clean = String(text || "").trim();
+    if (!clean) return "";
+    if (/[\u0600-\u06FF]/.test(clean)) return clean;
+    if (newsFaCache[clean]) return newsFaCache[clean];
+    try {
+      const url = "https://googleapis.com" + encodeURIComponent(clean);
+      const r = await fetch(url);
+      if (r.ok) {
+        const j = await r.json();
+        const fa = (j && j[0]) ? j[0].map(p => p[0]).join("") : clean;
+        if (fa) {
+          newsFaCache[clean] = fa;
+          return fa;
+        }
+      }
+    } catch (e) {}
+    return clean;
+  }
+
+  function getActiveNewsScope() {
+    const mode = document.getElementById("symbol").value || "AUTO_5_USDT";
+    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PENTA") || mode.startsWith("TRIPLE");
+    if (userPickedChart) return activeChartAsset;
+    if (isMulti) return "ALL";
+    return getTargetAssetFromMode(mode);
+  }
+
+  function getMarketPersianLabel(scope) {
+    const map = {
+      "ALL": "کل سبد ۵ بازاری",
+      "BTC": "₿ بیت‌کوین (BTC)",
+      "GOLD": "🪙 طلا (GOLD)",
+      "SP500": "📈 بورس آمریکا (S&P 500)",
+      "USDJPY": "💱 دلار / ین (USD/JPY)",
+      "OIL": "🛢️ نفت خام (WTI)"
+    };
+    return map[scope] || "کل سبد ۵ بازاری";
+  }
+
+  async function fetchClientAutoNews(force) {
+    if (!force && clientNewsCache.data && (Date.now() - clientNewsCache.ts < 180000)) {
+      renderNewsBox();
+      return;
+    }
+    try {
+      const ccNewsUrl = "https://cryptocompare.com";
+      const resp = await fetch(ccNewsUrl);
+      if (resp.ok) {
+        const j = await resp.json();
+        const rows = (j && Array.isArray(j.Data)) ? j.Data.slice(0, 14) : [];
+        const highKws = ["war", "attack", "missile", "strike", "sanction", "emergency", "hack", "crash", "collapse", "halt", "nuclear"];
+        const medKws = ["fed", "rate", "inflation", "cpi", "opec", "tariff", "sec", "ban", "recession", "powell", "boj", "yen", "yield", "etf"];
+        const mMap = {
+          "BTC": ["bitcoin", "btc", "crypto", "sec", "etf", "binance", "coinbase", "hack"],
+          "GOLD": ["gold", "xau", "bullion", "war", "inflation", "fed", "rate"],
+          "SP500": ["s&p", "wall street", "nasdaq", "stocks", "fed", "inflation", "tariff", "recession"],
+          "USDJPY": ["yen", "jpy", "boj", "dollar", "usd", "fed", "yield"],
+          "OIL": ["oil", "wti", "brent", "crude", "opec", "energy", "middle east"]
+        };
+        const built = [];
+        for (const r of rows) {
+          const titleEn = String(r.title || "").trim();
+          if (!titleEn) continue;
+          const low = titleEn.toLowerCase();
+          let sev = "LOW", rank = 3, badge = "🟢 عادی";
+          if (highKws.some(k => low.includes(k))) { sev = "HIGH"; rank = 1; badge = "🔴 خطر بالا (توقف ورود)"; }
+          else if (medKws.some(k => low.includes(k))) { sev = "MEDIUM"; rank = 2; badge = "🟡 احتیاط خبری"; }
+          const mkts = [];
+          Object.keys(mMap).forEach(k => { if (mMap[k].some(w => low.includes(w))) mkts.push(k); });
+          if (mkts.length === 0) mkts.push("BTC", "GOLD", "SP500", "USDJPY", "OIL");
+          built.push({
+            title_en: titleEn,
+            title_fa: "",
+            markets: mkts,
+            severity: sev,
+            sev_rank: rank,
+            shield_badge: badge
+          });
+        }
+        built.sort((a, b) => a.sev_rank - b.sev_rank);
+        const topItems = built.slice(0, 10);
+        for (const it of topItems) {
+          it.title_fa = await translateHeadlineClient(it.title_en);
+        }
+        clientNewsCache = { ts: Date.now(), data: topItems };
+      }
+    } catch (e) {}
+    renderNewsBox();
+  }
+
+  function renderNewsBox() {
+    const scope = getActiveNewsScope();
+    const scopeEl = document.getElementById("news-market-badge");
+    if (scopeEl) scopeEl.innerText = getMarketPersianLabel(scope);
+
+    const d = lastMarketData || {};
+    const ns = d.news_shield || {};
+    const vixRaw = (ns.vix !== undefined) ? ns.vix : d.vix;
+    const vixNum = vixRaw !== undefined ? Number(vixRaw) : 0;
+
+    const vixEl = document.getElementById("vix-val");
+    const shEl = document.getElementById("shield-status");
+    const waitBox = document.getElementById("turbulence-wait-box");
+    const etaEl = document.getElementById("turbulence-eta");
+
+    const volMap = d.volatile_markets || {};
+    const marketVolatile = (scope !== "ALL" && Boolean(volMap[scope]));
+    const isCrisis = Boolean(ns.is_crisis || vixNum >= 29 || marketVolatile);
+
+    if (vixRaw !== undefined && vixNum > 0) {
+      vixEl.innerText = vixNum.toFixed(2);
+    }
+
+    if (isCrisis) {
+      shEl.innerText = "🔴 متلاطم / توقف خرید جدید (سپر خبری فعال)";
+      shEl.style.color = "#f87171";
+      waitBox.style.display = "block";
+      const estMins = ns.est_clear_minutes || (vixNum >= 32 ? 75 : 45);
+      etaEl.innerText = "حدود " + estMins + " دقیقه دیگر";
+    } else if (vixNum >= 22) {
+      shEl.innerText = "🟡 زرد (احتیاط و نوسان متوسط)";
+      shEl.style.color = "#fde047";
+      waitBox.style.display = "none";
+    } else {
+      shEl.innerText = "🟢 عادی و امن (آماده ترید)";
+      shEl.style.color = "#4ade80";
+      waitBox.style.display = "none";
+    }
+
+    let items = [];
+    if (ns.by_market && scope !== "ALL" && Array.isArray(ns.by_market[scope]) && ns.by_market[scope].length > 0) {
+      items = ns.by_market[scope];
+    } else if (Array.isArray(ns.items) && ns.items.length > 0) {
+      items = ns.items;
+    } else if (Array.isArray(clientNewsCache.data) && clientNewsCache.data.length > 0) {
+      items = scope === "ALL"
+        ? clientNewsCache.data
+        : clientNewsCache.data.filter(x => Array.isArray(x.markets) && x.markets.includes(scope));
+      if (items.length === 0) items = clientNewsCache.data;
+    }
+
+    const sorted = items.slice().sort((a, b) => (a.sev_rank || 3) - (b.sev_rank || 3)).slice(0, 4);
+    const listDiv = document.getElementById("news-items-container");
+    if (!sorted.length) {
+      listDiv.innerHTML = "<div class='news-item-row news-sev-LOW'><span style='color:#94a3b8;'>در حال دریافت و ترجمه خودکار اخبار مرتبط با بازار...</span></div>";
+      return;
+    }
+
+    const vixBadgeTxt = (vixNum > 0) ? ("VIX: " + vixNum.toFixed(2)) : "VIX: عادی";
+    listDiv.innerHTML = sorted.map(it => {
+      const sev = it.severity || "LOW";
+      const faText = it.title_fa || it.title_en || "---";
+      const shieldTxt = it.shield_badge || (sev === "HIGH" ? "🔴 خطر بالا" : (sev === "MEDIUM" ? "🟡 احتیاط" : "🟢 عادی"));
+      return "<div class='news-item-row news-sev-" + sev + "'>" +
+        "<span style='color:#f8fafc; flex:1; min-width:220px;'>" + faText + "</span>" +
+        "<div class='news-meta-badges'>" +
+        "<span class='news-badge' style='color:#fbbf24; direction:ltr;'>📊 " + vixBadgeTxt + "</span>" +
+        "<span class='news-badge'>🛡️ " + shieldTxt + "</span>" +
+        "</div></div>";
+    }).join("");
+  }
+
   function initDbState() {
     document.getElementById("db-guide-panel").style.display = "none";
     enforceAllRules();
     updateHeaderSymbolBadge();
     fetchInstantChartData(activeChartAsset, document.getElementById("timeframe").value);
+    fetchClientAutoNews(true);
     if (USER_GSHEET_URL) {
       document.getElementById("custom_db_url").value = USER_GSHEET_URL;
       updateDbBadge(false, "در حال اتصال به دیتابیس", true);
@@ -1100,7 +1287,6 @@ function doPost(e) {
     const isGold = mode.includes("PAXG") || mode.includes("XAU");
     const isIndexOrFx = mode.includes("SP500") || mode.includes("USDJPY");
 
-    // 1. تایم‌فریم: در حالت ۵ بازاری روی 1d قفل (سبز)، در تک‌بازار آزاد و رنگی
     const tfEl = document.getElementById("timeframe");
     if (isMulti) {
       tfEl.value = "1d";
@@ -1115,7 +1301,6 @@ function doPost(e) {
     else if (curTf === "4h") setZoneColor(tfEl, "orange");
     else setZoneColor(tfEl, "red");
 
-    // 2. اهرم: نمایش مقادیر ثابت در ۵ بازاری، و رنگ‌بندی در تک‌بازار (بیت‌کوین تا 4 سبز، 5 نارنجی، بالاتر قرمز)
     document.getElementById("multi-lev-box").style.display = isMulti ? "block" : "none";
     const levEl = document.getElementById("leverage"),
           levLbl = document.getElementById("lev-label");
@@ -1147,7 +1332,6 @@ function doPost(e) {
       }
     }
 
-    // 3. اندیکاتورها و ضریب حد ضرر ATR
     const emaEl = document.getElementById("ema_period"),
           rsiEl = document.getElementById("rsi_period"),
           rkEl = document.getElementById("risk");
@@ -1179,7 +1363,6 @@ function doPost(e) {
       setZoneColor(rkEl, rk <= 2.5 ? "green" : (rk <= 4.5 ? "orange" : "red"));
     }
 
-    // به‌روزرسانی برچسب‌های EMA و RSI
     const emaTitle = document.getElementById("ema-title-lbl");
     const rsiTitle = document.getElementById("rsi-title-lbl");
     const emaChk = document.getElementById("ema-chk-label");
@@ -1189,14 +1372,12 @@ function doPost(e) {
     if (emaChk) emaChk.innerText = "خط EMA(" + emaEl.value + ")";
     if (rsiChk) rsiChk.innerText = "پنجره RSI(" + rsiEl.value + ")";
 
-    // 4. صندوق ذخیره سود (سرمایه پایه از ۰ به بالا، درصد سود ۰ تا ۱۰۰ با گام ۵)
     const bcEl = document.getElementById("base_capital");
     clampVal(bcEl, 0, 100000000);
     const vpEl = document.getElementById("vault_percent"),
           vp = clampVal(vpEl, 0, 100);
     setZoneColor(vpEl, (vp >= 10 && vp <= 30) ? "green" : ((vp > 30 && vp <= 50) ? "orange" : (vp > 50 ? "red" : "neutral")));
 
-    // 5. نحوه ورود سرمایه، مقدار درصد سرمایه و رنگ‌بندی معامله خودکار
     const allocModeEl = document.getElementById("alloc_mode"),
           allocEl = document.getElementById("alloc_value"),
           allocBox = document.getElementById("alloc-val-box"),
@@ -1350,92 +1531,88 @@ function doPost(e) {
     }
     setChartLoading(true);
     try {
-    const pad = n => String(n).padStart(2, "0");
+      const pad = n => String(n).padStart(2, "0");
 
-    // 1. اولویت اول: دریافت مستقیم از سرور گوگل شخصی شما (۱۰۰٪ بدون فیلترشکن از داخل ایران برای هر ۵ بازار)
-    if (USER_GSHEET_URL) {
-      try {
-        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-        const gsUrl = USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf;
-        const resp = await fetch(gsUrl);
-        if (resp.ok) {
-          const j = await resp.json();
-          if (j && j.chart_data && Array.isArray(j.chart_data.closes) && j.chart_data.closes.length > 10) {
-            const cd = j.chart_data;
-            liveChartCache[key] = buildChartPack(tf, cd.times || [], cd.opens, cd.highs, cd.lows, cd.closes);
-            renderPrimaryStats();
-            redrawChart();
-            return;
+      if (USER_GSHEET_URL) {
+        try {
+          const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+          const gsUrl = USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf;
+          const resp = await fetch(gsUrl);
+          if (resp.ok) {
+            const j = await resp.json();
+            if (j && j.chart_data && Array.isArray(j.chart_data.closes) && j.chart_data.closes.length > 10) {
+              const cd = j.chart_data;
+              liveChartCache[key] = buildChartPack(tf, cd.times || [], cd.opens, cd.highs, cd.lows, cd.closes);
+              renderPrimaryStats();
+              redrawChart();
+              return;
+            }
           }
-        }
-      } catch (e) {}
-    }
+        } catch (e) {}
+      }
 
-    // 2. پشتیبان مستقیم از Binance Vision با مسیر کامل
-    if (asset === "BTC" || asset === "GOLD") {
-      const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-      const bvUrl = "https://data-api." + "binance.vision/api/v3/klines?symbol=" + pair + "&interval=" + tf + "&limit=200";
-      try {
-        const resp = await fetch(bvUrl);
-        if (resp.ok) {
-          const rows = await resp.json();
-          if (Array.isArray(rows) && rows.length > 10) {
-            const times = [], opens = [], highs = [], lows = [], closes = [];
-            rows.forEach(r => {
-              const dt = new Date(r[0]);
-              times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
-              opens.push(parseFloat(r[1]));
-              highs.push(parseFloat(r[2]));
-              lows.push(parseFloat(r[3]));
-              closes.push(parseFloat(r[4]));
-            });
-            liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
-            renderPrimaryStats();
-            redrawChart();
-            return;
-          }
-        }
-      } catch (e) {}
-    }
-
-    // 3. پشتیبان دوم از CryptoCompare با مسیر کامل
-    const ccMap = { "BTC": "BTC", "GOLD": "PAXG" };
-    if (ccMap[asset]) {
-      const fsym = ccMap[asset];
-      let endpoint = "histoday", agg = 1;
-      if (tf === "15m") { endpoint = "histominute"; agg = 15; }
-      else if (tf === "1h") { endpoint = "histohour"; agg = 1; }
-      else if (tf === "4h") { endpoint = "histohour"; agg = 4; }
-      const ccUrl = "https://min-api." + "https://cryptocompare.com" + endpoint + "?fsym=" + fsym + "&tsym=USD&limit=200&aggregate=" + agg;
-      try {
-        const resp = await fetch(ccUrl);
-        if (resp.ok) {
-          const j = await resp.json();
-          const rows = j && j.Data && j.Data.Data;
-          if (Array.isArray(rows) && rows.length > 20) {
-            const times = [], opens = [], highs = [], lows = [], closes = [];
-            rows.forEach(r => {
-              if (!r || !r.close) return;
-              const dt = new Date(r.time * 1000);
-              times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
-              opens.push(Number(r.open));
-              highs.push(Number(r.high));
-              lows.push(Number(r.low));
-              closes.push(Number(r.close));
-            });
-            if (closes.length > 20) {
+        const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
+        const bvUrl = "https://data-api." + "binance.vision/api/v3/klines?symbol=" + pair + "&interval=" + tf + "&limit=200";
+        try {
+          const resp = await fetch(bvUrl);
+          if (resp.ok) {
+            const rows = await resp.json();
+            if (Array.isArray(rows) && rows.length > 10) {
+              const times = [], opens = [], highs = [], lows = [], closes = [];
+              rows.forEach(r => {
+                const dt = new Date(r[0]);
+                times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
+                opens.push(parseFloat(r[1]));
+                highs.push(parseFloat(r[2]));
+                lows.push(parseFloat(r[3]));
+                closes.push(parseFloat(r[4]));
+              });
               liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
               renderPrimaryStats();
               redrawChart();
               return;
             }
           }
-        }
-      } catch (e) {}
-    }
+        } catch (e) {}
+      }
 
-    renderPrimaryStats();
-    redrawChart();
+      const ccMap = { "BTC": "BTC", "GOLD": "PAXG" };
+      if (ccMap[asset]) {
+        const fsym = ccMap[asset];
+        let endpoint = "histoday", agg = 1;
+        if (tf === "15m") { endpoint = "histominute"; agg = 15; }
+        else if (tf === "1h") { endpoint = "histohour"; agg = 1; }
+        else if (tf === "4h") { endpoint = "histohour"; agg = 4; }
+        const ccUrl = "https://cryptocompare.com" + endpoint + "?fsym=" + fsym + "&tsym=USD&limit=200&aggregate=" + agg;
+        try {
+          const resp = await fetch(ccUrl);
+          if (resp.ok) {
+            const j = await resp.json();
+            const rows = j && j.Data && j.Data.Data;
+            if (Array.isArray(rows) && rows.length > 20) {
+              const times = [], opens = [], highs = [], lows = [], closes = [];
+              rows.forEach(r => {
+                if (!r || !r.close) return;
+                const dt = new Date(r.time * 1000);
+                times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
+                opens.push(Number(r.open));
+                highs.push(Number(r.high));
+                lows.push(Number(r.low));
+                closes.push(Number(r.close));
+              });
+              if (closes.length > 20) {
+                liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
+                renderPrimaryStats();
+                redrawChart();
+                return;
+              }
+            }
+          }
+        } catch (e) {}
+      }
+
+      renderPrimaryStats();
+      redrawChart();
     } finally {
       setChartLoading(false);
     }
@@ -1455,6 +1632,7 @@ function doPost(e) {
     updateHeaderSymbolBadge();
     fetchInstantChartData(asset, document.getElementById("timeframe").value);
     renderPrimaryStats();
+    renderNewsBox();
     redrawChart();
   }
 
@@ -1467,6 +1645,7 @@ function doPost(e) {
     else if (m.includes("BTC")) document.getElementById("leverage").value = 4;
     enforceAllRules();
     setChartAsset(getTargetAssetFromMode(m), false);
+    renderNewsBox();
     triggerAutoSave(true);
   }
 
@@ -1587,31 +1766,7 @@ function doPost(e) {
     document.getElementById("usdjpy-tr").innerText = d.usdjpy_trend === "BULLISH" ? "UP" : "DOWN";
     document.getElementById("oil-tr").innerText = d.oil_trend === "BULLISH" ? "UP" : "DOWN";
 
-    const ns = d.news_shield || {};
-    const vixRaw = (ns.vix !== undefined) ? ns.vix : d.vix;
-    if (vixRaw !== undefined) {
-      const vixNum = Number(vixRaw);
-      const vixEl = document.getElementById("vix-val");
-      const shEl = document.getElementById("shield-status");
-      vixEl.innerText = vixNum.toFixed(2);
-      if (ns.is_crisis || vixNum >= 29) {
-        shEl.innerText = "🔴 قرمز (توقف خرید جدید - هشدار بحران خبری)";
-        shEl.style.color = "#f87171";
-      } else if (vixNum >= 22) {
-        shEl.innerText = "🟡 زرد (احتیاط و کاهش حجم)";
-        shEl.style.color = "#fde047";
-      } else {
-        shEl.innerText = "🟢 عادی و امن (آماده ترید)";
-        shEl.style.color = "#4ade80";
-      }
-    }
-
-    const radarMsg = (ns.alerts && ns.alerts.length > 0) ? ns.alerts[0] : (ns.status_text || d.news_alert);
-    if (radarMsg) {
-      const nr = document.getElementById("news-radar-txt");
-      nr.innerText = radarMsg;
-      nr.style.color = ns.is_crisis ? "#f87171" : "#fbbf24";
-    }
+    renderNewsBox();
 
     if (!userPickedChart) {
       const target = getTargetAssetFromMode(mode);
@@ -1728,7 +1883,6 @@ function doPost(e) {
           rangeP = (maxP - minP) || 1;
     const toY = p => padT + plotH - ((p - minP) / rangeP) * plotH;
 
-    // خطوط شبکه و برچسب قیمت محور عمودی
     ctx.strokeStyle = "#334155";
     ctx.fillStyle = "#94a3b8";
     ctx.font = "11px Tahoma";
@@ -1875,7 +2029,6 @@ function doPost(e) {
       rCtx.stroke();
     }
   }
-
   function applySettings(s, walletBal) {
     if (!s || settingsLoaded) return;
     if (s.symbol) document.getElementById("symbol").value = s.symbol;
@@ -1902,6 +2055,7 @@ function doPost(e) {
     enforceAllRules();
     settingsLoaded = true;
     refreshConnectionLayout();
+    renderNewsBox();
   }
 
   function updateExtraTabs(all) {
@@ -1914,49 +2068,69 @@ function doPost(e) {
     }
     lastOpenPositions = posList;
 
-    const posDiv = document.getElementById("open-pos-body");
+    const posBody = document.getElementById("open-pos-body");
     document.getElementById("open-pos-count").innerText = posList.length + " پوزیشن فعال";
 
     if (posList.length > 0) {
-      posDiv.innerHTML = posList.map(pos => {
+      posBody.innerHTML = posList.map(pos => {
         const pnlClass = pos.unrealized_pnl >= 0 ? "pos-green" : "neg-red";
         const pnlSign = pos.unrealized_pnl >= 0 ? "+" : "";
-        const trailBadge = pos.trailing_active
-          ? "<span style='background:#052e16; color:#4ade80; border:1px solid #22c55e; padding:2px 6px; border-radius:4px; font-size:10px;'>🔒 Trailing Active</span>"
-          : "<span style='background:#1e293b; color:#94a3b8; border:1px solid #475569; padding:2px 6px; border-radius:4px; font-size:10px;'>⏳ در انتظار تریلینگ</span>";
-        return "<div style='background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px; margin-bottom:8px; text-align:right;'>" +
-          "<div style='display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:4px;'>" +
-          "<b style='color:#38bdf8; direction:ltr;'>" + pos.symbol + " (" + pos.side + " " + pos.leverage + "x)</b>" +
-          trailBadge +
-          "<span class='" + pnlClass + "' style='font-size:14px;'>" + pnlSign + pos.unrealized_pnl + " $</span>" +
-          "</div>" +
-          "<div class='grid-2' style='gap:6px;'>" +
-          "<div class='box' style='background:#1e293b;'>Entry: <b>" + pos.entry_price + "</b></div>" +
-          "<div class='box' style='background:#1e293b;'>Margin: <b>" + pos.margin + " $</b></div>" +
-          "<div class='box' style='background:#1e293b;'>TP: <b style='color:#4ade80;'>" + pos.tp + "</b></div>" +
-          "<div class='box' style='background:#1e293b;'>SL: <b style='color:#f87171;'>" + pos.sl + "</b></div>" +
-          "</div></div>";
+        const trailBadge = pos.trailing_active ? "🔒 تریلینگ فعال" : "⏳ باز";
+        const tStr = pos.open_time || (pos.open_ts ? new Date(pos.open_ts * 1000).toISOString().slice(0, 16).replace("T", " ") : "---");
+        return "<tr>" +
+          "<td>" + tStr + "</td>" +
+          "<td style='color:#38bdf8; font-weight:bold;'>" + pos.symbol + "</td>" +
+          "<td>" + pos.side + " (" + pos.leverage + "x)</td>" +
+          "<td>" + pos.margin + " $</td>" +
+          "<td style='direction:ltr;'>" + pos.entry_price + " / " + pos.sl + " / " + pos.tp + "</td>" +
+          "<td><div class='" + pnlClass + "'>" + pnlSign + pos.unrealized_pnl + " $</div><div style='font-size:10px; color:#94a3b8;'>" + trailBadge + "</div></td>" +
+          "</tr>";
       }).join("");
     } else {
-      posDiv.innerHTML = "در حال حاضر معامله بازی وجود ندارد.";
+      posBody.innerHTML = "<tr><td colspan='6' style='color:#94a3b8;'>در حال حاضر معامله بازی وجود ندارد.</td></tr>";
     }
 
     if (all.trade_history) {
       globalTrades = Object.values(all.trade_history).reverse();
-      document.getElementById("trades-body").innerHTML = globalTrades.map(t => {
+      document.getElementById("trades-body").innerHTML = globalTrades.length ? globalTrades.map(t => {
         const w = t.pnl >= 0;
-        return "<tr><td>" + t.time + "</td><td>" + (t.symbol || "BTC") + "</td><td>" + t.side + "</td><td>" + t.invested + "</td><td class='" + (w ? "pos-green" : "neg-red") + "'>" + (w ? "+" : "") + t.pnl + "</td><td style='color:#fbbf24;'>" + (t.vault_saved || 0) + "</td><td><b>" + t.balance_after + "</b></td></tr>";
-      }).join("");
+        const levTxt = t.leverage ? (" (" + t.leverage + "x)") : "";
+        const levelsTxt = (t.entry_price !== undefined)
+          ? (t.entry_price + " / " + (t.sl || "-") + " / " + (t.tp || "-"))
+          : ("موجودی بعد: " + t.balance_after + " $");
+        const vaultNote = t.vault_saved ? (" | صندوق: " + t.vault_saved + "$") : "";
+        return "<tr>" +
+          "<td>" + t.time + "</td>" +
+          "<td style='color:#38bdf8; font-weight:bold;'>" + (t.symbol || "BTC") + "</td>" +
+          "<td>" + t.side + levTxt + "</td>" +
+          "<td>" + t.invested + " $</td>" +
+          "<td style='direction:ltr;'>" + levelsTxt + "</td>" +
+          "<td><div class='" + (w ? "pos-green" : "neg-red") + "'>" + (w ? "+" : "") + t.pnl + " $</div><div style='font-size:10px; color:#fbbf24;'>موجودی: " + t.balance_after + "$" + vaultNote + "</div></td>" +
+          "</tr>";
+      }).join("") : "<tr><td colspan='6'>هنوز معامله‌ای ثبت نشده است.</td></tr>";
     }
+
     if (all.missed_signals) {
       const mList = Object.values(all.missed_signals).reverse();
-      document.getElementById("missed-body").innerHTML = mList.map(m => {
-        const rowId = m.id || m.time,
-              indTxt = (m.ema && m.rsi) ? ("E:" + m.ema + " | R:" + m.rsi) : "---";
-        let b = m.outcome === "SUCCESS" ? "<span class='pos-green'>موفق ✅</span>" : (m.outcome === "FAILED" ? "<span class='neg-red'>ناموفق ❌</span>" : "در انتظار ⏳");
-        return "<tr><td>" + m.time + "</td><td>" + m.symbol + "</td><td>" + m.side + "</td><td style='direction:ltr;'>" + m.entry + "/" + m.sl + "/" + m.tp + "</td><td style='direction:ltr; color:#fbbf24;'>" + indTxt + "</td><td>" + b + "</td><td><button type='button' onclick=\"checkEntryNow('" + m.symbol + "','" + m.side + "'," + m.entry + "," + m.sl + "," + m.tp + ",'" + m.outcome + "')\" style='background:#0284c7; color:white; border:none; border-radius:4px; padding:3px 7px; cursor:pointer; font-size:10px;'>🔍 استعلام</button></td><td><button type='button' onclick=\"deleteMissed('" + rowId + "', false)\" style='background:#dc2626; color:white; border:none; border-radius:4px; padding:3px 7px; cursor:pointer;'>🗑️</button></td></tr>";
-      }).join("");
+      document.getElementById("missed-body").innerHTML = mList.length ? mList.map(m => {
+        const rowId = m.id || m.time;
+        const levTxt = m.leverage ? (" (" + m.leverage + "x)") : "";
+        const capTxt = m.margin ? (m.margin + " $") : "---";
+        let b = m.outcome === "SUCCESS" ? "<span class='pos-green'>موفق ✅</span>" : (m.outcome === "FAILED" ? "<span class='neg-red'>ناموفق ❌</span>" : "<span style='color:#fbbf24;'>در انتظار ⏳</span>");
+        return "<tr>" +
+          "<td>" + m.time + "</td>" +
+          "<td style='color:#38bdf8; font-weight:bold;'>" + m.symbol + "</td>" +
+          "<td>" + m.side + levTxt + "</td>" +
+          "<td>" + capTxt + "</td>" +
+          "<td style='direction:ltr;'>" + m.entry + " / " + m.sl + " / " + m.tp + "</td>" +
+          "<td><div>" + b + "</div><div style='margin-top:3px; display:flex; gap:4px; justify-content:center;'>" +
+          "<button type='button' onclick=\"checkEntryNow('" + m.symbol + "','" + m.side + "'," + m.entry + "," + m.sl + "," + m.tp + ",'" + m.outcome + "')\" style='background:#0284c7; color:white; border:none; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px;'>🔍 استعلام</button>" +
+          "<button type='button' onclick=\"deleteMissed('" + rowId + "', false)\" style='background:#dc2626; color:white; border:none; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px;'>🗑️</button>" +
+          "</div></td>" +
+          "</tr>";
+      }).join("") : "<tr><td colspan='6'>اعلان از دست رفته‌ای ثبت نشده است.</td></tr>";
     }
+
     if (all.last_notif && all.last_notif.id && all.last_notif.id !== lastNotifId) {
       lastNotifId = all.last_notif.id;
       localStorage.setItem("lastNotifId", lastNotifId);
@@ -2083,6 +2257,8 @@ function doPost(e) {
               time: nowStr,
               symbol: "BTC/USDT (تست)",
               side: "LONG",
+              leverage: 4,
+              margin: 20,
               entry: btcP,
               sl: (btcP * 0.99).toFixed(2),
               tp: (btcP * 1.02).toFixed(2),
@@ -2164,6 +2340,8 @@ function doPost(e) {
   setupChartGestures();
   checkTermsOnBoot();
   setInterval(syncAll, 15000);
+  setInterval(() => fetchClientAutoNews(false), 180000);
 </script>
 </body>
 </html>
+
