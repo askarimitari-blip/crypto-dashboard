@@ -59,9 +59,17 @@
     .modal-box { background: #1e293b; border: 2px solid #f59e0b; border-radius: 14px; max-width: 600px; width: 100%; padding: 18px; box-shadow: 0 10px 30px rgba(0,0,0,0.7); max-height: 90vh; overflow-y: auto; }
     .save-toast { position: fixed; bottom: 18px; left: 18px; background: rgba(5, 46, 22, 0.95); color: #4ade80; border: 1px solid #22c55e; padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: bold; z-index: 9998; box-shadow: 0 6px 20px rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease; transform: translateY(10px); }
     .save-toast.show { opacity: 1; transform: translateY(0); }
-    .chart-loading-pill { display: none; align-items: center; gap: 6px; background: rgba(249, 115, 22, 0.16); border: 1px solid #f97316; color: #fb923c; padding: 3px 10px; border-radius: 6px; font-size: 10px; font-weight: bold; margin: auto; box-shadow: 0 0 10px rgba(249, 115, 22, 0.2); }
-    .chart-loading-pill.active { display: inline-flex; }
-    .spin-mini { width: 10px; height: 10px; border: 2px solid rgba(249, 115, 22, 0.28); border-top-color: #f97316; border-radius: 50%; animation: spinMini 0.7s linear infinite; }
+    .status-pill, .chart-loading-pill { display: none; align-items: center; justify-content: center; gap: 6px; padding: 3px 10px; border-radius: 6px; font-size: 10px; font-weight: bold; margin: auto; white-space: nowrap; }
+    .status-pill.active, .chart-loading-pill.active { display: inline-flex; }
+    .chart-loading-pill, .pill-orange { background: rgba(249, 115, 22, 0.16); border: 1px solid #f97316; color: #fb923c; box-shadow: 0 0 10px rgba(249, 115, 22, 0.2); }
+    .chart-loading-pill .spin-mini, .pill-orange .spin-mini { border: 2px solid rgba(249, 115, 22, 0.28); border-top-color: #f97316; }
+    .pill-blue { background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8; color: #7dd3fc; box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
+    .pill-blue .spin-mini { border: 2px solid rgba(56, 189, 248, 0.28); border-top-color: #38bdf8; }
+    .pill-green { background: rgba(34, 197, 94, 0.16); border: 1px solid #22c55e; color: #4ade80; box-shadow: 0 0 10px rgba(34, 197, 94, 0.2); }
+    .pill-green .spin-mini { border: 2px solid rgba(34, 197, 94, 0.28); border-top-color: #22c55e; }
+    .pill-purple { background: rgba(168, 85, 247, 0.16); border: 1px solid #a855f7; color: #d8b4fe; box-shadow: 0 0 10px rgba(168, 85, 247, 0.2); }
+    .pill-purple .spin-mini { border: 2px solid rgba(168, 85, 247, 0.28); border-top-color: #a855f7; }
+    .spin-mini { width: 10px; height: 10px; border-radius: 50%; animation: spinMini 0.7s linear infinite; }
     @keyframes spinMini { to { transform: rotate(360deg); } }
     .anim-dots::after { content: ''; animation: dotsCycle 1.2s steps(4, end) infinite; display: inline-block; width: 14px; text-align: right; }
     @keyframes dotsCycle { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } 100% { content: ''; } }
@@ -104,6 +112,7 @@
     <div class="card" id="db-conn-card" style="border: 1px solid #fbbf24;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
         <b style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی</b>
+        <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به دیتابیس</span><span class="anim-dots"></span></span>
         <div style="display:flex; gap:6px; align-items:center;">
           <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
           <button type="button" class="btn-help" style="background:#38bdf8; color:#0f172a;" onclick="toggleDbGuide()">📘 آموزش گام‌به‌گام ساخت دیتابیس</button>
@@ -440,8 +449,9 @@ function doPost(e) {
 
       <div id="tg-slot-main">
         <div id="tg-conn-box" style="background:#0f172a; border:1px solid #0ea5e9; border-radius:10px; padding:12px; margin-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
             <b style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام</b>
+            <span id="tg-loading-pill" class="status-pill pill-purple"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به تلگرام</span><span class="anim-dots"></span></span>
             <span id="tg-box-badge" style="font-size:11px; color:#fca5a5;">🔴 متصل نیست</span>
           </div>
           <div class="grid-3">
@@ -458,13 +468,14 @@ function doPost(e) {
 
       <div id="api-slot-main">
         <div id="api-conn-box" style="background:#0f172a; border:1px solid #f59e0b; border-radius:10px; padding:12px; margin-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
             <b style="color:#fbbf24; font-size:12px;">🔑 کلیدهای اتصال صرافی BingX</b>
+            <span id="api-loading-pill" class="status-pill pill-green"><span class="spin-mini"></span><span class="pill-text">در حال ثبت کلیدهای صرافی</span><span class="anim-dots"></span></span>
             <span id="api-box-badge" style="font-size:11px; color:#fca5a5;">🔴 وارد نشده</span>
           </div>
           <label>کلید API صرافی BingX</label><input id="api_key" class="ltr" type="password" placeholder="API Key" oninput="onAnySettingChange()">
           <label>کلید Secret صرافی BingX</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key" oninput="onAnySettingChange()">
-          <button type="button" class="btn-primary" style="margin-top:10px; background:#16a34a;" onclick="save(false); refreshConnectionLayout();">🔐 ثبت اتصال صرافی</button>
+          <button type="button" class="btn-primary" style="margin-top:10px; background:#16a34a;" onclick="registerExchangeApi()">🔐 ثبت اتصال صرافی</button>
         </div>
       </div>
 
@@ -714,19 +725,30 @@ function doPost(e) {
     p.style.display = (p.style.display === "block") ? "none" : "block";
   }
 
-  function updateDbBadge(connected, errTxt) {
+  function toggleStatusPill(id, show, txt) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (txt) {
+      const t = el.querySelector(".pill-text");
+      if (t) t.innerText = txt;
+    }
+    el.classList.toggle("active", Boolean(show));
+  }
+
+  function updateDbBadge(connected, errTxt, isLoading) {
     const badge = document.getElementById("db-status-badge");
     const card = document.getElementById("db-conn-card");
+    toggleStatusPill("db-loading-pill", Boolean(isLoading), errTxt);
     if (connected) {
       badge.innerText = "🟢 متصل به دیتابیس شخصی";
       badge.style.background = "#052e16";
       badge.style.color = "#4ade80";
       card.style.borderColor = "#22c55e";
     } else {
-      badge.innerText = errTxt || "🔴 متصل نیست";
-      badge.style.background = "#450a0a";
-      badge.style.color = "#fca5a5";
-      card.style.borderColor = "#fbbf24";
+      badge.innerText = isLoading ? "🟡 در انتظار پاسخ..." : (errTxt || "🔴 متصل نیست");
+      badge.style.background = isLoading ? "#172554" : "#450a0a";
+      badge.style.color = isLoading ? "#7dd3fc" : "#fca5a5";
+      card.style.borderColor = isLoading ? "#38bdf8" : "#fbbf24";
     }
     refreshConnectionLayout(connected);
   }
@@ -750,10 +772,10 @@ function doPost(e) {
     fetchInstantChartData(activeChartAsset, document.getElementById("timeframe").value);
     if (USER_GSHEET_URL) {
       document.getElementById("custom_db_url").value = USER_GSHEET_URL;
-      updateDbBadge(false, "🟡 در حال اتصال...");
+      updateDbBadge(false, "در حال اتصال به دیتابیس", true);
       syncAll();
     } else {
-      updateDbBadge(false, "🔴 آدرس دیتابیس وارد نشده");
+      updateDbBadge(false, "🔴 آدرس دیتابیس وارد نشده", false);
     }
   }
 
@@ -777,7 +799,7 @@ function doPost(e) {
     USER_GSHEET_URL = rawUrl;
     localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
     settingsLoaded = false;
-    updateDbBadge(false, "🟡 در حال تست اتصال...");
+    updateDbBadge(false, "در حال تست اتصال دیتابیس", true);
     const ok = await syncAll();
     if (ok) {
       registerUserInMaster(USER_GSHEET_URL, {
@@ -1974,6 +1996,23 @@ function doPost(e) {
     }
   }
 
+  async function registerExchangeApi() {
+    const k = document.getElementById("api_key").value.trim();
+    const s = document.getElementById("api_secret").value.trim();
+    if (!k || !s) {
+      alert("⚠️ لطفاً هر دو فیلد API Key و Secret Key صرافی BingX را وارد کنید.");
+      return;
+    }
+    toggleStatusPill("api-loading-pill", true, "در حال ثبت کلیدهای صرافی");
+    try {
+      await save(false);
+      refreshConnectionLayout();
+      if (USER_GSHEET_URL) showSaveToast("✅ کلیدهای صرافی BingX در دیتابیس ثبت شد!");
+    } finally {
+      toggleStatusPill("api-loading-pill", false);
+    }
+  }
+
   async function testTelegram() {
     if (!ensureDbConnected()) return;
     const tk = document.getElementById("tg_token").value.trim(),
@@ -1982,19 +2021,26 @@ function doPost(e) {
       alert("لطفاً ابتدا Bot Token و Chat ID را وارد کنید.");
       return;
     }
-    const res = await fetch(USER_GSHEET_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ action: "test_telegram", tg_token: tk, tg_chat_id: cid })
-    });
-    const out = await res.json();
-    if (out.ok) {
-      document.getElementById("tg_enabled").value = "true";
-      await save(true);
-      refreshConnectionLayout();
-      showSaveToast("✅ پیام تست ارسال و تلگرام ذخیره شد!");
-    } else {
-      alert("خطای تلگرام: " + (out.description || "توکن یا Chat ID را بررسی کنید"));
+    toggleStatusPill("tg-loading-pill", true, "در حال اتصال به تلگرام");
+    try {
+      const res = await fetch(USER_GSHEET_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "test_telegram", tg_token: tk, tg_chat_id: cid })
+      });
+      const out = await res.json();
+      if (out.ok) {
+        document.getElementById("tg_enabled").value = "true";
+        await save(true);
+        refreshConnectionLayout();
+        showSaveToast("✅ پیام تست ارسال و تلگرام ذخیره شد!");
+      } else {
+        alert("خطای تلگرام: " + (out.description || "توکن یا Chat ID را بررسی کنید"));
+      }
+    } catch (e) {
+      alert("❌ خطا در برقراری ارتباط با سرور تلگرام.");
+    } finally {
+      toggleStatusPill("tg-loading-pill", false);
     }
   }
 
@@ -2003,33 +2049,38 @@ function doPost(e) {
     const btcP = (lastMarketData && lastMarketData.current_price) ? lastMarketData.current_price : 95000;
     const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
     const msg = "🧪 سیگنال آزمایشی (تست سیستم ۵ بازاری)\nنماد: BTC/USDT (LONG | اهرم 4x)\nسرمایه پیشنهادی: 20 $\nورود: " + btcP + " | TP: " + (btcP * 1.02).toFixed(2) + " | SL: " + (btcP * 0.99).toFixed(2);
-    await fetch(USER_GSHEET_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({
-        action: "simulate_signal",
-        sim_data: {
-          tg_enabled: document.getElementById("tg_enabled").value === "true",
-          tg_token: document.getElementById("tg_token").value.trim(),
-          tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
-          missed: {
-            id: String(Date.now()),
-            time: nowStr,
-            symbol: "BTC/USDT (تست)",
-            side: "LONG",
-            entry: btcP,
-            sl: (btcP * 0.99).toFixed(2),
-            tp: (btcP * 1.02).toFixed(2),
-            ema: (btcP * 0.98).toFixed(2),
-            rsi: 48.5,
-            outcome: "PENDING"
-          },
-          notif: { id: String(Date.now()), title: "تست شبیه‌سازی سیگنال", body: msg }
-        }
-      })
-    });
-    syncAll();
-    showSaveToast("✅ سیگنال آزمایشی ساخته شد!");
+    toggleStatusPill("tg-loading-pill", true, "در حال ارسال سیگنال آزمایشی");
+    try {
+      await fetch(USER_GSHEET_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({
+          action: "simulate_signal",
+          sim_data: {
+            tg_enabled: document.getElementById("tg_enabled").value === "true",
+            tg_token: document.getElementById("tg_token").value.trim(),
+            tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
+            missed: {
+              id: String(Date.now()),
+              time: nowStr,
+              symbol: "BTC/USDT (تست)",
+              side: "LONG",
+              entry: btcP,
+              sl: (btcP * 0.99).toFixed(2),
+              tp: (btcP * 1.02).toFixed(2),
+              ema: (btcP * 0.98).toFixed(2),
+              rsi: 48.5,
+              outcome: "PENDING"
+            },
+            notif: { id: String(Date.now()), title: "تست شبیه‌سازی سیگنال", body: msg }
+          }
+        })
+      });
+      await syncAll();
+      showSaveToast("✅ سیگنال آزمایشی ساخته شد!");
+    } finally {
+      toggleStatusPill("tg-loading-pill", false);
+    }
   }
 
   async function save(silent) {
