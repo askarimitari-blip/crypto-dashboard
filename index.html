@@ -2021,12 +2021,13 @@ function doPost(e) {
       alert("لطفاً ابتدا Bot Token و Chat ID را وارد کنید.");
       return;
     }
-    toggleStatusPill("tg-loading-pill", true, "در حال اتصال به تلگرام از سرور گوگل");
+    toggleStatusPill("tg-loading-pill", true, "در حال اتصال به تلگرام");
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
       const directUrl = USER_GSHEET_URL + sep + "action=test_telegram&tg_token=" + encodeURIComponent(tk) + "&tg_chat_id=" + encodeURIComponent(cid);
       const res = await fetch(directUrl);
       const out = await res.json();
+      if (out.ok) {
         document.getElementById("tg_enabled").value = "true";
         await save(true);
         refreshConnectionLayout();
