@@ -509,7 +509,7 @@ function doPost(e) {
         <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
         <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> <span id="rsi-chk-label">پنجره RSI(14)</span></label>
         <span id="chart-loading-badge" class="chart-loading-pill"><span class="spin-mini"></span><span>در حال آپدیت<span class="anim-dots"></span></span></span>
-        <div style="display:flex; gap:4px;">
+        <div style="margin-right:auto; display:flex; gap:4px;">
           <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
           <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
           <button type="button" class="zoom-btn" title="زوم قیمت +" onclick="changePriceZoom(0.8)">↕+</button>
