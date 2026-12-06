@@ -1551,8 +1551,9 @@ function doPost(e) {
         } catch (e) {}
       }
 
+      if (asset === "BTC" || asset === "GOLD") {
         const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const bvUrl = "https://data-api." + "binance.vision/api/v3/klines?symbol=" + pair + "&interval=" + tf + "&limit=200";
+        const bvUrl = "https://binance.vision" + pair + "&interval=" + tf + "&limit=200";
         try {
           const resp = await fetch(bvUrl);
           if (resp.ok) {
