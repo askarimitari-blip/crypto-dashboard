@@ -683,11 +683,8 @@
 
     if (USER_GSHEET_URL && !isPaper) {
       try {
-        const res = await fetch(USER_GSHEET_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "check_exchange_rules", exchange: ex })
-        });
+        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+        const res = await fetch(USER_GSHEET_URL + sep + "action=check_exchange_rules&exchange=" + encodeURIComponent(ex));
         const j = await res.json();
         if (j && j.compliance) {
           currentCompliance = j.compliance;
