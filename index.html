@@ -1550,7 +1550,8 @@
       updateExtraTabs(all);
       return true;
     } catch (e) {
-      updateDbBadge(false, "🔴 خطای اتصال");
+      console.error("Sync Error Details:", e);
+      updateDbBadge(false, "🔴 خطا: " + (e.message || "نامشخص"));
       return false;
     }
   }
