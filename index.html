@@ -1138,7 +1138,7 @@
     if (!USER_GSHEET_URL) return;
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield");
+      const r = await fetch(USER_GSHEET_URL + sep + "action=test_telegram&tg_token=" + encodeURIComponent(tk) + "&tg_chat_id=" + encodeURIComponent(cid), { redirect: "follow" });
       if (r.ok) {
         const j = await r.json();
         if (j && j.news_shield) {
@@ -1591,7 +1591,7 @@
   }
 
   function disconnectCustomDb() {
-    USER_GSHEET_URL = "https://script.google.com/macros/s/AKfycbwux-In6_JWxgByg6L0xJ5kiDVtPJAIm1Q4_JlHL7HO7IOdPHXMYdb36veqBABwE9mX/exec";
+    USER_GSHEET_URL = "";
     localStorage.removeItem("USER_GSHEET_URL");
     document.getElementById("custom_db_url").value = "";
     updateDbBadge(false, "🔴 قطع شد");
@@ -1612,7 +1612,7 @@
     toggleStatusPill("tg-loading-pill", true, "در حال ارسال تست از سرور گوگل");
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield", { redirect: "follow" });
+      const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1", { redirect: "follow" });
       const out = await r.json();
       if (out.ok) {
         document.getElementById("tg_enabled").value = "true";
