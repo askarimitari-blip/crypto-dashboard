@@ -565,7 +565,7 @@
 </div>
 
 <script>
-  const MASTER_GSHEET_URL = "https://google.com";
+  const MASTER_GSHEET_URL = "";
   let USER_GSHEET_URL = localStorage.getItem("USER_GSHEET_URL") || "";
   let globalTrades = [], lastMarketData = null, lastOpenPositions = [], settingsLoaded = false;
   let activeChartAsset = "BTC", activeChartTf = "4h", userPickedChart = false;
@@ -1612,7 +1612,7 @@
     toggleStatusPill("tg-loading-pill", true, "در حال ارسال تست از سرور گوگل");
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(USER_GSHEET_URL + sep + "action=test_telegram&tg_token=" + encodeURIComponent(tk) + "&tg_chat_id=" + encodeURIComponent(cid));
+      const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield", { redirect: "follow" });
       const out = await r.json();
       if (out.ok) {
         document.getElementById("tg_enabled").value = "true";
