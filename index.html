@@ -23,7 +23,6 @@
     .price-oil, .oil-price { font-size: 17px; font-weight: bold; color: #38bdf8; text-align: center; margin: 4px 0; direction: ltr; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
-    .grid-5 { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 8px; }
     .box { background: #0f172a; padding: 10px; border-radius: 8px; text-align: center; font-size: 12px; }
     .asset-card { background: #0f172a; padding: 9px 6px; border-radius: 10px; text-align: center; font-size: 11px; border: 2px solid #334155; box-shadow: 0 4px 0 rgba(0,0,0,0.5); cursor: pointer; transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s; user-select: none; }
     .asset-card:hover { filter: brightness(1.1); border-color: #64748b; }
@@ -61,18 +60,12 @@
     .save-toast.show { opacity: 1; transform: translateY(0); }
     .status-pill, .chart-loading-pill { display: none; align-items: center; justify-content: center; gap: 6px; padding: 3px 10px; border-radius: 6px; font-size: 10px; font-weight: bold; margin: auto; white-space: nowrap; }
     .status-pill.active, .chart-loading-pill.active { display: inline-flex; }
-    .chart-loading-pill, .pill-orange { background: rgba(249, 115, 22, 0.16); border: 1px solid #f97316; color: #fb923c; box-shadow: 0 0 10px rgba(249, 115, 22, 0.2); }
-    .chart-loading-pill .spin-mini, .pill-orange .spin-mini { border: 2px solid rgba(249, 115, 22, 0.28); border-top-color: #f97316; }
-    .pill-blue { background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8; color: #7dd3fc; box-shadow: 0 0 10px rgba(56, 189, 248, 0.2); }
-    .pill-blue .spin-mini { border: 2px solid rgba(56, 189, 248, 0.28); border-top-color: #38bdf8; }
-    .pill-green { background: rgba(34, 197, 94, 0.16); border: 1px solid #22c55e; color: #4ade80; box-shadow: 0 0 10px rgba(34, 197, 94, 0.2); }
-    .pill-green .spin-mini { border: 2px solid rgba(34, 197, 94, 0.28); border-top-color: #22c55e; }
-    .pill-purple { background: rgba(168, 85, 247, 0.16); border: 1px solid #a855f7; color: #d8b4fe; box-shadow: 0 0 10px rgba(168, 85, 247, 0.2); }
-    .pill-purple .spin-mini { border: 2px solid rgba(168, 85, 247, 0.28); border-top-color: #a855f7; }
-    .spin-mini { width: 10px; height: 10px; border-radius: 50%; animation: spinMini 0.7s linear infinite; }
+    .chart-loading-pill, .pill-orange { background: rgba(249, 115, 22, 0.16); border: 1px solid #f97316; color: #fb923c; }
+    .pill-blue { background: rgba(56, 189, 248, 0.16); border: 1px solid #38bdf8; color: #7dd3fc; }
+    .pill-green { background: rgba(34, 197, 94, 0.16); border: 1px solid #22c55e; color: #4ade80; }
+    .pill-purple { background: rgba(168, 85, 247, 0.16); border: 1px solid #a855f7; color: #d8b4fe; }
+    .spin-mini { width: 10px; height: 10px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); border-top-color: currentColor; animation: spinMini 0.7s linear infinite; }
     @keyframes spinMini { to { transform: rotate(360deg); } }
-    .anim-dots::after { content: ''; animation: dotsCycle 1.2s steps(4, end) infinite; display: inline-block; width: 14px; text-align: right; }
-    @keyframes dotsCycle { 0% { content: ''; } 25% { content: '.'; } 50% { content: '..'; } 75% { content: '...'; } 100% { content: ''; } }
     .news-item-row { background: #0f172a; border: 1px solid #334155; border-right-width: 4px; border-radius: 8px; padding: 8px 10px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; }
     .news-sev-HIGH { border-right-color: #ef4444; background: rgba(127, 29, 29, 0.22); }
     .news-sev-MEDIUM { border-right-color: #eab308; background: rgba(113, 63, 18, 0.20); }
@@ -91,10 +84,10 @@
     <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; font-size:12px; line-height:1.85; color:#e2e8f0;">
       <p style="margin-top:0;">لطفاً پیش از ورود به برنامه، موارد زیر را به دقت مطالعه و تایید نمایید:</p>
       <ul style="margin:0; padding-right:18px;">
-        <li><b>ریسک بالای معاملات اهرمی:</b> معاملات فیوچرز (بیت‌کوین، طلا، بورس آمریکا، دلار/ین و نفت) دارای ریسک بالای از دست رفتن سرمایه هستند و عملکرد گذشته تضمینی برای سود آینده نیست.</li>
-        <li><b>مسئولیت کامل کاربر:</b> این ابزار صرفاً یک دستیار تحلیلی و مدیریتی است. تمامی تصمیمات معاملاتی، تنظیم اهرم، حد ضرر و فعال‌سازی ترید خودکار بر عهده شخص شماست.</li>
-        <li><b>دیتابیس اختصاصی و امنیت اطلاعات:</b> هر کاربر موظف است <b>دیتابیس Google Apps Script اختصاصی خود</b> را متصل کند. کلیدهای API صرافی و توکن تلگرام فقط در دیتابیس شخصی شما ذخیره می‌شوند.</li>
-        <li><b>محدودیت دسترسی API:</b> هنگام ساخت کلید API در صرافی BingX، گزینه برداشت وجه (Withdraw) را هرگز فعال نکنید.</li>
+        <li><b>ریسک بالای معاملات اهرمی:</b> معاملات فیوچرز دارای ریسک بالای از دست رفتن سرمایه هستند و عملکرد گذشته تضمینی برای سود آینده نیست.</li>
+        <li><b>مسئولیت کامل کاربر:</b> تمامی تصمیمات معاملاتی، تنظیم اهرم، حد ضرر و فعال‌سازی ترید خودکار بر عهده شخص شماست.</li>
+        <li><b>دیتابیس اختصاصی و امنیت:</b> هر کاربر موظف است دیتابیس Google Apps Script اختصاصی خود را متصل کند.</li>
+        <li><b>محدودیت دسترسی API صرافی:</b> هنگام ساخت کلید API در صرافی، گزینه برداشت وجه (Withdraw) را هرگز فعال نکنید.</li>
       </ul>
     </div>
     <label style="display:flex; align-items:center; gap:8px; margin-top:12px; cursor:pointer; color:#f8fafc; font-size:12px; background:#0f172a; padding:10px; border-radius:8px; border:1px solid #475569;">
@@ -102,6 +95,34 @@
       <span>تمامی هشدارها و قوانین فوق را مطالعه کردم و با مسئولیت کامل خود می‌پذیرم.</span>
     </label>
     <button type="button" onclick="confirmTerms()" style="width:100%; padding:12px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:12px; font-size:13px;">✅ تایید قوانین و ورود به برنامه</button>
+  </div>
+</div>
+
+<!-- پنجره هشدار اختصاصی صرافی، محدودیت کشورها (IP) و قوانین واریز/برداشت -->
+<div id="exchange-warn-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-box" style="border-color:#ef4444;">
+    <h3 id="ex-warn-title" style="margin:0 0 10px 0; color:#f87171; text-align:center;">⚠️ هشدار قوانین صرافی و محدودیت IP</h3>
+    <div id="ex-warn-body" style="background:#0f172a; border:1px solid #475569; border-radius:10px; padding:12px; font-size:12px; line-height:1.85; color:#f8fafc;"></div>
+    <label style="display:flex; align-items:center; gap:8px; margin-top:12px; cursor:pointer; color:#fbbf24; font-size:12px; background:#0f172a; padding:10px; border-radius:8px; border:1px solid #ef4444;">
+      <input type="checkbox" id="accept-ex-warn-chk" style="width:18px; height:18px; margin:0; accent-color:#ef4444;">
+      <span>تمامی هشدارهای فوق و محدودیت‌های IP/کشور صرافی را خواندم و با مسئولیت کامل تایید می‌کنم.</span>
+    </label>
+    <div class="grid-2" style="margin-top:12px;">
+      <button type="button" id="btn-confirm-ex-warn" onclick="confirmExchangeWarning()" style="padding:11px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">✅ تایید و ادامه</button>
+      <button type="button" onclick="cancelExchangeWarning()" style="padding:11px; background:#475569; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">❌ انصراف</button>
+    </div>
+  </div>
+</div>
+
+<!-- پنجره هشدار اخبار قرمز یا نارنجی در معاملات دستی -->
+<div id="manual-news-modal" class="modal-overlay" style="display:none;">
+  <div class="modal-box" style="border-color:#f97316;">
+    <h3 style="margin:0 0 10px 0; color:#fb923c; text-align:center;">🚨 هشدار خبر مهم و تلاطم در بازار انتخابی</h3>
+    <div id="manual-news-body" style="background:#0f172a; border:1px solid #f97316; border-radius:10px; padding:12px; font-size:12px; line-height:1.85; color:#f8fafc;"></div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button type="button" onclick="proceedManualAfterNews()" style="padding:11px; background:#ea580c; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">⚠️ متوجه شدم، ادامه بده</button>
+      <button type="button" onclick="cancelManualAfterNews()" style="padding:11px; background:#334155; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">🛑 انصراف (کنسل)</button>
+    </div>
   </div>
 </div>
 
@@ -118,155 +139,41 @@
     <div class="card" id="db-conn-card" style="border: 1px solid #fbbf24;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
         <b style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی</b>
-        <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به دیتابیس</span><span class="anim-dots"></span></span>
+        <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به دیتابیس</span></span>
         <div style="display:flex; gap:6px; align-items:center;">
           <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
-          <button type="button" class="btn-help" style="background:#38bdf8; color:#0f172a;" onclick="toggleDbGuide()">📘 آموزش گام‌به‌گام ساخت دیتابیس</button>
+          <button type="button" class="btn-help" style="background:#38bdf8; color:#0f172a;" onclick="toggleDbGuide()">📘 راهنمای دیتابیس</button>
         </div>
       </div>
 
       <div id="db-guide-panel" class="help-box" style="border-color:#38bdf8; margin-top:10px; display:none;">
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #334155; padding-bottom:6px;">
-          <b style="color:#38bdf8;">🛠️ راهنمای گام‌به‌گام ساخت دیتابیس شخصی (رایگان در گوگل)</b>
-          <button type="button" onclick="toggleDbGuide()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
-        </div>
         <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:12px;">
-          <li>وارد <b>Google Sheets</b> (<span style="color:#fbbf24; direction:ltr;">https://google.com</span>) شوید و یک صفحه گسترده جدید (<b>Blank spreadsheet</b>) بسازید.</li>
-          <li>از منوی بالای صفحه وارد بخش <b>Extensions &gt; Apps Script</b> شوید.</li>
-          <li>کد زیر را با زدن دکمه <b>«📋 کپی کد code.gs»</b> کپی کرده و به جای کدهای پیش‌فرض در ویرایشگر قرار دهید و دکمه ذخیره (💾) را بزنید:
-            <div style="margin:6px 0;">
-              <button type="button" onclick="copyCodeGs()" style="background:#0284c7; color:white; border:none; border-radius:6px; padding:6px 12px; font-weight:bold; cursor:pointer; font-size:11px;">📋 کپی کد code.gs</button>
-              <textarea id="code-gs-source" readonly style="width:100%; height:95px; margin-top:6px; background:#020617; color:#4ade80; border:1px solid #334155; border-radius:6px; padding:6px; font-family:monospace; font-size:10px; direction:ltr; text-align:left; box-sizing:border-box;">function doGet(e) {
-  const params = (e && e.parameter) ? e.parameter : {};
-  if (params.action === "test_telegram") {
-    const cleanToken = String(params.tg_token || "").replace(/[^a-zA-Z0-9:_-]/g, "");
-    const cleanChatId = String(params.tg_chat_id || "").replace(/[^0-9-]/g, "");
-    try {
-      const tgUrl = ["https://", "api.", "telegram.org/bot", cleanToken, "/sendMessage"].join("");
-      const res = UrlFetchApp.fetch(tgUrl, {
-        method: "post", contentType: "application/json",
-        payload: JSON.stringify({ chat_id: cleanChatId, text: "✅ تست اتصال مستقل تلگرام بدون فیلترشکن با موفقیت انجام شد!" }),
-        muteHttpExceptions: true
-      });
-      return ContentService.createTextOutput(res.getContentText()).setMimeType(ContentService.MimeType.JSON);
-    } catch (err) {
-      return ContentService.createTextOutput(JSON.stringify({ ok: false, description: err.toString() })).setMimeType(ContentService.MimeType.JSON);
-    }
-  }
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName("State");
-  if (!sh) {
-    sh = ss.insertSheet("State");
-    sh.getRange("A1").setValue("{}");
-  }
-  const raw = sh.getRange("A1").getValue() || "{}";
-  return ContentService.createTextOutput(raw).setMimeType(ContentService.MimeType.JSON);
-}
-
-function doPost(e) {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sh = ss.getSheetByName("State");
-  if (!sh) sh = ss.insertSheet("State");
-  const incoming = JSON.parse(e.postData.contents);
-  const current = JSON.parse(sh.getRange("A1").getValue() || "{}");
-
-  if (incoming.action === "save_settings") {
-    current.settings = incoming.data;
-  } else if (incoming.action === "test_telegram") {
-    const cleanToken = String(incoming.tg_token || "").replace(/[^a-zA-Z0-9:_-]/g, "");
-    const cleanChatId = String(incoming.tg_chat_id || "").replace(/[^0-9-]/g, "");
-    try {
-      const tgUrl = ["https://", "api.", "telegram.org/bot", cleanToken, "/sendMessage"].join("");
-      const res = UrlFetchApp.fetch(tgUrl, {
-        method: "post", contentType: "application/json",
-        payload: JSON.stringify({ chat_id: cleanChatId, text: "✅ تست اتصال مستقل تلگرام با موفقیت انجام شد!" }),
-        muteHttpExceptions: true
-      });
-      return ContentService.createTextOutput(res.getContentText()).setMimeType(ContentService.MimeType.JSON);
-    } catch (err) {
-      return ContentService.createTextOutput(JSON.stringify({ ok: false, description: err.toString() })).setMimeType(ContentService.MimeType.JSON);
-    }
-  } else if (incoming.action === "send_custom_tg") {
-    const cleanToken = String(incoming.tg_token || "").replace(/[^a-zA-Z0-9:_-]/g, "");
-    const cleanChatId = String(incoming.tg_chat_id || "").replace(/[^0-9-]/g, "");
-    const tgUrl = ["https://", "api.", "telegram.org/bot", cleanToken, "/sendMessage"].join("");
-    UrlFetchApp.fetch(tgUrl, { method: "post", contentType: "application/json", payload: JSON.stringify({ chat_id: cleanChatId, text: incoming.text }), muteHttpExceptions: true });
-    return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
-  } else if (incoming.action === "simulate_signal") {
-    const sim = incoming.sim_data;
-    current.missed_signals = current.missed_signals || [];
-    current.missed_signals.push(sim.missed);
-    current.last_notif = sim.notif;
-    if (sim.tg_enabled && sim.tg_token && sim.tg_chat_id) {
-      try {
-        const cleanToken = String(sim.tg_token).replace(/[^a-zA-Z0-9:_-]/g, "");
-        const cleanChatId = String(sim.tg_chat_id).replace(/[^0-9-]/g, "");
-        const tgUrl = ["https://", "api.", "telegram.org/bot", cleanToken, "/sendMessage"].join("");
-        UrlFetchApp.fetch(tgUrl, { method: "post", contentType: "application/json", payload: JSON.stringify({ chat_id: cleanChatId, text: sim.notif.body }), muteHttpExceptions: true });
-      } catch (e) {}
-    }
-  } else if (incoming.action === "delete_missed") {
-    if (incoming.delete_all) current.missed_signals = [];
-    else if (incoming.target_id) current.missed_signals = (current.missed_signals || []).filter(m => String(m.id || m.time) !== String(incoming.target_id));
-  } else if (incoming.action === "bot_sync") {
-    current.live_market = incoming.live_market;
-    current.open_position = incoming.open_position;
-    if (incoming.open_positions !== undefined) current.open_positions = incoming.open_positions;
-    if (incoming.vault_balance !== undefined) current.vault_balance = incoming.vault_balance;
-    if (incoming.new_trade) {
-      current.trade_history = current.trade_history || [];
-      current.trade_history.push(incoming.new_trade);
-      if (current.trade_history.length > 200) current.trade_history.shift();
-      let tSh = ss.getSheetByName("Trades");
-      if (!tSh) {
-        tSh = ss.insertSheet("Trades");
-        tSh.appendRow(["Time", "Symbol", "Side", "Invested($)", "PnL($)", "VaultSaved($)", "Fee($)", "BalanceAfter($)"]);
-      }
-      const t = incoming.new_trade;
-      tSh.appendRow([t.time, t.symbol, t.side, t.invested, t.pnl, t.vault_saved, t.fee, t.balance_after]);
-    }
-    if (incoming.new_missed) {
-      current.missed_signals = current.missed_signals || [];
-      current.missed_signals.push(incoming.new_missed);
-      if (current.missed_signals.length > 100) current.missed_signals.shift();
-    }
-    if (incoming.updated_missed) current.missed_signals = incoming.updated_missed;
-    if (incoming.last_notif) current.last_notif = incoming.last_notif;
-  }
-
-  sh.getRange("A1").setValue(JSON.stringify(current));
-  return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
-}</textarea>
-            </div>
-          </li>
-          <li>از منوی بالا سمت راست روی <b>Deploy &gt; New deployment</b> کلیک کنید و نوع را روی <b>Web app</b> بگذارید.</li>
-          <li>در بخش <b>Execute as</b> گزینه <b>Me</b> و در بخش <b>Who has access</b> حتماً گزینه <b>Anyone</b> را انتخاب کنید.</li>
-          <li>لینک <b>Web app URL</b> را کپی کرده و در کادر زیر بچسبانید و دکمه اتصال را بزنید.</li>
+          <li>وارد <b>Google Sheets</b> شوید و یک صفحه گسترده جدید بسازید.</li>
+          <li>از منوی بالا وارد <b>Extensions &gt; Apps Script</b> شوید و کد <b>bot.gs</b> را جایگزین و ذخیره کنید.</li>
+          <li>روی <b>Deploy &gt; New deployment</b> کلیک کنید، نوع را <b>Web app</b> و دسترسی را روی <b>Anyone</b> بگذارید.</li>
+          <li>لینک <b>Web app URL</b> را کپی کرده و در کادر زیر بچسبانید.</li>
         </ol>
       </div>
 
       <label style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
       <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
         <input id="custom_db_url" class="ltr" type="text" placeholder="https://google.com" style="flex:1; min-width:220px; margin-top:0;">
-        <button type="button" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره دیتابیس</button>
-        <button type="button" onclick="disconnectCustomDb()" style="background:#dc2626; color:white; border:none; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer;" title="قطع اتصال و پاک کردن آدرس">✖</button>
+        <button type="button" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره</button>
+        <button type="button" onclick="disconnectCustomDb()" style="background:#dc2626; color:white; border:none; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer;">✖</button>
       </div>
     </div>
   </div>
-
   <!-- نوار وضعیت سپر خبری (VIX) و باکس اخبار ترجمه‌شده و اولویت‌بندی‌شده بر اساس بازار -->
   <div id="news-shield-bar" class="card" style="padding:10px 14px; border-color:#38bdf8; font-size:12px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div>🛡️ <b>وضعیت سپر خبری:</b> <span id="shield-status" style="color:#4ade80;">🟢 عادی و امن (آماده ترید)</span></div>
+      <div>🛡️ <b>وضعیت بازار:</b> <span id="shield-status" style="color:#4ade80;">🟢 عادی و پایدار</span></div>
       <div>📊 <b>شاخص ترس (VIX):</b> <span id="vix-val" style="color:#fbbf24; direction:ltr;">---</span></div>
       <div>📰 <b>پوشش خبری:</b> <span id="news-market-badge" style="color:#38bdf8; font-weight:bold;">کل سبد ۵ بازاری</span></div>
-    </div>
-    <div id="turbulence-wait-box" style="display:none; margin-top:8px; background:#450a0a; border:1px solid #f87171; color:#fecaca; padding:7px 10px; border-radius:8px; font-size:11.5px; line-height:1.6;">
-      ⏳ <b>هشدار تلاطم بازار (سیستم فعال است و هنگ نکرده):</b> به دلیل ریسک بالای خبری، ورود جدید موقتاً متوقف شده است. زمان تقریبی باقی‌مانده تا آرام شدن بازار و بازگشایی مجدد: <b id="turbulence-eta" style="color:#fbbf24;">حدود ۴۵ دقیقه</b>
+      <div>⏳ <b>زمان آرام‌شدن بازار:</b> <span id="turbulence-eta" style="color:#fbbf24;">عادی و پایدار</span></div>
     </div>
     <div id="news-items-container" style="margin-top:6px;">
       <div class="news-item-row news-sev-LOW">
-        <span style="color:#94a3b8;">در حال دریافت و ترجمه خودکار اخبار مرتبط با بازار...</span>
+        <span style="color:#94a3b8;">در حال دریافت خودکار اخبار از پل ابری گوگل...</span>
       </div>
     </div>
   </div>
@@ -282,73 +189,74 @@ function doPost(e) {
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
         <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00</b></span>
-        <span>🏦 صندوق ذخیره سود: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
-        <span id="sym" style="color:#38bdf8; font-weight:bold;">AUTO_5_USDT (1d)</span>
+        <span>🏦 صندوق امن: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
+        <span id="sym" style="color:#38bdf8; font-weight:bold;">AUTO_5_USDT (4H/1D)</span>
         <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
       </div>
 
       <div id="help-panel" class="help-box">
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; border-bottom:1px solid #334155; padding-bottom:6px;">
-          <b style="color:#fbbf24; font-size:13px;">📘 راهنمای جامع ۵ بازار، استاندارد پارامترها و قوانین ریسک</b>
+          <b style="color:#fbbf24; font-size:13px;">📘 راهنمای جامع استراتژی ۵ بازار، زمان‌بندی آپدیت‌ها و قوانین امنیتی</b>
           <button type="button" onclick="toggleHelp()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer;">بستن</button>
         </div>
 
         <div style="margin-bottom:8px;">
-          <b>۱. مفهوم رنگ کادرهای تنظیمات:</b>
-          <span style="color:#4ade80;">🟢 سبز = استاندارد و ایمن</span> |
-          <span style="color:#fdba74;">🟠 نارنجی = احتیاط</span> |
-          <span style="color:#fca5a5;">🔴 قرمز = پرریسک</span>
+          <b>۱. زمان‌بندی خودکار آپدیت‌ها در سرور ابری (Hugging Face 24/7):</b><br>
+          • <b>هر ۲۰ ثانیه:</b> به‌روزرسانی قیمت‌های لحظه‌ای، بررسی حد ضرر/حد سود، سیو سود پله‌ای ۵۰٪ و تریلینگ استاپ.<br>
+          • <b>هر ۳ دقیقه:</b> به‌روزرسانی کامل نمودارهای گرافیکی ۵ بازار، اسکنر اخبار اختصاصی هر بازار، شاخص ترس (VIX) و محاسبه پویا <b>کف هزینه تولید نفت</b>.<br>
+          • <b>هر ۶ ساعت:</b> پایش خودکار قوانین صرافی‌ها، لیست کشورهای تحریمی و محدودیت‌های واریز/برداشت بدون KYC.
         </div>
 
         <div style="margin-bottom:8px; overflow-x:auto;">
-          <b>۲. جدول استاندارد اهرم‌ها و پارامترهای ۵ بازار:</b>
+          <b>۲. جدول استاندارد استراتژی ۵ بازار (تایم‌فریم‌ها، اهرم‌ها و قوانین ورود):</b>
           <table style="width:100%; border-collapse:collapse; font-size:11px; margin-top:4px; background:#1e293b;">
             <thead>
               <tr style="background:#0284c7; color:white;">
                 <th>پارامتر</th>
                 <th>₿ BTC</th>
                 <th>🪙 GOLD</th>
+                <th>🛢️ OIL</th>
                 <th>📈 S&amp;P 500</th>
                 <th>💱 USD/JPY</th>
-                <th>🛢️ OIL</th>
               </tr>
             </thead>
             <tbody>
               <tr>
+                <td><b>تایم‌فریم استاندارد</b></td>
+                <td style="color:#4ade80;"><b>4h</b> (سبز)</td>
+                <td style="color:#4ade80;"><b>1d</b> (سبز)</td>
+                <td style="color:#4ade80;"><b>1d</b> (سبز)</td>
+                <td style="color:#4ade80;"><b>1d</b> (سبز)</td>
+                <td style="color:#4ade80;"><b>1d</b> (سبز)</td>
+              </tr>
+              <tr>
                 <td><b>اهرم اتوماتیک</b></td>
-                <td style="color:#4ade80;">4x</td>
-                <td style="color:#4ade80;">3x</td>
-                <td style="color:#4ade80;">4x</td>
-                <td style="color:#4ade80;">5x</td>
-                <td style="color:#4ade80;">2x</td>
+                <td style="color:#4ade80;">2x تا 4x</td>
+                <td style="color:#4ade80;">4x / 3x</td>
+                <td style="color:#4ade80;">3x (کف ۶۴$)</td>
+                <td style="color:#4ade80;">4x / 3x</td>
+                <td style="color:#4ade80;">5x (فقط LONG)</td>
               </tr>
               <tr>
-                <td><b>دوره روند (EMA)</b></td>
-                <td colspan="5" style="color:#38bdf8;">EMA(100) — تشخیص روند اصلی بازار</td>
+                <td><b>جهت مجاز</b></td>
+                <td>فقط LONG</td>
+                <td>LONG / SHORT</td>
+                <td>LONG / SHORT</td>
+                <td>LONG / SHORT</td>
+                <td>فقط LONG</td>
               </tr>
               <tr>
-                <td><b>محدوده RSI(14)</b></td>
-                <td colspan="5" style="color:#fbbf24;">خرید (LONG): <b>44 تا 63</b> &nbsp;|&nbsp; فروش (SHORT): <b>37 تا 56</b></td>
-              </tr>
-              <tr>
-                <td><b>حد ضرر (SL)</b></td>
-                <td colspan="5" style="color:#4ade80;">بر اساس <b>ATR 2.0</b> (نوسان‌پذیری لحظه‌ای بازار)</td>
-              </tr>
-              <tr>
-                <td><b>درصد سرمایه</b></td>
-                <td colspan="5" style="color:#4ade80;">قانون وزن‌دهی هوشمند: <b>5% تا 25%</b> در هر پوزیشن</td>
+                <td><b>حجم معامله</b></td>
+                <td colspan="5" style="color:#4ade80;">پویا <b>8% تا 38%</b> سرمایه فعال با قفل ریسک حداکثر <b>3.6%</b> در هر معامله</td>
               </tr>
             </tbody>
           </table>
         </div>
 
         <ul style="margin:0; padding-right:18px; line-height:1.85;">
-          <li><b>۳. حالت اتوماتیک ۵ بازاری در مقابل تک‌بازار:</b> با انتخاب سبد ۵ بازاری (USDT یا دمو VST)، ربات به‌صورت هم‌زمان ۵ بازار <b>BTC، طلا، S&amp;P 500، USD/JPY و نفت</b> را در تایم‌فریم روزانه (1d) با اهرم‌های قفل‌شده و بهینه مدیریت می‌کند. برای تغییر دستی اهرم، تایم‌فریم یا دوره‌های EMA/RSI، یکی از بازارهای تکی را انتخاب کنید.</li>
-          <li><b>۴. کارت‌های تعاملی و نمودار گرافیکی:</b> با کلیک روی کارت هر دارایی، قیمت لحظه‌ای، وضعیت EMA و RSI و سطوح حمایت/مقاومت آن نمایش داده می‌شود. در تب <b>«نمودار گرافیکی»</b> می‌توانید با زوم افقی/عمودی و کلیک روی هر کندل یا خط حمایت/مقاومت، جزئیات دقیق آن را مشاهده کنید.</li>
-          <li><b>۵. ذخیره خودکار:</b> تمام تغییرات شما به‌صورت خودکار ذخیره می‌شوند.</li>
-          <li><b>۶. صندوق ذخیره سود (Vault):</b> هر زمان موجودی شما از «سرمایه پایه صندوق» بیشتر شود، درصد تعیین‌شده از سود خالص به صندوق امن منتقل می‌شود تا در معاملات بعدی درگیر ریسک نشود.</li>
-          <li><b>۷. قفل ضدبرگشت (Trailing Active):</b> پس از رسیدن معامله به سود مناسب، حد ضرر (SL) به‌صورت خودکار به نقطه سر‌به‌سر یا سود منتقل می‌شود تا سود معامله قفل شود.</li>
-          <li><b>۸. سپر خبری (VIX):</b> اگر شاخص ترس بازار (VIX) از ۲۹ عبور کند یا خبر بحرانی ثبت شود، سپر خبری قرمز شده و برای حفظ سرمایه از باز کردن پوزیشن خرید جدید جلوگیری می‌کند.</li>
+          <li><b>۳. انتخاب صرافی و امنیت IP:</b> صرافی <b>BingX</b> تنها صرافی است که هر ۵ بازار را (هم با پول واقعی USDT و هم پول مجازی VST) پشتیبانی می‌کند، اما به IP <b>ایران، آمریکا، کانادا، چین و هنگ‌کنگ</b> حساس است و باید با VPN با IP ثابت کشورهای مجاز (مثل آلمان یا هلند) متصل شوید. صرافی <b>CoinEx</b> فقط از BTC و طلا پشتیبانی می‌کند.</li>
+          <li><b>۴. صندوق امن مجازی داخل صرافی (Vault):</b> سهم ۱۰٪ سود معاملات برنده بدون هیچ‌گونه انتقال وجه خارجی، در حسابداری ربات قفل می‌شود تا در معاملات بعدی وارد ریسک نشود.</li>
+          <li><b>۵. استقلال تب نمودار در حالت ۵ بازاری:</b> در حالت اتوماتیک ۵ بازاری، تب نمودار مستقل از تب بازار است و با پیش‌فرض <b>BTC 4h</b> باز می‌شود تا بتوانید آزادانه تمام نمودارها را بررسی کنید.</li>
         </ul>
       </div>
 
@@ -400,37 +308,45 @@ function doPost(e) {
         </tbody>
       </table>
     </div>
-
     <div class="card">
-      <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، اهرم هوشمند و صندوق ذخیره سود (ذخیره خودکار)</h4>
+      <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، صرافی و صندوق ذخیره سود (ذخیره خودکار)</h4>
       <div class="grid-2">
         <div>
           <label>انتخاب بازار و حالت ترید</label>
           <select id="symbol" class="ltr" onchange="onMarketSelectChange()">
-            <option value="AUTO_5_USDT" selected>اتوماتیک ۵ بازاری (واقعی USDT)</option>
-            <option value="AUTO_5_VST">اتوماتیک ۵ بازاری (دمو VST)</option>
+            <option value="AUTO_5_USDT" selected>اتوماتیک ۵ بازاری (پول واقعی USDT)</option>
+            <option value="AUTO_5_VST">اتوماتیک ۵ بازاری (پول مجازی صرافی VST)</option>
+            <option value="PAPER_5_USD">اتوماتیک ۵ بازاری (شبیه‌ساز داخلی ابری 100$)</option>
             <option value="BTC/USDT">BTC/USDT (فقط بیت‌کوین)</option>
-            <option value="XAUT/USDT">XAU/PAXG/XAUT (فقط طلا)</option>
+            <option value="XAUT/USDT">GOLD / XAUT (فقط طلا)</option>
+            <option value="WTI/USDT">WTI / OIL (فقط نفت خام)</option>
             <option value="SP500/USDT">SP500/USDT (شاخص بورس آمریکا)</option>
             <option value="USDJPY/USDT">USDJPY/USDT (دلار / ین ژاپن)</option>
-            <option value="WTI/USDT">WTI/USOIL (فقط نفت خام)</option>
           </select>
         </div>
-        <div>
-          <label>تایم‌فریم</label>
+        <div id="tf-select-wrapper">
+          <label id="tf-select-label">تایم‌فریم تحلیل</label>
           <select id="timeframe" class="ltr" onchange="onTfChange()">
             <option value="15m">15m</option>
             <option value="1h">1h</option>
-            <option value="4h">4h</option>
-            <option value="1d" selected>1d</option>
+            <option value="4h" selected>4h</option>
+            <option value="1d">1d</option>
           </select>
+        </div>
+      </div>
+
+      <!-- باکس نمایش تایم‌فریم‌های استراتژی در حالت اتوماتیک ۵ بازاری (زمانی که انتخاب تایم‌فریم مخفی می‌شود) -->
+      <div id="auto5-tf-info" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:right; background:#14532d;">
+        <div style="color:#ffffff; font-weight:bold; margin-bottom:4px;">⏱️ تایم‌فریم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری (مطابق استراتژی تاییدشده):</div>
+        <div style="color:#f8fafc; font-size:11.5px; direction:ltr; text-align:center; background:#0f172a; padding:6px; border-radius:6px; border:1px solid #334155;">
+          ₿ BTC: <b style="color:#4ade80;">4H (Long-Only)</b> &nbsp;|&nbsp; 🪙 GOLD: <b style="color:#4ade80;">1D</b> &nbsp;|&nbsp; 🛢️ OIL: <b style="color:#4ade80;">1D</b> &nbsp;|&nbsp; 📈 S&amp;P 500: <b style="color:#4ade80;">1D</b> &nbsp;|&nbsp; 💱 USD/JPY: <b style="color:#4ade80;">1D (Long-Only)</b>
         </div>
       </div>
 
       <div id="multi-lev-box" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:right; background:#14532d;">
         <div style="color:#ffffff; font-weight:bold; margin-bottom:4px;">⚖️ اهرم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری:</div>
-        <div style="color:#f8fafc; font-size:12px; direction:ltr; text-align:center; background:#0f172a; padding:6px; border-radius:6px; border:1px solid #334155;">
-          ₿ BTC: <b style="color:#4ade80;">4x</b> &nbsp;|&nbsp; 🪙 GOLD: <b style="color:#4ade80;">3x</b> &nbsp;|&nbsp; 📈 S&amp;P 500: <b style="color:#4ade80;">4x</b> &nbsp;|&nbsp; 💱 USD/JPY: <b style="color:#4ade80;">5x</b> &nbsp;|&nbsp; 🛢️ OIL: <b style="color:#4ade80;">2x</b>
+        <div style="color:#f8fafc; font-size:11.5px; direction:ltr; text-align:center; background:#0f172a; padding:6px; border-radius:6px; border:1px solid #334155;">
+          ₿ BTC: <b style="color:#4ade80;">2x–4x</b> &nbsp;|&nbsp; 🪙 GOLD: <b style="color:#4ade80;">4x / 3x</b> &nbsp;|&nbsp; 🛢️ OIL: <b style="color:#4ade80;">3x</b> &nbsp;|&nbsp; 📈 S&amp;P 500: <b style="color:#4ade80;">4x / 3x</b> &nbsp;|&nbsp; 💱 USD/JPY: <b style="color:#4ade80;">5x</b>
         </div>
         <input id="btc_multi_lev" type="hidden" value="4">
       </div>
@@ -445,7 +361,7 @@ function doPost(e) {
         <div>
           <label>نحوه ورود سرمایه در هر معامله</label>
           <select id="alloc_mode" onchange="onAllocModeChange()">
-            <option value="smart_5_25" selected>درصدی هوشمند (5% تا 25%)</option>
+            <option value="smart_8_38" selected>درصدی هوشمند استراتژی (8% تا 38% با قفل ریسک 3.6%)</option>
             <option value="percent">درصدی دستی از موجودی (%)</option>
             <option value="fixed">مبلغ ثابت دلاری دستی ($)</option>
             <option value="all">کل موجودی صرافی (All-In)</option>
@@ -459,9 +375,9 @@ function doPost(e) {
 
       <div class="grid-3">
         <div>
-          <label>صندوق ذخیره سود</label>
+          <label>صندوق ذخیره سود (داخل صرافی)</label>
           <select id="vault_enabled" onchange="toggleVaultInputs(); onAnySettingChange();">
-            <option value="true" selected>فعال (ذخیره سود)</option>
+            <option value="true" selected>فعال (قفل حسابداری سود)</option>
             <option value="false">غیرفعال (مرکب)</option>
           </select>
         </div>
@@ -489,8 +405,8 @@ function doPost(e) {
       <div id="tg-slot-main">
         <div id="tg-conn-box" style="background:#0f172a; border:1px solid #0ea5e9; border-radius:10px; padding:12px; margin-top:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <b style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام</b>
-            <span id="tg-loading-pill" class="status-pill pill-purple"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به تلگرام</span><span class="anim-dots"></span></span>
+            <b style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام (از طریق پل ابری بدون فیلترشکن)</b>
+            <span id="tg-loading-pill" class="status-pill pill-purple"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به تلگرام</span></span>
             <span id="tg-box-badge" style="font-size:11px; color:#fca5a5;">🔴 متصل نیست</span>
           </div>
           <div class="grid-3">
@@ -508,13 +424,26 @@ function doPost(e) {
       <div id="api-slot-main">
         <div id="api-conn-box" style="background:#0f172a; border:1px solid #f59e0b; border-radius:10px; padding:12px; margin-top:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <b style="color:#fbbf24; font-size:12px;">🔑 کلیدهای اتصال صرافی BingX</b>
-            <span id="api-loading-pill" class="status-pill pill-green"><span class="spin-mini"></span><span class="pill-text">در حال ثبت کلیدهای صرافی</span><span class="anim-dots"></span></span>
+            <b style="color:#fbbf24; font-size:12px;">🔑 انتخاب صرافی و کلیدهای اتصال API</b>
+            <span id="api-loading-pill" class="status-pill pill-green"><span class="spin-mini"></span><span class="pill-text">در حال بررسی قوانین صرافی و IP</span></span>
             <span id="api-box-badge" style="font-size:11px; color:#fca5a5;">🔴 وارد نشده</span>
           </div>
-          <label>کلید API صرافی BingX</label><input id="api_key" class="ltr" type="password" placeholder="API Key" oninput="onAnySettingChange()">
-          <label>کلید Secret صرافی BingX</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key" oninput="onAnySettingChange()">
-          <button type="button" class="btn-primary" style="margin-top:10px; background:#16a34a;" onclick="registerExchangeApi()">🔐 ثبت اتصال صرافی</button>
+          <div style="background:#1e293b; border:1px solid #334155; border-radius:8px; padding:8px; margin-bottom:8px; font-size:11px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>🌍 وضعیت IP فعلی شما: <b id="user-ip-country" style="color:#38bdf8;">در حال بررسی...</b></span>
+            <span id="exchange-5mkt-support" style="color:#4ade80;">✅ پشتیبانی کامل از هر ۵ بازار</span>
+          </div>
+          <label>انتخاب صرافی معاملاتی</label>
+          <select id="exchange_select" class="ltr" onchange="onExchangeSelectChange()">
+            <option value="BINGX" selected>BingX (پیشنهادی - پشتیبانی کامل ۵ بازار + پول مجازی VST)</option>
+            <option value="COINEX">CoinEx (فقط کریپتو و طلا - بدون نفت، S&amp;P500 و ین)</option>
+            <option value="MEXC">MEXC (فقط کریپتو و طلا - حساسیت بالای IP)</option>
+            <option value="PAPER">شبیه‌ساز داخلی ابری (بدون نیاز به API و بدون تحریم)</option>
+          </select>
+          <div id="api-keys-inputs">
+            <label>کلید API صرافی</label><input id="api_key" class="ltr" type="password" placeholder="API Key" oninput="onAnySettingChange()">
+            <label>کلید Secret صرافی</label><input id="api_secret" class="ltr" type="password" placeholder="Secret Key" oninput="onAnySettingChange()">
+          </div>
+          <button type="button" class="btn-primary" style="margin-top:10px; background:#16a34a;" onclick="registerExchangeApi()">🔐 بررسی قوانین صرافی، کنترل IP و ثبت اتصال</button>
         </div>
       </div>
 
@@ -527,11 +456,12 @@ function doPost(e) {
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
           <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت</h4>
+          <span id="chart-mode-badge" style="font-size:10px; background:#14532d; color:#4ade80; padding:2px 7px; border-radius:5px; border:1px solid #22c55e;">حالت مستقل (پیش‌فرض BTC 4H)</span>
           <div style="display:flex; gap:3px; background:#0f172a; padding:3px; border-radius:7px; border:1px solid #334155;">
             <button type="button" id="btn-ctf-15m" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('15m')">15m</button>
             <button type="button" id="btn-ctf-1h" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('1h')">1h</button>
-            <button type="button" id="btn-ctf-4h" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('4h')">4h</button>
-            <button type="button" id="btn-ctf-1d" class="tab-btn active" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('1d')">1d</button>
+            <button type="button" id="btn-ctf-4h" class="tab-btn active" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('4h')">4h</button>
+            <button type="button" id="btn-ctf-1d" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('1d')">1d</button>
           </div>
         </div>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -547,7 +477,7 @@ function doPost(e) {
         <label><input type="checkbox" id="chk-sup" checked onchange="redrawChart()"> حمایت‌ها</label>
         <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
         <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> <span id="rsi-chk-label">پنجره RSI(14)</span></label>
-        <span id="chart-loading-badge" class="chart-loading-pill"><span class="spin-mini"></span><span>در حال آپدیت<span class="anim-dots"></span></span></span>
+        <span id="chart-loading-badge" class="chart-loading-pill"><span class="spin-mini"></span><span>در حال آپدیت</span></span>
         <div style="margin-right:auto; display:flex; gap:4px;">
           <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
           <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
@@ -567,12 +497,12 @@ function doPost(e) {
   <div class="tab-content" id="tab-2">
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h4 style="margin:0; color:#38bdf8;">📜 گزارش کامل معاملات</h4>
+        <h4 style="margin:0; color:#38bdf8;">📜 گزارش کامل معاملات و صندوق امن</h4>
         <button type="button" class="btn-excel" onclick="exportExcel()">📥 خروجی اکسل</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>سرمایه ($)</th><th>ورود / SL / TP</th><th>وضعیت / سود و زیان</th></tr></thead>
-        <tbody id="trades-body"><tr><td colspan="6">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>مبلغ ورودی ($)</th><th>سود/زیان خالص ($)</th><th>انتقال به صندوق ($)</th><th>موجودی صندوق ($)</th></tr></thead>
+        <tbody id="trades-body"><tr><td colspan="7">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -580,44 +510,37 @@ function doPost(e) {
   <div class="tab-content" id="tab-3">
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و ارزیابی پیش‌بینی</h4>
+        <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و وضعیت صندوق امن</h4>
         <button type="button" onclick="deleteMissed(null, true)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🧹 حذف همه</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>سرمایه ($)</th><th>ورود / SL / TP</th><th>وضعیت / عملیات</th></tr></thead>
-        <tbody id="missed-body"><tr><td colspan="6">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>مبلغ پیشنهادی ($)</th><th>ورود / SL / TP</th><th>موجودی صندوق ($)</th><th>وضعیت / عملیات</th></tr></thead>
+        <tbody id="missed-body"><tr><td colspan="7">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
 
-  <!-- نوار پایین صفحه: وضعیت تایید قوانین، دکمه تنظیمات اتصال و درباره طراح -->
   <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; border-color:#334155; padding:12px;">
     <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:#4ade80; font-size:12px; font-weight:bold;">
       <input type="checkbox" id="footer-terms-chk" checked onchange="onFooterTermsToggle()" style="width:17px; height:17px; margin:0; accent-color:#22c55e;">
       <span>قوانین مورد تایید است</span>
     </label>
-
     <button type="button" onclick="toggleConnModal(true)" style="background:#0f172a; color:#f8fafc; border:1px solid #22c55e; border-radius:8px; padding:7px 12px; font-weight:bold; cursor:pointer; font-size:11px; display:flex; align-items:center; gap:6px;">
       <span>⚙️ تنظیمات اتصال و API</span>
       <span id="mini-status-dots" style="font-size:10px; color:#94a3b8;">(دیتابیس 🔴 | تلگرام 🔴 | صرافی 🔴)</span>
     </button>
-
     <button type="button" onclick="toggleAboutModal(true)" style="background:#334155; color:#38bdf8; border:1px solid #38bdf8; border-radius:8px; padding:7px 12px; font-weight:bold; cursor:pointer; font-size:11px;">
       👨‍💻 درباره طراح و اطلاعات برنامه
     </button>
   </div>
 </div>
 
-<!-- پنجره مدیریت اتصالات (دیتابیس شخصی، تلگرام و کلیدهای صرافی) -->
 <div id="conn-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) toggleConnModal(false)">
   <div class="modal-box" style="border-color:#22c55e; max-width:650px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:12px;">
       <h3 style="margin:0; color:#4ade80; font-size:15px;">⚙️ مرکز مدیریت اتصالات (دیتابیس، تلگرام و صرافی)</h3>
       <button type="button" onclick="toggleConnModal(false)" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-weight:bold;">بستن</button>
     </div>
-    <p style="font-size:11px; color:#94a3b8; margin:0 0 10px 0;">
-      بخش‌هایی که با موفقیت متصل شوند به‌صورت خودکار برای خلوت شدن صفحه اصلی به این پنجره منتقل می‌شوند. در هر زمان می‌توانید آن‌ها را اینجا ویرایش کنید.
-    </p>
     <div id="db-slot-modal"></div>
     <div id="tg-slot-modal"></div>
     <div id="api-slot-modal"></div>
@@ -628,7 +551,6 @@ function doPost(e) {
   </div>
 </div>
 
-<!-- پنجره معرفی طراح (مهندس عباس کریمی طاری) و اطلاعات مفید برنامه -->
 <div id="about-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) toggleAboutModal(false)">
   <div class="modal-box" style="border-color:#38bdf8;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
@@ -636,14 +558,7 @@ function doPost(e) {
       <button type="button" onclick="toggleAboutModal(false)" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:3px 9px; cursor:pointer; font-weight:bold;">بستن</button>
     </div>
     <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; font-size:12px; line-height:1.9; color:#e2e8f0;">
-      <p style="margin-top:0;">
-        این سامانه تحلیل و مدیریت هوشمند معاملات (بیت‌کوین، طلا، شاخص بورس آمریکا S&amp;P 500، جفت‌ارز USD/JPY و نفت خام) با ایده، معماری و مهندسی <b style="color:#fbbf24;">مهندس عباس کریمی طاری</b> و با بهره‌گیری از توان پردازش و کدنویسی <b style="color:#38bdf8;">هوش مصنوعی</b> طراحی و پیاده‌سازی شده است.
-      </p>
-      <ul style="margin:0; padding-right:18px;">
-        <li><b>معماری ابری و مستقل (Zero Shared Data):</b> هر کاربر از دیتابیس اختصاصی خود در بستر Google Apps Script استفاده می‌کند و هیچ اطلاعاتی بین کاربران به اشتراک گذاشته نمی‌شود.</li>
-        <li><b>مدیریت ریسک و سرمایه هوشمند:</b> مجهز به اهرم متناسب با نوسان هر دارایی، قفل ضدبرگشت (Trailing Active)، صندوق ذخیره سود (Vault) و کنترل خودکار حد ضرر (SL) و حد سود (TP).</li>
-        <li><b>تحلیل هم‌زمان ۵ بازار جهانی:</b> پایش لحظه‌ای روند بازار بر پایه اندیکاتورهای EMA(100) و RSI(14) به همراه سپر خبری (VIX) و گزارش‌دهی آنی در تلگرام.</li>
-      </ul>
+      <p style="margin-top:0;">این سامانه تحلیل و مدیریت هوشمند معاملات ۵ بازار جهانی با ایده، معماری و مهندسی <b style="color:#fbbf24;">مهندس عباس کریمی طاری</b> و با بهره‌گیری از توان پردازش و کدنویسی <b style="color:#38bdf8;">هوش مصنوعی</b> طراحی و پیاده‌سازی شده است.</p>
     </div>
     <button type="button" onclick="toggleAboutModal(false)" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:12px; font-size:12px;">متوجه شدم</button>
   </div>
@@ -653,11 +568,12 @@ function doPost(e) {
   const MASTER_GSHEET_URL = "https://google.com";
   let USER_GSHEET_URL = localStorage.getItem("USER_GSHEET_URL") || "";
   let globalTrades = [], lastMarketData = null, lastOpenPositions = [], settingsLoaded = false;
-  let activeChartAsset = "BTC", userPickedChart = false, lastNotifId = localStorage.getItem("lastNotifId") || "";
+  let activeChartAsset = "BTC", activeChartTf = "4h", userPickedChart = false;
+  let lastNotifId = localStorage.getItem("lastNotifId") || "";
   let zoomCount = 50, panOffset = 0, priceZoom = 1.0, isDragging = false, dragStartX = 0, pinchStartDist = 0;
   let selectedCandleIdx = null, selectedSrLine = null, lastDrawnMeta = null;
   let liveChartCache = {}, autoSaveTimer = null, toastTimer = null;
-  let clientNewsCache = { ts: 0, data: null }, newsFaCache = {};
+  let detectedCountryCode = "", currentCompliance = null, pendingManualAction = null;
 
   function showSaveToast(msg) {
     const t = document.getElementById("save-toast");
@@ -672,23 +588,8 @@ function doPost(e) {
     enforceAllRules();
     clearTimeout(autoSaveTimer);
     if (!USER_GSHEET_URL) return;
-    if (instant) {
-      save(true);
-    } else {
-      autoSaveTimer = setTimeout(() => {
-        save(true);
-      }, 600);
-    }
-  }
-
-  function onAnySettingChange() {
-    enforceAllRules();
-    const tf = document.getElementById("timeframe").value;
-    delete liveChartCache[activeChartAsset + "_" + tf];
-    fetchInstantChartData(activeChartAsset, tf);
-    renderPrimaryStats();
-    if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
-    triggerAutoSave(false);
+    if (instant) save(true);
+    else autoSaveTimer = setTimeout(() => { save(true); }, 600);
   }
 
   function checkTermsOnBoot() {
@@ -716,12 +617,11 @@ function doPost(e) {
     document.getElementById("terms-modal").style.display = "none";
     document.getElementById("main-app").style.display = "block";
     document.getElementById("footer-terms-chk").checked = true;
-    try { initDbState(); } catch (e) {}
+    initDbState();
   }
 
   function onFooterTermsToggle() {
-    const chk = document.getElementById("footer-terms-chk");
-    if (!chk.checked) {
+    if (!document.getElementById("footer-terms-chk").checked) {
       localStorage.removeItem("termsAccepted_v1");
       document.getElementById("accept-terms-chk").checked = false;
       document.getElementById("main-app").style.display = "none";
@@ -731,41 +631,175 @@ function doPost(e) {
 
   function toggleAboutModal(show) { document.getElementById("about-modal").style.display = show ? "flex" : "none"; }
   function toggleConnModal(show) { document.getElementById("conn-modal").style.display = show ? "flex" : "none"; }
+  function toggleDbGuide() {
+    const p = document.getElementById("db-guide-panel");
+    p.style.display = (p.style.display === "block") ? "none" : "block";
+  }
+  function toggleHelp() {
+    const hp = document.getElementById("help-panel");
+    hp.style.display = (hp.style.display === "block") ? "none" : "block";
+  }
+
+  // ۱. بررسی زنده کشور IP کاربر (مسدودسازی ایران، آمریکا، کانادا، چین و هنگ‌کنگ برای صرافی‌های حساس)
+  async function checkUserIpCountry() {
+    const lbl = document.getElementById("user-ip-country");
+    try {
+      const r = await fetch("https://ipwho.is");
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.country_code) {
+          detectedCountryCode = String(j.country_code).toUpperCase();
+          const cName = j.country || detectedCountryCode;
+          const blocked = ["IR", "US", "CA", "CN", "HK", "SG", "GB", "KP", "SY", "CU"];
+          if (blocked.includes(detectedCountryCode)) {
+            lbl.innerText = "🔴 " + cName + " (" + detectedCountryCode + ") - IP تحریمی/مسدود!";
+            lbl.style.color = "#f87171";
+          } else {
+            lbl.innerText = "🟢 " + cName + " (" + detectedCountryCode + ") - مجاز";
+            lbl.style.color = "#4ade80";
+          }
+          return detectedCountryCode;
+        }
+      }
+    } catch (e) {}
+    lbl.innerText = "⚠️ نامشخص (حتماً VPN غیر از ایران/آمریکا روشن باشد)";
+    lbl.style.color = "#fbbf24";
+    return "";
+  }
+
+  // ۲. پایش خودکار قوانین صرافی انتخابی و نمایش پنجره هشدار در صورت وجود ریسک IP یا محدودیت واریز/برداشت
+  async function onExchangeSelectChange() {
+    const ex = document.getElementById("exchange_select").value;
+    const isPaper = (ex === "PAPER");
+    document.getElementById("api-keys-inputs").style.display = isPaper ? "none" : "block";
+    const supBadge = document.getElementById("exchange-5mkt-support");
+    if (ex === "BINGX" || ex === "PAPER") {
+      supBadge.innerText = "✅ پشتیبانی کامل از هر ۵ بازار";
+      supBadge.style.color = "#4ade80";
+    } else {
+      supBadge.innerText = "⚠️ فقط کریپتو و طلا (بدون نفت، S&P500 و ین)";
+      supBadge.style.color = "#fb923c";
+    }
+
+    if (USER_GSHEET_URL && !isPaper) {
+      try {
+        const res = await fetch(USER_GSHEET_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "check_exchange_rules", exchange: ex })
+        });
+        const j = await res.json();
+        if (j && j.compliance) {
+          currentCompliance = j.compliance;
+          showExchangeWarningModal(j.compliance, false);
+        }
+      } catch (e) {}
+    }
+    triggerAutoSave(true);
+  }
+
+  function showExchangeWarningModal(comp, isBeforeRegister) {
+    if (!comp || comp.exchange === "PAPER") return;
+    const titleEl = document.getElementById("ex-warn-title");
+    const bodyEl = document.getElementById("ex-warn-body");
+    const btnConf = document.getElementById("btn-confirm-ex-warn");
+
+    const ipBlocked = detectedCountryCode && Array.isArray(comp.blocked_countries) && comp.blocked_countries.includes(detectedCountryCode);
+    titleEl.innerText = ipBlocked
+      ? ("⛔ مسدودیت IP شناسایی شد! (" + comp.name + ")")
+      : ("⚠️ قوانین و محدودیت‌های " + comp.name + " برای کاربران ایرانی");
+
+    let html = "<div style='margin-bottom:8px;'><b>🌍 کشورهای در لیست سیاه (مسدودی حساب):</b><br><span style='color:#f87171;'>" + comp.blocked_names_fa + "</span></div>";
+    if (ipBlocked) {
+      html += "<div style='background:#7f1d1d; border:1px solid #ef4444; padding:8px; border-radius:6px; margin-bottom:8px; color:#fecaca;'><b>⛔ هشدار فوری:</b> IP فعلی شما (" + detectedCountryCode + ") در لیست تحریم این صرافی است! تا زمانی که VPN خود را به یک کشور مجاز (مثل آلمان یا هلند) تغییر ندهید، اجازه ثبت API داده نخواهد شد.</div>";
+    }
+    if (!comp.supports_5_markets) {
+      html += "<div style='background:#7c2d12; border:1px solid #f97316; padding:8px; border-radius:6px; margin-bottom:8px; color:#fed7aa;'><b>⚠️ عدم پشتیبانی از ۳ بازار:</b> این صرافی بازارهای <b>" + comp.missing_markets.join("، ") + "</b> را ندارد و در حالت اتوماتیک فقط روی کریپتو/طلا معامله باز می‌شود (سود سالانه با بک‌تست ۵ بازار متفاوت خواهد بود).</div>";
+    }
+    html += "<div style='margin-bottom:8px;'><b>💳 قوانین واریز، برداشت و احراز هویت (KYC):</b><br><span style='color:#e2e8f0;'>" + comp.kyc_policy_fa + "</span></div>";
+
+    if (Array.isArray(comp.live_alerts) && comp.live_alerts.length > 0) {
+      html += "<div style='border-top:1px solid #334155; padding-top:6px;'><b>📰 آخرین اطلاعیه‌های رسمی صرافی:</b><ul style='margin:4px 0 0 0; padding-right:16px; color:#fde047;'>";
+      comp.live_alerts.forEach(a => { html += "<li>" + (a.title_fa || a.title_en) + "</li>"; });
+      html += "</ul></div>";
+    }
+
+    bodyEl.innerHTML = html;
+    document.getElementById("accept-ex-warn-chk").checked = false;
+    btnConf.disabled = Boolean(ipBlocked);
+    btnConf.style.opacity = ipBlocked ? "0.45" : "1";
+    btnConf.dataset.registerAfter = isBeforeRegister ? "1" : "0";
+    document.getElementById("exchange-warn-modal").style.display = "flex";
+  }
+
+  async function confirmExchangeWarning() {
+    if (!document.getElementById("accept-ex-warn-chk").checked) {
+      alert("⚠️ لطفاً ابتدا تیک مطالعه و پذیرش قوانین و محدودیت‌های صرافی را بزنید.");
+      return;
+    }
+    const doReg = document.getElementById("btn-confirm-ex-warn").dataset.registerAfter === "1";
+    document.getElementById("exchange-warn-modal").style.display = "none";
+    if (doReg) await executeRegisterExchangeApi();
+  }
+
+  function cancelExchangeWarning() {
+    document.getElementById("exchange-warn-modal").style.display = "none";
+  }
+
+  async function registerExchangeApi() {
+    const ex = document.getElementById("exchange_select").value;
+    if (ex === "PAPER") {
+      await save(false);
+      refreshConnectionLayout();
+      showSaveToast("✅ حالت شبیه‌ساز داخلی ابری فعال شد!");
+      return;
+    }
+    const k = document.getElementById("api_key").value.trim();
+    const s = document.getElementById("api_secret").value.trim();
+    if (!k || !s) {
+      alert("⚠️ لطفاً هر دو فیلد API Key و Secret Key صرافی را وارد کنید.");
+      return;
+    }
+    await checkUserIpCountry();
+    if (currentCompliance) {
+      showExchangeWarningModal(currentCompliance, true);
+    } else {
+      await executeRegisterExchangeApi();
+    }
+  }
+
+  async function executeRegisterExchangeApi() {
+    toggleStatusPill("api-loading-pill", true, "در حال ثبت امن کلیدهای صرافی");
+    try {
+      await save(false);
+      refreshConnectionLayout();
+      if (USER_GSHEET_URL) showSaveToast("✅ کلیدهای صرافی در دیتابیس ثبت و محافظت شد!");
+    } finally {
+      toggleStatusPill("api-loading-pill", false);
+    }
+  }
 
   function refreshConnectionLayout(dbConnected) {
     const isDbOk = (dbConnected !== undefined) ? dbConnected : Boolean(USER_GSHEET_URL);
     const tgToken = document.getElementById("tg_token").value.trim();
     const tgChat = document.getElementById("tg_chat_id").value.trim();
     const isTgOk = Boolean(tgToken && tgChat);
+    const ex = document.getElementById("exchange_select").value;
     const apiKey = document.getElementById("api_key").value.trim();
     const apiSec = document.getElementById("api_secret").value.trim();
-    const isApiOk = Boolean(apiKey && apiSec);
+    const isApiOk = (ex === "PAPER") || Boolean(apiKey && apiSec);
 
-    const dbCard = document.getElementById("db-conn-card");
-    (isDbOk ? document.getElementById("db-slot-modal") : document.getElementById("db-slot-main")).appendChild(dbCard);
+    (isDbOk ? document.getElementById("db-slot-modal") : document.getElementById("db-slot-main")).appendChild(document.getElementById("db-conn-card"));
+    (isTgOk ? document.getElementById("tg-slot-modal") : document.getElementById("tg-slot-main")).appendChild(document.getElementById("tg-conn-box"));
+    (isApiOk ? document.getElementById("api-slot-modal") : document.getElementById("api-slot-main")).appendChild(document.getElementById("api-conn-box"));
 
-    const tgBox = document.getElementById("tg-conn-box");
-    const tgBadge = document.getElementById("tg-box-badge");
-    (isTgOk ? document.getElementById("tg-slot-modal") : document.getElementById("tg-slot-main")).appendChild(tgBox);
-    tgBadge.innerText = isTgOk ? "🟢 متصل و آماده" : "🔴 متصل نیست";
-    tgBadge.style.color = isTgOk ? "#4ade80" : "#fca5a5";
+    document.getElementById("tg-box-badge").innerText = isTgOk ? "🟢 متصل و آماده" : "🔴 متصل نیست";
+    document.getElementById("tg-box-badge").style.color = isTgOk ? "#4ade80" : "#fca5a5";
+    document.getElementById("api-box-badge").innerText = isApiOk ? "🟢 متصل و محافظت‌شده" : "🔴 وارد نشده";
+    document.getElementById("api-box-badge").style.color = isApiOk ? "#4ade80" : "#fca5a5";
 
-    const apiBox = document.getElementById("api-conn-box");
-    const apiBadge = document.getElementById("api-box-badge");
-    (isApiOk ? document.getElementById("api-slot-modal") : document.getElementById("api-slot-main")).appendChild(apiBox);
-    apiBadge.innerText = isApiOk ? "🟢 کلیدها ثبت شده‌اند" : "🔴 وارد نشده";
-    apiBadge.style.color = isApiOk ? "#4ade80" : "#fca5a5";
-
-    document.getElementById("mini-status-dots").innerText =
-      `(دیتابیس ${isDbOk ? "🟢" : "🔴"} | تلگرام ${isTgOk ? "🟢" : "🔴"} | صرافی ${isApiOk ? "🟢" : "🔴"})`;
-
-    const anyConnected = isDbOk || isTgOk || isApiOk;
-    document.getElementById("conn-modal-empty").style.display = anyConnected ? "none" : "block";
-  }
-
-  function toggleDbGuide() {
-    const p = document.getElementById("db-guide-panel");
-    p.style.display = (p.style.display === "block") ? "none" : "block";
+    document.getElementById("mini-status-dots").innerText = `(دیتابیس ${isDbOk ? "🟢" : "🔴"} | تلگرام ${isTgOk ? "🟢" : "🔴"} | صرافی ${isApiOk ? "🟢" : "🔴"})`;
+    document.getElementById("conn-modal-empty").style.display = (isDbOk || isTgOk || isApiOk) ? "none" : "block";
   }
 
   function toggleStatusPill(id, show, txt) {
@@ -796,427 +830,6 @@ function doPost(e) {
     refreshConnectionLayout(connected);
   }
 
-  function copyCodeGs() {
-    const ta = document.getElementById("code-gs-source");
-    ta.select();
-    ta.setSelectionRange(0, 99999);
-    navigator.clipboard.writeText(ta.value).then(() => {
-      showSaveToast("✅ کد code.gs در حافظه کپی شد!");
-    }).catch(() => {
-      document.execCommand("copy");
-      showSaveToast("✅ کد code.gs کپی شد!");
-    });
-  }
-
-  async function translateHeadlineClient(text) {
-    const clean = String(text || "").trim();
-    if (!clean) return "";
-    if (/[\u0600-\u06FF]/.test(clean)) return clean;
-    if (newsFaCache[clean]) return newsFaCache[clean];
-    try {
-      const url = "https://googleapis.com" + encodeURIComponent(clean);
-      const r = await fetch(url);
-      if (r.ok) {
-        const j = await r.json();
-        const fa = (j && j[0]) ? j[0].map(p => p[0]).join("") : clean;
-        if (fa) {
-          newsFaCache[clean] = fa;
-          return fa;
-        }
-      }
-    } catch (e) {}
-    return clean;
-  }
-
-  function getActiveNewsScope() {
-    const mode = document.getElementById("symbol").value || "AUTO_5_USDT";
-    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PENTA") || mode.startsWith("TRIPLE");
-    if (userPickedChart) return activeChartAsset;
-    if (isMulti) return "ALL";
-    return getTargetAssetFromMode(mode);
-  }
-
-  function getMarketPersianLabel(scope) {
-    const map = {
-      "ALL": "کل سبد ۵ بازاری",
-      "BTC": "₿ بیت‌کوین (BTC)",
-      "GOLD": "🪙 طلا (GOLD)",
-      "SP500": "📈 بورس آمریکا (S&P 500)",
-      "USDJPY": "💱 دلار / ین (USD/JPY)",
-      "OIL": "🛢️ نفت خام (WTI)"
-    };
-    return map[scope] || "کل سبد ۵ بازاری";
-  }
-
-  async function fetchClientAutoNews(force) {
-    if (!force && clientNewsCache.data && (Date.now() - clientNewsCache.ts < 180000)) {
-      renderNewsBox();
-      return;
-    }
-    try {
-      const ccNewsUrl = "https://cryptocompare.com";
-      const resp = await fetch(ccNewsUrl);
-      if (resp.ok) {
-        const j = await resp.json();
-        const rows = (j && Array.isArray(j.Data)) ? j.Data.slice(0, 14) : [];
-        const highKws = ["war", "attack", "missile", "strike", "sanction", "emergency", "hack", "crash", "collapse", "halt", "nuclear"];
-        const medKws = ["fed", "rate", "inflation", "cpi", "opec", "tariff", "sec", "ban", "recession", "powell", "boj", "yen", "yield", "etf"];
-        const mMap = {
-          "BTC": ["bitcoin", "btc", "crypto", "sec", "etf", "binance", "coinbase", "hack"],
-          "GOLD": ["gold", "xau", "bullion", "war", "inflation", "fed", "rate"],
-          "SP500": ["s&p", "wall street", "nasdaq", "stocks", "fed", "inflation", "tariff", "recession"],
-          "USDJPY": ["yen", "jpy", "boj", "dollar", "usd", "fed", "yield"],
-          "OIL": ["oil", "wti", "brent", "crude", "opec", "energy", "middle east"]
-        };
-        const built = [];
-        for (const r of rows) {
-          const titleEn = String(r.title || "").trim();
-          if (!titleEn) continue;
-          const low = titleEn.toLowerCase();
-          let sev = "LOW", rank = 3, badge = "🟢 عادی";
-          if (highKws.some(k => low.includes(k))) { sev = "HIGH"; rank = 1; badge = "🔴 خطر بالا (توقف ورود)"; }
-          else if (medKws.some(k => low.includes(k))) { sev = "MEDIUM"; rank = 2; badge = "🟡 احتیاط خبری"; }
-          const mkts = [];
-          Object.keys(mMap).forEach(k => { if (mMap[k].some(w => low.includes(w))) mkts.push(k); });
-          if (mkts.length === 0) mkts.push("BTC", "GOLD", "SP500", "USDJPY", "OIL");
-          built.push({
-            title_en: titleEn,
-            title_fa: "",
-            markets: mkts,
-            severity: sev,
-            sev_rank: rank,
-            shield_badge: badge
-          });
-        }
-        built.sort((a, b) => a.sev_rank - b.sev_rank);
-        const topItems = built.slice(0, 10);
-        for (const it of topItems) {
-          it.title_fa = await translateHeadlineClient(it.title_en);
-        }
-        clientNewsCache = { ts: Date.now(), data: topItems };
-      }
-    } catch (e) {}
-    renderNewsBox();
-  }
-
-  function renderNewsBox() {
-    const scope = getActiveNewsScope();
-    const scopeEl = document.getElementById("news-market-badge");
-    if (scopeEl) scopeEl.innerText = getMarketPersianLabel(scope);
-
-    const d = lastMarketData || {};
-    const ns = d.news_shield || {};
-    const vixRaw = (ns.vix !== undefined) ? ns.vix : d.vix;
-    const vixNum = vixRaw !== undefined ? Number(vixRaw) : 0;
-
-    const vixEl = document.getElementById("vix-val");
-    const shEl = document.getElementById("shield-status");
-    const waitBox = document.getElementById("turbulence-wait-box");
-    const etaEl = document.getElementById("turbulence-eta");
-
-    const volMap = d.volatile_markets || {};
-    const marketVolatile = (scope !== "ALL" && Boolean(volMap[scope]));
-    const isCrisis = Boolean(ns.is_crisis || vixNum >= 29 || marketVolatile);
-
-    if (vixRaw !== undefined && vixNum > 0) {
-      vixEl.innerText = vixNum.toFixed(2);
-    }
-
-    if (isCrisis) {
-      shEl.innerText = "🔴 متلاطم / توقف خرید جدید (سپر خبری فعال)";
-      shEl.style.color = "#f87171";
-      waitBox.style.display = "block";
-      const estMins = ns.est_clear_minutes || (vixNum >= 32 ? 75 : 45);
-      etaEl.innerText = "حدود " + estMins + " دقیقه دیگر";
-    } else if (vixNum >= 22) {
-      shEl.innerText = "🟡 زرد (احتیاط و نوسان متوسط)";
-      shEl.style.color = "#fde047";
-      waitBox.style.display = "none";
-    } else {
-      shEl.innerText = "🟢 عادی و امن (آماده ترید)";
-      shEl.style.color = "#4ade80";
-      waitBox.style.display = "none";
-    }
-
-    let items = [];
-    if (ns.by_market && scope !== "ALL" && Array.isArray(ns.by_market[scope]) && ns.by_market[scope].length > 0) {
-      items = ns.by_market[scope];
-    } else if (Array.isArray(ns.items) && ns.items.length > 0) {
-      items = ns.items;
-    } else if (Array.isArray(clientNewsCache.data) && clientNewsCache.data.length > 0) {
-      items = scope === "ALL"
-        ? clientNewsCache.data
-        : clientNewsCache.data.filter(x => Array.isArray(x.markets) && x.markets.includes(scope));
-      if (items.length === 0) items = clientNewsCache.data;
-    }
-
-    const sorted = items.slice().sort((a, b) => (a.sev_rank || 3) - (b.sev_rank || 3)).slice(0, 4);
-    const listDiv = document.getElementById("news-items-container");
-    if (!sorted.length) {
-      listDiv.innerHTML = "<div class='news-item-row news-sev-LOW'><span style='color:#94a3b8;'>در حال دریافت و ترجمه خودکار اخبار مرتبط با بازار...</span></div>";
-      return;
-    }
-
-    const vixBadgeTxt = (vixNum > 0) ? ("VIX: " + vixNum.toFixed(2)) : "VIX: عادی";
-    listDiv.innerHTML = sorted.map(it => {
-      const sev = it.severity || "LOW";
-      const faText = it.title_fa || it.title_en || "---";
-      const shieldTxt = it.shield_badge || (sev === "HIGH" ? "🔴 خطر بالا" : (sev === "MEDIUM" ? "🟡 احتیاط" : "🟢 عادی"));
-      return "<div class='news-item-row news-sev-" + sev + "'>" +
-        "<span style='color:#f8fafc; flex:1; min-width:220px;'>" + faText + "</span>" +
-        "<div class='news-meta-badges'>" +
-        "<span class='news-badge' style='color:#fbbf24; direction:ltr;'>📊 " + vixBadgeTxt + "</span>" +
-        "<span class='news-badge'>🛡️ " + shieldTxt + "</span>" +
-        "</div></div>";
-    }).join("");
-  }
-
-  function initDbState() {
-    document.getElementById("db-guide-panel").style.display = "none";
-    enforceAllRules();
-    updateHeaderSymbolBadge();
-    fetchInstantChartData(activeChartAsset, document.getElementById("timeframe").value);
-    fetchClientAutoNews(true);
-    if (USER_GSHEET_URL) {
-      document.getElementById("custom_db_url").value = USER_GSHEET_URL;
-      updateDbBadge(false, "در حال اتصال به دیتابیس", true);
-      syncAll();
-    } else {
-      updateDbBadge(false, "🔴 آدرس دیتابیس وارد نشده", false);
-    }
-  }
-
-  function registerUserInMaster(userUrl, extraData) {
-    if (!MASTER_GSHEET_URL || !MASTER_GSHEET_URL.startsWith("http") || MASTER_GSHEET_URL.includes("PLACEHOLDER") || !userUrl) return;
-    const payload = Object.assign({ action: "register_user", user_url: userUrl }, extraData || {});
-    fetch(MASTER_GSHEET_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify(payload)
-    }).catch(() => {});
-  }
-
-  async function connectCustomDb() {
-    const rawUrl = document.getElementById("custom_db_url").value.trim();
-    const isValidScriptUrl = /^https:\/\/script\.google\.com\/.*\/exec(\?.*)?$/i.test(rawUrl);
-    if (!isValidScriptUrl) {
-      alert("⚠️ آدرس وارد شده معتبر نیست!\nآدرس باید با https://google.com... شروع و به /exec ختم شود.");
-      return;
-    }
-    USER_GSHEET_URL = rawUrl;
-    localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
-    settingsLoaded = false;
-    updateDbBadge(false, "در حال تست اتصال دیتابیس", true);
-    const ok = await syncAll();
-    if (ok) {
-      registerUserInMaster(USER_GSHEET_URL, {
-        symbol: document.getElementById("symbol").value,
-        auto_trade: document.getElementById("auto").value === "true",
-        wallet_balance: (lastMarketData && lastMarketData.wallet_balance) ? lastMarketData.wallet_balance : 0
-      });
-      document.getElementById("db-guide-panel").style.display = "none";
-      showSaveToast("✅ اتصال به دیتابیس اختصاصی برقرار شد!");
-    } else {
-      alert("❌ خطا در اتصال به دیتابیس! مطمئن شوید دسترسی Web App روی Anyone تنظیم شده و آدرس را کامل کپی کرده‌اید.");
-    }
-  }
-
-  function disconnectCustomDb() {
-    if (!USER_GSHEET_URL) return;
-    if (!confirm("آیا آدرس دیتابیس اختصاصی از این مرورگر پاک شود؟")) return;
-    USER_GSHEET_URL = "";
-    localStorage.removeItem("USER_GSHEET_URL");
-    document.getElementById("custom_db_url").value = "";
-    settingsLoaded = false;
-    lastMarketData = null;
-    updateDbBadge(false, "🔴 قطع شد");
-    updateHeaderSymbolBadge();
-  }
-
-  function ensureDbConnected() {
-    if (!USER_GSHEET_URL) {
-      alert("⚠️ ابتدا آدرس دیتابیس اختصاصی خود (Web App URL) را در کادر بالای صفحه وارد و متصل کنید.");
-      return false;
-    }
-    return true;
-  }
-
-  function toggleHelp() {
-    const hp = document.getElementById("help-panel");
-    hp.style.display = (hp.style.display === "block") ? "none" : "block";
-  }
-
-  function requestNotifPerm() {
-    if (document.getElementById("sound_enabled").value === "true" && "Notification" in window && Notification.permission === "default") {
-      Notification.requestPermission();
-    }
-  }
-
-  function playAlertBell(title, body) {
-    if (document.getElementById("sound_enabled").value !== "true") return;
-    document.getElementById("notif-title").innerText = "🔔 " + title;
-    document.getElementById("notif-body").innerText = body;
-    document.getElementById("live-notif-banner").style.display = "block";
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)(),
-            osc = ctx.createOscillator(),
-            gain = ctx.createGain();
-      osc.type = "sine";
-      osc.frequency.setValueAtTime(880, ctx.currentTime);
-      gain.gain.setValueAtTime(0.3, ctx.currentTime);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + 0.45);
-    } catch (e) {}
-    if ("Notification" in window && Notification.permission === "granted") {
-      new Notification(title, { body: body });
-    }
-  }
-
-  function calcCandleEndTime(startStr, tf) {
-    if (!startStr) return "---";
-    const addMins = tf === "15m" ? 15 : (tf === "1h" ? 60 : (tf === "4h" ? 240 : 1440)),
-          parts = startStr.split(" ");
-    if (parts.length < 2) return startStr;
-    const [m, d] = parts[0].split("-").map(Number),
-          [hh, mm] = parts[1].split(":").map(Number);
-    const dt = new Date(Date.UTC(2026, m - 1, d, hh, mm + addMins)),
-          pad = n => String(n).padStart(2, "0");
-    return pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes());
-  }
-
-  function handleChartInspect(clientX, clientY) {
-    if (!lastDrawnMeta) return;
-    const c = document.getElementById("priceChart"),
-          rect = c.getBoundingClientRect();
-    const mx = (clientX - rect.left) * (c.width / rect.width),
-          my = (clientY - rect.top) * (c.height / rect.height);
-    const m = lastDrawnMeta,
-          box = document.getElementById("chart-inspector");
-    const dec = activeChartAsset === "USDJPY" ? 3 : 2;
-    let hitLine = null;
-    m.srItems.forEach(item => {
-      if (Math.abs(my - item.y) <= 10) hitLine = item;
-    });
-    if (hitLine) {
-      selectedSrLine = hitLine;
-      selectedCandleIdx = null;
-      const diffPct = (((hitLine.price - m.activeP) / m.activeP) * 100).toFixed(2);
-      box.innerHTML = "<div style='color:" + (hitLine.type === "SUPPORT" ? "#4ade80" : "#f87171") + "; font-weight:bold; font-size:13px; margin-bottom:4px;'>" + (hitLine.type === "SUPPORT" ? "🟢 خط حمایت کلیدی (Support)" : "🔴 خط مقاومت کلیدی (Resistance)") + "</div><div>قیمت سطح: <b style='direction:ltr; color:white;'>" + Number(hitLine.price).toFixed(dec) + "</b> &nbsp;|&nbsp; فاصله تا قیمت فعلی: <b style='direction:ltr; color:#fbbf24;'>" + (diffPct > 0 ? "+" : "") + diffPct + "%</b></div>";
-      redrawChart();
-      return;
-    }
-    if (mx >= m.padL && mx <= m.W - m.padR && m.n > 0) {
-      const idx = Math.min(m.n - 1, Math.max(0, Math.floor((mx - m.padL) / m.step)));
-      selectedCandleIdx = idx;
-      selectedSrLine = null;
-      const emaLen = document.getElementById("ema_period").value || 100;
-      const rsiLen = document.getElementById("rsi_period").value || 14;
-      const tStart = m.times[idx] || "---",
-            tEnd = calcCandleEndTime(tStart, m.tf),
-            o = Number(m.opens[idx]).toFixed(dec),
-            cl = Number(m.closes[idx]).toFixed(dec),
-            hi = Number(m.highs[idx]).toFixed(dec),
-            lo = Number(m.lows[idx]).toFixed(dec),
-            emaV = m.ema ? Number(m.ema[idx]).toFixed(dec) : "---",
-            rsiV = m.rsi ? Number(m.rsi[idx]).toFixed(1) : "---",
-            isUp = Number(cl) >= Number(o);
-      box.innerHTML = "<div style='color:" + (isUp ? "#4ade80" : "#f87171") + "; font-weight:bold; margin-bottom:6px;'>🕯️ مشخصات کندل انتخاب‌شده (" + (isUp ? "صعودی 🟢" : "نزولی 🔴") + " | تایم‌فریم " + m.tf + ")</div><div style='display:grid; grid-template-columns:1fr 1fr; gap:6px; text-align:right;'><div>⏱️ زمان شروع (ورود): <b style='direction:ltr; color:#38bdf8;'>" + tStart + "</b></div><div>⏱️ زمان پایان (خروج): <b style='direction:ltr; color:#38bdf8;'>" + tEnd + "</b></div><div>📥 قیمت ورود (Open): <b style='direction:ltr;'>" + o + "</b></div><div>📤 قیمت خروج (Close): <b style='direction:ltr;'>" + cl + "</b></div><div>🔺 حداکثر قیمت (High): <b style='direction:ltr; color:#4ade80;'>" + hi + "</b></div><div>🔻 حداقل قیمت (Low): <b style='direction:ltr; color:#f87171;'>" + lo + "</b></div><div>📈 مقدار EMA(" + emaLen + "): <b style='direction:ltr; color:#f59e0b;'>" + emaV + "</b></div><div>📊 مقدار RSI(" + rsiLen + "): <b style='direction:ltr; color:#c084fc;'>" + rsiV + "</b></div></div>";
-      redrawChart();
-    }
-  }
-
-  function changeZoom(delta) {
-    zoomCount = Math.min(150, Math.max(15, zoomCount + delta));
-    redrawChart();
-  }
-
-  function changePriceZoom(factor) {
-    priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * factor));
-    redrawChart();
-  }
-
-  function resetZoom() {
-    zoomCount = 50;
-    panOffset = 0;
-    priceZoom = 1.0;
-    selectedCandleIdx = null;
-    selectedSrLine = null;
-    redrawChart();
-  }
-
-  function setupChartGestures() {
-    const c = document.getElementById("priceChart");
-    let movedDuringTouch = false;
-    c.addEventListener("wheel", e => {
-      e.preventDefault();
-      changeZoom(e.deltaY > 0 ? 10 : -10);
-    }, { passive: false });
-    c.addEventListener("mousedown", e => {
-      isDragging = true;
-      dragStartX = e.clientX;
-    });
-    window.addEventListener("mouseup", () => {
-      isDragging = false;
-    });
-    c.addEventListener("mousemove", e => {
-      if (!isDragging) return;
-      const dx = e.clientX - dragStartX;
-      if (Math.abs(dx) > 12) {
-        panOffset = Math.max(0, Math.min(120, panOffset + (dx > 0 ? 2 : -2)));
-        dragStartX = e.clientX;
-        redrawChart();
-      }
-    });
-    c.addEventListener("click", e => {
-      handleChartInspect(e.clientX, e.clientY);
-    });
-    c.addEventListener("touchstart", e => {
-      movedDuringTouch = false;
-      if (e.touches.length === 2) {
-        pinchStartDist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-      } else if (e.touches.length === 1) {
-        isDragging = true;
-        dragStartX = e.touches[0].clientX;
-      }
-    }, { passive: true });
-    c.addEventListener("touchmove", e => {
-      movedDuringTouch = true;
-      if (e.touches.length === 2) {
-        const dist = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-        if (Math.abs(dist - pinchStartDist) > 15) {
-          changeZoom(dist > pinchStartDist ? -8 : 8);
-          pinchStartDist = dist;
-        }
-      } else if (e.touches.length === 1 && isDragging) {
-        const dx = e.touches[0].clientX - dragStartX;
-        if (Math.abs(dx) > 10) {
-          panOffset = Math.max(0, Math.min(120, panOffset + (dx > 0 ? 2 : -2)));
-          dragStartX = e.touches[0].clientX;
-          redrawChart();
-        }
-      }
-    }, { passive: true });
-    c.addEventListener("touchend", e => {
-      isDragging = false;
-      if (!movedDuringTouch && e.changedTouches.length === 1) {
-        handleChartInspect(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-      }
-    });
-  }
-
-  function switchTab(idx) {
-    document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
-    document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
-    if (idx === 1) {
-      setTimeout(() => {
-        redrawChart();
-        fetchInstantChartData(activeChartAsset, document.getElementById("timeframe").value);
-      }, 40);
-    }
-  }
-
   function setZoneColor(el, zone) {
     if (!el) return;
     el.classList.remove("zone-green", "zone-orange", "zone-yellow", "zone-red", "zone-neutral");
@@ -1232,79 +845,61 @@ function doPost(e) {
     return v;
   }
 
-  function updateHeaderSymbolBadge() {
-    const mode = document.getElementById("symbol").value;
-    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PENTA") || mode.startsWith("TRIPLE") || mode.startsWith("DUAL");
-    const tf = isMulti ? "1d" : document.getElementById("timeframe").value;
-    document.getElementById("sym").innerText = mode + " (" + tf + ")";
-    ["15m", "1h", "4h", "1d"].forEach(t => {
-      const b = document.getElementById("btn-ctf-" + t);
-      if (b) {
-        b.classList.toggle("active", tf === t);
-        b.style.opacity = isMulti && t !== "1d" ? "0.45" : "1";
-      }
-    });
+  function getTargetAssetFromMode(m) {
+    if (!m) return "BTC";
+    if (m.includes("WTI") || m.includes("OIL")) return "OIL";
+    if (m.includes("PAXG") || m.includes("XAU") || m.includes("GOLD")) return "GOLD";
+    if (m.includes("SP500")) return "SP500";
+    if (m.includes("USDJPY")) return "USDJPY";
+    return "BTC";
   }
 
-  function setChartTimeframe(tf) {
-    const mode = document.getElementById("symbol").value;
-    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PENTA") || mode.startsWith("TRIPLE") || mode.startsWith("DUAL");
-    if (isMulti && tf !== "1d") {
-      alert("ℹ️ در حالت «اتوماتیک ۵ بازاری» تایم‌فریم روی 1d قفل است. برای بررسی تایم‌فریم‌های 15m، 1h و 4h یکی از بازارهای تکی (مثل BTC/USDT یا XAUT/USDT) را انتخاب کنید.");
-      return;
-    }
-    const tfEl = document.getElementById("timeframe");
-    tfEl.value = tf;
-    onTfChange();
-  }
-
-  function onAllocModeChange() {
-    const am = document.getElementById("alloc_mode").value;
-    const autoEl = document.getElementById("auto");
-    if (am === "smart_5_25") {
-      autoEl.value = "true";
-    } else if (am === "fixed" || am === "all") {
-      autoEl.value = "false";
-    }
-    triggerAutoSave(true);
-  }
-
-  function onAutoTradeChange() {
-    const isAuto = document.getElementById("auto").value === "true";
-    const amEl = document.getElementById("alloc_mode");
-    if (isAuto) {
-      amEl.value = "smart_5_25";
-    } else if (amEl.value === "smart_5_25") {
-      amEl.value = "percent";
-    }
-    triggerAutoSave(true);
-  }
-
+  // ۳. رنگ‌بندی استاندارد و هوشمند پارامترها بر اساس استراتژی هر بازار + استقلال نمودار در حالت ۵ بازاری
   function enforceAllRules() {
     const mode = document.getElementById("symbol").value;
-    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PENTA") || mode.startsWith("TRIPLE") || mode.startsWith("DUAL");
-    const isOil = mode.includes("WTI") || mode.includes("OIL");
-    const isGold = mode.includes("PAXG") || mode.includes("XAU");
-    const isIndexOrFx = mode.includes("SP500") || mode.includes("USDJPY");
+    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
+    const targetAsset = getTargetAssetFromMode(mode);
 
+    const tfWrap = document.getElementById("tf-select-wrapper");
+    const auto5TfBox = document.getElementById("auto5-tf-info");
+    const chartBadge = document.getElementById("chart-mode-badge");
     const tfEl = document.getElementById("timeframe");
-    if (isMulti) {
-      tfEl.value = "1d";
-      tfEl.disabled = true;
-      tfEl.style.opacity = "0.85";
-    } else {
-      tfEl.disabled = false;
-      tfEl.style.opacity = "1";
-    }
-    const curTf = tfEl.value;
-    if (curTf === "1d") setZoneColor(tfEl, "green");
-    else if (curTf === "4h") setZoneColor(tfEl, "orange");
-    else setZoneColor(tfEl, "red");
 
-    document.getElementById("multi-lev-box").style.display = isMulti ? "block" : "none";
-    const levEl = document.getElementById("leverage"),
-          levLbl = document.getElementById("lev-label");
-    let effectiveLev = 4;
+    if (isMulti) {
+      // در حالت اتوماتیک ۵ بازاری: مخفی کردن کادر تایم‌فریم در تب بازار و نمایش باکس تایم‌فریم‌های استراتژی
+      tfWrap.style.display = "none";
+      auto5TfBox.style.display = "block";
+      document.getElementById("multi-lev-box").style.display = "block";
+      chartBadge.innerText = "حالت مستقل (پیش‌فرض BTC 4H)";
+      chartBadge.style.background = "#14532d";
+      chartBadge.style.color = "#4ade80";
+      document.getElementById("sym").innerText = mode + " (BTC:4H | بقیه:1D)";
+    } else {
+      // در حالت تک‌بازار: اتصال کامل نمودار به بازار و تایم‌فریم انتخاب‌شده در تب بازار
+      tfWrap.style.display = "block";
+      auto5TfBox.style.display = "none";
+      document.getElementById("multi-lev-box").style.display = "none";
+      chartBadge.innerText = "متصل به تب بازار (" + targetAsset + " " + tfEl.value + ")";
+      chartBadge.style.background = "#172554";
+      chartBadge.style.color = "#38bdf8";
+      document.getElementById("sym").innerText = mode + " (" + tfEl.value + ")";
+
+      // رنگ‌بندی استاندارد تایم‌فریم بر اساس استراتژی همان بازار:
+      // BTC: 4h سبز | 1d و 1h نارنجی | 15m قرمز
+      // سایر ۴ بازار: 1d سبز | 4h نارنجی | 1h و 15m قرمز
+      const curTf = tfEl.value;
+      if (targetAsset === "BTC") {
+        if (curTf === "4h") setZoneColor(tfEl, "green");
+        else if (curTf === "1d" || curTf === "1h") setZoneColor(tfEl, "orange");
+        else setZoneColor(tfEl, "red");
+      } else {
+        if (curTf === "1d") setZoneColor(tfEl, "green");
+        else if (curTf === "4h") setZoneColor(tfEl, "orange");
+        else setZoneColor(tfEl, "red");
+      }
+    }
+
+    const levEl = document.getElementById("leverage"), levLbl = document.getElementById("lev-label");
     if (isMulti) {
       levEl.disabled = true;
       levEl.style.opacity = "0.45";
@@ -1313,313 +908,131 @@ function doPost(e) {
     } else {
       levEl.disabled = false;
       levEl.style.opacity = "1";
-      if (isOil) {
-        levLbl.innerText = "اهرم نفت (۱ تا ۵ | ایمن: ۲)";
-        effectiveLev = clampVal(levEl, 1, 5);
-        setZoneColor(levEl, effectiveLev <= 2 ? "green" : (effectiveLev === 3 ? "orange" : "red"));
-      } else if (isGold) {
-        levLbl.innerText = "اهرم طلا (۱ تا ۶ | ایمن: ۲ تا ۳)";
-        effectiveLev = clampVal(levEl, 1, 6);
-        setZoneColor(levEl, effectiveLev <= 3 ? "green" : (effectiveLev === 4 ? "orange" : "red"));
-      } else if (isIndexOrFx) {
-        levLbl.innerText = "اهرم شاخص/ارز (۱ تا ۸ | ایمن: ۳ تا ۵)";
-        effectiveLev = clampVal(levEl, 1, 8);
-        setZoneColor(levEl, effectiveLev <= 4 ? "green" : (effectiveLev === 5 ? "orange" : "red"));
+      let effLev = 3;
+      if (targetAsset === "OIL") {
+        levLbl.innerText = "اهرم نفت (۱ تا ۵ | استاندارد استراتژی: ۳)";
+        effLev = clampVal(levEl, 1, 5);
+        setZoneColor(levEl, effLev <= 3 ? "green" : (effLev === 4 ? "orange" : "red"));
+      } else if (targetAsset === "GOLD") {
+        levLbl.innerText = "اهرم طلا (۱ تا ۶ | استاندارد استراتژی: ۳ تا ۴)";
+        effLev = clampVal(levEl, 1, 6);
+        setZoneColor(levEl, effLev <= 4 ? "green" : (effLev === 5 ? "orange" : "red"));
+      } else if (targetAsset === "USDJPY") {
+        levLbl.innerText = "اهرم دلار/ین (۱ تا ۸ | استاندارد استراتژی: ۵)";
+        effLev = clampVal(levEl, 1, 8);
+        setZoneColor(levEl, effLev <= 5 ? "green" : (effLev === 6 ? "orange" : "red"));
+      } else if (targetAsset === "SP500") {
+        levLbl.innerText = "اهرم S&P500 (۱ تا ۸ | استاندارد استراتژی: ۳ تا ۴)";
+        effLev = clampVal(levEl, 1, 8);
+        setZoneColor(levEl, effLev <= 4 ? "green" : (effLev <= 6 ? "orange" : "red"));
       } else {
-        levLbl.innerText = "اهرم بیت‌کوین (۱ تا ۱۰ | سبز: تا ۴ | نارنجی: ۵)";
-        effectiveLev = clampVal(levEl, 1, 10);
-        setZoneColor(levEl, effectiveLev <= 4 ? "green" : (effectiveLev === 5 ? "orange" : "red"));
+        levLbl.innerText = "اهرم بیت‌کوین (۱ تا ۱۰ | استاندارد: ۲ تا ۴)";
+        effLev = clampVal(levEl, 1, 10);
+        setZoneColor(levEl, effLev <= 4 ? "green" : (effLev <= 6 ? "orange" : "red"));
       }
     }
 
-    const emaEl = document.getElementById("ema_period"),
-          rsiEl = document.getElementById("rsi_period"),
-          rkEl = document.getElementById("risk");
+    const emaEl = document.getElementById("ema_period"), rsiEl = document.getElementById("rsi_period"), rkEl = document.getElementById("risk");
     if (isMulti) {
-      emaEl.value = 100;
-      emaEl.disabled = true;
-      emaEl.style.opacity = "0.55";
-      setZoneColor(emaEl, "green");
-      rsiEl.value = 14;
-      rsiEl.disabled = true;
-      rsiEl.style.opacity = "0.55";
-      setZoneColor(rsiEl, "green");
-      rkEl.value = 2;
-      rkEl.disabled = true;
-      rkEl.style.opacity = "0.55";
-      setZoneColor(rkEl, "green");
+      emaEl.value = 100; emaEl.disabled = true; emaEl.style.opacity = "0.55"; setZoneColor(emaEl, "green");
+      rsiEl.value = 14; rsiEl.disabled = true; rsiEl.style.opacity = "0.55"; setZoneColor(rsiEl, "green");
+      rkEl.value = 2; rkEl.disabled = true; rkEl.style.opacity = "0.55"; setZoneColor(rkEl, "green");
     } else {
-      emaEl.disabled = false;
-      emaEl.style.opacity = "1";
+      emaEl.disabled = false; emaEl.style.opacity = "1";
       const ema = clampVal(emaEl, 20, 300);
       setZoneColor(emaEl, (ema >= 80 && ema <= 220) ? "green" : (ema >= 50 ? "orange" : "red"));
-      rsiEl.disabled = false;
-      rsiEl.style.opacity = "1";
+      rsiEl.disabled = false; rsiEl.style.opacity = "1";
       const rsi = clampVal(rsiEl, 5, 30);
       setZoneColor(rsiEl, (rsi >= 12 && rsi <= 16) ? "green" : ((rsi >= 8 && rsi <= 24) ? "orange" : "red"));
-      rkEl.disabled = false;
-      rkEl.style.opacity = "1";
+      rkEl.disabled = false; rkEl.style.opacity = "1";
       const rk = clampVal(rkEl, 0.5, 10);
-      setZoneColor(rkEl, rk <= 2.5 ? "green" : (rk <= 4.5 ? "orange" : "red"));
+      setZoneColor(rkEl, (rk >= 1.8 && rk <= 2.2) ? "green" : (rk <= 3.5 ? "orange" : "red"));
     }
 
-    const emaTitle = document.getElementById("ema-title-lbl");
-    const rsiTitle = document.getElementById("rsi-title-lbl");
-    const emaChk = document.getElementById("ema-chk-label");
-    const rsiChk = document.getElementById("rsi-chk-label");
-    if (emaTitle) emaTitle.innerText = "اندیکاتور EMA(" + emaEl.value + ")";
-    if (rsiTitle) rsiTitle.innerText = "اندیکاتور RSI(" + rsiEl.value + ")";
-    if (emaChk) emaChk.innerText = "خط EMA(" + emaEl.value + ")";
-    if (rsiChk) rsiChk.innerText = "پنجره RSI(" + rsiEl.value + ")";
+    const vpEl = document.getElementById("vault_percent"), vp = clampVal(vpEl, 0, 100);
+    setZoneColor(vpEl, (vp >= 10 && vp <= 25) ? "green" : ((vp > 25 && vp <= 50) ? "orange" : (vp > 50 ? "red" : "neutral")));
 
-    const bcEl = document.getElementById("base_capital");
-    clampVal(bcEl, 0, 100000000);
-    const vpEl = document.getElementById("vault_percent"),
-          vp = clampVal(vpEl, 0, 100);
-    setZoneColor(vpEl, (vp >= 10 && vp <= 30) ? "green" : ((vp > 30 && vp <= 50) ? "orange" : (vp > 50 ? "red" : "neutral")));
-
-    const allocModeEl = document.getElementById("alloc_mode"),
-          allocEl = document.getElementById("alloc_value"),
-          allocBox = document.getElementById("alloc-val-box"),
-          allocLbl = document.getElementById("alloc-val-label"),
-          autoEl = document.getElementById("auto");
-
+    const allocModeEl = document.getElementById("alloc_mode"), allocEl = document.getElementById("alloc_value"), allocBox = document.getElementById("alloc-val-box"), allocLbl = document.getElementById("alloc-val-label"), autoEl = document.getElementById("auto");
     if (isMulti) {
-      autoEl.value = "true";
-      autoEl.disabled = true;
-      autoEl.style.opacity = "0.85";
-      allocModeEl.value = "smart_5_25";
-      allocModeEl.disabled = true;
-      allocModeEl.style.opacity = "0.85";
+      autoEl.value = "true"; autoEl.disabled = true; autoEl.style.opacity = "0.85";
+      allocModeEl.value = "smart_8_38"; allocModeEl.disabled = true; allocModeEl.style.opacity = "0.85";
     } else {
-      autoEl.disabled = false;
-      autoEl.style.opacity = "1";
-      allocModeEl.disabled = false;
-      allocModeEl.style.opacity = "1";
+      autoEl.disabled = false; autoEl.style.opacity = "1";
+      allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
     }
 
-    const activeAllocMode = allocModeEl.value;
-    if (activeAllocMode === "smart_5_25") {
+    if (allocModeEl.value === "smart_8_38") {
       allocBox.style.visibility = "visible";
-      allocLbl.innerText = "مقدار درصد سرمایه (هوشمند خودکار 5% تا 25%)";
-      allocEl.value = 20;
-      allocEl.disabled = true;
-      allocEl.style.opacity = "0.5";
-      setZoneColor(allocEl, "green");
-    } else if (activeAllocMode === "all") {
-      allocBox.style.visibility = "hidden";
-      allocEl.disabled = true;
-    } else if (activeAllocMode === "fixed") {
-      allocBox.style.visibility = "visible";
-      allocLbl.innerText = "مبلغ ثابت دلاری ($)";
-      allocEl.disabled = false;
-      allocEl.style.opacity = "1";
-      const wBal = (lastMarketData && lastMarketData.wallet_balance > 0) ? lastMarketData.wallet_balance : 100;
-      const curFix = clampVal(allocEl, 1, Math.max(wBal, 100000));
-      const pctOfBal = (curFix / wBal) * 100;
-      if (pctOfBal < 10) setZoneColor(allocEl, "neutral");
-      else if (pctOfBal <= 20) setZoneColor(allocEl, "green");
-      else if (pctOfBal <= 30) setZoneColor(allocEl, "orange");
-      else setZoneColor(allocEl, "red");
+      allocLbl.innerText = "مقدار درصد سرمایه (هوشمند استراتژی 8% تا 38%)";
+      allocEl.value = 38; allocEl.disabled = true; allocEl.style.opacity = "0.55"; setZoneColor(allocEl, "green");
+    } else if (allocModeEl.value === "all") {
+      allocBox.style.visibility = "hidden"; allocEl.disabled = true;
     } else {
-      allocBox.style.visibility = "visible";
-      allocLbl.innerText = "مقدار درصد سرمایه (%)";
-      allocEl.disabled = false;
-      allocEl.style.opacity = "1";
+      allocBox.style.visibility = "visible"; allocEl.disabled = false; allocEl.style.opacity = "1";
       const curPct = clampVal(allocEl, 1, 100);
-      if (curPct < 10) setZoneColor(allocEl, "neutral");
-      else if (curPct <= 20) setZoneColor(allocEl, "green");
-      else if (curPct <= 30) setZoneColor(allocEl, "orange");
-      else setZoneColor(allocEl, "red");
+      setZoneColor(allocEl, curPct <= 38 ? "green" : (curPct <= 60 ? "orange" : "red"));
     }
-
     setZoneColor(autoEl, autoEl.value === "true" ? "green" : "orange");
-    updateHeaderSymbolBadge();
-  }
 
-  function getTargetAssetFromMode(m) {
-    if (!m) return "BTC";
-    if (m.includes("WTI") || m.includes("OIL")) return "OIL";
-    if (m.includes("PAXG") || m.includes("XAU")) return "GOLD";
-    if (m.includes("SP500")) return "SP500";
-    if (m.includes("USDJPY")) return "USDJPY";
-    if (lastOpenPositions && lastOpenPositions.length > 0 && lastOpenPositions[0].symbol) {
-      const s = lastOpenPositions[0].symbol;
-      if (s.includes("WTI") || s.includes("OIL")) return "OIL";
-      if (s.includes("PAXG") || s.includes("XAU")) return "GOLD";
-      if (s.includes("SP500")) return "SP500";
-      if (s.includes("USDJPY")) return "USDJPY";
-    }
-    return "BTC";
-  }
-
-  function computeClientIndicators(closes, emaLen, rsiLen) {
-    const k = 2 / (emaLen + 1);
-    let emaArr = [], emaPrev = closes[0] || 0;
-    closes.forEach((c, idx) => {
-      emaPrev = idx === 0 ? c : (c * k + emaPrev * (1 - k));
-      emaArr.push(emaPrev);
+    ["15m", "1h", "4h", "1d"].forEach(t => {
+      const b = document.getElementById("btn-ctf-" + t);
+      if (b) b.classList.toggle("active", activeChartTf === t);
     });
-    let rsiArr = [], avgGain = 0, avgLoss = 0;
-    for (let i = 0; i < closes.length; i++) {
-      if (i === 0) { rsiArr.push(50); continue; }
-      const diff = closes[i] - closes[i - 1];
-      const gain = diff > 0 ? diff : 0;
-      const loss = diff < 0 ? -diff : 0;
-      avgGain = (avgGain * (rsiLen - 1) + gain) / rsiLen;
-      avgLoss = (avgLoss * (rsiLen - 1) + loss) / rsiLen;
-      const rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
-      rsiArr.push(100 - (100 / (1 + rs)));
-    }
-    return { emaArr, rsiArr };
   }
 
-  function computeClientSR(highs, lows, curP) {
-    let sups = [], ress = [];
-    for (let i = 3; i < lows.length - 3; i++) {
-      if (lows[i] <= lows[i-1] && lows[i] <= lows[i-2] && lows[i] <= lows[i+1] && lows[i] <= lows[i+2]) sups.push(lows[i]);
-      if (highs[i] >= highs[i-1] && highs[i] >= highs[i-2] && highs[i] >= highs[i+1] && highs[i] >= highs[i+2]) ress.push(highs[i]);
-    }
-    const uniqueFilter = arr => arr.sort((a, b) => a - b).filter((v, i, a) => i === 0 || Math.abs(v - a[i-1]) / v > 0.003);
-    const sClean = uniqueFilter(sups).filter(x => x < curP * 0.999).slice(-3);
-    const rClean = uniqueFilter(ress).filter(x => x > curP * 1.001).slice(0, 3);
-    return {
-      sups: sClean.length ? sClean : [Math.min(...lows.slice(-60))],
-      ress: rClean.length ? rClean : [Math.max(...highs.slice(-60))]
-    };
+  function onAnySettingChange() {
+    enforceAllRules();
+    renderPrimaryStats();
+    if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
+    triggerAutoSave(false);
   }
 
-  function buildChartPack(tf, times, opens, highs, lows, closes) {
-    const emaLen = parseInt(document.getElementById("ema_period").value) || 100;
-    const rsiLen = parseInt(document.getElementById("rsi_period").value) || 14;
-    const { emaArr, rsiArr } = computeClientIndicators(closes, emaLen, rsiLen);
-    const curP = closes[closes.length - 1];
-    const sr = computeClientSR(highs.slice(-150), lows.slice(-150), curP);
-    return {
-      ts: Date.now(),
-      tf: tf,
-      price: curP,
-      ema_val: emaArr[emaArr.length - 1],
-      rsi_val: rsiArr[rsiArr.length - 1],
-      trend: curP >= emaArr[emaArr.length - 1] ? "BULLISH" : "BEARISH",
-      supports: sr.sups,
-      resistances: sr.ress,
-      chart: {
-        times: times.slice(-150),
-        opens: opens.slice(-150),
-        highs: highs.slice(-150),
-        lows: lows.slice(-150),
-        closes: closes.slice(-150),
-        ema: emaArr.slice(-150),
-        rsi: rsiArr.slice(-150)
-      }
-    };
+  function onMarketSelectChange() {
+    const m = document.getElementById("symbol").value;
+    const isMulti = m.startsWith("AUTO_5") || m.startsWith("PAPER_5");
+    if (isMulti) {
+      activeChartAsset = "BTC";
+      activeChartTf = "4h";
+      userPickedChart = false;
+    } else {
+      const target = getTargetAssetFromMode(m);
+      activeChartAsset = target;
+      const defaultTf = (target === "BTC") ? "4h" : "1d";
+      document.getElementById("timeframe").value = defaultTf;
+      activeChartTf = defaultTf;
+      document.getElementById("leverage").value = (target === "USDJPY") ? 5 : ((target === "OIL") ? 3 : 4);
+    }
+    enforceAllRules();
+    setChartAsset(activeChartAsset, false);
+    renderNewsBox();
+    triggerAutoSave(true);
   }
 
-  function setChartLoading(isLoading) {
-    const el = document.getElementById("chart-loading-badge");
-    if (el) el.classList.toggle("active", Boolean(isLoading));
+  function onTfChange() {
+    const tf = document.getElementById("timeframe").value;
+    activeChartTf = tf;
+    enforceAllRules();
+    fetchCloudChart(activeChartAsset, tf);
+    triggerAutoSave(true);
   }
 
-  async function fetchInstantChartData(asset, tf) {
-    const key = asset + "_" + tf;
-    if (liveChartCache[key] && (Date.now() - liveChartCache[key].ts < 5000)) {
-      setChartLoading(false);
-      renderPrimaryStats();
-      redrawChart();
-      return;
+  function setChartTimeframe(tf) {
+    const mode = document.getElementById("symbol").value;
+    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
+    activeChartTf = tf;
+    if (!isMulti) {
+      document.getElementById("timeframe").value = tf;
+      enforceAllRules();
+      triggerAutoSave(true);
+    } else {
+      enforceAllRules();
     }
-    setChartLoading(true);
-    try {
-      const pad = n => String(n).padStart(2, "0");
-
-      if (USER_GSHEET_URL) {
-        try {
-          const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-          const gsUrl = USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf;
-          const resp = await fetch(gsUrl);
-          if (resp.ok) {
-            const j = await resp.json();
-            if (j && j.chart_data && Array.isArray(j.chart_data.closes) && j.chart_data.closes.length > 10) {
-              const cd = j.chart_data;
-              liveChartCache[key] = buildChartPack(tf, cd.times || [], cd.opens, cd.highs, cd.lows, cd.closes);
-              renderPrimaryStats();
-              redrawChart();
-              return;
-            }
-          }
-        } catch (e) {}
-      }
-
-      if (asset === "BTC" || asset === "GOLD") {
-        const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const bvUrl = "https://binance.vision" + pair + "&interval=" + tf + "&limit=200";
-        try {
-          const resp = await fetch(bvUrl);
-          if (resp.ok) {
-            const rows = await resp.json();
-            if (Array.isArray(rows) && rows.length > 10) {
-              const times = [], opens = [], highs = [], lows = [], closes = [];
-              rows.forEach(r => {
-                const dt = new Date(r[0]);
-                times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
-                opens.push(parseFloat(r[1]));
-                highs.push(parseFloat(r[2]));
-                lows.push(parseFloat(r[3]));
-                closes.push(parseFloat(r[4]));
-              });
-              liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
-              renderPrimaryStats();
-              redrawChart();
-              return;
-            }
-          }
-        } catch (e) {}
-      }
-
-      const ccMap = { "BTC": "BTC", "GOLD": "PAXG" };
-      if (ccMap[asset]) {
-        const fsym = ccMap[asset];
-        let endpoint = "histoday", agg = 1;
-        if (tf === "15m") { endpoint = "histominute"; agg = 15; }
-        else if (tf === "1h") { endpoint = "histohour"; agg = 1; }
-        else if (tf === "4h") { endpoint = "histohour"; agg = 4; }
-        const ccUrl = "https://cryptocompare.com" + endpoint + "?fsym=" + fsym + "&tsym=USD&limit=200&aggregate=" + agg;
-        try {
-          const resp = await fetch(ccUrl);
-          if (resp.ok) {
-            const j = await resp.json();
-            const rows = j && j.Data && j.Data.Data;
-            if (Array.isArray(rows) && rows.length > 20) {
-              const times = [], opens = [], highs = [], lows = [], closes = [];
-              rows.forEach(r => {
-                if (!r || !r.close) return;
-                const dt = new Date(r.time * 1000);
-                times.push(pad(dt.getUTCMonth()+1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()));
-                opens.push(Number(r.open));
-                highs.push(Number(r.high));
-                lows.push(Number(r.low));
-                closes.push(Number(r.close));
-              });
-              if (closes.length > 20) {
-                liveChartCache[key] = buildChartPack(tf, times, opens, highs, lows, closes);
-                renderPrimaryStats();
-                redrawChart();
-                return;
-              }
-            }
-          }
-        } catch (e) {}
-      }
-
-      renderPrimaryStats();
-      redrawChart();
-    } finally {
-      setChartLoading(false);
-    }
+    fetchCloudChart(activeChartAsset, tf);
   }
 
   function setChartAsset(asset, manual) {
+    const mode = document.getElementById("symbol").value;
+    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
     activeChartAsset = asset;
     if (manual) userPickedChart = true;
     selectedCandleIdx = null;
@@ -1630,31 +1043,27 @@ function doPost(e) {
       if (btn) btn.classList.toggle("active", asset === k.toUpperCase());
       if (card) card.classList.toggle("selected-asset", asset === k.toUpperCase());
     });
-    updateHeaderSymbolBadge();
-    fetchInstantChartData(asset, document.getElementById("timeframe").value);
+    const tfToUse = isMulti ? activeChartTf : document.getElementById("timeframe").value;
+    activeChartTf = tfToUse;
+    enforceAllRules();
+    fetchCloudChart(asset, tfToUse);
     renderPrimaryStats();
     renderNewsBox();
     redrawChart();
   }
 
-  function onMarketSelectChange() {
-    userPickedChart = false;
-    const m = document.getElementById("symbol").value;
-    if (m.includes("WTI") || m.includes("OIL")) document.getElementById("leverage").value = 2;
-    else if (m.includes("PAXG") || m.includes("XAU")) document.getElementById("leverage").value = 3;
-    else if (m.includes("SP500") || m.includes("USDJPY")) document.getElementById("leverage").value = 4;
-    else if (m.includes("BTC")) document.getElementById("leverage").value = 4;
-    enforceAllRules();
-    setChartAsset(getTargetAssetFromMode(m), false);
-    renderNewsBox();
+  function onAllocModeChange() {
+    const am = document.getElementById("alloc_mode").value;
+    if (am === "smart_8_38") document.getElementById("auto").value = "true";
+    else if (am === "fixed" || am === "all") document.getElementById("auto").value = "false";
     triggerAutoSave(true);
   }
 
-  function onTfChange() {
-    const tf = document.getElementById("timeframe").value;
-    enforceAllRules();
-    updateHeaderSymbolBadge();
-    fetchInstantChartData(activeChartAsset, tf);
+  function onAutoTradeChange() {
+    const isAuto = document.getElementById("auto").value === "true";
+    const amEl = document.getElementById("alloc_mode");
+    if (isAuto) amEl.value = "smart_8_38";
+    else if (amEl.value === "smart_8_38") amEl.value = "percent";
     triggerAutoSave(true);
   }
 
@@ -1668,13 +1077,12 @@ function doPost(e) {
 
   function resetDefaults() {
     document.getElementById("symbol").value = "AUTO_5_USDT";
-    document.getElementById("timeframe").value = "1d";
-    document.getElementById("btc_multi_lev").value = 4;
+    document.getElementById("exchange_select").value = "BINGX";
+    document.getElementById("timeframe").value = "4h";
     document.getElementById("leverage").value = 4;
     document.getElementById("ema_period").value = 100;
     document.getElementById("rsi_period").value = 14;
-    document.getElementById("alloc_mode").value = "smart_5_25";
-    document.getElementById("alloc_value").value = 20;
+    document.getElementById("alloc_mode").value = "smart_8_38";
     document.getElementById("vault_enabled").value = "true";
     document.getElementById("base_capital").value = 100;
     document.getElementById("vault_percent").value = 10;
@@ -1682,64 +1090,200 @@ function doPost(e) {
     document.getElementById("auto").value = "true";
     toggleVaultInputs();
     onMarketSelectChange();
-    showSaveToast("✅ تنظیمات به مقادیر استاندارد بازگشت و ذخیره شد");
+    showSaveToast("✅ تنظیمات به حالت استاندارد بازگشت");
+  }
+
+  async function fetchCloudChart(asset, tf) {
+    const key = asset + "_" + tf;
+    if (liveChartCache[key] && (Date.now() - liveChartCache[key].ts < 15000)) {
+      redrawChart();
+      return;
+    }
+    if (!USER_GSHEET_URL) return;
+    toggleStatusPill("chart-loading-badge", true);
+    try {
+      const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+      const url = USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf;
+      const r = await fetch(url);
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.chart_data && Array.isArray(j.chart_data.closes) && j.chart_data.closes.length > 10) {
+          const cd = j.chart_data;
+          const emaLen = parseInt(document.getElementById("ema_period").value) || 100;
+          const rsiLen = parseInt(document.getElementById("rsi_period").value) || 14;
+          const k = 2 / (emaLen + 1);
+          let emaArr = new Array(), ePrev = cd.closes.at(0);
+          cd.closes.forEach((c, idx) => { ePrev = idx === 0 ? c : (c * k + ePrev * (1 - k)); emaArr.push(ePrev); });
+          let rsiArr = new Array(), ag = 0, al = 0;
+          for (let i = 0; i < cd.closes.length; i++) {
+            if (i === 0) { rsiArr.push(50); continue; }
+            const d = cd.closes.at(i) - cd.closes.at(i - 1);
+            ag = (ag * (rsiLen - 1) + (d > 0 ? d : 0)) / rsiLen;
+            al = (al * (rsiLen - 1) + (d < 0 ? -d : 0)) / rsiLen;
+            rsiArr.push(100 - (100 / (1 + (al === 0 ? 100 : ag / al))));
+          }
+          liveChartCache[key] = {
+            ts: Date.now(),
+            chart: { times: cd.times, opens: cd.opens, highs: cd.highs, lows: cd.lows, closes: cd.closes, ema: emaArr, rsi: rsiArr }
+          };
+          redrawChart();
+        }
+      }
+    } catch (e) {} finally {
+      toggleStatusPill("chart-loading-badge", false);
+    }
+  }
+
+  async function fetchCloudNews(force) {
+    if (!USER_GSHEET_URL) return;
+    try {
+      const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+      const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield");
+      if (r.ok) {
+        const j = await r.json();
+        if (j && j.news_shield) {
+          if (!lastMarketData) lastMarketData = new Object();
+          lastMarketData.news_shield = j.news_shield;
+          renderNewsBox();
+        }
+      }
+    } catch (e) {}
+  }
+
+  function renderNewsBox() {
+    const mode = document.getElementById("symbol").value || "AUTO_5_USDT";
+    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
+    const scope = isMulti ? (userPickedChart ? activeChartAsset : "ALL") : getTargetAssetFromMode(mode);
+    const labelMap = { "ALL": "کل سبد ۵ بازاری", "BTC": "₿ بیت‌کوین", "GOLD": "🪙 طلا", "OIL": "🛢️ نفت خام", "SP500": "📈 S&P 500", "USDJPY": "💱 دلار/ین" };
+    document.getElementById("news-market-badge").innerText = labelMap[scope] || "کل سبد ۵ بازاری";
+
+    const ns = (lastMarketData && lastMarketData.news_shield) ? lastMarketData.news_shield : new Object();
+    const vixNum = ns.vix !== null && ns.vix !== undefined ? Number(ns.vix) : 0;
+    document.getElementById("vix-val").innerText = vixNum > 0 ? vixNum.toFixed(2) : "---";
+    document.getElementById("turbulence-eta").innerText = ns.simple_eta_text || "عادی و پایدار";
+
+    const shEl = document.getElementById("shield-status");
+    const assetObj = (scope !== "ALL" && ns.assets && ns.assets[scope]) ? ns.assets[scope] : null;
+    const isRed = (assetObj && assetObj.level === "RED") || ns.is_crisis;
+    const isYel = (assetObj && assetObj.level === "YELLOW") || (vixNum >= 22);
+
+    if (isRed) {
+      shEl.innerText = "🔴 تلاطم شدید / خبر قرمز";
+      shEl.style.color = "#f87171";
+    } else if (isYel) {
+      shEl.innerText = "🟡 احتیاط نسبی / خبر مهم";
+      shEl.style.color = "#fde047";
+    } else {
+      shEl.innerText = "🟢 عادی و پایدار";
+      shEl.style.color = "#4ade80";
+    }
+
+    let items = new Array();
+    if (scope !== "ALL" && ns.by_market && Array.isArray(ns.by_market[scope])) items = ns.by_market[scope];
+    else if (Array.isArray(ns.items)) items = ns.items;
+
+    const listDiv = document.getElementById("news-items-container");
+    listDiv.innerHTML = "";
+    if (!items.length) {
+      const emptyRow = document.createElement("div");
+      emptyRow.className = "news-item-row news-sev-LOW";
+      emptyRow.innerHTML = "<span style='color:#94a3b8;'>در انتظار دریافت اخبار از دیتابیس گوگل...</span>";
+      listDiv.appendChild(emptyRow);
+      return;
+    }
+    items.slice(0, 4).forEach(it => {
+      const sev = it.severity || "LOW";
+      const row = document.createElement("div");
+      row.className = "news-item-row news-sev-" + sev;
+      const tSpan = document.createElement("span");
+      tSpan.style.cssText = "color:#f8fafc; flex:1; min-width:220px;";
+      tSpan.textContent = it.title_fa || it.title_en || "";
+      const bDiv = document.createElement("div");
+      bDiv.className = "news-meta-badges";
+      const badge = document.createElement("span");
+      badge.className = "news-badge";
+      badge.textContent = "🛡️ " + (it.shield_badge || "🟢 عادی");
+      bDiv.appendChild(badge);
+      row.appendChild(tSpan);
+      row.appendChild(bDiv);
+      listDiv.appendChild(row);
+    });
+  }
+
+  function checkManualNewsBeforeAction(targetMarket, callbackFn) {
+    const isAuto = document.getElementById("auto").value === "true";
+    if (isAuto) {
+      callbackFn();
+      return;
+    }
+    const ns = (lastMarketData && lastMarketData.news_shield) ? lastMarketData.news_shield : new Object();
+    const assetInfo = (ns.assets && ns.assets[targetMarket]) ? ns.assets[targetMarket] : null;
+    if (assetInfo && (assetInfo.level === "RED" || assetInfo.level === "YELLOW")) {
+      pendingManualAction = callbackFn;
+      const lvlFa = assetInfo.level === "RED" ? "🔴 خطر بالا و تلاطم شدید" : "🟡 احتیاط و خبر مهم";
+      const bodyEl = document.getElementById("manual-news-body");
+      bodyEl.innerHTML = "در بازار انتخابی شما (<b>" + targetMarket + "</b>) وضعیت خبری <b>" + lvlFa + "</b> گزارش شده است:";
+      const ul = document.createElement("ul");
+      ul.style.cssText = "margin:6px 0; padding-right:18px; color:#fde047;";
+      (assetInfo.headlines || new Array()).slice(0, 2).forEach(h => {
+        const li = document.createElement("li");
+        li.textContent = h.title_fa || h.title_en || "";
+        ul.appendChild(li);
+      });
+      bodyEl.appendChild(ul);
+      const qP = document.createElement("p");
+      qP.style.marginBottom = "0";
+      qP.innerHTML = "آیا با وجود این تلاطم مایل به ادامه هستید یا عملیات لغو شود؟";
+      bodyEl.appendChild(qP);
+      document.getElementById("manual-news-modal").style.display = "flex";
+    } else {
+      callbackFn();
+    }
+  }
+
+  function proceedManualAfterNews() {
+    document.getElementById("manual-news-modal").style.display = "none";
+    if (typeof pendingManualAction === "function") {
+      const fn = pendingManualAction;
+      pendingManualAction = null;
+      fn();
+    }
+  }
+
+  function cancelManualAfterNews() {
+    document.getElementById("manual-news-modal").style.display = "none";
+    pendingManualAction = null;
+    showSaveToast("🛑 عملیات دستی به دلیل تلاطم خبری لغو شد");
+  }
+
+  function checkEntryNow(sym, side, entry, sl, tp, outcome) {
+    const mkt = getTargetAssetFromMode(sym);
+    checkManualNewsBeforeAction(mkt, () => {
+      if (outcome === "SUCCESS" || outcome === "FAILED") {
+        alert("⛔ این موقعیت قبلاً خاتمه پیدا کرده است.");
+        return;
+      }
+      let cp = lastMarketData ? lastMarketData.current_price : entry;
+      if (mkt === "GOLD" && lastMarketData) cp = lastMarketData.gold_price;
+      else if (mkt === "SP500" && lastMarketData) cp = lastMarketData.sp500_price;
+      else if (mkt === "USDJPY" && lastMarketData) cp = lastMarketData.usdjpy_price;
+      else if (mkt === "OIL" && lastMarketData) cp = lastMarketData.oil_price;
+      const rr = Math.abs(tp - cp) / Math.max(Math.abs(cp - sl), 0.0001);
+      alert((rr >= 1.2 ? "✅ ورود در قیمت فعلی (" + cp + ") معتبر است!\nنسبت R/R فعلی: " : "⚠️ ورود در قیمت فعلی (" + cp + ") دیگر بهینه نیست!\nنسبت R/R فعلی: ") + rr.toFixed(2));
+    });
   }
 
   function renderPrimaryStats() {
-    const tf = document.getElementById("timeframe").value;
-    const instant = liveChartCache[activeChartAsset + "_" + tf];
-    const d = lastMarketData || {};
+    const d = lastMarketData || new Object();
     const dec = activeChartAsset === "USDJPY" ? 3 : 2;
-    let tr = d.trend,
-        ema = d.ema_val,
-        rsi = d.rsi_val,
-        sups = d.supports || [],
-        ress = d.resistances || [],
-        assetFa = "بیت‌کوین";
-
-    if (activeChartAsset === "GOLD") {
-      tr = d.gold_trend || d.trend;
-      ema = d.gold_ema || d.ema_val;
-      rsi = d.gold_rsi || d.rsi_val;
-      sups = d.gold_supports || [];
-      ress = d.gold_resistances || [];
-      assetFa = "طلا";
-    } else if (activeChartAsset === "SP500") {
-      tr = d.sp500_trend || d.trend;
-      ema = d.sp500_ema || d.ema_val;
-      rsi = d.sp500_rsi || d.rsi_val;
-      sups = d.sp500_supports || [];
-      ress = d.sp500_resistances || [];
-      assetFa = "S&P 500";
-    } else if (activeChartAsset === "USDJPY") {
-      tr = d.usdjpy_trend || d.trend;
-      ema = d.usdjpy_ema || d.ema_val;
-      rsi = d.usdjpy_rsi || d.rsi_val;
-      sups = d.usdjpy_supports || [];
-      ress = d.usdjpy_resistances || [];
-      assetFa = "USD/JPY";
-    } else if (activeChartAsset === "OIL") {
-      tr = d.oil_trend || d.trend;
-      ema = d.oil_ema || d.ema_val;
-      rsi = d.oil_rsi || d.rsi_val;
-      sups = d.oil_supports || [];
-      ress = d.oil_resistances || [];
-      assetFa = "نفت";
-    }
-
-    if (instant) {
-      tr = instant.trend;
-      ema = instant.ema_val;
-      rsi = instant.rsi_val;
-      sups = instant.supports;
-      ress = instant.resistances;
-    }
-
-    document.getElementById("sup").innerText = sups.map(x => Number(x).toFixed(dec)).join(" | ") || "---";
-    document.getElementById("res").innerText = ress.map(x => Number(x).toFixed(dec)).join(" | ") || "---";
+    let tr = d.trend, ema = d.ema_val, rsi = d.rsi_val;
+    if (activeChartAsset === "GOLD") { tr = d.gold_trend; ema = d.gold_ema; rsi = d.gold_rsi; }
+    else if (activeChartAsset === "SP500") { tr = d.sp500_trend; ema = d.sp500_ema; rsi = d.sp500_rsi; }
+    else if (activeChartAsset === "USDJPY") { tr = d.usdjpy_trend; ema = d.usdjpy_ema; rsi = d.usdjpy_rsi; }
+    else if (activeChartAsset === "OIL") { tr = d.oil_trend; ema = d.oil_ema; rsi = d.oil_rsi; }
     const trBox = document.getElementById("trend-box");
     if (tr) {
-      trBox.innerText = (tr === "BULLISH" ? "صعودی 🟢 (" : "نزولی 🔴 (") + assetFa + ")";
+      trBox.innerText = (tr === "BULLISH" ? "صعودی 🟢 (" : "نزولی 🔴 (") + activeChartAsset + ")";
       trBox.style.color = (tr === "BULLISH") ? "#4ade80" : "#f87171";
     }
     document.getElementById("ema-box").innerText = ema ? Number(ema).toFixed(dec) : "---";
@@ -1750,303 +1294,195 @@ function doPost(e) {
     if (!d) return;
     lastMarketData = d;
     const mode = document.getElementById("symbol").value || d.symbol;
-    const unit = (mode && mode.includes("VST")) ? " VST" : " USDT";
-    updateHeaderSymbolBadge();
-
-    document.getElementById("prc").innerText = "$ " + Number(d.current_price).toFixed(2);
+    const unit = mode.includes("VST") ? " VST" : " $";
+    document.getElementById("prc").innerText = "$ " + Number(d.current_price || 0).toFixed(2);
     document.getElementById("gold-prc").innerText = d.gold_price ? ("$ " + Number(d.gold_price).toFixed(2)) : "---";
     document.getElementById("sp500-prc").innerText = d.sp500_price ? Number(d.sp500_price).toFixed(2) : "---";
     document.getElementById("usdjpy-prc").innerText = d.usdjpy_price ? Number(d.usdjpy_price).toFixed(3) : "---";
     document.getElementById("oil-prc").innerText = d.oil_price ? ("$ " + Number(d.oil_price).toFixed(2)) : "---";
-
     document.getElementById("wallet-bal").innerText = (d.wallet_balance || 0) + unit;
     document.getElementById("vault-bal").innerText = (d.vault_balance || 0) + " $";
-    document.getElementById("btc-tr").innerText = d.trend === "BULLISH" ? "UP" : "DOWN";
-    document.getElementById("gold-tr").innerText = d.gold_trend === "BULLISH" ? "UP" : "DOWN";
-    document.getElementById("sp500-tr").innerText = d.sp500_trend === "BULLISH" ? "UP" : "DOWN";
-    document.getElementById("usdjpy-tr").innerText = d.usdjpy_trend === "BULLISH" ? "UP" : "DOWN";
-    document.getElementById("oil-tr").innerText = d.oil_trend === "BULLISH" ? "UP" : "DOWN";
-
     renderNewsBox();
-
-    if (!userPickedChart) {
-      const target = getTargetAssetFromMode(mode);
-      activeChartAsset = target;
-      ["btc", "gold", "sp500", "usdjpy", "oil"].forEach(k => {
-        const btn = document.getElementById("btn-chart-" + k);
-        const card = document.getElementById("card-asset-" + k);
-        if (btn) btn.classList.toggle("active", target === k.toUpperCase());
-        if (card) card.classList.toggle("selected-asset", target === k.toUpperCase());
-      });
-    }
-    enforceAllRules();
     renderPrimaryStats();
     if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
   }
 
   function redrawChart() {
-    const tf = document.getElementById("timeframe").value || "1d";
-    const instant = liveChartCache[activeChartAsset + "_" + tf];
+    const instant = liveChartCache[activeChartAsset + "_" + activeChartTf];
     const dec = activeChartAsset === "USDJPY" ? 3 : 2;
-    let c = null, supsList = [], ressList = [], activeP = 0;
-
-    if (instant && instant.chart) {
-      c = instant.chart;
-      supsList = instant.supports || [];
-      ressList = instant.resistances || [];
-      activeP = instant.price;
-    } else if (lastMarketData) {
-      c = lastMarketData.chart;
-      supsList = lastMarketData.supports || [];
-      ressList = lastMarketData.resistances || [];
-      activeP = lastMarketData.current_price;
-      if (activeChartAsset === "GOLD" && lastMarketData.gold_chart) {
-        c = lastMarketData.gold_chart;
-        supsList = lastMarketData.gold_supports || [];
-        ressList = lastMarketData.gold_resistances || [];
-        activeP = lastMarketData.gold_price;
-      } else if (activeChartAsset === "SP500" && lastMarketData.sp500_chart) {
-        c = lastMarketData.sp500_chart;
-        supsList = lastMarketData.sp500_supports || [];
-        ressList = lastMarketData.sp500_resistances || [];
-        activeP = lastMarketData.sp500_price;
-      } else if (activeChartAsset === "USDJPY" && lastMarketData.usdjpy_chart) {
-        c = lastMarketData.usdjpy_chart;
-        supsList = lastMarketData.usdjpy_supports || [];
-        ressList = lastMarketData.usdjpy_resistances || [];
-        activeP = lastMarketData.usdjpy_price;
-      } else if (activeChartAsset === "OIL" && lastMarketData.oil_chart) {
-        c = lastMarketData.oil_chart;
-        supsList = lastMarketData.oil_supports || [];
-        ressList = lastMarketData.oil_resistances || [];
-        activeP = lastMarketData.oil_price;
-      }
+    let c = instant ? instant.chart : (lastMarketData ? lastMarketData.chart : null);
+    if (!instant && lastMarketData) {
+      if (activeChartAsset === "GOLD") c = lastMarketData.gold_chart;
+      else if (activeChartAsset === "SP500") c = lastMarketData.sp500_chart;
+      else if (activeChartAsset === "USDJPY") c = lastMarketData.usdjpy_chart;
+      else if (activeChartAsset === "OIL") c = lastMarketData.oil_chart;
     }
     if (!c || !c.closes) return;
 
-    const total = c.closes.length,
-          endIdx = Math.max(15, total - panOffset),
-          startIdx = Math.max(0, endIdx - zoomCount);
-    const closes = c.closes.slice(startIdx, endIdx),
-          highs = (c.highs || c.closes).slice(startIdx, endIdx),
-          lows = (c.lows || c.closes).slice(startIdx, endIdx),
-          opens = (c.opens || c.closes).slice(startIdx, endIdx);
-    const emaArr = c.ema ? c.ema.slice(startIdx, endIdx) : null,
-          rsiArr = c.rsi ? c.rsi.slice(startIdx, endIdx) : null,
-          timesArr = c.times ? c.times.slice(startIdx, endIdx) : [];
-    const showEma = document.getElementById("chk-ema").checked,
-          showSup = document.getElementById("chk-sup").checked,
-          showRes = document.getElementById("chk-res").checked,
-          showRsi = document.getElementById("chk-rsi").checked;
-    const canvas = document.getElementById("priceChart"),
-          ctx = canvas.getContext("2d"),
-          W = canvas.width = Math.max(300, canvas.parentElement.clientWidth - 20),
-          H = canvas.height = 340;
-
+    const total = c.closes.length, endIdx = Math.max(15, total - panOffset), startIdx = Math.max(0, endIdx - zoomCount);
+    const closes = c.closes.slice(startIdx, endIdx), highs = c.highs.slice(startIdx, endIdx), lows = c.lows.slice(startIdx, endIdx), opens = c.opens.slice(startIdx, endIdx);
+    const emaArr = c.ema ? c.ema.slice(startIdx, endIdx) : null, rsiArr = c.rsi ? c.rsi.slice(startIdx, endIdx) : null;
+    const canvas = document.getElementById("priceChart"), ctx = canvas.getContext("2d");
+    const W = canvas.width = Math.max(300, canvas.parentElement.clientWidth - 20), H = canvas.height = 330;
     ctx.clearRect(0, 0, W, H);
-    ctx.textAlign = "left";
-    const padR = 78,
-          padB = 32,
-          padT = 24,
-          padL = 10,
-          plotW = W - padR - padL,
-          plotH = H - padB - padT;
-
-    const cHigh = Math.max.apply(null, highs.concat([activeP]));
-    const cLow = Math.min.apply(null, lows.concat([activeP]));
-    const candleSpan = (cHigh - cLow) || (activeP * 0.02);
-
-    let allVals = [cHigh, cLow];
-    const cMaxLimit = cHigh + candleSpan * 0.45,
-          cMinLimit = cLow - candleSpan * 0.45;
-    if (showEma && emaArr) allVals = allVals.concat(emaArr.filter(v => v >= cMinLimit && v <= cMaxLimit));
-    if (showSup && supsList.length) allVals = allVals.concat(supsList.filter(v => v >= cMinLimit && v <= cMaxLimit));
-    if (showRes && ressList.length) allVals = allVals.concat(ressList.filter(v => v >= cMinLimit && v <= cMaxLimit));
-
-    const rawMax = Math.max.apply(null, allVals),
-          rawMin = Math.min.apply(null, allVals),
-          naturalMid = (rawMax + rawMin) / 2;
-
-    const tailCount = Math.min(12, closes.length);
-    const tailHigh = Math.max.apply(null, highs.slice(-tailCount).concat([activeP]));
-    const tailLow = Math.min.apply(null, lows.slice(-tailCount).concat([activeP]));
-    const recentMid = (tailHigh + tailLow) / 2;
-
-    const focusWeight = priceZoom < 1 ? Math.min(1, (1 - priceZoom) * 1.6) : 0;
-    const midP = naturalMid * (1 - focusWeight) + recentMid * focusWeight;
-
-    let halfSpan = ((rawMax - rawMin) || 1) * 0.62 * priceZoom;
-    const minSafeHalf = Math.max(tailHigh - midP, midP - tailLow) * 1.15;
-    if (halfSpan < minSafeHalf) halfSpan = minSafeHalf;
-
-    const maxP = midP + halfSpan,
-          minP = midP - halfSpan,
-          rangeP = (maxP - minP) || 1;
+    const padR = 72, padB = 28, padT = 20, padL = 10, plotW = W - padR - padL, plotH = H - padB - padT;
+    const maxP = Math.max.apply(null, highs), minP = Math.min.apply(null, lows), rangeP = (maxP - minP) || 1;
     const toY = p => padT + plotH - ((p - minP) / rangeP) * plotH;
-
-    ctx.strokeStyle = "#334155";
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "11px Tahoma";
-    ctx.lineWidth = 0.5;
-    for (let g = 0; g <= 5; g++) {
-      const pVal = minP + (rangeP * g / 5),
-            y = toY(pVal);
-      ctx.beginPath();
-      ctx.moveTo(padL, y);
-      ctx.lineTo(W - padR, y);
-      ctx.stroke();
-      ctx.fillText(pVal.toFixed(dec), W - padR + 6, y + 4);
-    }
-
-    const n = closes.length,
-          step = plotW / Math.max(n, 1),
-          cw = Math.max(2, step * 0.65);
-    const labelStep = Math.max(1, Math.floor(n / 5));
+    const step = plotW / Math.max(closes.length, 1), cw = Math.max(2, step * 0.65);
 
     closes.forEach((cl, i) => {
-      const x = padL + i * step + step / 2;
-      if (timesArr[i] && i % labelStep === 0) {
-        ctx.fillStyle = "#94a3b8";
-        ctx.font = "10px Tahoma";
-        ctx.fillText(timesArr[i], Math.max(padL, x - 28), H - 8);
-      }
-    });
-
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(padL, padT - 4, plotW, plotH + 8);
-    ctx.clip();
-
-    let srItems = [];
-    if (showSup) supsList.forEach(s => {
-      const y = toY(s);
-      if (y >= padT && y <= H - padB) {
-        srItems.push({ type: "SUPPORT", price: s, y: y });
-        const isSel = selectedSrLine && selectedSrLine.type === "SUPPORT" && selectedSrLine.price === s;
-        ctx.strokeStyle = "#4ade80";
-        ctx.lineWidth = isSel ? 2.8 : 1;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(W - padR, y);
-        ctx.stroke();
-      }
-    });
-    if (showRes) ressList.forEach(r => {
-      const y = toY(r);
-      if (y >= padT && y <= H - padB) {
-        srItems.push({ type: "RESISTANCE", price: r, y: y });
-        const isSel = selectedSrLine && selectedSrLine.type === "RESISTANCE" && selectedSrLine.price === r;
-        ctx.strokeStyle = "#f87171";
-        ctx.lineWidth = isSel ? 2.8 : 1;
-        ctx.beginPath();
-        ctx.moveTo(padL, y);
-        ctx.lineTo(W - padR, y);
-        ctx.stroke();
-      }
-    });
-
-    closes.forEach((cl, i) => {
-      const op = opens[i],
-            hi = highs[i],
-            lo = lows[i],
-            x = padL + i * step + step / 2,
-            isUp = cl >= op;
-      if (selectedCandleIdx === i) {
-        ctx.fillStyle = "rgba(56, 189, 248, 0.2)";
-        ctx.fillRect(padL + i * step, padT, step, plotH);
-      }
+      const op = opens.at(i), hi = highs.at(i), lo = lows.at(i), x = padL + i * step + step / 2, isUp = cl >= op;
       ctx.strokeStyle = isUp ? "#22c55e" : "#ef4444";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(x, toY(hi));
-      ctx.lineTo(x, toY(lo));
-      ctx.stroke();
-      const yTop = toY(Math.max(op, cl)),
-            yBot = toY(Math.min(op, cl)),
-            bH = Math.max(1.5, yBot - yTop);
+      ctx.beginPath(); ctx.moveTo(x, toY(hi)); ctx.lineTo(x, toY(lo)); ctx.stroke();
       ctx.fillStyle = isUp ? "#22c55e" : "#ef4444";
-      ctx.fillRect(x - cw / 2, yTop, cw, bH);
+      ctx.fillRect(x - cw / 2, toY(Math.max(op, cl)), cw, Math.max(1.5, toY(Math.min(op, cl)) - toY(Math.max(op, cl))));
     });
 
-    if (showEma && emaArr) {
-      ctx.strokeStyle = "#f59e0b";
-      ctx.lineWidth = 1.8;
-      ctx.beginPath();
-      emaArr.forEach((val, i) => {
-        const x = padL + i * step + step / 2,
-              y = toY(val);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
+    if (document.getElementById("chk-ema").checked && emaArr) {
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.6; ctx.beginPath();
+      emaArr.forEach((v, i) => { const x = padL + i * step + step / 2; if (i === 0) ctx.moveTo(x, toY(v)); else ctx.lineTo(x, toY(v)); });
       ctx.stroke();
     }
-
-    const curY = toY(activeP);
-    ctx.strokeStyle = "#38bdf8";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(padL, curY);
-    ctx.lineTo(W - padR, curY);
-    ctx.stroke();
-    ctx.restore();
-
-    lastDrawnMeta = { W, H, padL, padR, step, n, tf, activeP, opens, closes, highs, lows, ema: emaArr, rsi: rsiArr, times: timesArr, srItems };
-
-    ctx.fillStyle = "#0284c7";
-    ctx.fillRect(W - padR + 2, curY - 9, 72, 18);
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(Number(activeP).toFixed(dec), W - padR + 6, curY + 4);
+    ctx.fillStyle = "#94a3b8"; ctx.font = "11px Tahoma";
+    ctx.fillText(maxP.toFixed(dec), W - padR + 6, padT + 8);
+    ctx.fillText(minP.toFixed(dec), W - padR + 6, H - padB);
 
     const rsiDiv = document.getElementById("rsi-container");
-    rsiDiv.style.display = showRsi ? "block" : "none";
-    if (showRsi && rsiArr) {
-      const rCanvas = document.getElementById("rsiChart"),
-            rCtx = rCanvas.getContext("2d");
-      rCanvas.width = W;
-      rCanvas.height = 95;
-      rCtx.clearRect(0, 0, W, 95);
-      rCtx.textAlign = "left";
-      const toRY = v => 10 + 75 - (v / 100) * 75;
-      rCtx.strokeStyle = "#334155";
-      rCtx.lineWidth = 0.5;
-      [30, 70].forEach(lvl => {
-        const y = toRY(lvl);
-        rCtx.beginPath();
-        rCtx.moveTo(padL, y);
-        rCtx.lineTo(W - padR, y);
-        rCtx.stroke();
-        rCtx.fillStyle = "#94a3b8";
-        rCtx.fillText(lvl, W - padR + 6, y + 4);
-      });
-      rCtx.strokeStyle = "#a855f7";
-      rCtx.lineWidth = 1.5;
-      rCtx.beginPath();
-      rsiArr.forEach((v, i) => {
-        const x = padL + i * step + step / 2,
-              y = toRY(v);
-        if (i === 0) rCtx.moveTo(x, y);
-        else rCtx.lineTo(x, y);
-      });
+    rsiDiv.style.display = document.getElementById("chk-rsi").checked ? "block" : "none";
+    if (document.getElementById("chk-rsi").checked && rsiArr) {
+      const rC = document.getElementById("rsiChart"), rCtx = rC.getContext("2d");
+      rC.width = W; rC.height = 90; rCtx.clearRect(0, 0, W, 90);
+      rCtx.strokeStyle = "#a855f7"; rCtx.beginPath();
+      rsiArr.forEach((v, i) => { const x = padL + i * step + step / 2, y = 10 + 70 - (v / 100) * 70; if (i === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y); });
       rCtx.stroke();
     }
   }
-  function applySettings(s, walletBal) {
+
+  function changeZoom(d) { zoomCount = Math.min(150, Math.max(15, zoomCount + d)); redrawChart(); }
+  function changePriceZoom(f) { priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * f)); redrawChart(); }
+  function resetZoom() { zoomCount = 50; panOffset = 0; priceZoom = 1.0; redrawChart(); }
+
+  function updateExtraTabs(all) {
+    if (!all) return;
+    const posList = Array.isArray(all.open_positions) ? all.open_positions.filter(p => p && p.status === "OPEN") : new Array();
+    document.getElementById("open-pos-count").innerText = posList.length + " پوزیشن فعال";
+    const posBody = document.getElementById("open-pos-body");
+    posBody.innerHTML = "";
+    if (posList.length) {
+      posList.forEach(pos => {
+        const tr = document.createElement("tr");
+        const cls = pos.unrealized_pnl >= 0 ? "pos-green" : "neg-red";
+        tr.innerHTML = "<td>" + (pos.open_time || "---") + "</td><td style='color:#38bdf8; font-weight:bold;'>" + pos.symbol + "</td><td>" + pos.side + " (" + pos.leverage + "x)</td><td>" + pos.margin + " $</td><td style='direction:ltr;'>" + pos.entry_price + " / " + pos.sl + " / " + pos.tp + "</td><td class='" + cls + "'>" + (pos.unrealized_pnl >= 0 ? "+" : "") + pos.unrealized_pnl + " $</td>";
+        posBody.appendChild(tr);
+      });
+    } else {
+      posBody.innerHTML = "<tr><td colspan='6' style='color:#94a3b8;'>در حال حاضر معامله بازی وجود ندارد.</td></tr>";
+    }
+
+    if (all.trade_history) {
+      globalTrades = Object.values(all.trade_history).reverse();
+      const tBody = document.getElementById("trades-body");
+      tBody.innerHTML = "";
+      if (globalTrades.length) {
+        globalTrades.forEach(t => {
+          const w = t.pnl >= 0;
+          const tr = document.createElement("tr");
+          const cells = [
+            t.time,
+            t.symbol,
+            t.side + " (" + (t.leverage || 2) + "x)",
+            t.invested + " $",
+            (w ? "+" : "") + t.pnl + " $",
+            "+" + (t.vault_saved || 0) + " $",
+            (t.vault_total || 0) + " $"
+          ];
+          cells.forEach((val, idx) => {
+            const c = document.createElement("td");
+            c.textContent = val;
+            if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
+            if (idx === 3) c.style.fontWeight = "bold";
+            if (idx === 4) c.className = w ? "pos-green" : "neg-red";
+            if (idx === 5 || idx === 6) c.style.color = "#fbbf24";
+            tr.appendChild(c);
+          });
+          tBody.appendChild(tr);
+        });
+      } else {
+        const emptyTr = document.createElement("tr");
+        const emptyTd = document.createElement("td");
+        emptyTd.colSpan = 7;
+        emptyTd.textContent = "هنوز معامله‌ای ثبت نشده است.";
+        emptyTr.appendChild(emptyTd);
+        tBody.appendChild(emptyTr);
+      }
+    }
+
+    if (all.missed_signals) {
+      const mList = Object.values(all.missed_signals).reverse();
+      const mBody = document.getElementById("missed-body");
+      mBody.innerHTML = "";
+      if (mList.length) {
+        mList.forEach(m => {
+          const rowId = m.id || m.time;
+          const tr = document.createElement("tr");
+          const vals = [
+            m.time,
+            m.symbol,
+            m.side + " (" + (m.leverage || 2) + "x)",
+            (m.margin || 0) + " $",
+            m.entry + " / " + m.sl + " / " + m.tp,
+            (m.vault_total || 0) + " $"
+          ];
+          vals.forEach((v, idx) => {
+            const c = document.createElement("td");
+            c.textContent = v;
+            if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
+            if (idx === 4) c.style.direction = "ltr";
+            if (idx === 5) c.style.color = "#fbbf24";
+            tr.appendChild(c);
+          });
+          const actionTd = document.createElement("td");
+          const btnCheck = document.createElement("button");
+          btnCheck.type = "button";
+          btnCheck.style.cssText = "background:#0284c7; color:white; border:none; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px; margin-left:4px;";
+          btnCheck.textContent = "🔍 بررسی";
+          btnCheck.onclick = () => checkEntryNow(m.symbol, m.side, m.entry, m.sl, m.tp, m.outcome);
+          const btnDel = document.createElement("button");
+          btnDel.type = "button";
+          btnDel.style.cssText = "background:#dc2626; color:white; border:none; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px;";
+          btnDel.textContent = "🗑️";
+          btnDel.onclick = () => deleteMissed(rowId, false);
+          actionTd.appendChild(btnCheck);
+          actionTd.appendChild(btnDel);
+          tr.appendChild(actionTd);
+          mBody.appendChild(tr);
+        });
+      } else {
+        const emptyTr = document.createElement("tr");
+        const emptyTd = document.createElement("td");
+        emptyTd.colSpan = 7;
+        emptyTd.textContent = "اعلان از دست رفته‌ای ثبت نشده است.";
+        emptyTr.appendChild(emptyTd);
+        mBody.appendChild(emptyTr);
+      }
+    }
+  }
+
+  function applySettings(s) {
     if (!s || settingsLoaded) return;
     if (s.symbol) document.getElementById("symbol").value = s.symbol;
+    if (s.exchange) document.getElementById("exchange_select").value = s.exchange;
     if (s.timeframe) document.getElementById("timeframe").value = s.timeframe;
-    document.getElementById("btc_multi_lev").value = 4;
-    document.getElementById("leverage").value = s.leverage || 4;
-    document.getElementById("ema_period").value = s.ema_period || 100;
-    document.getElementById("rsi_period").value = s.rsi_period || 14;
+    if (s.leverage) document.getElementById("leverage").value = s.leverage;
+    if (s.ema_period) document.getElementById("ema_period").value = s.ema_period;
+    if (s.rsi_period) document.getElementById("rsi_period").value = s.rsi_period;
     if (s.alloc_mode) document.getElementById("alloc_mode").value = s.alloc_mode;
     if (s.alloc_value) document.getElementById("alloc_value").value = s.alloc_value;
     document.getElementById("vault_enabled").value = String(s.vault_enabled !== false);
-    document.getElementById("base_capital").value = (s.base_capital !== undefined && s.base_capital !== 1000) ? s.base_capital : 100;
-    document.getElementById("vault_percent").value = (s.vault_percent !== undefined) ? s.vault_percent : 10;
+    if (s.base_capital !== undefined) document.getElementById("base_capital").value = s.base_capital;
+    if (s.vault_percent !== undefined) document.getElementById("vault_percent").value = s.vault_percent;
     if (s.risk_percent) document.getElementById("risk").value = s.risk_percent;
-    document.getElementById("auto").value = String(s.auto_trade !== undefined ? s.auto_trade : true);
-    document.getElementById("sound_enabled").value = String(s.sound_enabled !== false);
-    document.getElementById("missed_alert").value = String(s.missed_alert !== false);
+    document.getElementById("auto").value = String(s.auto_trade !== false);
     document.getElementById("tg_enabled").value = String(s.tg_enabled || false);
     if (s.tg_token) document.getElementById("tg_token").value = s.tg_token;
     if (s.tg_chat_id) document.getElementById("tg_chat_id").value = s.tg_chat_id;
@@ -2056,279 +1492,51 @@ function doPost(e) {
     enforceAllRules();
     settingsLoaded = true;
     refreshConnectionLayout();
-    renderNewsBox();
-  }
-
-  function updateExtraTabs(all) {
-    if (!all) return;
-    let posList = [];
-    if (Array.isArray(all.open_positions)) {
-      posList = all.open_positions.filter(p => p && p.status === "OPEN");
-    } else if (all.open_position && all.open_position.status === "OPEN") {
-      posList = [all.open_position];
-    }
-    lastOpenPositions = posList;
-
-    const posBody = document.getElementById("open-pos-body");
-    document.getElementById("open-pos-count").innerText = posList.length + " پوزیشن فعال";
-
-    if (posList.length > 0) {
-      posBody.innerHTML = posList.map(pos => {
-        const pnlClass = pos.unrealized_pnl >= 0 ? "pos-green" : "neg-red";
-        const pnlSign = pos.unrealized_pnl >= 0 ? "+" : "";
-        const trailBadge = pos.trailing_active ? "🔒 تریلینگ فعال" : "⏳ باز";
-        const tStr = pos.open_time || (pos.open_ts ? new Date(pos.open_ts * 1000).toISOString().slice(0, 16).replace("T", " ") : "---");
-        return "<tr>" +
-          "<td>" + tStr + "</td>" +
-          "<td style='color:#38bdf8; font-weight:bold;'>" + pos.symbol + "</td>" +
-          "<td>" + pos.side + " (" + pos.leverage + "x)</td>" +
-          "<td>" + pos.margin + " $</td>" +
-          "<td style='direction:ltr;'>" + pos.entry_price + " / " + pos.sl + " / " + pos.tp + "</td>" +
-          "<td><div class='" + pnlClass + "'>" + pnlSign + pos.unrealized_pnl + " $</div><div style='font-size:10px; color:#94a3b8;'>" + trailBadge + "</div></td>" +
-          "</tr>";
-      }).join("");
-    } else {
-      posBody.innerHTML = "<tr><td colspan='6' style='color:#94a3b8;'>در حال حاضر معامله بازی وجود ندارد.</td></tr>";
-    }
-
-    if (all.trade_history) {
-      globalTrades = Object.values(all.trade_history).reverse();
-      document.getElementById("trades-body").innerHTML = globalTrades.length ? globalTrades.map(t => {
-        const w = t.pnl >= 0;
-        const levTxt = t.leverage ? (" (" + t.leverage + "x)") : "";
-        const levelsTxt = (t.entry_price !== undefined)
-          ? (t.entry_price + " / " + (t.sl || "-") + " / " + (t.tp || "-"))
-          : ("موجودی بعد: " + t.balance_after + " $");
-        const vaultNote = t.vault_saved ? (" | صندوق: " + t.vault_saved + "$") : "";
-        return "<tr>" +
-          "<td>" + t.time + "</td>" +
-          "<td style='color:#38bdf8; font-weight:bold;'>" + (t.symbol || "BTC") + "</td>" +
-          "<td>" + t.side + levTxt + "</td>" +
-          "<td>" + t.invested + " $</td>" +
-          "<td style='direction:ltr;'>" + levelsTxt + "</td>" +
-          "<td><div class='" + (w ? "pos-green" : "neg-red") + "'>" + (w ? "+" : "") + t.pnl + " $</div><div style='font-size:10px; color:#fbbf24;'>موجودی: " + t.balance_after + "$" + vaultNote + "</div></td>" +
-          "</tr>";
-      }).join("") : "<tr><td colspan='6'>هنوز معامله‌ای ثبت نشده است.</td></tr>";
-    }
-
-    if (all.missed_signals) {
-      const mList = Object.values(all.missed_signals).reverse();
-      document.getElementById("missed-body").innerHTML = mList.length ? mList.map(m => {
-        const rowId = m.id || m.time;
-        const levTxt = m.leverage ? (" (" + m.leverage + "x)") : "";
-        const capTxt = m.margin ? (m.margin + " $") : "---";
-        let b = m.outcome === "SUCCESS" ? "<span class='pos-green'>موفق ✅</span>" : (m.outcome === "FAILED" ? "<span class='neg-red'>ناموفق ❌</span>" : "<span style='color:#fbbf24;'>در انتظار ⏳</span>");
-        return "<tr>" +
-          "<td>" + m.time + "</td>" +
-          "<td style='color:#38bdf8; font-weight:bold;'>" + m.symbol + "</td>" +
-          "<td>" + m.side + levTxt + "</td>" +
-          "<td>" + capTxt + "</td>" +
-          "<td style='direction:ltr;'>" + m.entry + " / " + m.sl + " / " + m.tp + "</td>" +
-          "<td><div>" + b + "</div><div style='margin-top:3px; display:flex; gap:4px; justify-content:center;'>" +
-          "<button type='button' onclick=\"checkEntryNow('" + m.symbol + "','" + m.side + "'," + m.entry + "," + m.sl + "," + m.tp + ",'" + m.outcome + "')\" style='background:#0284c7; color:white; border:none; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px;'>🔍 استعلام</button>" +
-          "<button type='button' onclick=\"deleteMissed('" + rowId + "', false)\" style='background:#dc2626; color:white; border:none; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px;'>🗑️</button>" +
-          "</div></td>" +
-          "</tr>";
-      }).join("") : "<tr><td colspan='6'>اعلان از دست رفته‌ای ثبت نشده است.</td></tr>";
-    }
-
-    if (all.last_notif && all.last_notif.id && all.last_notif.id !== lastNotifId) {
-      lastNotifId = all.last_notif.id;
-      localStorage.setItem("lastNotifId", lastNotifId);
-      playAlertBell(all.last_notif.title, all.last_notif.body);
-    }
-  }
-
-  function exportExcel() {
-    if (!globalTrades.length) {
-      showSaveToast("⚠️ معامله‌ای برای خروجی اکسل وجود ندارد");
-      return;
-    }
-    let csv = "Time,Symbol,Side,Invested($),PnL($),VaultSaved($),Fee($),BalanceAfter($)\n";
-    globalTrades.forEach(t => {
-      csv += t.time + "," + (t.symbol || "BTC") + "," + t.side + "," + t.invested + "," + t.pnl + "," + (t.vault_saved || 0) + "," + t.fee + "," + t.balance_after + "\n";
-    });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
-    link.download = "Penta_Portfolio_Report.csv";
-    link.click();
-  }
-
-  async function deleteMissed(rowId, allFlag) {
-    if (!ensureDbConnected()) return;
-    if (!confirm(allFlag ? "آیا مطمئن هستید که همه اعلان‌ها حذف شوند؟" : "این اعلان حذف شود؟")) return;
-    await fetch(USER_GSHEET_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ action: "delete_missed", target_id: rowId, delete_all: allFlag })
-    });
-    syncAll();
-  }
-
-  function checkEntryNow(sym, side, entry, sl, tp, outcome) {
-    if (outcome === "SUCCESS" || outcome === "FAILED") {
-      alert("⛔ این موقعیت قبلاً خاتمه پیدا کرده است.");
-      return;
-    }
-    if (!lastMarketData) {
-      alert("در حال دریافت قیمت لحظه‌ای...");
-      return;
-    }
-    let cp = lastMarketData.current_price;
-    if (sym.includes("PAXG") || sym.includes("XAU")) cp = lastMarketData.gold_price;
-    else if (sym.includes("SP500")) cp = lastMarketData.sp500_price;
-    else if (sym.includes("USDJPY")) cp = lastMarketData.usdjpy_price;
-    else if (sym.includes("WTI") || sym.includes("OIL")) cp = lastMarketData.oil_price;
-    if ((side === "LONG" && (cp >= tp || cp <= sl)) || (side === "SHORT" && (cp <= tp || cp >= sl))) {
-      alert("⛔ این موقعیت همین الان خاتمه پیدا کرده است (قیمت فعلی: " + cp + ").");
-      return;
-    }
-    const currentRR = Math.abs(tp - cp) / Math.max(Math.abs(cp - sl), 0.0001);
-    if (currentRR >= 1.2) {
-      alert("✅ ورود در قیمت فعلی (" + cp + ") همچنان معتبر و مقرون‌به‌صرفه است!\n\n🎯 TP: " + tp + " | 🛑 SL: " + sl + "\n⚖️ نسبت سود به ضرر فعلی: " + currentRR.toFixed(2));
-    } else {
-      alert("⚠️ ورود در قیمت فعلی (" + cp + ") دیگر مقرون‌به‌صرفه نیست! (نسبت فعلی: " + currentRR.toFixed(2) + ")");
-    }
-  }
-
-  async function registerExchangeApi() {
-    const k = document.getElementById("api_key").value.trim();
-    const s = document.getElementById("api_secret").value.trim();
-    if (!k || !s) {
-      alert("⚠️ لطفاً هر دو فیلد API Key و Secret Key صرافی BingX را وارد کنید.");
-      return;
-    }
-    toggleStatusPill("api-loading-pill", true, "در حال ثبت کلیدهای صرافی");
-    try {
-      await save(false);
-      refreshConnectionLayout();
-      if (USER_GSHEET_URL) showSaveToast("✅ کلیدهای صرافی BingX در دیتابیس ثبت شد!");
-    } finally {
-      toggleStatusPill("api-loading-pill", false);
-    }
-  }
-
-  async function testTelegram() {
-    if (!ensureDbConnected()) return;
-    const tk = document.getElementById("tg_token").value.trim(),
-          cid = document.getElementById("tg_chat_id").value.trim();
-    if (!tk || !cid) {
-      alert("لطفاً ابتدا Bot Token و Chat ID را وارد کنید.");
-      return;
-    }
-    toggleStatusPill("tg-loading-pill", true, "در حال اتصال به تلگرام");
-    try {
-      const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const directUrl = USER_GSHEET_URL + sep + "action=test_telegram&tg_token=" + encodeURIComponent(tk) + "&tg_chat_id=" + encodeURIComponent(cid);
-      const res = await fetch(directUrl);
-      const out = await res.json();
-      if (out.ok) {
-        document.getElementById("tg_enabled").value = "true";
-        await save(true);
-        refreshConnectionLayout();
-        showSaveToast("✅ پیام تست ارسال و تلگرام ذخیره شد!");
-      } else {
-        alert("خطای تلگرام: " + (out.description || "توکن یا Chat ID را بررسی کنید"));
-      }
-    } catch (e) {
-      alert("❌ خطا در برقراری ارتباط با سرور تلگرام.");
-    } finally {
-      toggleStatusPill("tg-loading-pill", false);
-    }
-  }
-
-  async function simulateSignal() {
-    if (!ensureDbConnected()) return;
-    const btcP = (lastMarketData && lastMarketData.current_price) ? lastMarketData.current_price : 95000;
-    const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
-    const msg = "🧪 سیگنال آزمایشی (تست سیستم ۵ بازاری)\nنماد: BTC/USDT (LONG | اهرم 4x)\nسرمایه پیشنهادی: 20 $\nورود: " + btcP + " | TP: " + (btcP * 1.02).toFixed(2) + " | SL: " + (btcP * 0.99).toFixed(2);
-    toggleStatusPill("tg-loading-pill", true, "در حال ارسال سیگنال آزمایشی");
-    try {
-      await fetch(USER_GSHEET_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({
-          action: "simulate_signal",
-          sim_data: {
-            tg_enabled: document.getElementById("tg_enabled").value === "true",
-            tg_token: document.getElementById("tg_token").value.trim(),
-            tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
-            missed: {
-              id: String(Date.now()),
-              time: nowStr,
-              symbol: "BTC/USDT (تست)",
-              side: "LONG",
-              leverage: 4,
-              margin: 20,
-              entry: btcP,
-              sl: (btcP * 0.99).toFixed(2),
-              tp: (btcP * 1.02).toFixed(2),
-              ema: (btcP * 0.98).toFixed(2),
-              rsi: 48.5,
-              outcome: "PENDING"
-            },
-            notif: { id: String(Date.now()), title: "تست شبیه‌سازی سیگنال", body: msg }
-          }
-        })
-      });
-      await syncAll();
-      showSaveToast("✅ سیگنال آزمایشی ساخته شد!");
-    } finally {
-      toggleStatusPill("tg-loading-pill", false);
-    }
   }
 
   async function save(silent) {
     enforceAllRules();
-    if (!USER_GSHEET_URL) {
-      if (!silent) showSaveToast("⚠️ در صفحه اعمال شد (برای ذخیره ابری دیتابیس را متصل کنید)");
-      return;
-    }
+    if (!USER_GSHEET_URL) return;
     const payload = {
       symbol: document.getElementById("symbol").value,
+      exchange: document.getElementById("exchange_select").value,
       timeframe: document.getElementById("timeframe").value,
-      btc_multi_lev: 4,
       leverage: parseInt(document.getElementById("leverage").value) || 4,
       ema_period: parseInt(document.getElementById("ema_period").value) || 100,
       rsi_period: parseInt(document.getElementById("rsi_period").value) || 14,
       alloc_mode: document.getElementById("alloc_mode").value,
-      alloc_value: parseFloat(document.getElementById("alloc_value").value) || 20,
+      alloc_value: parseFloat(document.getElementById("alloc_value").value) || 38,
       vault_enabled: document.getElementById("vault_enabled").value === "true",
       base_capital: parseFloat(document.getElementById("base_capital").value) || 100,
-      vault_percent: parseFloat(document.getElementById("vault_percent").value) || 0,
+      vault_percent: parseFloat(document.getElementById("vault_percent").value) || 10,
       risk_percent: parseFloat(document.getElementById("risk").value) || 2,
       auto_trade: document.getElementById("auto").value === "true",
-      sound_enabled: document.getElementById("sound_enabled").value === "true",
-      missed_alert: document.getElementById("missed_alert").value === "true",
       tg_enabled: document.getElementById("tg_enabled").value === "true",
       tg_token: document.getElementById("tg_token").value.trim(),
       tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
       api_key: document.getElementById("api_key").value.trim(),
       api_secret: document.getElementById("api_secret").value.trim()
     };
-    try {
-      await fetch(USER_GSHEET_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({ action: "save_settings", data: payload })
-      });
-      refreshConnectionLayout();
-    } catch (e) {}
+    await fetch(USER_GSHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: payload }) });
+    if (!silent) showSaveToast();
   }
 
   async function syncAll() {
     if (!USER_GSHEET_URL) return false;
     try {
-      const r = await fetch(USER_GSHEET_URL);
-      if (!r.ok) {
-        updateDbBadge(false, "🔴 خطا در پاسخ دیتابیس");
-        return false;
-      }
+      const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+      const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1");
+      if (!r.ok) { updateDbBadge(false, "🔴 خطا در پاسخ دیتابیس"); return false; }
       const all = await r.json();
       updateDbBadge(true);
-      const wb = (all.live_market && all.live_market.wallet_balance) ? all.live_market.wallet_balance : 0;
-      if (all.settings) applySettings(all.settings, wb);
+      if (all.exchange_compliance) {
+        const prevChecked = currentCompliance ? currentCompliance.checked_at : "";
+        currentCompliance = all.exchange_compliance;
+        if (all.exchange_compliance.restriction_changed && prevChecked && all.exchange_compliance.checked_at !== prevChecked) {
+          showExchangeWarningModal(all.exchange_compliance, false);
+        }
+      }
+      if (all.settings) applySettings(all.settings);
       if (all.live_market) updateMarket(all.live_market);
       updateExtraTabs(all);
       return true;
@@ -2338,11 +1546,137 @@ function doPost(e) {
     }
   }
 
-  setupChartGestures();
+  async function initDbState() {
+    enforceAllRules();
+    checkUserIpCountry();
+    if (USER_GSHEET_URL) {
+      document.getElementById("custom_db_url").value = USER_GSHEET_URL;
+      updateDbBadge(false, "در حال اتصال", true);
+      await syncAll();
+      fetchCloudChart(activeChartAsset, activeChartTf);
+      fetchCloudNews(true);
+    } else {
+      updateDbBadge(false, "🔴 آدرس دیتابیس وارد نشده", false);
+    }
+  }
+
+  async function connectCustomDb() {
+    const rawUrl = document.getElementById("custom_db_url").value.trim();
+    const expectedPrefix = ["https://", "script.google.", "com/"].join("");
+    if (!rawUrl.startsWith(expectedPrefix) || !rawUrl.includes("/exec")) {
+      alert("⚠️ آدرس وارد شده معتبر نیست! لینک باید با " + expectedPrefix + " شروع و به /exec ختم شود.");
+      return;
+    }
+    USER_GSHEET_URL = rawUrl;
+    localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
+    settingsLoaded = false;
+    updateDbBadge(false, "در حال تست اتصال", true);
+    if (await syncAll()) {
+      fetchCloudChart(activeChartAsset, activeChartTf);
+      fetchCloudNews(true);
+      showSaveToast("✅ اتصال به دیتابیس اختصاصی برقرار شد!");
+    }
+  }
+
+  function disconnectCustomDb() {
+    USER_GSHEET_URL = "";
+    localStorage.removeItem("USER_GSHEET_URL");
+    document.getElementById("custom_db_url").value = "";
+    updateDbBadge(false, "🔴 قطع شد");
+  }
+
+  function switchTab(idx) {
+    document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+    document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
+    if (idx === 1) {
+      setTimeout(() => { redrawChart(); fetchCloudChart(activeChartAsset, activeChartTf); }, 40);
+    }
+  }
+
+  async function testTelegram() {
+    if (!USER_GSHEET_URL) { alert("⚠️ ابتدا دیتابیس را متصل کنید."); return; }
+    const tk = document.getElementById("tg_token").value.trim(), cid = document.getElementById("tg_chat_id").value.trim();
+    if (!tk || !cid) { alert("لطفاً Bot Token و Chat ID را وارد کنید."); return; }
+    toggleStatusPill("tg-loading-pill", true, "در حال ارسال تست از سرور گوگل");
+    try {
+      const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+      const r = await fetch(USER_GSHEET_URL + sep + "action=test_telegram&tg_token=" + encodeURIComponent(tk) + "&tg_chat_id=" + encodeURIComponent(cid));
+      const out = await r.json();
+      if (out.ok) {
+        document.getElementById("tg_enabled").value = "true";
+        await save(true);
+        refreshConnectionLayout();
+        showSaveToast("✅ پیام تست ارسال شد!");
+      } else {
+        alert("خطای تلگرام: " + (out.description || "بررسی کنید"));
+      }
+    } finally {
+      toggleStatusPill("tg-loading-pill", false);
+    }
+  }
+
+  async function simulateSignal() {
+    if (!USER_GSHEET_URL) return;
+    const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");
+    await fetch(USER_GSHEET_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({
+        action: "simulate_signal",
+        sim_data: {
+          tg_enabled: document.getElementById("tg_enabled").value === "true",
+          tg_token: document.getElementById("tg_token").value.trim(),
+          tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
+          missed: {
+            id: String(Date.now()),
+            time: nowStr,
+            symbol: "BTC/USDT (تست)",
+            side: "LONG",
+            leverage: 4,
+            margin: 20,
+            entry: 95000,
+            sl: 94000,
+            tp: 98000,
+            vault_total: 0,
+            outcome: "PENDING"
+          },
+          notif: {
+            id: String(Date.now()),
+            title: "تست شبیه‌سازی",
+            body: "🧪 سیگنال آزمایشی با موفقیت ثبت شد."
+          }
+        }
+      })
+    });
+    await syncAll();
+    showSaveToast("✅ سیگنال آزمایشی ثبت شد!");
+  }
+
+  async function deleteMissed(rowId, allFlag) {
+    if (!USER_GSHEET_URL) return;
+    await fetch(USER_GSHEET_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: JSON.stringify({ action: "delete_missed", target_id: rowId, delete_all: allFlag })
+    });
+    syncAll();
+  }
+
+  function exportExcel() {
+    if (!globalTrades.length) return;
+    let csv = "Time,Symbol,Side,Leverage,EntryMargin($),NetPnL($),VaultAdded($),TotalVault($)\n";
+    globalTrades.forEach(t => {
+      csv += [t.time, t.symbol, t.side, t.leverage || 2, t.invested, t.pnl, t.vault_saved || 0, t.vault_total || 0].join(",") + "\n";
+    });
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+    link.download = "5Markets_Portfolio_Report.csv";
+    link.click();
+  }
+
   checkTermsOnBoot();
   setInterval(syncAll, 15000);
-  setInterval(() => fetchClientAutoNews(false), 180000);
+  setInterval(() => fetchCloudNews(false), 180000);
 </script>
 </body>
 </html>
-
