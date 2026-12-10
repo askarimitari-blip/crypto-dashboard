@@ -1132,10 +1132,11 @@
   }
 
   async function fetchCloudNews(force) {
-    if (!USER_GSHEET_URL) return;
-    try {
-      const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield", { redirect: "follow" });
+    if (lastMarketData && lastMarketData.news_shield) {
+      window.latestNewsShield = lastMarketData.news_shield;
+      renderNewsBox();
+    }
+  }
       if (r.ok) {
         const j = await r.json();
         if (j && j.news_shield) {
@@ -1250,6 +1251,7 @@
   function updateMarket(d) {
     if (!d) return;
     lastMarketData = d;
+    if (d.news_shield) window.latestNewsShield = d.news_shield;
     const mode = document.getElementById("symbol").value || d.symbol;
     const unit = mode.includes("VST") ? " VST" : " $";
     document.getElementById("prc").innerText = "$ " + Number(d.current_price || 0).toFixed(2);
