@@ -1141,9 +1141,9 @@
   function renderNewsBox() {
     const mode = document.getElementById("symbol").value || "AUTO_5_USDT";
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
-    const scope = isMulti ? (userPickedChart ? activeChartAsset : "ALL") : getTargetAssetFromMode(mode);
-    const labelMap = { "ALL": "کل سبد ۵ بازاری", "BTC": "₿ بیت‌کوین", "GOLD": "🪙 طلا", "OIL": "🛢️ نفت خام", "SP500": "📈 S&P 500", "USDJPY": "💱 دلار/ین" };
-    document.getElementById("news-market-badge").innerText = labelMap[scope] || "کل سبد ۵ بازاری";
+    const scope = isMulti ? (activeChartAsset || "BTC") : getTargetAssetFromMode(mode);
+    const labelMap = { "BTC": "₿ بیت‌کوین", "GOLD": "🪙 طلا", "OIL": "🛢️ نفت خام", "SP500": "📈 S&P 500", "USDJPY": "💱 دلار/ین" };
+    document.getElementById("news-market-badge").innerText = labelMap[scope] || "₿ بیت‌کوین";
 
     const ns = (window.latestNewsShield) ? window.latestNewsShield : ((lastMarketData && lastMarketData.news_shield) ? lastMarketData.news_shield : new Object());
     const vixNum = ns.vix !== null && ns.vix !== undefined ? Number(ns.vix) : 0;
@@ -1151,7 +1151,7 @@
     document.getElementById("turbulence-eta").innerText = ns.simple_eta_text || "عادی و پایدار";
 
     const shEl = document.getElementById("shield-status");
-    const assetObj = (scope !== "ALL" && ns.assets && ns.assets[scope]) ? ns.assets[scope] : null;
+    const assetObj = (ns.assets && ns.assets[scope]) ? ns.assets[scope] : null;
     const isRed = (assetObj && assetObj.level === "RED") || ns.is_crisis;
     const isYel = (assetObj && assetObj.level === "YELLOW") || (vixNum >= 22);
 
@@ -1166,19 +1166,17 @@
       shEl.style.color = "#4ade80";
     }
 
-    let items = new Array();
-    if (scope !== "ALL" && ns.by_market && Array.isArray(ns.by_market[scope]) && ns.by_market[scope].length > 0) items = ns.by_market[scope];
-    else if (Array.isArray(ns.items) && ns.items.length > 0) items = ns.items;
-
+    const items = (ns.by_market && Array.isArray(ns.by_market[scope])) ? ns.by_market[scope] : new Array();
     const listDiv = document.getElementById("news-items-container");
     listDiv.innerHTML = "";
+
+    // در شرایط عادی که خبری برای کارت بازار فعال وجود ندارد، کادر لیست اخبار مخفی می‌شود
     if (!items.length) {
-      const emptyRow = document.createElement("div");
-      emptyRow.className = "news-item-row news-sev-LOW";
-      emptyRow.innerHTML = "<span style='color:#4ade80;'>🟢 در حال حاضر هیچ خبر پرریسک یا بحرانی برای بازارهای ۵ گانه گزارش نشده است.</span>";
-      listDiv.appendChild(emptyRow);
+      listDiv.style.display = "none";
       return;
     }
+
+    listDiv.style.display = "block";
     items.slice(0, 4).forEach(it => {
       const sev = it.severity || "LOW";
       const row = document.createElement("div");
