@@ -1230,6 +1230,40 @@
     return { sups: uniq(sups), ress: uniq(ress) };
   }
 
+  function renderPrimaryStats() {
+    const d = lastMarketData || new Object();
+    const dec = activeChartAsset === "USDJPY" ? 3 : 2;
+    let tr = d.trend, ema = d.ema_val, rsi = d.rsi_val;
+    if (activeChartAsset === "GOLD") { tr = d.gold_trend; ema = d.gold_ema; rsi = d.gold_rsi; }
+    else if (activeChartAsset === "SP500") { tr = d.sp500_trend; ema = d.sp500_ema; rsi = d.sp500_rsi; }
+    else if (activeChartAsset === "USDJPY") { tr = d.usdjpy_trend; ema = d.usdjpy_ema; rsi = d.usdjpy_rsi; }
+    else if (activeChartAsset === "OIL") { tr = d.oil_trend; ema = d.oil_ema; rsi = d.oil_rsi; }
+    const trBox = document.getElementById("trend-box");
+    if (tr) {
+      trBox.innerText = (tr === "BULLISH" ? "صعودی 🟢 (" : "نزولی 🔴 (") + activeChartAsset + ")";
+      trBox.style.color = (tr === "BULLISH") ? "#4ade80" : "#f87171";
+    }
+    document.getElementById("ema-box").innerText = ema ? Number(ema).toFixed(dec) : "---";
+    document.getElementById("rsi-box").innerText = rsi ? Number(rsi).toFixed(1) : "---";
+  }
+
+  function updateMarket(d) {
+    if (!d) return;
+    lastMarketData = d;
+    const mode = document.getElementById("symbol").value || d.symbol;
+    const unit = mode.includes("VST") ? " VST" : " $";
+    document.getElementById("prc").innerText = "$ " + Number(d.current_price || 0).toFixed(2);
+    document.getElementById("gold-prc").innerText = d.gold_price ? ("$ " + Number(d.gold_price).toFixed(2)) : "---";
+    document.getElementById("sp500-prc").innerText = d.sp500_price ? Number(d.sp500_price).toFixed(2) : "---";
+    document.getElementById("usdjpy-prc").innerText = d.usdjpy_price ? Number(d.usdjpy_price).toFixed(3) : "---";
+    document.getElementById("oil-prc").innerText = d.oil_price ? ("$ " + Number(d.oil_price).toFixed(2)) : "---";
+    document.getElementById("wallet-bal").innerText = (d.wallet_balance || 0) + unit;
+    document.getElementById("vault-bal").innerText = (d.vault_balance || 0) + " $";
+    renderNewsBox();
+    renderPrimaryStats();
+    if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
+  }
+
   function redrawChart() {
     const instant = liveChartCache[activeChartAsset + "_" + activeChartTf];
     const dec = activeChartAsset === "USDJPY" ? 3 : 2;
