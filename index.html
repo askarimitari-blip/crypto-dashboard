@@ -1135,7 +1135,7 @@
     if (!USER_GSHEET_URL) return;
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(USER_GSHEET_URL + sep + "action=test_telegram&tg_token=" + encodeURIComponent(tk) + "&tg_chat_id=" + encodeURIComponent(cid), { redirect: "follow" });
+      const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield", { redirect: "follow" });
       if (r.ok) {
         const j = await r.json();
         if (j && j.news_shield) {
@@ -1610,7 +1610,7 @@
     toggleStatusPill("tg-loading-pill", true, "در حال ارسال تست از سرور گوگل");
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1", { redirect: "follow" });
+      const r = await fetch(USER_GSHEET_URL + sep + "action=test_telegram&tg_token=" + encodeURIComponent(tk) + "&tg_chat_id=" + encodeURIComponent(cid), { redirect: "follow" });
       const out = await r.json();
       if (out.ok) {
         document.getElementById("tg_enabled").value = "true";
