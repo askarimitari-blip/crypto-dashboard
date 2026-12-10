@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
   <title>دستیار هوشمند ترید ۵ بازاری (بیت‌کوین، طلا، بورس آمریکا، دلار/ین و نفت)</title>
   <style>
     body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; padding: 12px; margin: 0; }
@@ -70,8 +71,8 @@
     .news-sev-HIGH { border-right-color: #ef4444; background: rgba(127, 29, 29, 0.22); }
     .news-sev-MEDIUM { border-right-color: #eab308; background: rgba(113, 63, 18, 0.20); }
     .news-sev-LOW { border-right-color: #22c55e; }
-    .news-meta-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-size: 10px; }
-    .news-badge { padding: 2px 6px; border-radius: 5px; background: #1e293b; border: 1px solid #475569; white-space: nowrap; }
+    .news-link-btn { padding: 3px 8px; border-radius: 5px; background: #1e293b; border: 1px solid #38bdf8; color: #38bdf8; font-size: 10px; font-weight: bold; text-decoration: none; white-space: nowrap; }
+    .news-link-btn:hover { background: #0284c7; color: #ffffff; }
   </style>
 </head>
 <body>
@@ -163,22 +164,19 @@
       </div>
     </div>
   </div>
-  <!-- نوار وضعیت سپر خبری (VIX) و باکس اخبار ترجمه‌شده و اولویت‌بندی‌شده بر اساس بازار -->
+
+  <!-- نوار وضعیت سپر خبری (VIX) با ستون‌بندی ثابت در دسکتاپ تا هیچ جابجایی رخ ندهد -->
   <div id="news-shield-bar" class="card" style="padding:10px 14px; border-color:#38bdf8; font-size:12px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-    <div>📊 وضعیت بازار: <b id="shield-status" style="color:#4ade80;">🟢 عادی و پایدار</b></div>
-    <div>📉 شاخص ترس (VIX): <b id="vix-val" style="color:#fbbf24; direction:ltr;">---</b></div>
-    <div style="display:flex; align-items:center; gap:8px;">
-      <span>🌐 پوشش خبری: <span id="news-market-badge" style="color:#38bdf8; font-weight:bold;">₿ بیت‌کوین</span></span>
-      <button type="button" id="btn-all-news" onclick="openAllNewsModal()" style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; padding:2px 8px; font-size:10px; font-weight:bold; cursor:pointer; display:none;">📜 آرشیو کامل اخبار (<span id="all-news-count">0</span>)</button>
-    </div>
-    <div>⏳ زمان آرامش بازار: <b id="turbulence-eta" style="color:#fbbf24;">عادی و پایدار</b></div>
-  </div>
-  <div id="news-items-container" style="margin-top:8px; max-height:135px; overflow-y:auto; padding-left:4px;">
-    <div class="news-item-row news-sev-LOW">
-      <span style="color:#94a3b8;">در حال دریافت خودکار اخبار از پل ابری گوگل...</span>
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); align-items:center; gap:8px;">
+      <div style="white-space:nowrap;">📊 وضعیت: <b id="shield-status" style="color:#4ade80;">🟢 عادی</b></div>
+      <div style="white-space:nowrap;">📉 شاخص ترس (VIX): <b id="vix-val" style="color:#fbbf24; direction:ltr;">---</b></div>
+      <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
+        <span>🌐 بازار: <span id="news-market-badge" style="color:#38bdf8; font-weight:bold;">₿ بیت‌کوین</span></span>
+        <button type="button" id="btn-all-news" onclick="openAllNewsModal()" style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; padding:2px 7px; font-size:10px; font-weight:bold; cursor:pointer; display:none;">📜 همه اخبار (<span id="all-news-count">0</span>)</button>
       </div>
+      <div style="white-space:nowrap;">⏳ آرامش: <b id="turbulence-eta" style="color:#fbbf24;">پایدار</b></div>
     </div>
+    <div id="news-items-container" style="margin-top:8px; max-height:135px; overflow-y:auto; padding-left:4px; display:none;"></div>
   </div>
 
   <div class="tabs">
@@ -187,13 +185,12 @@
     <button class="tab-btn" onclick="switchTab(2)">📜 تاریخچه و اکسل</button>
     <button class="tab-btn" onclick="switchTab(3)">🔔 اعلان‌های از دست رفته</button>
   </div>
-
   <div class="tab-content active" id="tab-0">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-        <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00</b></span>
+        <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00 $</b></span>
         <span>🏦 صندوق امن: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
-        <span id="sym" style="color:#38bdf8; font-weight:bold;">AUTO_5_USDT (4H/1D)</span>
+        <span id="sym" style="display:none;"></span>
         <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
       </div>
 
@@ -204,9 +201,9 @@
         </div>
 
         <div style="margin-bottom:8px;">
-          <b>۱. زمان‌بندی خودکار آپدیت‌ها در سرور ابری (Hugging Face 24/7):</b><br>
-          • <b>هر ۲۰ ثانیه:</b> به‌روزرسانی قیمت‌های لحظه‌ای، بررسی حد ضرر/حد سود، سیو سود پله‌ای ۵۰٪ و تریلینگ استاپ.<br>
-          • <b>هر ۳ دقیقه:</b> به‌روزرسانی کامل نمودارهای گرافیکی ۵ بازار، اسکنر اخبار اختصاصی هر بازار، شاخص ترس (VIX) و محاسبه پویا <b>کف هزینه تولید نفت</b>.<br>
+          <b>۱. زمان‌بندی خودکار آپدیت‌ها در سرور ابری (Cloudflare Workers 24/7):</b><br>
+          • <b>هر ۳ دقیقه:</b> به‌روزرسانی قیمت‌های لحظه‌ای، بررسی حد ضرر/حد سود، سیو سود پله‌ای ۵۰٪، تریلینگ استاپ، اسکنر اخبار اختصاصی هر بازار، شاخص ترس (VIX) و محاسبه پویا <b>کف هزینه تولید نفت</b>.<br>
+          • <b>هر ۵ معامله جدید و اول هر ماه میلادی:</b> پایش افزایشی نرخ برد واقعی با تکیه بر آمار پایه مرجع ۲۰۲۰ تا ۲۰۲۶ (<b>۲۳۴ معامله پایه با نرخ برد ۷۰.۹٪</b>) و ارسال گزارش در داشبورد و تلگرام.<br>
           • <b>هر ۶ ساعت:</b> پایش خودکار قوانین صرافی‌ها، لیست کشورهای تحریمی و محدودیت‌های واریز/برداشت بدون KYC.
         </div>
 
@@ -257,9 +254,9 @@
         </div>
 
         <ul style="margin:0; padding-right:18px; line-height:1.85;">
-          <li><b>۳. انتخاب صرافی و امنیت IP:</b> صرافی <b>BingX</b> تنها صرافی است که هر ۵ بازار را (هم با پول واقعی USDT و هم پول مجازی VST) پشتیبانی می‌کند، اما به IP <b>ایران، آمریکا، کانادا، چین و هنگ‌کنگ</b> حساس است و باید با VPN با IP ثابت کشورهای مجاز (مثل آلمان یا هلند) متصل شوید. صرافی <b>CoinEx</b> فقط از BTC و طلا پشتیبانی می‌کند.</li>
+          <li><b>۳. انتخاب صرافی و امنیت IP:</b> صرافی <b>BingX</b> تنها صرافی است که هر ۵ بازار را (هم با پول واقعی USDT و هم پول مجازی VST) پشتیبانی می‌کند، اما به IP <b>ایران، آمریکا، کانادا، چین و هنگ‌کنگ</b> حساس است و باید با VPN با IP ثابت کشورهای مجاز (مثل آلمان یا هلند) متصل شوید.</li>
           <li><b>۴. صندوق امن مجازی داخل صرافی (Vault):</b> سهم ۱۰٪ سود معاملات برنده بدون هیچ‌گونه انتقال وجه خارجی، در حسابداری ربات قفل می‌شود تا در معاملات بعدی وارد ریسک نشود.</li>
-          <li><b>۵. استقلال تب نمودار در حالت ۵ بازاری:</b> در حالت اتوماتیک ۵ بازاری، تب نمودار مستقل از تب بازار است و با پیش‌فرض <b>BTC 4h</b> باز می‌شود تا بتوانید آزادانه تمام نمودارها را بررسی کنید.</li>
+          <li><b>۵. انتخاب تک‌بازار خودکار در برابر دستی:</b> در انتخاب یک بازار خاص، تا وقتی معامله خودکار روشن است، پارامترها دقیقاً با استاندارد همان بازار در سبد ۵ تایی همسان می‌شوند (و فقط درصد ورود ۸٪ تا ۳۸٪ قابل تغییر است)؛ با تغییر دستی پارامترها، حالت به «دستی / خاموش» می‌رود.</li>
         </ul>
       </div>
 
@@ -338,7 +335,6 @@
         </div>
       </div>
 
-      <!-- باکس نمایش تایم‌فریم‌های استراتژی در حالت اتوماتیک ۵ بازاری (زمانی که انتخاب تایم‌فریم مخفی می‌شود) -->
       <div id="auto5-tf-info" class="box" style="margin-top:8px; border:1px solid #22c55e; text-align:right; background:#14532d;">
         <div style="color:#ffffff; font-weight:bold; margin-bottom:4px;">⏱️ تایم‌فریم‌های قفل‌شده در حالت اتوماتیک ۵ بازاری (مطابق استراتژی تاییدشده):</div>
         <div style="color:#f8fafc; font-size:11.5px; direction:ltr; text-align:center; background:#0f172a; padding:6px; border-radius:6px; border:1px solid #334155;">
@@ -355,9 +351,9 @@
       </div>
 
       <div class="grid-3">
-        <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="4" min="1" max="10" oninput="onAnySettingChange()"></div>
-        <div><label>دوره EMA (پیشنهاد: 100)</label><input id="ema_period" class="ltr" type="number" value="100" min="20" max="300" step="10" oninput="onAnySettingChange()"></div>
-        <div><label>دوره RSI (پیشنهاد: 14)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="30" oninput="onAnySettingChange()"></div>
+        <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="4" min="1" max="10" oninput="onManualParamEdited()"></div>
+        <div><label>دوره EMA (پیشنهاد: 100)</label><input id="ema_period" class="ltr" type="number" value="100" min="20" max="300" step="10" oninput="onManualParamEdited()"></div>
+        <div><label>دوره RSI (پیشنهاد: 14)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="30" oninput="onManualParamEdited()"></div>
       </div>
 
       <div class="grid-2">
@@ -365,14 +361,14 @@
           <label>نحوه ورود سرمایه در هر معامله</label>
           <select id="alloc_mode" onchange="onAllocModeChange()">
             <option value="smart_8_38" selected>درصدی هوشمند استراتژی (8% تا 38% با قفل ریسک 3.6%)</option>
-            <option value="percent">درصدی دستی از موجودی (%)</option>
-            <option value="fixed">مبلغ ثابت دلاری دستی ($)</option>
+            <option value="percent">درصدی از کل موجودی فعال (%)</option>
+            <option value="fixed">مبلغ ثابت دلاری ($)</option>
             <option value="all">کل موجودی صرافی (All-In)</option>
           </select>
         </div>
         <div id="alloc-val-box">
           <label id="alloc-val-label">مقدار درصد سرمایه (%)</label>
-          <input id="alloc_value" class="ltr" type="number" value="20" min="1" max="100" oninput="onAnySettingChange()">
+          <input id="alloc_value" class="ltr" type="number" value="20" min="1" max="100000" oninput="onManualParamEdited()">
         </div>
       </div>
 
@@ -384,12 +380,12 @@
             <option value="false">غیرفعال (مرکب)</option>
           </select>
         </div>
-        <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="100" min="0" step="10" oninput="onAnySettingChange()"></div>
+        <div><label>سرمایه پایه صندوق ($)</label><input id="base_capital" class="ltr" type="number" value="100" min="0" step="10" oninput="onBaseCapitalChange()"></div>
         <div><label>درصد سود به صندوق (۰ تا ۱۰۰٪)</label><input id="vault_percent" class="ltr" type="number" value="10" min="0" max="100" step="5" oninput="onAnySettingChange()"></div>
       </div>
 
       <div class="grid-2">
-        <div><label id="risk-label">ضریب حد ضرر ATR (استاندارد: 2.0)</label><input id="risk" class="ltr" type="number" value="2" min="0.5" max="10" step="0.5" oninput="onAnySettingChange()"></div>
+        <div><label id="risk-label">ضریب حد ضرر ATR (استاندارد: 2.0)</label><input id="risk" class="ltr" type="number" value="2" min="0.5" max="10" step="0.5" oninput="onManualParamEdited()"></div>
         <div>
           <label>معامله خودکار</label>
           <select id="auto" onchange="onAutoTradeChange()">
@@ -436,11 +432,11 @@
             <span id="exchange-5mkt-support" style="color:#4ade80;">✅ پشتیبانی کامل از هر ۵ بازار</span>
           </div>
           <label>انتخاب صرافی معاملاتی</label>
-          <select id="exchange_select" class="ltr" onchange="onExchangeSelectChange()">
-            <option value="BINGX" selected>BingX (پیشنهادی - پشتیبانی کامل ۵ بازار + پول مجازی VST)</option>
-            <option value="COINEX">CoinEx (فقط کریپتو و طلا - بدون نفت، S&amp;P500 و ین)</option>
-            <option value="MEXC">MEXC (فقط کریپتو و طلا - حساسیت بالای IP)</option>
-            <option value="PAPER">شبیه‌ساز داخلی ابری (بدون نیاز به API و بدون تحریم)</option>
+          <select id="exchange_select" style="direction:rtl; text-align:right;" onchange="onExchangeSelectChange()">
+            <option value="BINGX" selected>صرافی بینگ‌ایکس (BingX) — پشتیبانی کامل ۵ بازار + حساب آزمایشی VST (نیازمند VPN غیرایران)</option>
+            <option value="COINEX">صرافی کوین‌اکس (CoinEx) — فقط ارز دیجیتال و طلا (فاقد نفت، بورس آمریکا و ین)</option>
+            <option value="MEXC">صرافی مک‌سی (MEXC) — فقط ارز دیجیتال و طلا (حساسیت شدید به IP ایران و نیاز به احراز هویت)</option>
+            <option value="PAPER">شبیه‌ساز داخلی ابری ($100 مجازی) — تمرین بدون نیاز به صرافی، API و فیلترشکن</option>
           </select>
           <div id="api-keys-inputs">
             <label>کلید API صرافی</label><input id="api_key" class="ltr" type="password" placeholder="API Key" oninput="onAnySettingChange()">
@@ -458,8 +454,8 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-          <h4 style="margin:0; color:#38bdf8;">📈 نمودار کندلی قیمت</h4>
-          <span id="chart-mode-badge" style="font-size:10px; background:#14532d; color:#4ade80; padding:2px 7px; border-radius:5px; border:1px solid #22c55e;">حالت مستقل (پیش‌فرض BTC 4H)</span>
+          <h4 style="margin:0; color:#38bdf8;">📈 نمودار قیمت</h4>
+          <span id="chart-mode-badge" style="display:none;"></span>
           <div style="display:flex; gap:3px; background:#0f172a; padding:3px; border-radius:7px; border:1px solid #334155;">
             <button type="button" id="btn-ctf-15m" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('15m')">15m</button>
             <button type="button" id="btn-ctf-1h" class="tab-btn" style="padding:3px 7px; min-width:34px; font-size:10px; border-radius:5px;" onclick="setChartTimeframe('1h')">1h</button>
@@ -476,36 +472,46 @@
         </div>
       </div>
       <div class="chart-toggles">
+        <label><input type="checkbox" id="chk-live" checked onchange="redrawChart()"> قیمت لحظه‌ای</label>
         <label><input type="checkbox" id="chk-ema" checked onchange="redrawChart()"> <span id="ema-chk-label">خط EMA(100)</span></label>
         <label><input type="checkbox" id="chk-sup" checked onchange="redrawChart()"> حمایت‌ها</label>
         <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
         <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> <span id="rsi-chk-label">پنجره RSI(14)</span></label>
         <span id="chart-loading-badge" class="chart-loading-pill"><span class="spin-mini"></span><span>در حال آپدیت</span></span>
-        <div style="margin-right:auto; display:flex; gap:4px;">
-          <button type="button" class="zoom-btn" title="زوم زمان +" onclick="changeZoom(-15)">🔍+</button>
-          <button type="button" class="zoom-btn" title="زوم زمان -" onclick="changeZoom(15)">🔍-</button>
-          <button type="button" class="zoom-btn" title="زوم قیمت +" onclick="changePriceZoom(0.8)">↕+</button>
-          <button type="button" class="zoom-btn" title="زوم قیمت -" onclick="changePriceZoom(1.25)">↕-</button>
-          <button type="button" class="zoom-btn" title="بازنشانی" onclick="resetZoom()">↺</button>
-        </div>
       </div>
-      <canvas id="priceChart"></canvas>
+      <div style="position:relative; width:100%;">
+        <canvas id="priceChart"></canvas>
+        <button type="button" onclick="changePriceZoom(0.82)" title="زوم بیشتر قیمت" style="position:absolute; top:8px; right:8px; width:18px; height:18px; padding:0; font-size:11px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">+</button>
+        <button type="button" onclick="changePriceZoom(1.22)" title="زوم کمتر قیمت" style="position:absolute; bottom:32px; right:8px; width:18px; height:18px; padding:0; font-size:11px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">−</button>
+        <button type="button" onclick="changeZoom(12)" title="نمایش زمان بیشتر" style="position:absolute; bottom:6px; left:10px; width:18px; height:18px; padding:0; font-size:10px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">◀</button>
+        <button type="button" onclick="changeZoom(-12)" title="زوم روی زمان کمتر" style="position:absolute; bottom:6px; right:76px; width:18px; height:18px; padding:0; font-size:10px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">▶</button>
+        <button type="button" onclick="resetZoom()" title="بازگشت به پیش‌فرض" style="position:absolute; top:8px; left:10px; padding:1px 6px; font-size:10px; background:rgba(30,41,59,0.85); color:#38bdf8; border:1px solid #334155; border-radius:4px; box-shadow:none;">⟲ پیش‌فرض</button>
+      </div>
       <div id="chart-inspector" style="margin-top:8px; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; padding:10px; font-size:12px; text-align:center; color:#e2e8f0;">
-        👆 برای مشاهده جزئیات کامل، روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> کلیک یا لمس کنید.
+        👆 برای مشاهده جزئیات کامل، روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> کلیک یا لمس کنید (یا با دو انگشت / درگ موس زوم و جابجا شوید).
       </div>
       <div id="rsi-container" style="margin-top:10px;"><canvas id="rsiChart"></canvas></div>
     </div>
   </div>
 
   <div class="tab-content" id="tab-2">
+    <div class="card" style="border-color:#0284c7; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+        <h4 style="margin:0; color:#38bdf8;">📊 پایش نرخ برد (هر ۵ معامله / اول ماه میلادی — مقایسه با مرجع ۷۰.۹٪)</h4>
+        <span id="audit-status-badge" style="font-size:11px; padding:2px 8px; border-radius:6px; background:#052e16; color:#4ade80;">✅ هم‌راستا با بک‌تست</span>
+      </div>
+      <div id="strategy-audit-summary" style="font-size:11.5px; line-height:1.8; color:#e2e8f0; background:#0f172a; padding:8px 10px; border-radius:8px; border:1px solid #334155;">
+        آمار پایه مرجع (۲۰۲۰ تا ۲۰۲۶): <b>۲۳۴ معامله (۱۶۶ سود / ۶۸ زیان | نرخ برد پایه: ۷۰.۹٪)</b>. در هر ۵ معامله جدید یا اول هر ماه میلادی، آمار جدید به صورت افزایشی با این پایه ترکیب و بررسی می‌شود.
+      </div>
+    </div>
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center;">
         <h4 style="margin:0; color:#38bdf8;">📜 گزارش کامل معاملات و صندوق امن</h4>
         <button type="button" class="btn-excel" onclick="exportExcel()">📥 خروجی اکسل</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>مبلغ ورودی ($)</th><th>سود/زیان خالص ($)</th><th>انتقال به صندوق ($)</th><th>موجودی صندوق ($)</th></tr></thead>
-        <tbody id="trades-body"><tr><td colspan="7">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>ورود / SL / TP</th><th>مبلغ ورودی ($)</th><th>سود/زیان خالص ($)</th><th>انتقال به صندوق ($)</th><th>موجودی صندوق ($)</th></tr></thead>
+        <tbody id="trades-body"><tr><td colspan="8">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -570,13 +576,21 @@
 <script>
   const MASTER_GSHEET_URL = "";
   let USER_GSHEET_URL = localStorage.getItem("USER_GSHEET_URL") || "";
-  let globalTrades = [], lastMarketData = null, lastOpenPositions = [], settingsLoaded = false;
+  let globalTrades = new Array(), lastMarketData = null, lastOpenPositions = new Array(), settingsLoaded = false;
   let activeChartAsset = "BTC", activeChartTf = "4h", userPickedChart = false;
   let lastNotifId = localStorage.getItem("lastNotifId") || "";
   let zoomCount = 50, panOffset = 0, priceZoom = 1.0, isDragging = false, dragStartX = 0, pinchStartDist = 0;
-  let selectedCandleIdx = null, selectedSrLine = null, lastDrawnMeta = null;
-  let liveChartCache = {}, autoSaveTimer = null, toastTimer = null;
-  let detectedCountryCode = "", currentCompliance = null, pendingManualAction = null;
+  let selectedCandleIdx = null, selectedSrLine = null, renderedSrLines = new Array();
+  let liveChartCache = new Object(), autoSaveTimer = null, toastTimer = null;
+  let detectedCountryCode = "", currentCompliance = null;
+
+  const SINGLE_MARKET_STANDARDS = {
+    BTC: { tf: "4h", lev: 4, ema: 100, rsi: 14, risk: 2 },
+    GOLD: { tf: "1d", lev: 4, ema: 100, rsi: 14, risk: 2 },
+    OIL: { tf: "1d", lev: 3, ema: 100, rsi: 14, risk: 2 },
+    SP500: { tf: "1d", lev: 4, ema: 100, rsi: 14, risk: 2 },
+    USDJPY: { tf: "1d", lev: 5, ema: 100, rsi: 14, risk: 2 }
+  };
 
   function showSaveToast(msg) {
     const t = document.getElementById("save-toast");
@@ -643,7 +657,6 @@
     hp.style.display = (hp.style.display === "block") ? "none" : "block";
   }
 
-  // ۱. بررسی زنده کشور IP کاربر (مسدودسازی ایران، آمریکا، کانادا، چین و هنگ‌کنگ برای صرافی‌های حساس)
   async function checkUserIpCountry() {
     const lbl = document.getElementById("user-ip-country");
     try {
@@ -653,7 +666,7 @@
         if (j && j.country_code) {
           detectedCountryCode = String(j.country_code).toUpperCase();
           const cName = j.country || detectedCountryCode;
-          const blocked = ["IR", "US", "CA", "CN", "HK", "SG", "GB", "KP", "SY", "CU"];
+          const blocked = new Array("IR", "US", "CA", "CN", "HK", "SG", "GB", "KP", "SY", "CU");
           if (blocked.includes(detectedCountryCode)) {
             lbl.innerText = "🔴 " + cName + " (" + detectedCountryCode + ") - IP تحریمی/مسدود!";
             lbl.style.color = "#f87171";
@@ -670,7 +683,6 @@
     return "";
   }
 
-  // ۲. پایش خودکار قوانین صرافی انتخابی و نمایش پنجره هشدار در صورت وجود ریسک IP یا محدودیت واریز/برداشت
   async function onExchangeSelectChange() {
     const ex = document.getElementById("exchange_select").value;
     const isPaper = (ex === "PAPER");
@@ -683,6 +695,7 @@
       supBadge.innerText = "⚠️ فقط کریپتو و طلا (بدون نفت، S&P500 و ین)";
       supBadge.style.color = "#fb923c";
     }
+    refreshWalletDisplay();
 
     if (USER_GSHEET_URL && !isPaper) {
       try {
@@ -714,15 +727,9 @@
       html += "<div style='background:#7f1d1d; border:1px solid #ef4444; padding:8px; border-radius:6px; margin-bottom:8px; color:#fecaca;'><b>⛔ هشدار فوری:</b> IP فعلی شما (" + detectedCountryCode + ") در لیست تحریم این صرافی است! تا زمانی که VPN خود را به یک کشور مجاز (مثل آلمان یا هلند) تغییر ندهید، اجازه ثبت API داده نخواهد شد.</div>";
     }
     if (!comp.supports_5_markets) {
-      html += "<div style='background:#7c2d12; border:1px solid #f97316; padding:8px; border-radius:6px; margin-bottom:8px; color:#fed7aa;'><b>⚠️ عدم پشتیبانی از ۳ بازار:</b> این صرافی بازارهای <b>" + comp.missing_markets.join("، ") + "</b> را ندارد و در حالت اتوماتیک فقط روی کریپتو/طلا معامله باز می‌شود (سود سالانه با بک‌تست ۵ بازار متفاوت خواهد بود).</div>";
+      html += "<div style='background:#7c2d12; border:1px solid #f97316; padding:8px; border-radius:6px; margin-bottom:8px; color:#fed7aa;'><b>⚠️ عدم پشتیبانی از ۳ بازار:</b> این صرافی بازارهای <b>" + comp.missing_markets.join("، ") + "</b> را ندارد و در حالت اتوماتیک فقط روی کریپتو/طلا معامله باز می‌شود.</div>";
     }
     html += "<div style='margin-bottom:8px;'><b>💳 قوانین واریز، برداشت و احراز هویت (KYC):</b><br><span style='color:#e2e8f0;'>" + comp.kyc_policy_fa + "</span></div>";
-
-    if (Array.isArray(comp.live_alerts) && comp.live_alerts.length > 0) {
-      html += "<div style='border-top:1px solid #334155; padding-top:6px;'><b>📰 آخرین اطلاعیه‌های رسمی صرافی:</b><ul style='margin:4px 0 0 0; padding-right:16px; color:#fde047;'>";
-      comp.live_alerts.forEach(a => { html += "<li>" + (a.title_fa || a.title_en) + "</li>"; });
-      html += "</ul></div>";
-    }
 
     bodyEl.innerHTML = html;
     document.getElementById("accept-ex-warn-chk").checked = false;
@@ -800,6 +807,32 @@
 
     document.getElementById("mini-status-dots").innerText = `(دیتابیس ${isDbOk ? "🟢" : "🔴"} | تلگرام ${isTgOk ? "🟢" : "🔴"} | صرافی ${isApiOk ? "🟢" : "🔴"})`;
     document.getElementById("conn-modal-empty").style.display = (isDbOk || isTgOk || isApiOk) ? "none" : "block";
+    refreshWalletDisplay();
+  }
+
+  // بند ۱۶: نمایش هوشمند موجودی فعال بالای کارت بیت‌کوین (متصل به صرافی / شبیه‌ساز ۱۰۰$ / قطع اتصال)
+  function refreshWalletDisplay() {
+    const mode = document.getElementById("symbol").value || "AUTO_5_USDT";
+    const ex = document.getElementById("exchange_select").value || "BINGX";
+    const apiKey = document.getElementById("api_key").value.trim();
+    const apiSec = document.getElementById("api_secret").value.trim();
+    const isSim = (mode === "PAPER_5_USD") || (ex === "PAPER");
+    const isApiConnected = Boolean(apiKey && apiSec);
+    const unit = mode.includes("VST") ? " VST" : " $";
+    const wEl = document.getElementById("wallet-bal");
+
+    if (isSim) {
+      const simBal = (lastMarketData && lastMarketData.wallet_balance !== undefined) ? Number(lastMarketData.wallet_balance) : 100.0;
+      wEl.innerText = simBal.toFixed(2) + " $ (شبیه‌ساز)";
+      wEl.style.color = "#38bdf8";
+    } else if (!isApiConnected) {
+      wEl.innerText = "0.00 $ (صرافی متصل نیست)";
+      wEl.style.color = "#f87171";
+    } else {
+      const liveBal = (lastMarketData && lastMarketData.wallet_balance !== undefined) ? Number(lastMarketData.wallet_balance) : 0;
+      wEl.innerText = liveBal.toFixed(2) + unit;
+      wEl.style.color = "#4ade80";
+    }
   }
 
   function toggleStatusPill(id, show, txt) {
@@ -854,121 +887,103 @@
     return "BTC";
   }
 
-  // ۳. رنگ‌بندی استاندارد و هوشمند پارامترها بر اساس استراتژی هر بازار + استقلال نمودار در حالت ۵ بازاری
+  // بند ۶ و ۷: همسان‌سازی تک‌بازار خودکار با ۵ بازار + مضرب ۱۰ سرمایه پایه برای مبلغ ثابت دلاری بدون کلمه دستی
   function enforceAllRules() {
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
     const targetAsset = getTargetAssetFromMode(mode);
+    const std = SINGLE_MARKET_STANDARDS[targetAsset] || SINGLE_MARKET_STANDARDS.BTC;
 
     const tfWrap = document.getElementById("tf-select-wrapper");
     const auto5TfBox = document.getElementById("auto5-tf-info");
-    const chartBadge = document.getElementById("chart-mode-badge");
     const tfEl = document.getElementById("timeframe");
+    const levEl = document.getElementById("leverage"), levLbl = document.getElementById("lev-label");
+    const emaEl = document.getElementById("ema_period"), rsiEl = document.getElementById("rsi_period"), rkEl = document.getElementById("risk");
+    const allocModeEl = document.getElementById("alloc_mode"), allocEl = document.getElementById("alloc_value"), allocBox = document.getElementById("alloc-val-box"), allocLbl = document.getElementById("alloc-val-label");
+    const autoEl = document.getElementById("auto");
 
     if (isMulti) {
-      // در حالت اتوماتیک ۵ بازاری: مخفی کردن کادر تایم‌فریم در تب بازار و نمایش باکس تایم‌فریم‌های استراتژی
       tfWrap.style.display = "none";
       auto5TfBox.style.display = "block";
       document.getElementById("multi-lev-box").style.display = "block";
-      chartBadge.innerText = "حالت مستقل (پیش‌فرض BTC 4H)";
-      chartBadge.style.background = "#14532d";
-      chartBadge.style.color = "#4ade80";
-      document.getElementById("sym").innerText = mode + " (BTC:4H | بقیه:1D)";
-    } else {
-      // در حالت تک‌بازار: اتصال کامل نمودار به بازار و تایم‌فریم انتخاب‌شده در تب بازار
-      tfWrap.style.display = "block";
-      auto5TfBox.style.display = "none";
-      document.getElementById("multi-lev-box").style.display = "none";
-      chartBadge.innerText = "متصل به تب بازار (" + targetAsset + " " + tfEl.value + ")";
-      chartBadge.style.background = "#172554";
-      chartBadge.style.color = "#38bdf8";
-      document.getElementById("sym").innerText = mode + " (" + tfEl.value + ")";
 
-      // رنگ‌بندی استاندارد تایم‌فریم بر اساس استراتژی همان بازار:
-      // BTC: 4h سبز | 1d و 1h نارنجی | 15m قرمز
-      // سایر ۴ بازار: 1d سبز | 4h نارنجی | 1h و 15m قرمز
-      const curTf = tfEl.value;
-      if (targetAsset === "BTC") {
-        if (curTf === "4h") setZoneColor(tfEl, "green");
-        else if (curTf === "1d" || curTf === "1h") setZoneColor(tfEl, "orange");
-        else setZoneColor(tfEl, "red");
-      } else {
-        if (curTf === "1d") setZoneColor(tfEl, "green");
-        else if (curTf === "4h") setZoneColor(tfEl, "orange");
-        else setZoneColor(tfEl, "red");
-      }
-    }
-
-    const levEl = document.getElementById("leverage"), levLbl = document.getElementById("lev-label");
-    if (isMulti) {
-      levEl.disabled = true;
-      levEl.style.opacity = "0.45";
+      levEl.disabled = true; levEl.style.opacity = "0.45";
       levLbl.innerText = "اهرم تک‌بازار (قفل در سبد ۵ بازاری)";
       setZoneColor(levEl, "green");
-    } else {
-      levEl.disabled = false;
-      levEl.style.opacity = "1";
-      let effLev = 3;
-      if (targetAsset === "OIL") {
-        levLbl.innerText = "اهرم نفت (۱ تا ۵ | استاندارد استراتژی: ۳)";
-        effLev = clampVal(levEl, 1, 5);
-        setZoneColor(levEl, effLev <= 3 ? "green" : (effLev === 4 ? "orange" : "red"));
-      } else if (targetAsset === "GOLD") {
-        levLbl.innerText = "اهرم طلا (۱ تا ۶ | استاندارد استراتژی: ۳ تا ۴)";
-        effLev = clampVal(levEl, 1, 6);
-        setZoneColor(levEl, effLev <= 4 ? "green" : (effLev === 5 ? "orange" : "red"));
-      } else if (targetAsset === "USDJPY") {
-        levLbl.innerText = "اهرم دلار/ین (۱ تا ۸ | استاندارد استراتژی: ۵)";
-        effLev = clampVal(levEl, 1, 8);
-        setZoneColor(levEl, effLev <= 5 ? "green" : (effLev === 6 ? "orange" : "red"));
-      } else if (targetAsset === "SP500") {
-        levLbl.innerText = "اهرم S&P500 (۱ تا ۸ | استاندارد استراتژی: ۳ تا ۴)";
-        effLev = clampVal(levEl, 1, 8);
-        setZoneColor(levEl, effLev <= 4 ? "green" : (effLev <= 6 ? "orange" : "red"));
-      } else {
-        levLbl.innerText = "اهرم بیت‌کوین (۱ تا ۱۰ | استاندارد: ۲ تا ۴)";
-        effLev = clampVal(levEl, 1, 10);
-        setZoneColor(levEl, effLev <= 4 ? "green" : (effLev <= 6 ? "orange" : "red"));
-      }
-    }
 
-    const emaEl = document.getElementById("ema_period"), rsiEl = document.getElementById("rsi_period"), rkEl = document.getElementById("risk");
-    if (isMulti) {
       emaEl.value = 100; emaEl.disabled = true; emaEl.style.opacity = "0.55"; setZoneColor(emaEl, "green");
       rsiEl.value = 14; rsiEl.disabled = true; rsiEl.style.opacity = "0.55"; setZoneColor(rsiEl, "green");
       rkEl.value = 2; rkEl.disabled = true; rkEl.style.opacity = "0.55"; setZoneColor(rkEl, "green");
+
+      autoEl.value = "true"; autoEl.disabled = true; autoEl.style.opacity = "0.85";
+      allocModeEl.value = "smart_8_38"; allocModeEl.disabled = true; allocModeEl.style.opacity = "0.85";
     } else {
-      emaEl.disabled = false; emaEl.style.opacity = "1";
-      const ema = clampVal(emaEl, 20, 300);
-      setZoneColor(emaEl, (ema >= 80 && ema <= 220) ? "green" : (ema >= 50 ? "orange" : "red"));
-      rsiEl.disabled = false; rsiEl.style.opacity = "1";
-      const rsi = clampVal(rsiEl, 5, 30);
-      setZoneColor(rsiEl, (rsi >= 12 && rsi <= 16) ? "green" : ((rsi >= 8 && rsi <= 24) ? "orange" : "red"));
-      rkEl.disabled = false; rkEl.style.opacity = "1";
-      const rk = clampVal(rkEl, 0.5, 10);
-      setZoneColor(rkEl, (rk >= 1.8 && rk <= 2.2) ? "green" : (rk <= 3.5 ? "orange" : "red"));
+      tfWrap.style.display = "block";
+      auto5TfBox.style.display = "none";
+      document.getElementById("multi-lev-box").style.display = "none";
+      autoEl.disabled = false; autoEl.style.opacity = "1";
+
+      const isAutoOn = (autoEl.value === "true");
+      if (isAutoOn) {
+        // در تک‌بازار خودکار: تمام پارامترها دقیقاً با استاندارد همان بازار در ۵ بازار یکی و قفل می‌شوند و نحوه ورود روی ۸٪ تا ۳۸٪ قرار می‌گیرد
+        tfEl.value = std.tf; tfEl.disabled = true; tfEl.style.opacity = "0.65"; setZoneColor(tfEl, "green");
+        levEl.value = std.lev; levEl.disabled = true; levEl.style.opacity = "0.65"; levLbl.innerText = "اهرم تک‌بازار (هماهنگ با سبد ۵ بازاری)"; setZoneColor(levEl, "green");
+        emaEl.value = std.ema; emaEl.disabled = true; emaEl.style.opacity = "0.65"; setZoneColor(emaEl, "green");
+        rsiEl.value = std.rsi; rsiEl.disabled = true; rsiEl.style.opacity = "0.65"; setZoneColor(rsiEl, "green");
+        rkEl.value = std.risk; rkEl.disabled = true; rkEl.style.opacity = "0.65"; setZoneColor(rkEl, "green");
+        allocModeEl.value = "smart_8_38"; allocModeEl.disabled = true; allocModeEl.style.opacity = "0.75";
+      } else {
+        // در تک‌بازار دستی (خاموش): تمام پارامترها آزاد و قابل تغییر توسط کاربر هستند
+        tfEl.disabled = false; tfEl.style.opacity = "1";
+        const curTf = tfEl.value;
+        if (targetAsset === "BTC") setZoneColor(tfEl, curTf === "4h" ? "green" : ((curTf === "1d" || curTf === "1h") ? "orange" : "red"));
+        else setZoneColor(tfEl, curTf === "1d" ? "green" : (curTf === "4h" ? "orange" : "red"));
+
+        levEl.disabled = false; levEl.style.opacity = "1";
+        let effLev = clampVal(levEl, 1, targetAsset === "OIL" ? 5 : (targetAsset === "GOLD" ? 6 : (targetAsset === "BTC" ? 10 : 8)));
+        levLbl.innerText = "اهرم تک‌بازار (استاندارد " + targetAsset + ": " + std.lev + "x)";
+        setZoneColor(levEl, effLev <= std.lev ? "green" : (effLev <= std.lev + 1 ? "orange" : "red"));
+
+        emaEl.disabled = false; emaEl.style.opacity = "1";
+        const ema = clampVal(emaEl, 20, 300);
+        setZoneColor(emaEl, (ema >= 80 && ema <= 220) ? "green" : (ema >= 50 ? "orange" : "red"));
+
+        rsiEl.disabled = false; rsiEl.style.opacity = "1";
+        const rsi = clampVal(rsiEl, 5, 30);
+        setZoneColor(rsiEl, (rsi >= 12 && rsi <= 16) ? "green" : ((rsi >= 8 && rsi <= 24) ? "orange" : "red"));
+
+        rkEl.disabled = false; rkEl.style.opacity = "1";
+        const rk = clampVal(rkEl, 0.5, 10);
+        setZoneColor(rkEl, (rk >= 1.8 && rk <= 2.2) ? "green" : (rk <= 3.5 ? "orange" : "red"));
+
+        allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
+      }
     }
 
     const vpEl = document.getElementById("vault_percent"), vp = clampVal(vpEl, 0, 100);
     setZoneColor(vpEl, (vp >= 10 && vp <= 25) ? "green" : ((vp > 25 && vp <= 50) ? "orange" : (vp > 50 ? "red" : "neutral")));
 
-    const allocModeEl = document.getElementById("alloc_mode"), allocEl = document.getElementById("alloc_value"), allocBox = document.getElementById("alloc-val-box"), allocLbl = document.getElementById("alloc-val-label"), autoEl = document.getElementById("auto");
-    if (isMulti) {
-      autoEl.value = "true"; autoEl.disabled = true; autoEl.style.opacity = "0.85";
-      allocModeEl.value = "smart_8_38"; allocModeEl.disabled = true; allocModeEl.style.opacity = "0.85";
-    } else {
-      autoEl.disabled = false; autoEl.style.opacity = "1";
-      allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
-    }
-
+    const baseCap = parseFloat(document.getElementById("base_capital").value) || 100;
     if (allocModeEl.value === "smart_8_38") {
       allocBox.style.visibility = "visible";
       allocLbl.innerText = "مقدار درصد سرمایه (هوشمند استراتژی 8% تا 38%)";
       allocEl.value = 38; allocEl.disabled = true; allocEl.style.opacity = "0.55"; setZoneColor(allocEl, "green");
     } else if (allocModeEl.value === "all") {
       allocBox.style.visibility = "hidden"; allocEl.disabled = true;
+    } else if (allocModeEl.value === "fixed") {
+      allocBox.style.visibility = "visible"; allocEl.disabled = false; allocEl.style.opacity = "1";
+      allocLbl.innerText = "مبلغ ثابت هر معامله ($) — حدود ۲۰٪ سرمایه پایه";
+      const approxUsd = Math.max(10, Math.round((baseCap * 0.20) / 10) * 10);
+      if (!allocEl.dataset.userFixed || parseFloat(allocEl.value) <= 0) {
+        allocEl.value = approxUsd;
+      }
+      allocEl.step = 10;
+      const curUsd = clampVal(allocEl, 5, 100000);
+      setZoneColor(allocEl, curUsd <= baseCap * 0.38 ? "green" : (curUsd <= baseCap * 0.60 ? "orange" : "red"));
     } else {
       allocBox.style.visibility = "visible"; allocEl.disabled = false; allocEl.style.opacity = "1";
+      allocLbl.innerText = "مقدار درصد سرمایه (%)";
+      allocEl.step = 1;
       const curPct = clampVal(allocEl, 1, 100);
       setZoneColor(allocEl, curPct <= 38 ? "green" : (curPct <= 60 ? "orange" : "red"));
     }
@@ -987,28 +1002,56 @@
     triggerAutoSave(false);
   }
 
+  // بند ۶: تغییر دستی پارامترها در تک‌بازار باعث خاموش (دستی) شدن معامله خودکار می‌شود
+  function onManualParamEdited() {
+    const mode = document.getElementById("symbol").value;
+    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
+    if (!isMulti && document.getElementById("auto").value === "true") {
+      document.getElementById("auto").value = "false";
+    }
+    if (document.getElementById("alloc_mode").value === "fixed") {
+      document.getElementById("alloc_value").dataset.userFixed = "1";
+    }
+    onAnySettingChange();
+  }
+
+  function onBaseCapitalChange() {
+    delete document.getElementById("alloc_value").dataset.userFixed;
+    onAnySettingChange();
+  }
+
   function onMarketSelectChange() {
     const m = document.getElementById("symbol").value;
     const isMulti = m.startsWith("AUTO_5") || m.startsWith("PAPER_5");
+    if (m === "PAPER_5_USD") {
+      document.getElementById("exchange_select").value = "PAPER";
+      document.getElementById("api-keys-inputs").style.display = "none";
+    }
     if (isMulti) {
       activeChartAsset = "BTC";
       activeChartTf = "4h";
       userPickedChart = false;
     } else {
       const target = getTargetAssetFromMode(m);
+      const std = SINGLE_MARKET_STANDARDS[target] || SINGLE_MARKET_STANDARDS.BTC;
       activeChartAsset = target;
-      const defaultTf = (target === "BTC") ? "4h" : "1d";
-      document.getElementById("timeframe").value = defaultTf;
-      activeChartTf = defaultTf;
-      document.getElementById("leverage").value = (target === "USDJPY") ? 5 : ((target === "OIL") ? 3 : 4);
+      document.getElementById("timeframe").value = std.tf;
+      activeChartTf = std.tf;
+      document.getElementById("leverage").value = std.lev;
     }
     enforceAllRules();
+    refreshWalletDisplay();
     setChartAsset(activeChartAsset, false);
     renderNewsBox();
     triggerAutoSave(true);
   }
 
   function onTfChange() {
+    const mode = document.getElementById("symbol").value;
+    const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
+    if (!isMulti && document.getElementById("auto").value === "true") {
+      document.getElementById("auto").value = "false";
+    }
     const tf = document.getElementById("timeframe").value;
     activeChartTf = tf;
     enforceAllRules();
@@ -1022,6 +1065,7 @@
     activeChartTf = tf;
     if (!isMulti) {
       document.getElementById("timeframe").value = tf;
+      if (document.getElementById("auto").value === "true") document.getElementById("auto").value = "false";
       enforceAllRules();
       triggerAutoSave(true);
     } else {
@@ -1055,7 +1099,10 @@
   function onAllocModeChange() {
     const am = document.getElementById("alloc_mode").value;
     if (am === "smart_8_38") document.getElementById("auto").value = "true";
-    else if (am === "fixed" || am === "all") document.getElementById("auto").value = "false";
+    else {
+      document.getElementById("auto").value = "false";
+      if (am === "fixed") delete document.getElementById("alloc_value").dataset.userFixed;
+    }
     triggerAutoSave(true);
   }
 
@@ -1092,7 +1139,6 @@
     onMarketSelectChange();
     showSaveToast("✅ تنظیمات به حالت استاندارد بازگشت");
   }
-
   async function fetchCloudChart(asset, tf) {
     const key = asset + "_" + tf;
     if (liveChartCache[key] && (Date.now() - liveChartCache[key].ts < 15000)) {
@@ -1141,6 +1187,59 @@
     }
   }
 
+  // بند ۴: لایه پس‌پردازش مالی هوشمند برای تبدیل ترجمه ماشینی به فارسی روان بازار سرمایه
+  function refineFinancialPersian(txt) {
+    if (!txt) return "";
+    let out = String(txt);
+    const glossary = new Array(
+      new Array(/فدرال رزرو|بانک مرکزی آمریکا/gi, "فدرال رزرو (بانک مرکزی آمریکا)"),
+      new Array(/صندوق قابل معامله در بورس|ETF نقطه ای|ETF اسپات/gi, "صندوق قابل معامله اسپات (Spot ETF)"),
+      new Array(/کاهش نرخ بهره|نرخ بهره را کاهش/gi, "کاهش نرخ بهره"),
+      new Array(/افزایش نرخ بهره|نرخ بهره را افزایش/gi, "افزایش نرخ بهره"),
+      new Array(/بازده خزانه داری|بازده اوراق خزانه/gi, "بازده اوراق خزانه آمریکا"),
+      new Array(/تجمع صعودی|تظاهرات صعودی/gi, "رالی صعودی"),
+      new Array(/خروشان|سقوط آزاد/gi, "ریزش شدید"),
+      new Array(/گاوها|گاو نر/gi, "خریداران (گاوهای بازار)"),
+      new Array(/خرس ها|خرس بازار/gi, "فروشندگان (خرس‌های بازار)")
+    );
+    for (let i = 0; i < glossary.length; i++) {
+      out = out.replace(glossary[i][0], glossary[i][1]);
+    }
+    return out;
+  }
+
+  function getCachedFaTranslation(enText, fallbackFa) {
+    if (fallbackFa && fallbackFa !== enText && /[\u0600-\u06FF]/.test(fallbackFa)) {
+      return refineFinancialPersian(fallbackFa);
+    }
+    try {
+      const cache = JSON.parse(localStorage.getItem("newsFaCache_v2") || "{}");
+      if (cache[enText]) return refineFinancialPersian(cache[enText]);
+    } catch (e) {}
+    return enText;
+  }
+
+  async function translateNewsInBrowser(enText, targetEl) {
+    try {
+      const gUrl = new Array("https://", "translate.googleapis.", "com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=", encodeURIComponent(enText)).join("");
+      const r = await fetch(gUrl);
+      if (r.ok) {
+        const j = await r.json();
+        const fa = (j && j[0] ? j[0].map(x => x[0]).join("") : "").trim();
+        if (fa && /[\u0600-\u06FF]/.test(fa)) {
+          const polished = refineFinancialPersian(fa);
+          if (targetEl) targetEl.textContent = polished;
+          const cache = JSON.parse(localStorage.getItem("newsFaCache_v2") || "{}");
+          cache[enText] = polished;
+          const keys = Object.keys(cache);
+          if (keys.length > 200) delete cache[keys[0]];
+          localStorage.setItem("newsFaCache_v2", JSON.stringify(cache));
+        }
+      }
+    } catch (e) {}
+  }
+
+  // بند ۱، ۲، ۳ و ۱۵: وضعیت هر بازار فقط با خبر قرمز قرمز می‌شود (تعدد خبر زرد فقط زرد می‌ماند) + زمان آرامش متناسب + دکمه لینک خبر
   function renderNewsBox() {
     const mode = document.getElementById("symbol").value || "AUTO_5_USDT";
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
@@ -1151,31 +1250,33 @@
     const ns = (window.latestNewsShield) ? window.latestNewsShield : ((lastMarketData && lastMarketData.news_shield) ? lastMarketData.news_shield : new Object());
     const vixNum = ns.vix !== null && ns.vix !== undefined ? Number(ns.vix) : 0;
     document.getElementById("vix-val").innerText = vixNum > 0 ? vixNum.toFixed(2) : "---";
-    document.getElementById("turbulence-eta").innerText = ns.simple_eta_text || "عادی و پایدار";
-
-    const shEl = document.getElementById("shield-status");
-    const assetObj = (ns.assets && ns.assets[scope]) ? ns.assets[scope] : null;
-    const isRed = (assetObj && assetObj.level === "RED") || ns.is_crisis;
-    const isYel = (assetObj && assetObj.level === "YELLOW");
-
-    if (isRed) {
-      shEl.innerText = "🔴 تلاطم شدید / خبر قرمز";
-      shEl.style.color = "#f87171";
-    } else if (isYel) {
-      shEl.innerText = "🟡 احتیاط نسبی / خبر مهم";
-      shEl.style.color = "#fde047";
-    } else {
-      shEl.innerText = "🟢 عادی و پایدار";
-      shEl.style.color = "#4ade80";
-    }
 
     const items = (ns.by_market && Array.isArray(ns.by_market[scope])) ? ns.by_market[scope] : new Array();
+    const shEl = document.getElementById("shield-status");
+    const etaEl = document.getElementById("turbulence-eta");
+
+    const hasRed = items.some(x => x.severity === "HIGH" || x.level === "RED");
+    const yellowCount = items.filter(x => x.severity === "MEDIUM" || x.level === "YELLOW").length;
+
+    if (hasRed) {
+      shEl.innerText = "🔴 تلاطم شدید";
+      shEl.style.color = "#f87171";
+      etaEl.innerText = (ns.simple_eta_text && ns.simple_eta_text !== "عادی و پایدار") ? ns.simple_eta_text : "حدود ۶ تا ۱۲ ساعت";
+    } else if (yellowCount > 0) {
+      shEl.innerText = "🟡 احتیاط نسبی";
+      shEl.style.color = "#fde047";
+      etaEl.innerText = yellowCount >= 2 ? "حدود ۳ تا ۶ ساعت" : "حدود ۱ تا ۳ ساعت";
+    } else {
+      shEl.innerText = "🟢 عادی";
+      shEl.style.color = "#4ade80";
+      etaEl.innerText = "پایدار";
+    }
+
     const listDiv = document.getElementById("news-items-container");
     const btnAll = document.getElementById("btn-all-news");
     const cntAll = document.getElementById("all-news-count");
     listDiv.innerHTML = "";
 
-    // فقط اگر هیچ خبری (حتی خبر عادی) برای این بازار وجود نداشت، باکس مخفی می‌شود
     if (!items.length) {
       listDiv.style.display = "none";
       if (btnAll) btnAll.style.display = "none";
@@ -1195,52 +1296,29 @@
       const sev = it.severity || "LOW";
       const row = document.createElement("div");
       row.className = "news-item-row news-sev-" + sev;
+
       const tSpan = document.createElement("span");
-      tSpan.style.cssText = "color:#f8fafc; flex:1; min-width:220px;";
+      tSpan.style.cssText = "color:#f8fafc; flex:1; min-width:210px;";
       const enText = it.title_en || it.title_fa || "";
       const cachedFa = getCachedFaTranslation(enText, it.title_fa);
       tSpan.textContent = cachedFa;
       if (cachedFa === enText && /[a-zA-Z]{4,}/.test(enText)) {
         translateNewsInBrowser(enText, tSpan);
       }
-      const bDiv = document.createElement("div");
-      bDiv.className = "news-meta-badges";
-      const badge = document.createElement("span");
-      badge.className = "news-badge";
-      badge.textContent = "🛡️ " + (it.shield_badge || "🟢 عادی");
-      bDiv.appendChild(badge);
       row.appendChild(tSpan);
-      row.appendChild(bDiv);
+
+      const fallbackSearch = new Array("https://", "www.google.", "com/search?q=", encodeURIComponent(enText)).join("");
+      const newsLink = (it.url && it.url.startsWith("http")) ? it.url : fallbackSearch;
+      const aBtn = document.createElement("a");
+      aBtn.href = newsLink;
+      aBtn.target = "_blank";
+      aBtn.rel = "noopener noreferrer";
+      aBtn.className = "news-link-btn";
+      aBtn.textContent = "🔗 متن خبر";
+      row.appendChild(aBtn);
+
       listDiv.appendChild(row);
     });
-  }
-
-  function getCachedFaTranslation(enText, fallbackFa) {
-    if (fallbackFa && fallbackFa !== enText && /[\u0600-\u06FF]/.test(fallbackFa)) return fallbackFa;
-    try {
-      const cache = JSON.parse(localStorage.getItem("newsFaCache_v1") || "{}");
-      if (cache[enText]) return cache[enText];
-    } catch (e) {}
-    return enText;
-  }
-
-  async function translateNewsInBrowser(enText, targetEl) {
-    try {
-      const gUrl = new Array("https://", "translate.googleapis.", "com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=", encodeURIComponent(enText)).join("");
-      const r = await fetch(gUrl);
-      if (r.ok) {
-        const j = await r.json();
-        const fa = (j && j[0] ? j[0].map(x => x[0]).join("") : "").trim();
-        if (fa && /[\u0600-\u06FF]/.test(fa)) {
-          if (targetEl) targetEl.textContent = fa;
-          const cache = JSON.parse(localStorage.getItem("newsFaCache_v1") || "{}");
-          cache[enText] = fa;
-          const keys = Object.keys(cache);
-          if (keys.length > 150) delete cache[keys[0]];
-          localStorage.setItem("newsFaCache_v1", JSON.stringify(cache));
-        }
-      }
-    } catch (e) {}
   }
 
   function openAllNewsModal() {
@@ -1268,36 +1346,54 @@
       const faText = getCachedFaTranslation(enText, it.title_fa);
       tSpan.textContent = faText;
       if (faText === enText) translateNewsInBrowser(enText, tSpan);
-      const badge = document.createElement("span");
-      badge.className = "news-badge";
-      badge.textContent = "🛡️ " + (it.shield_badge || "🟢 عادی");
       row.appendChild(tSpan);
-      row.appendChild(badge);
+
+      const fallbackSearch = new Array("https://", "www.google.", "com/search?q=", encodeURIComponent(enText)).join("");
+      const newsLink = (it.url && it.url.startsWith("http")) ? it.url : fallbackSearch;
+      const aBtn = document.createElement("a");
+      aBtn.href = newsLink;
+      aBtn.target = "_blank";
+      aBtn.rel = "noopener noreferrer";
+      aBtn.className = "news-link-btn";
+      aBtn.textContent = "🔗 متن خبر";
+      row.appendChild(aBtn);
+
       body.appendChild(row);
     });
     modal.style.display = "flex";
   }
 
-  function calcSupportResistance(highs, lows, curPrice, dec) {
+  function calcSupportResistance(highs, lows, times, curPrice, dec) {
     let sups = new Array(), ress = new Array();
     for (let i = 3; i < highs.length - 3; i++) {
       if (highs[i] >= highs[i-1] && highs[i] >= highs[i-2] && highs[i] >= highs[i+1] && highs[i] >= highs[i+2]) {
-        if (highs[i] > curPrice) ress.push(highs[i]);
+        if (highs[i] > curPrice) {
+          ress.push({ price: highs[i], time: times[i] || "", reason: "سقف نوسانی محلی (Pivot High) با فشار فروش و بازگشت قیمت در تاریخ " + (times[i] || "اخیر") });
+        }
       }
       if (lows[i] <= lows[i-1] && lows[i] <= lows[i-2] && lows[i] <= lows[i+1] && lows[i] <= lows[i+2]) {
-        if (lows[i] < curPrice) sups.push(lows[i]);
+        if (lows[i] < curPrice) {
+          sups.push({ price: lows[i], time: times[i] || "", reason: "کف نوسانی محلی (Pivot Low) با ورود خریداران و واکنش صعودی در تاریخ " + (times[i] || "اخیر") });
+        }
       }
     }
-    sups.sort((a, b) => b - a);
-    ress.sort((a, b) => a - b);
-    const uniq = (arr) => {
+    sups.sort((a, b) => b.price - a.price);
+    ress.sort((a, b) => a.price - b.price);
+
+    const mergeLevels = (arr, typeLabel) => {
       const out = new Array();
-      arr.forEach(v => {
-        if (!out.some(x => Math.abs(x - v) / Math.max(v, 1) < 0.004)) out.push(v);
+      arr.forEach(item => {
+        const existing = out.find(x => Math.abs(x.price - item.price) / Math.max(item.price, 1) < 0.0045);
+        if (existing) {
+          existing.touches += 1;
+          existing.reason = typeLabel + " معتبر با " + existing.touches + " بار واکنش قیمتی (آخرین واکنش: " + (item.time || "اخیر") + ")";
+        } else {
+          out.push({ price: item.price, touches: 1, type: typeLabel, reason: item.reason });
+        }
       });
       return out.slice(0, 3);
     };
-    return { sups: uniq(sups), ress: uniq(ress) };
+    return { sups: mergeLevels(sups, "حمایت"), ress: mergeLevels(ress, "مقاومت") };
   }
 
   function renderPrimaryStats() {
@@ -1321,15 +1417,13 @@
     if (!d) return;
     lastMarketData = d;
     if (d.news_shield) window.latestNewsShield = d.news_shield;
-    const mode = document.getElementById("symbol").value || d.symbol;
-    const unit = mode.includes("VST") ? " VST" : " $";
     document.getElementById("prc").innerText = "$ " + Number(d.current_price || 0).toFixed(2);
     document.getElementById("gold-prc").innerText = d.gold_price ? ("$ " + Number(d.gold_price).toFixed(2)) : "---";
     document.getElementById("sp500-prc").innerText = d.sp500_price ? Number(d.sp500_price).toFixed(2) : "---";
     document.getElementById("usdjpy-prc").innerText = d.usdjpy_price ? Number(d.usdjpy_price).toFixed(3) : "---";
     document.getElementById("oil-prc").innerText = d.oil_price ? ("$ " + Number(d.oil_price).toFixed(2)) : "---";
-    document.getElementById("wallet-bal").innerText = (d.wallet_balance || 0) + unit;
     document.getElementById("vault-bal").innerText = (d.vault_balance || 0) + " $";
+    refreshWalletDisplay();
     renderNewsBox();
     renderPrimaryStats();
     if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
@@ -1347,28 +1441,39 @@
     }
     if (!c || !c.closes || c.closes.length < 5) return;
 
-    const total = c.closes.length, endIdx = Math.max(15, total - panOffset), startIdx = Math.max(0, endIdx - zoomCount);
+    const total = c.closes.length;
+    panOffset = Math.min(Math.max(0, panOffset), Math.max(0, total - 15));
+    const endIdx = Math.max(15, total - panOffset);
+    const startIdx = Math.max(0, endIdx - zoomCount);
     const closes = c.closes.slice(startIdx, endIdx), highs = c.highs.slice(startIdx, endIdx), lows = c.lows.slice(startIdx, endIdx), opens = c.opens.slice(startIdx, endIdx);
     const times = c.times ? c.times.slice(startIdx, endIdx) : new Array();
     const emaArr = c.ema ? c.ema.slice(startIdx, endIdx) : null, rsiArr = c.rsi ? c.rsi.slice(startIdx, endIdx) : null;
 
-    const curPrice = closes[closes.length - 1];
-    const sr = calcSupportResistance(c.highs, c.lows, curPrice, dec);
-    document.getElementById("sup").innerText = sr.sups.length ? sr.sups.map(v => v.toFixed(dec)).join("  |  ") : "---";
-    document.getElementById("res").innerText = sr.ress.length ? sr.ress.map(v => v.toFixed(dec)).join("  |  ") : "---";
+    let livePrice = closes[closes.length - 1];
+    if (lastMarketData) {
+      if (activeChartAsset === "BTC" && lastMarketData.current_price) livePrice = Number(lastMarketData.current_price);
+      else if (activeChartAsset === "GOLD" && lastMarketData.gold_price) livePrice = Number(lastMarketData.gold_price);
+      else if (activeChartAsset === "SP500" && lastMarketData.sp500_price) livePrice = Number(lastMarketData.sp500_price);
+      else if (activeChartAsset === "USDJPY" && lastMarketData.usdjpy_price) livePrice = Number(lastMarketData.usdjpy_price);
+      else if (activeChartAsset === "OIL" && lastMarketData.oil_price) livePrice = Number(lastMarketData.oil_price);
+    }
+
+    const sr = calcSupportResistance(c.highs, c.lows, c.times || new Array(), livePrice, dec);
+    document.getElementById("sup").innerText = sr.sups.length ? sr.sups.map(v => v.price.toFixed(dec)).join("  |  ") : "---";
+    document.getElementById("res").innerText = sr.ress.length ? sr.ress.map(v => v.price.toFixed(dec)).join("  |  ") : "---";
 
     const canvas = document.getElementById("priceChart"), ctx = canvas.getContext("2d");
-    const W = canvas.width = Math.max(300, canvas.parentElement.clientWidth - 20), H = canvas.height = 340;
+    const W = canvas.width = Math.max(300, canvas.parentElement.clientWidth - 4), H = canvas.height = 340;
     ctx.clearRect(0, 0, W, H);
-    const padR = 76, padB = 30, padT = 20, padL = 12, plotW = W - padR - padL, plotH = H - padB - padT;
+    const padR = 76, padB = 30, padT = 22, padL = 12, plotW = W - padR - padL, plotH = H - padB - padT;
 
-    const rawMax = Math.max.apply(null, highs), rawMin = Math.min.apply(null, lows);
+    const rawMax = Math.max(Math.max.apply(null, highs), livePrice);
+    const rawMin = Math.min(Math.min.apply(null, lows), livePrice);
     const midP = (rawMax + rawMin) / 2, halfSpan = ((rawMax - rawMin) / 2 || 1) * priceZoom;
     const maxP = midP + halfSpan, minP = midP - halfSpan, rangeP = (maxP - minP) || 1;
     const toY = p => padT + plotH - ((p - minP) / rangeP) * plotH;
     const step = plotW / Math.max(closes.length, 1), cw = Math.max(2.5, step * 0.65);
 
-    // رسم خطوط شبکه و برچسب‌های محور قیمت (Y-Axis) و زمان (X-Axis)
     ctx.strokeStyle = "rgba(51, 65, 85, 0.55)";
     ctx.lineWidth = 1;
     ctx.fillStyle = "#94a3b8";
@@ -1386,29 +1491,36 @@
       if (times[i]) ctx.fillText(times[i].slice(0, 11), Math.max(4, xPos - 26), H - 10);
     }
 
-    // رسم خطوط حمایت و مقاومت
+    renderedSrLines = new Array();
     if (document.getElementById("chk-sup").checked) {
-      ctx.setLineDash([5, 4]); ctx.strokeStyle = "#22c55e"; ctx.lineWidth = 1.2;
-      sr.sups.forEach(sVal => {
-        if (sVal >= minP && sVal <= maxP) {
-          const yS = toY(sVal);
+      sr.sups.forEach(sObj => {
+        if (sObj.price >= minP && sObj.price <= maxP) {
+          const yS = toY(sObj.price);
+          const isSel = selectedSrLine && Math.abs(selectedSrLine.price - sObj.price) < 1e-6;
+          ctx.setLineDash(new Array(5, 4));
+          ctx.strokeStyle = isSel ? "#38bdf8" : "#22c55e";
+          ctx.lineWidth = isSel ? 2.4 : 1.3;
           ctx.beginPath(); ctx.moveTo(padL, yS); ctx.lineTo(W - padR, yS); ctx.stroke();
+          ctx.setLineDash(new Array());
+          renderedSrLines.push({ y: yS, obj: sObj });
         }
       });
-      ctx.setLineDash([]);
     }
     if (document.getElementById("chk-res").checked) {
-      ctx.setLineDash([5, 4]); ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 1.2;
-      sr.ress.forEach(rVal => {
-        if (rVal >= minP && rVal <= maxP) {
-          const yR = toY(rVal);
+      sr.ress.forEach(rObj => {
+        if (rObj.price >= minP && rObj.price <= maxP) {
+          const yR = toY(rObj.price);
+          const isSel = selectedSrLine && Math.abs(selectedSrLine.price - rObj.price) < 1e-6;
+          ctx.setLineDash(new Array(5, 4));
+          ctx.strokeStyle = isSel ? "#38bdf8" : "#ef4444";
+          ctx.lineWidth = isSel ? 2.4 : 1.3;
           ctx.beginPath(); ctx.moveTo(padL, yR); ctx.lineTo(W - padR, yR); ctx.stroke();
+          ctx.setLineDash(new Array());
+          renderedSrLines.push({ y: yR, obj: rObj });
         }
       });
-      ctx.setLineDash([]);
     }
 
-    // رسم کندل‌ها
     closes.forEach((cl, i) => {
       const op = opens[i], hi = highs[i], lo = lows[i], x = padL + i * step + step / 2, isUp = cl >= op;
       ctx.strokeStyle = isUp ? "#22c55e" : "#ef4444";
@@ -1421,28 +1533,25 @@
       }
     });
 
-    // رسم خط EMA
     if (document.getElementById("chk-ema").checked && emaArr) {
       ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 1.7; ctx.beginPath();
       emaArr.forEach((v, i) => { const x = padL + i * step + step / 2; if (i === 0) ctx.moveTo(x, toY(v)); else ctx.lineTo(x, toY(v)); });
       ctx.stroke();
     }
 
-    // فعال‌سازی کلیک روی کندل برای نمایش جزئیات کامل OHLC + EMA + RSI
-    canvas.onclick = function(ev) {
-      const rect = canvas.getBoundingClientRect();
-      const clickX = (ev.clientX - rect.left) * (W / rect.width);
-      const idx = Math.floor((clickX - padL) / step);
-      if (idx >= 0 && idx < closes.length) {
-        selectedCandleIdx = idx;
-        const insp = document.getElementById("chart-inspector");
-        const tStr = times[idx] || "---";
-        const eStr = emaArr && emaArr[idx] ? emaArr[idx].toFixed(dec) : "---";
-        const rStr = rsiArr && rsiArr[idx] ? rsiArr[idx].toFixed(1) : "---";
-        insp.innerHTML = "🕯️ <b>" + activeChartAsset + " (" + activeChartTf + ")</b> | زمان: <span style='color:#38bdf8;'>" + tStr + "</span> | باز: <b>" + opens[idx].toFixed(dec) + "</b> | بالا: <b style='color:#4ade80;'>" + highs[idx].toFixed(dec) + "</b> | پایین: <b style='color:#f87171;'>" + lows[idx].toFixed(dec) + "</b> | بسته: <b>" + closes[idx].toFixed(dec) + "</b> | EMA: <b style='color:#fbbf24;'>" + eStr + "</b> | RSI: <b style='color:#c084fc;'>" + rStr + "</b>";
-        redrawChart();
-      }
-    };
+    if (document.getElementById("chk-live").checked && livePrice >= minP && livePrice <= maxP) {
+      const yLive = toY(livePrice);
+      ctx.setLineDash(new Array(3, 3));
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(padL, yLive); ctx.lineTo(W - padR, yLive); ctx.stroke();
+      ctx.setLineDash(new Array());
+      ctx.fillStyle = "#0284c7";
+      ctx.fillRect(W - padR + 2, yLive - 9, padR - 4, 18);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 10px Tahoma";
+      ctx.fillText(livePrice.toFixed(dec), W - padR + 6, yLive + 4);
+    }
 
     const rsiDiv = document.getElementById("rsi-container");
     rsiDiv.style.display = document.getElementById("chk-rsi").checked ? "block" : "none";
@@ -1460,11 +1569,160 @@
       rsiArr.forEach((v, i) => { const x = padL + i * step + step / 2, y = 10 + 75 - (v / 100) * 75; if (i === 0) rCtx.moveTo(x, y); else rCtx.lineTo(x, y); });
       rCtx.stroke();
     }
+
+    bindChartInteractions(canvas, W, H, padL, padR, step, closes, opens, highs, lows, times, emaArr, rsiArr, dec);
+  }
+
+  function bindChartInteractions(canvas, W, H, padL, padR, step, closes, opens, highs, lows, times, emaArr, rsiArr, dec) {
+    let dragging = false, startX = 0, startY = 0, startPan = 0, startPZoom = 1.0, moved = false;
+    let pStartDist = 0, pStartZoom = 50;
+
+    canvas.onmousedown = function(ev) {
+      dragging = true; moved = false;
+      startX = ev.clientX; startY = ev.clientY;
+      startPan = panOffset; startPZoom = priceZoom;
+    };
+    window.onmousemove = function(ev) {
+      if (!dragging) return;
+      const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      if (moved) {
+        panOffset = Math.max(0, Math.round(startPan + dx / Math.max(step, 4)));
+        priceZoom = Math.min(3.0, Math.max(0.25, startPZoom * (1 + dy / 250)));
+        redrawChart();
+      }
+    };
+    window.onmouseup = function() { dragging = false; };
+
+    canvas.onwheel = function(ev) {
+      ev.preventDefault();
+      if (ev.shiftKey) changePriceZoom(ev.deltaY > 0 ? 1.12 : 0.88);
+      else changeZoom(ev.deltaY > 0 ? 6 : -6);
+    };
+
+    canvas.ontouchstart = function(ev) {
+      if (ev.touches.length === 2) {
+        const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+        const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+        pStartDist = Math.hypot(dx, dy);
+        pStartZoom = zoomCount;
+      } else if (ev.touches.length === 1) {
+        dragging = true; moved = false;
+        startX = ev.touches[0].clientX; startY = ev.touches[0].clientY;
+        startPan = panOffset; startPZoom = priceZoom;
+      }
+    };
+    canvas.ontouchmove = function(ev) {
+      if (ev.touches.length === 2 && pStartDist > 0) {
+        ev.preventDefault();
+        const dx = ev.touches[0].clientX - ev.touches[1].clientX;
+        const dy = ev.touches[0].clientY - ev.touches[1].clientY;
+        const dist = Math.hypot(dx, dy);
+        const ratio = pStartDist / Math.max(dist, 10);
+        zoomCount = Math.min(150, Math.max(15, Math.round(pStartZoom * ratio)));
+        redrawChart();
+      } else if (ev.touches.length === 1 && dragging) {
+        const dx = ev.touches[0].clientX - startX, dy = ev.touches[0].clientY - startY;
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (moved) {
+          panOffset = Math.max(0, Math.round(startPan + dx / Math.max(step, 4)));
+          priceZoom = Math.min(3.0, Math.max(0.25, startPZoom * (1 + dy / 250)));
+          redrawChart();
+        }
+      }
+    };
+    canvas.ontouchend = function() { dragging = false; pStartDist = 0; };
+
+    canvas.onclick = function(ev) {
+      if (moved) return;
+      const rect = canvas.getBoundingClientRect();
+      const clickX = (ev.clientX - rect.left) * (W / rect.width);
+      const clickY = (ev.clientY - rect.top) * (H / rect.height);
+      const insp = document.getElementById("chart-inspector");
+
+      const hitLine = renderedSrLines.find(ln => Math.abs(ln.y - clickY) <= 7);
+      if (hitLine) {
+        selectedSrLine = hitLine.obj;
+        selectedCandleIdx = null;
+        const cHex = hitLine.obj.type === "حمایت" ? "#4ade80" : "#f87171";
+        insp.innerHTML = "📐 <b style='color:" + cHex + ";'>سطح " + hitLine.obj.type + " (" + hitLine.obj.price.toFixed(dec) + ")</b> | تعداد برخورد: <b>" + hitLine.obj.touches + " بار</b> | دلیل تشکیل: <span style='color:#f8fafc;'>" + hitLine.obj.reason + "</span>";
+        redrawChart();
+        return;
+      }
+
+      const idx = Math.floor((clickX - padL) / step);
+      if (idx >= 0 && idx < closes.length) {
+        selectedCandleIdx = idx;
+        selectedSrLine = null;
+        const tStr = times[idx] || "---";
+        const eStr = emaArr && emaArr[idx] ? emaArr[idx].toFixed(dec) : "---";
+        const rStr = rsiArr && rsiArr[idx] ? rsiArr[idx].toFixed(1) : "---";
+        insp.innerHTML = "🕯️ <b>" + activeChartAsset + " (" + activeChartTf + ")</b> | زمان: <span style='color:#38bdf8;'>" + tStr + "</span> | باز: <b>" + opens[idx].toFixed(dec) + "</b> | بالا: <b style='color:#4ade80;'>" + highs[idx].toFixed(dec) + "</b> | پایین: <b style='color:#f87171;'>" + lows[idx].toFixed(dec) + "</b> | بسته: <b>" + closes[idx].toFixed(dec) + "</b> | EMA: <b style='color:#fbbf24;'>" + eStr + "</b> | RSI: <b style='color:#c084fc;'>" + rStr + "</b>";
+        redrawChart();
+      }
+    };
   }
 
   function changeZoom(d) { zoomCount = Math.min(150, Math.max(15, zoomCount + d)); redrawChart(); }
   function changePriceZoom(f) { priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * f)); redrawChart(); }
-  function resetZoom() { zoomCount = 50; panOffset = 0; priceZoom = 1.0; redrawChart(); }
+  function resetZoom() { zoomCount = 50; panOffset = 0; priceZoom = 1.0; selectedSrLine = null; redrawChart(); }
+
+  // بند ۱۸ و ۱۹: پایش افزایشی نرخ برد (هر ۵ معامله واقعی/از دست رفته و اول هر ماه میلادی با مقایسه ۷۰.۹٪ + گزارش تلگرام)
+  async function evaluateIncrementalStrategyAudit(tradesList, missedList) {
+    const sumBox = document.getElementById("strategy-audit-summary");
+    const badge = document.getElementById("audit-status-badge");
+    if (!sumBox || !badge) return;
+
+    const baseTotal = 234, baseWins = 166;
+    const closedMissed = missedList.filter(m => m.outcome === "WIN" || m.outcome === "LOSS");
+    const newTotal = tradesList.length + closedMissed.length;
+    const newWins = tradesList.filter(t => Number(t.pnl) > 0).length + closedMissed.filter(m => m.outcome === "WIN").length;
+
+    const cumTotal = baseTotal + newTotal;
+    const cumWins = baseWins + newWins;
+    const cumRate = ((cumWins / cumTotal) * 100).toFixed(1);
+    const diff = (Number(cumRate) - 70.9).toFixed(1);
+    const isHealthy = Number(cumRate) >= 65.0;
+
+    badge.innerText = isHealthy ? "✅ هم‌راستا با بک‌تست" : "⚠️ هشدار بازنگری استراتژی";
+    badge.style.background = isHealthy ? "#052e16" : "#7f1d1d";
+    badge.style.color = isHealthy ? "#4ade80" : "#fca5a5";
+
+    sumBox.innerHTML = "📊 <b>آمار پایه مرجع (۲۰۲۰ تا ۲۰۲۶):</b> ۲۳۴ معامله (۱۶۶ سود / ۶۸ زیان | نرخ برد پایه: <b>۷۰.۹٪</b>)<br/>" +
+      "➕ <b>عملکرد جدید ثبت‌شده:</b> " + newTotal + " معامله ارزیابی‌شده (" + newWins + " سود) | <b>نرخ برد تجمعی فعلی: <span style='color:" + (isHealthy ? "#4ade80" : "#f87171") + ";'>" + cumRate + "%</span></b> (تغییر نسبت به مرجع: <b style='direction:ltr;'>" + (Number(diff) >= 0 ? "+" : "") + diff + "%</b>)";
+
+    const now = new Date();
+    const monthKey = now.getUTCFullYear() + "-" + (now.getUTCMonth() + 1);
+    const isFirstOfMonth = (now.getUTCDate() === 1);
+    const milestoneStep = Math.floor(newTotal / 5);
+
+    const lastSentStep = Number(localStorage.getItem("auditLastStep_v1") || "0");
+    const lastSentMonth = localStorage.getItem("auditLastMonth_v1") || "";
+
+    const shouldNotify = (milestoneStep > 0 && milestoneStep > lastSentStep) || (isFirstOfMonth && monthKey !== lastSentMonth);
+    if (shouldNotify && USER_GSHEET_URL) {
+      if (milestoneStep > lastSentStep) localStorage.setItem("auditLastStep_v1", String(milestoneStep));
+      if (isFirstOfMonth) localStorage.setItem("auditLastMonth_v1", monthKey);
+
+      const tk = document.getElementById("tg_token").value.trim();
+      const cid = document.getElementById("tg_chat_id").value.trim();
+      const tgOn = document.getElementById("tg_enabled").value === "true";
+      if (tgOn && tk && cid) {
+        const repText = "📊 گزارش دوره‌ای پایش نرخ برد استراتژی ۵ بازاری\n" +
+          "• معیار پایه (۲۰۲۰ تا ۲۰۲۶): 70.9% (166 از 234)\n" +
+          "• معاملات جدید ارزیابی‌شده: " + newTotal + " معامله (" + newWins + " برد)\n" +
+          "• نرخ برد تجمعی فعلی: " + cumRate + "% (" + (Number(diff) >= 0 ? "+" : "") + diff + "%)\n" +
+          (isHealthy ? "✅ وضعیت: عملکرد استراتژی کاملاً سالم و هم‌راستا با بک‌تست است." : "⚠️ هشدار: نرخ برد از مرز ۶۵٪ پایین‌تر آمده و نیازمند بازنگری است.");
+        try {
+          await fetch(USER_GSHEET_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "send_custom_tg", tg_token: tk, tg_chat_id: cid, text: repText })
+          });
+        } catch (e) {}
+      }
+    }
+  }
 
   function updateExtraTabs(all) {
     if (!all) return;
@@ -1476,7 +1734,22 @@
       posList.forEach(pos => {
         const tr = document.createElement("tr");
         const cls = pos.unrealized_pnl >= 0 ? "pos-green" : "neg-red";
-        tr.innerHTML = "<td>" + (pos.open_time || "---") + "</td><td style='color:#38bdf8; font-weight:bold;'>" + pos.symbol + "</td><td>" + pos.side + " (" + pos.leverage + "x)</td><td>" + pos.margin + " $</td><td style='direction:ltr;'>" + pos.entry_price + " / " + pos.sl + " / " + pos.tp + "</td><td class='" + cls + "'>" + (pos.unrealized_pnl >= 0 ? "+" : "") + pos.unrealized_pnl + " $</td>";
+        const vals = new Array(
+          pos.open_time || "---",
+          pos.symbol,
+          pos.side + " (" + pos.leverage + "x)",
+          pos.margin + " $",
+          pos.entry_price + " / " + pos.sl + " / " + pos.tp,
+          (pos.unrealized_pnl >= 0 ? "+" : "") + pos.unrealized_pnl + " $"
+        );
+        vals.forEach((v, idx) => {
+          const td = document.createElement("td");
+          td.textContent = v;
+          if (idx === 1) td.style.cssText = "color:#38bdf8; font-weight:bold;";
+          if (idx === 4) td.style.direction = "ltr";
+          if (idx === 5) td.className = cls;
+          tr.appendChild(td);
+        });
         posBody.appendChild(tr);
       });
     } else {
@@ -1489,18 +1762,23 @@
       posBody.appendChild(emptyTr);
     }
 
+    const mList = all.missed_signals ? Object.values(all.missed_signals).reverse() : new Array();
+
     if (all.trade_history) {
       globalTrades = Object.values(all.trade_history).reverse();
+      evaluateIncrementalStrategyAudit(globalTrades, mList);
       const tBody = document.getElementById("trades-body");
       tBody.innerHTML = "";
       if (globalTrades.length) {
         globalTrades.forEach(t => {
           const w = t.pnl >= 0;
           const tr = document.createElement("tr");
+          const estStr = (t.entry_price !== undefined) ? (t.entry_price + " / " + (t.sl || "-") + " / " + (t.tp || "-")) : "---";
           const cells = new Array(
             t.time,
             t.symbol,
             t.side + " (" + (t.leverage || 2) + "x)",
+            estStr,
             t.invested + " $",
             (w ? "+" : "") + t.pnl + " $",
             "+" + (t.vault_saved || 0) + " $",
@@ -1510,9 +1788,10 @@
             const c = document.createElement("td");
             c.textContent = val;
             if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
-            if (idx === 3) c.style.fontWeight = "bold";
-            if (idx === 4) c.className = w ? "pos-green" : "neg-red";
-            if (idx === 5 || idx === 6) c.style.color = "#fbbf24";
+            if (idx === 3) c.style.direction = "ltr";
+            if (idx === 4) c.style.fontWeight = "bold";
+            if (idx === 5) c.className = w ? "pos-green" : "neg-red";
+            if (idx === 6 || idx === 7) c.style.color = "#fbbf24";
             tr.appendChild(c);
           });
           tBody.appendChild(tr);
@@ -1520,7 +1799,7 @@
       } else {
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
-        emptyTd.colSpan = 7;
+        emptyTd.colSpan = 8;
         emptyTd.textContent = "هنوز معامله‌ای ثبت نشده است.";
         emptyTr.appendChild(emptyTd);
         tBody.appendChild(emptyTr);
@@ -1528,7 +1807,6 @@
     }
 
     if (all.missed_signals) {
-      const mList = Object.values(all.missed_signals).reverse();
       const mBody = document.getElementById("missed-body");
       mBody.innerHTML = "";
       if (mList.length) {
@@ -1552,17 +1830,11 @@
             tr.appendChild(c);
           });
           const actionTd = document.createElement("td");
-          const btnCheck = document.createElement("button");
-          btnCheck.type = "button";
-          btnCheck.style.cssText = "background:#0284c7; color:white; border:none; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px; margin-left:4px;";
-          btnCheck.textContent = "🔍 بررسی";
-          btnCheck.onclick = () => checkEntryNow(m.symbol, m.side, m.entry, m.sl, m.tp, m.outcome);
           const btnDel = document.createElement("button");
           btnDel.type = "button";
-          btnDel.style.cssText = "background:#dc2626; color:white; border:none; border-radius:4px; padding:2px 6px; cursor:pointer; font-size:10px;";
-          btnDel.textContent = "🗑️";
+          btnDel.style.cssText = "background:#dc2626; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:10px;";
+          btnDel.textContent = "🗑️ حذف";
           btnDel.onclick = () => deleteMissed(rowId, false);
-          actionTd.appendChild(btnCheck);
           actionTd.appendChild(btnDel);
           tr.appendChild(actionTd);
           mBody.appendChild(tr);
@@ -1655,7 +1927,6 @@
       updateExtraTabs(all);
       return true;
     } catch (e) {
-      console.error("Sync Error Details:", e);
       updateDbBadge(false, "🔴 خطا: " + (e.message || "نامشخص"));
       return false;
     }
@@ -1779,9 +2050,9 @@
 
   function exportExcel() {
     if (!globalTrades.length) return;
-    let csv = "Time,Symbol,Side,Leverage,EntryMargin($),NetPnL($),VaultAdded($),TotalVault($)\n";
+    let csv = "Time,Symbol,Side,Leverage,Entry,SL,TP,EntryMargin($),NetPnL($),VaultAdded($),TotalVault($)\n";
     globalTrades.forEach(t => {
-      csv += new Array(t.time, t.symbol, t.side, t.leverage || 2, t.invested, t.pnl, t.vault_saved || 0, t.vault_total || 0).join(",") + "\n";
+      csv += new Array(t.time, t.symbol, t.side, t.leverage || 2, t.entry_price || "", t.sl || "", t.tp || "", t.invested, t.pnl, t.vault_saved || 0, t.vault_total || 0).join(",") + "\n";
     });
     const link = document.createElement("a");
     link.href = URL.createObjectURL(new Blob(new Array(csv), { type: "text/csv;charset=utf-8;" }));
@@ -1795,3 +2066,5 @@
 </script>
 </body>
 </html>
+
+
