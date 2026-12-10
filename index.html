@@ -166,14 +166,17 @@
   <!-- نوار وضعیت سپر خبری (VIX) و باکس اخبار ترجمه‌شده و اولویت‌بندی‌شده بر اساس بازار -->
   <div id="news-shield-bar" class="card" style="padding:10px 14px; border-color:#38bdf8; font-size:12px;">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div>🛡️ <b>وضعیت بازار:</b> <span id="shield-status" style="color:#4ade80;">🟢 عادی و پایدار</span></div>
-      <div>📊 <b>شاخص ترس (VIX):</b> <span id="vix-val" style="color:#fbbf24; direction:ltr;">---</span></div>
-      <div>📰 <b>پوشش خبری:</b> <span id="news-market-badge" style="color:#38bdf8; font-weight:bold;">کل سبد ۵ بازاری</span></div>
-      <div>⏳ <b>زمان آرام‌شدن بازار:</b> <span id="turbulence-eta" style="color:#fbbf24;">عادی و پایدار</span></div>
+    <div>📊 وضعیت بازار: <b id="shield-status" style="color:#4ade80;">🟢 عادی و پایدار</b></div>
+    <div>📉 شاخص ترس (VIX): <b id="vix-val" style="color:#fbbf24; direction:ltr;">---</b></div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span>🌐 پوشش خبری: <span id="news-market-badge" style="color:#38bdf8; font-weight:bold;">₿ بیت‌کوین</span></span>
+      <button type="button" id="btn-all-news" onclick="openAllNewsModal()" style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; padding:2px 8px; font-size:10px; font-weight:bold; cursor:pointer; display:none;">📜 آرشیو کامل اخبار (<span id="all-news-count">0</span>)</button>
     </div>
-    <div id="news-items-container" style="margin-top:6px;">
-      <div class="news-item-row news-sev-LOW">
-        <span style="color:#94a3b8;">در حال دریافت خودکار اخبار از پل ابری گوگل...</span>
+    <div>⏳ زمان آرامش بازار: <b id="turbulence-eta" style="color:#fbbf24;">عادی و پایدار</b></div>
+  </div>
+  <div id="news-items-container" style="margin-top:8px; max-height:135px; overflow-y:auto; padding-left:4px;">
+    <div class="news-item-row news-sev-LOW">
+      <span style="color:#94a3b8;">در حال دریافت خودکار اخبار از پل ابری گوگل...</span>
       </div>
     </div>
   </div>
@@ -1167,33 +1170,39 @@
     }
 
     const items = (ns.by_market && Array.isArray(ns.by_market[scope])) ? ns.by_market[scope] : new Array();
-    const totalInDb = Array.isArray(ns.items) ? ns.items.length : 0;
-    const updTime = ns.updated_at ? ns.updated_at.slice(11, 19) + " UTC" : "نامشخص";
-
     const listDiv = document.getElementById("news-items-container");
+    const btnAll = document.getElementById("btn-all-news");
+    const cntAll = document.getElementById("all-news-count");
     listDiv.innerHTML = "";
-    listDiv.style.display = "block";
 
-    const diagBar = document.createElement("div");
-    diagBar.style.cssText = "font-size:10px; color:#38bdf8; margin-bottom:6px; display:flex; justify-content:space-between; border-bottom:1px dashed #334155; padding-bottom:4px;";
-    diagBar.innerHTML = "<span>📡 وضعیت ارتباط خبری: <b>" + (totalInDb > 0 ? "متصل ✅ (" + totalInDb + " خبر در کلودفلر)" : "در انتظار اولین داده کلودفلر ⏳") + "</b></span><span>🕒 آخرین آپدیت: <b>" + updTime + "</b></span>";
-    listDiv.appendChild(diagBar);
-
+    // فقط اگر هیچ خبری (حتی خبر عادی) برای این بازار وجود نداشت، باکس مخفی می‌شود
     if (!items.length) {
-      const emptyRow = document.createElement("div");
-      emptyRow.className = "news-item-row news-sev-LOW";
-      emptyRow.innerHTML = "<span style='color:#fbbf24;'>⚠️ ارتباط با دیتابیس برقرار است اما هنوز خبری برای بازار <b>" + scope + "</b> ثبت نشده (یک بار آدرس کلودفلر را با <b>/?run=1</b> اجرا کنید).</span>";
-      listDiv.appendChild(emptyRow);
+      listDiv.style.display = "none";
+      if (btnAll) btnAll.style.display = "none";
       return;
     }
 
-    items.slice(0, 4).forEach(it => {
+    listDiv.style.display = "block";
+    if (btnAll && cntAll) {
+      btnAll.style.display = "inline-block";
+      cntAll.innerText = String(items.length);
+    }
+
+    window.currentScopeNews = items;
+    window.currentScopeTitle = labelMap[scope] || scope;
+
+    items.forEach(it => {
       const sev = it.severity || "LOW";
       const row = document.createElement("div");
       row.className = "news-item-row news-sev-" + sev;
       const tSpan = document.createElement("span");
       tSpan.style.cssText = "color:#f8fafc; flex:1; min-width:220px;";
-      tSpan.textContent = it.title_fa || it.title_en || "";
+      const enText = it.title_en || it.title_fa || "";
+      const cachedFa = getCachedFaTranslation(enText, it.title_fa);
+      tSpan.textContent = cachedFa;
+      if (cachedFa === enText && /[a-zA-Z]{4,}/.test(enText)) {
+        translateNewsInBrowser(enText, tSpan);
+      }
       const bDiv = document.createElement("div");
       bDiv.className = "news-meta-badges";
       const badge = document.createElement("span");
@@ -1204,6 +1213,69 @@
       row.appendChild(bDiv);
       listDiv.appendChild(row);
     });
+  }
+
+  function getCachedFaTranslation(enText, fallbackFa) {
+    if (fallbackFa && fallbackFa !== enText && /[\u0600-\u06FF]/.test(fallbackFa)) return fallbackFa;
+    try {
+      const cache = JSON.parse(localStorage.getItem("newsFaCache_v1") || "{}");
+      if (cache[enText]) return cache[enText];
+    } catch (e) {}
+    return enText;
+  }
+
+  async function translateNewsInBrowser(enText, targetEl) {
+    try {
+      const gUrl = new Array("https://", "translate.googleapis.", "com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=", encodeURIComponent(enText)).join("");
+      const r = await fetch(gUrl);
+      if (r.ok) {
+        const j = await r.json();
+        const fa = (j && j[0] ? j[0].map(x => x[0]).join("") : "").trim();
+        if (fa && /[\u0600-\u06FF]/.test(fa)) {
+          if (targetEl) targetEl.textContent = fa;
+          const cache = JSON.parse(localStorage.getItem("newsFaCache_v1") || "{}");
+          cache[enText] = fa;
+          const keys = Object.keys(cache);
+          if (keys.length > 150) delete cache[keys[0]];
+          localStorage.setItem("newsFaCache_v1", JSON.stringify(cache));
+        }
+      }
+    } catch (e) {}
+  }
+
+  function openAllNewsModal() {
+    const list = window.currentScopeNews || new Array();
+    let modal = document.getElementById("all-news-modal");
+    if (!modal) {
+      modal = document.createElement("div");
+      modal.id = "all-news-modal";
+      modal.className = "modal-overlay";
+      modal.style.display = "none";
+      modal.onclick = function(ev) { if (ev.target === modal) modal.style.display = "none"; };
+      modal.innerHTML = "<div class='modal-box' style='border-color:#38bdf8; max-width:680px;'><div style='display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;'><h3 id='all-news-modal-title' style='margin:0; color:#38bdf8; font-size:15px;'>📜 آرشیو کامل اخبار</h3><button type='button' onclick=\"document.getElementById('all-news-modal').style.display='none'\" style='background:#ef4444; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-weight:bold;'>بستن</button></div><div id='all-news-modal-body' style='max-height:65vh; overflow-y:auto; display:flex; flex-direction:column; gap:8px;'></div></div>";
+      document.body.appendChild(modal);
+    }
+    document.getElementById("all-news-modal-title").innerText = "📜 آرشیو کامل اخبار: " + (window.currentScopeTitle || "");
+    const body = document.getElementById("all-news-modal-body");
+    body.innerHTML = "";
+    list.forEach(it => {
+      const sev = it.severity || "LOW";
+      const row = document.createElement("div");
+      row.className = "news-item-row news-sev-" + sev;
+      const tSpan = document.createElement("span");
+      tSpan.style.cssText = "color:#f8fafc; flex:1; font-size:12px; line-height:1.7;";
+      const enText = it.title_en || it.title_fa || "";
+      const faText = getCachedFaTranslation(enText, it.title_fa);
+      tSpan.textContent = faText;
+      if (faText === enText) translateNewsInBrowser(enText, tSpan);
+      const badge = document.createElement("span");
+      badge.className = "news-badge";
+      badge.textContent = "🛡️ " + (it.shield_badge || "🟢 عادی");
+      row.appendChild(tSpan);
+      row.appendChild(badge);
+      body.appendChild(row);
+    });
+    modal.style.display = "flex";
   }
 
   function calcSupportResistance(highs, lows, curPrice, dec) {
