@@ -1153,7 +1153,7 @@
     const shEl = document.getElementById("shield-status");
     const assetObj = (ns.assets && ns.assets[scope]) ? ns.assets[scope] : null;
     const isRed = (assetObj && assetObj.level === "RED") || ns.is_crisis;
-    const isYel = (assetObj && assetObj.level === "YELLOW") || (vixNum >= 22);
+    const isYel = (assetObj && assetObj.level === "YELLOW");
 
     if (isRed) {
       shEl.innerText = "🔴 تلاطم شدید / خبر قرمز";
