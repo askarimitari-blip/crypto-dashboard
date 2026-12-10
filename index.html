@@ -1168,14 +1168,14 @@
 
     let items = new Array();
     if (scope !== "ALL" && ns.by_market && Array.isArray(ns.by_market[scope]) && ns.by_market[scope].length > 0) items = ns.by_market[scope];
-    else if (Array.isArray(ns.items)) items = ns.items;
+    else if (Array.isArray(ns.items) && ns.items.length > 0) items = ns.items;
 
     const listDiv = document.getElementById("news-items-container");
     listDiv.innerHTML = "";
     if (!items.length) {
       const emptyRow = document.createElement("div");
       emptyRow.className = "news-item-row news-sev-LOW";
-      emptyRow.innerHTML = "<span style='color:#94a3b8;'>در حال دریافت و به‌روزرسانی تیترهای خبری از سرور گوگل...</span>";
+      emptyRow.innerHTML = "<span style='color:#4ade80;'>🟢 در حال حاضر هیچ خبر پرریسک یا بحرانی برای بازارهای ۵ گانه گزارش نشده است.</span>";
       listDiv.appendChild(emptyRow);
       return;
     }
