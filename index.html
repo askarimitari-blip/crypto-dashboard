@@ -1167,16 +1167,26 @@
     }
 
     const items = (ns.by_market && Array.isArray(ns.by_market[scope])) ? ns.by_market[scope] : new Array();
+    const totalInDb = Array.isArray(ns.items) ? ns.items.length : 0;
+    const updTime = ns.updated_at ? ns.updated_at.slice(11, 19) + " UTC" : "نامشخص";
+
     const listDiv = document.getElementById("news-items-container");
     listDiv.innerHTML = "";
+    listDiv.style.display = "block";
 
-    // در شرایط عادی که خبری برای کارت بازار فعال وجود ندارد، کادر لیست اخبار مخفی می‌شود
+    const diagBar = document.createElement("div");
+    diagBar.style.cssText = "font-size:10px; color:#38bdf8; margin-bottom:6px; display:flex; justify-content:space-between; border-bottom:1px dashed #334155; padding-bottom:4px;";
+    diagBar.innerHTML = "<span>📡 وضعیت ارتباط خبری: <b>" + (totalInDb > 0 ? "متصل ✅ (" + totalInDb + " خبر در کلودفلر)" : "در انتظار اولین داده کلودفلر ⏳") + "</b></span><span>🕒 آخرین آپدیت: <b>" + updTime + "</b></span>";
+    listDiv.appendChild(diagBar);
+
     if (!items.length) {
-      listDiv.style.display = "none";
+      const emptyRow = document.createElement("div");
+      emptyRow.className = "news-item-row news-sev-LOW";
+      emptyRow.innerHTML = "<span style='color:#fbbf24;'>⚠️ ارتباط با دیتابیس برقرار است اما هنوز خبری برای بازار <b>" + scope + "</b> ثبت نشده (یک بار آدرس کلودفلر را با <b>/?run=1</b> اجرا کنید).</span>";
+      listDiv.appendChild(emptyRow);
       return;
     }
 
-    listDiv.style.display = "block";
     items.slice(0, 4).forEach(it => {
       const sev = it.severity || "LOW";
       const row = document.createElement("div");
