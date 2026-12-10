@@ -1137,17 +1137,6 @@
       renderNewsBox();
     }
   }
-      if (r.ok) {
-        const j = await r.json();
-        if (j && j.news_shield) {
-          window.latestNewsShield = j.news_shield;
-          if (!lastMarketData) lastMarketData = new Object();
-          lastMarketData.news_shield = j.news_shield;
-          renderNewsBox();
-        }
-      }
-    } catch (e) {}
-  }
 
   function renderNewsBox() {
     const mode = document.getElementById("symbol").value || "AUTO_5_USDT";
