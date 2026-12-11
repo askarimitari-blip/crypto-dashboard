@@ -176,7 +176,7 @@
       </div>
       <div style="white-space:nowrap;">⏳ آرامش: <b id="turbulence-eta" style="color:#fbbf24;">پایدار</b></div>
     </div>
-    <div id="news-items-container" style="margin-top:8px; max-height:135px; overflow-y:auto; padding-left:4px; display:none;"></div>
+    <div id="news-items-container" style="margin-top:8px; height:128px; min-height:128px; max-height:128px; overflow-y:auto; padding-left:4px; display:none;"></div>
   </div>
 
   <div class="tabs">
@@ -313,15 +313,15 @@
       <div class="grid-2">
         <div>
           <label>انتخاب بازار و حالت ترید</label>
-          <select id="symbol" class="ltr" onchange="onMarketSelectChange()">
-            <option value="AUTO_5_USDT" selected>اتوماتیک ۵ بازاری (پول واقعی USDT)</option>
-            <option value="AUTO_5_VST">اتوماتیک ۵ بازاری (پول مجازی صرافی VST)</option>
-            <option value="PAPER_5_USD">اتوماتیک ۵ بازاری (شبیه‌ساز داخلی ابری 100$)</option>
-            <option value="BTC/USDT">BTC/USDT (فقط بیت‌کوین)</option>
-            <option value="XAUT/USDT">GOLD / XAUT (فقط طلا)</option>
-            <option value="WTI/USDT">WTI / OIL (فقط نفت خام)</option>
-            <option value="SP500/USDT">SP500/USDT (شاخص بورس آمریکا)</option>
-            <option value="USDJPY/USDT">USDJPY/USDT (دلار / ین ژاپن)</option>
+          <select id="symbol" style="direction:rtl; text-align:right;" onchange="onMarketSelectChange()">
+            <option value="AUTO_5_USDT" selected>🌟 سبد هوشمند ۵ بازاری (پول واقعی USDT)</option>
+            <option value="AUTO_5_VST">🧪 سبد هوشمند ۵ بازاری (پول مجازی صرافی VST)</option>
+            <option value="PAPER_5_USD">☁️ سبد هوشمند ۵ بازاری (شبیه‌ساز داخلی ابری 100$)</option>
+            <option value="BTC/USDT">₿ فقط بیت‌کوین (BTC/USDT)</option>
+            <option value="XAUT/USDT">🪙 فقط طلا (GOLD / XAUT)</option>
+            <option value="WTI/USDT">🛢️ فقط نفت خام (WTI / OIL)</option>
+            <option value="SP500/USDT">📈 فقط شاخص بورس آمریکا (S&amp;P 500)</option>
+            <option value="USDJPY/USDT">💱 فقط دلار / ین ژاپن (USD/JPY)</option>
           </select>
         </div>
         <div id="tf-select-wrapper">
@@ -925,13 +925,13 @@
 
       const isAutoOn = (autoEl.value === "true");
       if (isAutoOn) {
-        // در تک‌بازار خودکار: تمام پارامترها دقیقاً با استاندارد همان بازار در ۵ بازار یکی و قفل می‌شوند و نحوه ورود روی ۸٪ تا ۳۸٪ قرار می‌گیرد
+        // در تک‌بازار خودکار: پارامترهای استراتژی قفل می‌شوند اما منوی نحوه ورود سرمایه باز می‌ماند تا با تغییر آن، حالت به دستی برود
         tfEl.value = std.tf; tfEl.disabled = true; tfEl.style.opacity = "0.65"; setZoneColor(tfEl, "green");
         levEl.value = std.lev; levEl.disabled = true; levEl.style.opacity = "0.65"; levLbl.innerText = "اهرم تک‌بازار (هماهنگ با سبد ۵ بازاری)"; setZoneColor(levEl, "green");
         emaEl.value = std.ema; emaEl.disabled = true; emaEl.style.opacity = "0.65"; setZoneColor(emaEl, "green");
         rsiEl.value = std.rsi; rsiEl.disabled = true; rsiEl.style.opacity = "0.65"; setZoneColor(rsiEl, "green");
         rkEl.value = std.risk; rkEl.disabled = true; rkEl.style.opacity = "0.65"; setZoneColor(rkEl, "green");
-        allocModeEl.value = "smart_8_38"; allocModeEl.disabled = true; allocModeEl.style.opacity = "0.75";
+        allocModeEl.value = "smart_8_38"; allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
       } else {
         // در تک‌بازار دستی (خاموش): تمام پارامترها آزاد و قابل تغییر توسط کاربر هستند
         tfEl.disabled = false; tfEl.style.opacity = "1";
@@ -1608,14 +1608,37 @@
     let pStartDist = 0, pStartZoom = 50;
     const spanStep = (Math.max.apply(null, highs) - Math.min.apply(null, lows) || 1) * priceZoom / 280;
 
+    let handBadge = document.getElementById("chart-grab-hand");
+    if (!handBadge) {
+      handBadge = document.createElement("div");
+      handBadge.id = "chart-grab-hand";
+      handBadge.style.cssText = "position:fixed; pointer-events:none; z-index:9999; font-size:18px; background:rgba(15,23,42,0.85); border:1px solid #38bdf8; border-radius:50%; width:30px; height:30px; display:none; align-items:center; justify-content:center; transform:translate(-50%,-50%); box-shadow:0 2px 8px rgba(0,0,0,0.6);";
+      handBadge.textContent = "✊";
+      document.body.appendChild(handBadge);
+    }
+
+    const showHand = (cx, cy) => {
+      canvas.style.cursor = "grabbing";
+      handBadge.style.left = cx + "px";
+      handBadge.style.top = (cy - 18) + "px";
+      handBadge.style.display = "flex";
+    };
+    const hideHand = () => {
+      canvas.style.cursor = "crosshair";
+      handBadge.style.display = "none";
+    };
+
     canvas.onmousedown = function(ev) {
+      if (ev.button !== 0) return;
       dragging = true; moved = false;
       startX = ev.clientX; startY = ev.clientY;
       startPan = panOffset; startPricePan = pricePanOffset;
+      showHand(ev.clientX, ev.clientY);
     };
     window.onmousemove = function(ev) {
       if (!dragging) return;
       const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      showHand(ev.clientX, ev.clientY);
       if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
       if (moved) {
         panOffset = Math.max(0, Math.round(startPan + dx / Math.max(step, 4)));
@@ -1623,7 +1646,9 @@
         redrawChart();
       }
     };
-    window.onmouseup = function() { dragging = false; };
+    window.onmouseup = function() {
+      if (dragging) { dragging = false; hideHand(); }
+    };
 
     canvas.onwheel = function(ev) {
       ev.preventDefault();
@@ -1633,6 +1658,7 @@
 
     canvas.ontouchstart = function(ev) {
       if (ev.touches.length === 2) {
+        hideHand();
         const dx = ev.touches[0].clientX - ev.touches[1].clientX;
         const dy = ev.touches[0].clientY - ev.touches[1].clientY;
         pStartDist = Math.hypot(dx, dy);
@@ -1641,6 +1667,7 @@
         dragging = true; moved = false;
         startX = ev.touches[0].clientX; startY = ev.touches[0].clientY;
         startPan = panOffset; startPricePan = pricePanOffset;
+        showHand(ev.touches[0].clientX, ev.touches[0].clientY);
       }
     };
     canvas.ontouchmove = function(ev) {
@@ -1654,6 +1681,7 @@
         redrawChart();
       } else if (ev.touches.length === 1 && dragging) {
         const dx = ev.touches[0].clientX - startX, dy = ev.touches[0].clientY - startY;
+        showHand(ev.touches[0].clientX, ev.touches[0].clientY);
         if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
         if (moved) {
           panOffset = Math.max(0, Math.round(startPan + dx / Math.max(step, 4)));
@@ -1662,7 +1690,8 @@
         }
       }
     };
-    canvas.ontouchend = function() { dragging = false; pStartDist = 0; };
+    canvas.ontouchend = function() { dragging = false; pStartDist = 0; hideHand(); };
+    canvas.ontouchcancel = function() { dragging = false; pStartDist = 0; hideHand(); };
 
     canvas.onclick = function(ev) {
       if (moved) return;
