@@ -42,7 +42,6 @@
     .btn-tg { width: 100%; padding: 10px; background: #0ea5e9; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 12px; }
     .btn-sim { width: 100%; padding: 10px; background: #8b5cf6; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 8px; font-size: 12px; }
     .btn-help { background: #f59e0b; color: #0f172a; border: none; padding: 5px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 11px; }
-    .zoom-btn { background: #334155; color: #f8fafc; border: 1px solid #475569; padding: 5px 10px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 12px; }
     .help-box { display: none; background: #0f172a; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 12px; line-height: 1.7; }
     .notif-banner { display: none; background: #1e3a8a; border: 2px solid #38bdf8; color: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 12px; white-space: pre-line; }
     .btn-excel { background: #16a34a; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
@@ -165,7 +164,7 @@
     </div>
   </div>
 
-  <!-- نوار وضعیت سپر خبری (VIX) با ستون‌بندی ثابت در دسکتاپ تا هیچ جابجایی رخ ندهد -->
+  <!-- نوار وضعیت سپر خبری (VIX) با ارتفاع ثابت ۳ خبر و ستون‌بندی ثابت دسکتاپ -->
   <div id="news-shield-bar" class="card" style="padding:10px 14px; border-color:#38bdf8; font-size:12px;">
     <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); align-items:center; gap:8px;">
       <div style="white-space:nowrap;">📊 وضعیت: <b id="shield-status" style="color:#4ade80;">🟢 عادی</b></div>
@@ -256,7 +255,7 @@
         <ul style="margin:0; padding-right:18px; line-height:1.85;">
           <li><b>۳. انتخاب صرافی و امنیت IP:</b> صرافی <b>BingX</b> تنها صرافی است که هر ۵ بازار را (هم با پول واقعی USDT و هم پول مجازی VST) پشتیبانی می‌کند، اما به IP <b>ایران، آمریکا، کانادا، چین و هنگ‌کنگ</b> حساس است و باید با VPN با IP ثابت کشورهای مجاز (مثل آلمان یا هلند) متصل شوید.</li>
           <li><b>۴. صندوق امن مجازی داخل صرافی (Vault):</b> سهم ۱۰٪ سود معاملات برنده بدون هیچ‌گونه انتقال وجه خارجی، در حسابداری ربات قفل می‌شود تا در معاملات بعدی وارد ریسک نشود.</li>
-          <li><b>۵. انتخاب تک‌بازار خودکار در برابر دستی:</b> در انتخاب یک بازار خاص، تا وقتی معامله خودکار روشن است، پارامترها دقیقاً با استاندارد همان بازار در سبد ۵ تایی همسان می‌شوند (و فقط درصد ورود ۸٪ تا ۳۸٪ قابل تغییر است)؛ با تغییر دستی پارامترها، حالت به «دستی / خاموش» می‌رود.</li>
+          <li><b>۵. کلیدهای شروع و بستن ترید:</b> با زدن کلید <b>«🚀 باز کردن / شروع ترید»</b> پیش‌نمایش پارامترها نمایش داده شده و پس از تایید، ترید آغاز می‌شود؛ و با کلید <b>«🛑 بستن پوزیشن‌ها / توقف»</b> می‌توانید پوزیشن‌های باز را تک‌به‌تک ببندید یا موتور خودکار را متوقف کنید.</li>
         </ul>
       </div>
 
@@ -295,9 +294,13 @@
     </div>
 
     <div class="card" style="overflow-x:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <h4 style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال (سبد ۵ بازاری)</h4>
-        <span id="open-pos-count" style="font-size:11px; background:#0f172a; padding:3px 8px; border-radius:6px; color:#fbbf24;">0 پوزیشن فعال</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <button type="button" onclick="openStartTradeModal()" style="background:#16a34a; color:white; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px;">🚀 باز کردن / شروع ترید</button>
+          <button type="button" onclick="openClosePositionsModal()" style="background:#dc2626; color:white; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px;">🛑 بستن پوزیشن‌ها / توقف</button>
+          <span id="open-pos-count" style="font-size:11px; background:#0f172a; padding:4px 8px; border-radius:6px; color:#fbbf24;">0 پوزیشن فعال</span>
+        </div>
       </div>
       <table>
         <thead>
@@ -447,6 +450,15 @@
       </div>
 
       <button type="button" class="btn-reset" onclick="resetDefaults()">🔄 بازگشت کلیه پارامترها به حالت استاندارد</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #334155;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:#4ade80; font-size:12px; font-weight:bold;">
+          <input type="checkbox" id="footer-terms-chk" checked onchange="onFooterTermsToggle()" style="width:17px; height:17px; margin:0; accent-color:#22c55e;">
+          <span>قوانین مورد تایید است</span>
+        </label>
+        <button type="button" onclick="toggleAboutModal(true)" style="background:#334155; color:#38bdf8; border:1px solid #38bdf8; border-radius:8px; padding:6px 12px; font-weight:bold; cursor:pointer; font-size:11px;">
+          👨‍💻 درباره طراح و اطلاعات برنامه
+        </button>
+      </div>
     </div>
   </div>
 
@@ -529,18 +541,61 @@
     </div>
   </div>
 
-  <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:16px; border-color:#334155; padding:12px;">
-    <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; color:#4ade80; font-size:12px; font-weight:bold;">
-      <input type="checkbox" id="footer-terms-chk" checked onchange="onFooterTermsToggle()" style="width:17px; height:17px; margin:0; accent-color:#22c55e;">
-      <span>قوانین مورد تایید است</span>
-    </label>
-    <button type="button" onclick="toggleConnModal(true)" style="background:#0f172a; color:#f8fafc; border:1px solid #22c55e; border-radius:8px; padding:7px 12px; font-weight:bold; cursor:pointer; font-size:11px; display:flex; align-items:center; gap:6px;">
-      <span>⚙️ تنظیمات اتصال و API</span>
-      <span id="mini-status-dots" style="font-size:10px; color:#94a3b8;">(دیتابیس 🔴 | تلگرام 🔴 | صرافی 🔴)</span>
+  <div class="card" style="display:flex; justify-content:center; align-items:center; margin-top:14px; border-color:#334155; padding:10px;">
+    <button type="button" onclick="toggleConnModal(true)" style="background:#0f172a; color:#f8fafc; border:1px solid #22c55e; border-radius:8px; padding:8px 16px; font-weight:bold; cursor:pointer; font-size:11.5px; display:flex; align-items:center; gap:8px;">
+      <span>⚙️ وضعیت اتصالات و API</span>
+      <span id="mini-status-dots" style="font-size:11px; color:#94a3b8;">(دیتابیس 🔴 | تلگرام 🔴 | صرافی 🔴)</span>
     </button>
-    <button type="button" onclick="toggleAboutModal(true)" style="background:#334155; color:#38bdf8; border:1px solid #38bdf8; border-radius:8px; padding:7px 12px; font-weight:bold; cursor:pointer; font-size:11px;">
-      👨‍💻 درباره طراح و اطلاعات برنامه
-    </button>
+  </div>
+</div>
+
+<!-- مودال ۱: پیش‌نمایش و شروع ترید (خودکار یا دستی) -->
+<div id="start-trade-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) this.style.display='none'">
+  <div class="modal-box" style="border-color:#22c55e; max-width:560px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
+      <h3 style="margin:0; color:#4ade80; font-size:15px;">🚀 تایید پارامترها و شروع ترید</h3>
+      <button type="button" onclick="document.getElementById('start-trade-modal').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-weight:bold;">انصراف</button>
+    </div>
+    <div id="start-trade-summary" style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; font-size:12px; line-height:1.9; color:#e2e8f0;"></div>
+    <div class="grid-2" style="margin-top:12px;">
+      <button type="button" onclick="confirmStartTrade()" style="padding:11px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">✅ تایید و شروع ترید</button>
+      <button type="button" onclick="document.getElementById('start-trade-modal').style.display='none'" style="padding:11px; background:#475569; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">❌ کنسل</button>
+    </div>
+  </div>
+</div>
+
+<!-- مودال ۲: مدیریت، بستن پوزیشن‌های باز و توقف معاملات خودکار -->
+<div id="close-pos-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) this.style.display='none'">
+  <div class="modal-box" style="border-color:#ef4444; max-width:660px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
+      <h3 style="margin:0; color:#f87171; font-size:15px;">🛑 مدیریت بستن پوزیشن‌ها و توقف معاملات خودکار</h3>
+      <button type="button" onclick="document.getElementById('close-pos-modal').style.display='none'" style="background:#475569; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-weight:bold;">بستن پنجره</button>
+    </div>
+
+    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <b style="color:#fbbf24; font-size:12px;">🤖 وضعیت موتور معاملات خودکار:</b>
+        <div id="modal-auto-lock-hint" style="font-size:11px; color:#94a3b8; margin-top:2px;"></div>
+      </div>
+      <select id="modal-auto-toggle" onchange="onModalAutoStopAttempt()" style="width:auto; min-width:170px; margin:0;">
+        <option value="true">🟢 روشن (در حال پایش)</option>
+        <option value="false">🔴 خاموش (متوقف)</option>
+      </select>
+    </div>
+
+    <div id="modal-open-pos-list" style="display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow-y:auto;"></div>
+  </div>
+</div>
+
+<!-- مودال ۳: باکس کوچک تایید نهایی بستن پوزیشن یا توقف خودکار -->
+<div id="confirm-action-modal" class="modal-overlay" style="display:none; z-index:10001;">
+  <div class="modal-box" style="border-color:#f59e0b; max-width:420px; text-align:center;">
+    <h4 id="confirm-action-title" style="margin:0 0 8px 0; color:#fbbf24;">⚠️ تایید عملیات</h4>
+    <p id="confirm-action-msg" style="font-size:12px; line-height:1.8; color:#f8fafc; background:#0f172a; padding:10px; border-radius:8px; border:1px solid #334155;"></p>
+    <div class="grid-2" style="margin-top:12px;">
+      <button type="button" id="btn-confirm-action-yes" style="padding:10px; background:#dc2626; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">✅ بله، تایید می‌کنم</button>
+      <button type="button" onclick="cancelConfirmActionModal()" style="padding:10px; background:#475569; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">❌ انصراف</button>
+    </div>
   </div>
 </div>
 
@@ -563,13 +618,13 @@
 <div id="about-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) toggleAboutModal(false)">
   <div class="modal-box" style="border-color:#38bdf8;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
-      <h3 style="margin:0; color:#38bdf8; font-size:15px;">👨‍💻 درباره طراح و مشخصات فنی دستیار هوشمند ترید</h3>
+      <h3 style="margin:0; color:#38bdf8; font-size:15px;">👨‍💻 درباره طراح و معماری سامانه هوشمند ترید</h3>
       <button type="button" onclick="toggleAboutModal(false)" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:3px 9px; cursor:pointer; font-weight:bold;">بستن</button>
     </div>
-    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; font-size:12px; line-height:1.9; color:#e2e8f0;">
-      <p style="margin-top:0;">این سامانه تحلیل و مدیریت هوشمند معاملات ۵ بازار جهانی با ایده، معماری و مهندسی <b style="color:#fbbf24;">مهندس عباس کریمی طاری</b> و با بهره‌گیری از توان پردازش و کدنویسی <b style="color:#38bdf8;">هوش مصنوعی</b> طراحی و پیاده‌سازی شده است.</p>
+    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:14px; font-size:12.5px; line-height:2; color:#e2e8f0; text-align:justify;">
+      <p style="margin-top:0;">این پلتفرم پایش، تحلیل و مدیریت خودکار معاملات در ۵ بازار کلیدی جهان (ارزهای دیجیتال، طلا، نفت خام، شاخص بورس آمریکا و جفت‌ارز دلار/ین) با ایده، طراحی ساختار و معماری الگوریتمی <b style="color:#fbbf24;">مهندس عباس کریمی طاری</b> و با بهره‌گیری از توان پردازش و توسعه <b style="color:#38bdf8;">هوش مصنوعی</b> پیاده‌سازی شده است.</p>
+      <p style="margin-bottom:0; color:#94a3b8; font-size:11.5px;">هدف اصلی این سامانه، ترکیب استراتژی‌های تاییدشده چندبازاری با سپر هوشمند اخبار و شاخص ترس (VIX)، مدیریت پویا و ضد-شوک سرمایه (۸٪ تا ۳۸٪) و حفاظت از سودهای کسب‌شده در قالب صندوق امن (Vault) برای دستیابی به پایداری بلندمدت است.</p>
     </div>
-    <button type="button" onclick="toggleAboutModal(false)" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:12px; font-size:12px;">متوجه شدم</button>
   </div>
 </div>
 
@@ -579,10 +634,10 @@
   let globalTrades = new Array(), lastMarketData = null, lastOpenPositions = new Array(), settingsLoaded = false;
   let activeChartAsset = "BTC", activeChartTf = "4h", userPickedChart = false;
   let lastNotifId = localStorage.getItem("lastNotifId") || "";
-  let zoomCount = 50, panOffset = 0, priceZoom = 1.0, pricePanOffset = 0, isDragging = false, dragStartX = 0, pinchStartDist = 0;
+  let zoomCount = 50, panOffset = 0, priceZoom = 1.0, pricePanOffset = 0;
   let selectedCandleIdx = null, selectedSrLine = null, renderedSrLines = new Array();
   let liveChartCache = new Object(), autoSaveTimer = null, toastTimer = null;
-  let detectedCountryCode = "", currentCompliance = null;
+  let detectedCountryCode = "", currentCompliance = null, pendingConfirmCallback = null;
 
   const SINGLE_MARKET_STANDARDS = {
     BTC: { tf: "4h", lev: 4, ema: 100, rsi: 14, risk: 2 },
@@ -657,6 +712,164 @@
     hp.style.display = (hp.style.display === "block") ? "none" : "block";
   }
 
+  function openStartTradeModal() {
+    enforceAllRules();
+    const symTxt = document.getElementById("symbol").options[document.getElementById("symbol").selectedIndex].text;
+    const isAuto = document.getElementById("auto").value === "true";
+    const allocTxt = document.getElementById("alloc_mode").options[document.getElementById("alloc_mode").selectedIndex].text;
+    const allocVal = document.getElementById("alloc_value").value;
+    const levVal = document.getElementById("leverage").value;
+    const tfVal = document.getElementById("timeframe").value;
+    const exTxt = document.getElementById("exchange_select").options[document.getElementById("exchange_select").selectedIndex].text;
+    const vaultOn = document.getElementById("vault_enabled").value === "true";
+
+    const isMulti = document.getElementById("symbol").value.startsWith("AUTO_5") || document.getElementById("symbol").value.startsWith("PAPER_5");
+    let html = "<div style='display:flex; flex-direction:column; gap:6px;'>";
+    html += "<div>📌 <b>سبد / بازار انتخابی:</b> " + symTxt + "</div>";
+    html += "<div>🏦 <b>صرافی / حساب:</b> " + exTxt + "</div>";
+    html += "<div>⚙️ <b>حالت اجرا:</b> " + (isAuto ? "<span style='color:#4ade80;'>🟢 ترید خودکار هوشمند (اجرای ۲۴ ساعته)</span>" : "<span style='color:#fbbf24;'>🟡 ترید دستی / نیمه‌خودکار (اعلان و تایید)</span>") + "</div>";
+    html += "<div>⏱️ <b>تایم‌فریم و اهرم:</b> " + (isMulti ? "استاندارد ۵ بازاری (BTC: 4h | سایر: 1d | اهرم 2x–5x)" : ("تایم‌فریم " + tfVal + " با اهرم " + levVal + "x")) + "</div>";
+    html += "<div>💵 <b>نحوه ورود سرمایه:</b> " + allocTxt + (document.getElementById("alloc_mode").value !== "all" ? (" (" + allocVal + ")") : "") + "</div>";
+    html += "<div>🛡️ <b>صندوق امن حفظ سود:</b> " + (vaultOn ? ("فعال (" + document.getElementById("vault_percent").value + "٪ از سود)") : "غیرفعال") + "</div>";
+    html += "</div>";
+
+    document.getElementById("start-trade-summary").innerHTML = html;
+    document.getElementById("start-trade-modal").style.display = "flex";
+  }
+
+  async function confirmStartTrade() {
+    document.getElementById("start-trade-modal").style.display = "none";
+    await save(true);
+    if (USER_GSHEET_URL) {
+      const isAuto = document.getElementById("auto").value === "true";
+      const sym = document.getElementById("symbol").value;
+      try {
+        await fetch(USER_GSHEET_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "start_trade_command",
+            mode: sym,
+            auto_trade: isAuto,
+            started_at: new Date().toISOString()
+          })
+        });
+      } catch (e) {}
+    }
+    showSaveToast("✅ دستور شروع ترید با موفقیت ثبت و فعال شد!");
+  }
+
+  function openClosePositionsModal() {
+    const isAutoCurrentlyOn = document.getElementById("auto").value === "true";
+    const toggleSel = document.getElementById("modal-auto-toggle");
+    const hintEl = document.getElementById("modal-auto-lock-hint");
+
+    toggleSel.value = isAutoCurrentlyOn ? "true" : "false";
+    if (isAutoCurrentlyOn) {
+      toggleSel.disabled = false;
+      toggleSel.style.opacity = "1";
+      hintEl.innerText = "در صورت تغییر به «خاموش»، خریدهای خودکار متوقف خواهند شد.";
+      hintEl.style.color = "#4ade80";
+    } else {
+      toggleSel.disabled = true;
+      toggleSel.style.opacity = "0.55";
+      hintEl.innerText = "🔒 ترید خودکار خاموش است (برای شروع خودکار از تب بازار اقدام کنید).";
+      hintEl.style.color = "#94a3b8";
+    }
+
+    const listBox = document.getElementById("modal-open-pos-list");
+    listBox.innerHTML = "";
+    const activePos = Array.isArray(lastOpenPositions) ? lastOpenPositions.filter(p => p && p.status === "OPEN") : new Array();
+
+    if (activePos.length === 0) {
+      listBox.innerHTML = "<div style='text-align:center; padding:16px; color:#94a3b8; background:#0f172a; border-radius:8px;'>در حال حاضر هیچ پوزیشن بازی برای بستن وجود ندارد.</div>";
+    } else {
+      activePos.forEach((pos, idx) => {
+        const pnl = Number(pos.unrealized_pnl || 0);
+        const pnlColor = pnl >= 0 ? "#4ade80" : "#f87171";
+        const card = document.createElement("div");
+        card.style.cssText = "background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:11.5px;";
+        card.innerHTML =
+          "<div style='line-height:1.7;'>" +
+            "<b style='color:#38bdf8;'>" + pos.symbol + "</b> — " + pos.side + " (" + pos.leverage + "x) | مارجین: <b>" + pos.margin + " $</b><br/>" +
+            "ورود: <b style='direction:ltr;'>" + pos.entry_price + "</b> | SL: <b style='color:#f87171;'>" + pos.sl + "</b> | TP: <b style='color:#4ade80;'>" + pos.tp + "</b><br/>" +
+            "سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b>" +
+          "</div>" +
+          "<button type='button' onclick='askConfirmCloseSinglePosition(" + idx + ")' style='background:#dc2626; color:white; border:none; border-radius:6px; padding:8px 12px; font-weight:bold; cursor:pointer; font-size:11px;'>🛑 بستن پوزیشن</button>";
+        listBox.appendChild(card);
+      });
+    }
+
+    document.getElementById("close-pos-modal").style.display = "flex";
+  }
+
+  function onModalAutoStopAttempt() {
+    const toggleSel = document.getElementById("modal-auto-toggle");
+    if (toggleSel.value === "false") {
+      openConfirmActionModal(
+        "⚠️ تایید توقف معاملات خودکار",
+        "آیا از خاموش کردن موتور معاملات خودکار اطمینان دارید؟ پس از تایید، هیچ معامله خودکار جدیدی باز نخواهد شد.",
+        async () => {
+          document.getElementById("auto").value = "false";
+          const amEl = document.getElementById("alloc_mode");
+          if (amEl.value === "smart_8_38") {
+            amEl.value = "percent";
+            document.getElementById("alloc_value").value = 20;
+          }
+          enforceAllRules();
+          await save(true);
+          openClosePositionsModal();
+          showSaveToast("🛑 معاملات خودکار متوقف شد");
+        },
+        () => {
+          toggleSel.value = "true";
+        }
+      );
+    }
+  }
+
+  function askConfirmCloseSinglePosition(posIdx) {
+    const activePos = Array.isArray(lastOpenPositions) ? lastOpenPositions.filter(p => p && p.status === "OPEN") : new Array();
+    const pos = activePos[posIdx];
+    if (!pos) return;
+    openConfirmActionModal(
+      "⚠️ تایید بستن پوزیشن باز",
+      "آیا مطمئن هستید که می‌خواهید پوزیشن <b style='color:#38bdf8;'>" + pos.symbol + " (" + pos.side + ")</b> با سود/زیان لحظه‌ای <b style='direction:ltr;'>" + (pos.unrealized_pnl || 0) + " $</b> را هم‌اکنون به قیمت بازار ببندید؟",
+      async () => {
+        if (!USER_GSHEET_URL) return;
+        try {
+          await fetch(USER_GSHEET_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({
+              action: "manual_close_position",
+              symbol: pos.symbol,
+              open_time: pos.open_time || ""
+            })
+          });
+          showSaveToast("✅ دستور بستن پوزیشن " + pos.symbol + " ارسال شد");
+          await syncAll();
+          openClosePositionsModal();
+        } catch (e) {}
+      }
+    );
+  }
+
+  function openConfirmActionModal(title, msgHtml, onYes, onCancel) {
+    document.getElementById("confirm-action-title").innerText = title;
+    document.getElementById("confirm-action-msg").innerHTML = msgHtml;
+    pendingConfirmCallback = { onYes, onCancel };
+    document.getElementById("btn-confirm-action-yes").onclick = async function() {
+      document.getElementById("confirm-action-modal").style.display = "none";
+      if (pendingConfirmCallback && pendingConfirmCallback.onYes) await pendingConfirmCallback.onYes();
+    };
+    document.getElementById("confirm-action-modal").style.display = "flex";
+  }
+
+  function cancelConfirmActionModal() {
+    document.getElementById("confirm-action-modal").style.display = "none";
+    if (pendingConfirmCallback && pendingConfirmCallback.onCancel) pendingConfirmCallback.onCancel();
+  }
   async function checkUserIpCountry() {
     const lbl = document.getElementById("user-ip-country");
     try {
@@ -810,7 +1023,6 @@
     refreshWalletDisplay();
   }
 
-  // بند ۱۶: نمایش هوشمند موجودی فعال بالای کارت بیت‌کوین (متصل به صرافی / شبیه‌ساز ۱۰۰$ / قطع اتصال)
   function refreshWalletDisplay() {
     const mode = document.getElementById("symbol").value || "AUTO_5_USDT";
     const ex = document.getElementById("exchange_select").value || "BINGX";
@@ -887,7 +1099,6 @@
     return "BTC";
   }
 
-  // بند ۶ و ۷: همسان‌سازی تک‌بازار خودکار با ۵ بازار + مضرب ۱۰ سرمایه پایه برای مبلغ ثابت دلاری بدون کلمه دستی
   function enforceAllRules() {
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
@@ -925,7 +1136,6 @@
 
       const isAutoOn = (autoEl.value === "true");
       if (isAutoOn) {
-        // در تک‌بازار خودکار: پارامترهای استراتژی قفل می‌شوند اما منوی نحوه ورود سرمایه باز می‌ماند تا با تغییر آن، حالت به دستی برود
         tfEl.value = std.tf; tfEl.disabled = true; tfEl.style.opacity = "0.65"; setZoneColor(tfEl, "green");
         levEl.value = std.lev; levEl.disabled = true; levEl.style.opacity = "0.65"; levLbl.innerText = "اهرم تک‌بازار (هماهنگ با سبد ۵ بازاری)"; setZoneColor(levEl, "green");
         emaEl.value = std.ema; emaEl.disabled = true; emaEl.style.opacity = "0.65"; setZoneColor(emaEl, "green");
@@ -933,7 +1143,6 @@
         rkEl.value = std.risk; rkEl.disabled = true; rkEl.style.opacity = "0.65"; setZoneColor(rkEl, "green");
         allocModeEl.value = "smart_8_38"; allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
       } else {
-        // در تک‌بازار دستی (خاموش): تمام پارامترها آزاد و قابل تغییر توسط کاربر هستند
         tfEl.disabled = false; tfEl.style.opacity = "1";
         const curTf = tfEl.value;
         if (targetAsset === "BTC") setZoneColor(tfEl, curTf === "4h" ? "green" : ((curTf === "1d" || curTf === "1h") ? "orange" : "red"));
@@ -1002,7 +1211,6 @@
     triggerAutoSave(false);
   }
 
-  // بند ۶: تغییر دستی پارامترها در تک‌بازار باعث خاموش (دستی) شدن معامله خودکار می‌شود
   function onManualParamEdited() {
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
@@ -1147,6 +1355,7 @@
     onMarketSelectChange();
     showSaveToast("✅ تنظیمات به حالت استاندارد بازگشت");
   }
+
   async function fetchCloudChart(asset, tf) {
     const key = asset + "_" + tf;
     if (liveChartCache[key] && (Date.now() - liveChartCache[key].ts < 12000)) {
@@ -1158,7 +1367,7 @@
       let cd = null;
       if (asset === "BTC" || asset === "GOLD") {
         const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const bUrl = ["https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=180"].join("");
+        const bUrl = new Array("https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=180").join("");
         const rb = await fetch(bUrl);
         if (rb.ok) {
           const bars = await rb.json();
@@ -1184,24 +1393,24 @@
         }
       }
       if (cd && Array.isArray(cd.closes) && cd.closes.length > 10) {
-          const emaLen = parseInt(document.getElementById("ema_period").value) || 100;
-          const rsiLen = parseInt(document.getElementById("rsi_period").value) || 14;
-          const k = 2 / (emaLen + 1);
-          let emaArr = new Array(), ePrev = cd.closes.at(0);
-          cd.closes.forEach((c, idx) => { ePrev = idx === 0 ? c : (c * k + ePrev * (1 - k)); emaArr.push(ePrev); });
-          let rsiArr = new Array(), ag = 0, al = 0;
-          for (let i = 0; i < cd.closes.length; i++) {
-            if (i === 0) { rsiArr.push(50); continue; }
-            const d = cd.closes.at(i) - cd.closes.at(i - 1);
-            ag = (ag * (rsiLen - 1) + (d > 0 ? d : 0)) / rsiLen;
-            al = (al * (rsiLen - 1) + (d < 0 ? -d : 0)) / rsiLen;
-            rsiArr.push(100 - (100 / (1 + (al === 0 ? 100 : ag / al))));
-          }
-          liveChartCache[key] = {
-            ts: Date.now(),
-            chart: { times: cd.times, opens: cd.opens, highs: cd.highs, lows: cd.lows, closes: cd.closes, ema: emaArr, rsi: rsiArr }
-          };
-          redrawChart();
+        const emaLen = parseInt(document.getElementById("ema_period").value) || 100;
+        const rsiLen = parseInt(document.getElementById("rsi_period").value) || 14;
+        const k = 2 / (emaLen + 1);
+        let emaArr = new Array(), ePrev = cd.closes.at(0);
+        cd.closes.forEach((c, idx) => { ePrev = idx === 0 ? c : (c * k + ePrev * (1 - k)); emaArr.push(ePrev); });
+        let rsiArr = new Array(), ag = 0, al = 0;
+        for (let i = 0; i < cd.closes.length; i++) {
+          if (i === 0) { rsiArr.push(50); continue; }
+          const d = cd.closes.at(i) - cd.closes.at(i - 1);
+          ag = (ag * (rsiLen - 1) + (d > 0 ? d : 0)) / rsiLen;
+          al = (al * (rsiLen - 1) + (d < 0 ? -d : 0)) / rsiLen;
+          rsiArr.push(100 - (100 / (1 + (al === 0 ? 100 : ag / al))));
+        }
+        liveChartCache[key] = {
+          ts: Date.now(),
+          chart: { times: cd.times, opens: cd.opens, highs: cd.highs, lows: cd.lows, closes: cd.closes, ema: emaArr, rsi: rsiArr }
+        };
+        redrawChart();
       }
     } catch (e) {} finally {
       toggleStatusPill("chart-loading-badge", false);
@@ -1215,7 +1424,6 @@
     }
   }
 
-  // بند ۴: لایه پس‌پردازش مالی هوشمند برای تبدیل ترجمه ماشینی به فارسی روان بازار سرمایه
   function refineFinancialPersian(txt) {
     if (!txt) return "";
     let out = String(txt);
@@ -1267,7 +1475,6 @@
     } catch (e) {}
   }
 
-  // بند ۱، ۲، ۳ و ۱۵: وضعیت هر بازار فقط با خبر قرمز قرمز می‌شود (تعدد خبر زرد فقط زرد می‌ماند) + زمان آرامش متناسب + دکمه لینک خبر
   function renderNewsBox() {
     const scope = String(activeChartAsset || "BTC").toUpperCase();
     const labelMap = { "BTC": "₿ بیت‌کوین", "GOLD": "🪙 طلا", "OIL": "🛢️ نفت خام", "SP500": "📈 S&P 500", "USDJPY": "💱 دلار/ین" };
@@ -1503,7 +1710,6 @@
     const baseHalf = ((rawMax - rawMin) / 2 || 1);
     const halfSpan = Math.max(baseHalf * priceZoom, (rightHigh - rightLow) * 0.65);
 
-    // مرکز عمودی با در نظر گرفتن جابجایی دستی کاربر، اما قفل‌شده به طوری که راست‌ترین کندل هرگز از کادر خارج نشود
     let centerP = ((rawMax + rawMin) / 2) * (1 - Math.max(0, 1 - priceZoom)) + rightMid * Math.max(0, 1 - priceZoom) + pricePanOffset;
     if (centerP + halfSpan < rightHigh) centerP = rightHigh - halfSpan * 0.92;
     if (centerP - halfSpan > rightLow) centerP = rightLow + halfSpan * 0.92;
@@ -1608,13 +1814,21 @@
       rCtx.stroke();
     }
 
-    bindChartInteractions(canvas, W, H, padL, padR, step, closes, opens, highs, lows, times, emaArr, rsiArr, dec);
+    bindChartInteractions(canvas, W, H, padL, padR, padT, padB, step, rangeP, closes, opens, highs, lows, times, emaArr, rsiArr, dec);
   }
 
-  function bindChartInteractions(canvas, W, H, padL, padR, step, closes, opens, highs, lows, times, emaArr, rsiArr, dec) {
+  // بند ۴: جابجایی دقیق به اندازه حرکت انگشت یا موس و زوم دو انگشتی منحصراً داخل ناحیه رسم نمودار (بدون تداخل با محور قیمت و زمان)
+  function bindChartInteractions(canvas, W, H, padL, padR, padT, padB, step, rangeP, closes, opens, highs, lows, times, emaArr, rsiArr, dec) {
     let dragging = false, startX = 0, startY = 0, startPan = 0, startPricePan = 0, moved = false;
     let pStartDist = 0, pStartZoom = 50;
-    const spanStep = (Math.max.apply(null, highs) - Math.min.apply(null, lows) || 1) * priceZoom / 280;
+    const plotH = Math.max(1, H - padB - padT);
+
+    const isInsidePlotArea = (clientX, clientY) => {
+      const rect = canvas.getBoundingClientRect();
+      const cx = (clientX - rect.left) * (W / rect.width);
+      const cy = (clientY - rect.top) * (H / rect.height);
+      return (cx >= padL && cx <= W - padR && cy >= padT && cy <= H - padB);
+    };
 
     let handBadge = document.getElementById("chart-grab-hand");
     if (!handBadge) {
@@ -1637,7 +1851,7 @@
     };
 
     canvas.onmousedown = function(ev) {
-      if (ev.button !== 0) return;
+      if (ev.button !== 0 || !isInsidePlotArea(ev.clientX, ev.clientY)) return;
       dragging = true; moved = false;
       startX = ev.clientX; startY = ev.clientY;
       startPan = panOffset; startPricePan = pricePanOffset;
@@ -1645,12 +1859,16 @@
     };
     window.onmousemove = function(ev) {
       if (!dragging) return;
-      const dx = ev.clientX - startX, dy = ev.clientY - startY;
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = W / rect.width;
+      const scaleY = H / rect.height;
+      const dx = (ev.clientX - startX) * scaleX;
+      const dy = (ev.clientY - startY) * scaleY;
       showHand(ev.clientX, ev.clientY);
-      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) moved = true;
       if (moved) {
-        panOffset = Math.max(0, Math.round(startPan + dx / Math.max(step, 4)));
-        pricePanOffset = startPricePan + dy * spanStep;
+        panOffset = Math.max(0, Math.round(startPan + dx / Math.max(step, 1)));
+        pricePanOffset = startPricePan + (dy / plotH) * rangeP;
         redrawChart();
       }
     };
@@ -1659,6 +1877,7 @@
     };
 
     canvas.onwheel = function(ev) {
+      if (!isInsidePlotArea(ev.clientX, ev.clientY)) return;
       ev.preventDefault();
       if (ev.shiftKey) changePriceZoom(ev.deltaY > 0 ? 1.12 : 0.88);
       else changeZoom(ev.deltaY > 0 ? 6 : -6);
@@ -1666,12 +1885,14 @@
 
     canvas.ontouchstart = function(ev) {
       if (ev.touches.length === 2) {
+        if (!isInsidePlotArea(ev.touches[0].clientX, ev.touches[0].clientY)) return;
         hideHand();
         const dx = ev.touches[0].clientX - ev.touches[1].clientX;
         const dy = ev.touches[0].clientY - ev.touches[1].clientY;
         pStartDist = Math.hypot(dx, dy);
         pStartZoom = zoomCount;
       } else if (ev.touches.length === 1) {
+        if (!isInsidePlotArea(ev.touches[0].clientX, ev.touches[0].clientY)) return;
         dragging = true; moved = false;
         startX = ev.touches[0].clientX; startY = ev.touches[0].clientY;
         startPan = panOffset; startPricePan = pricePanOffset;
@@ -1688,12 +1909,17 @@
         zoomCount = Math.min(150, Math.max(15, Math.round(pStartZoom * ratio)));
         redrawChart();
       } else if (ev.touches.length === 1 && dragging) {
-        const dx = ev.touches[0].clientX - startX, dy = ev.touches[0].clientY - startY;
+        ev.preventDefault();
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = W / rect.width;
+        const scaleY = H / rect.height;
+        const dx = (ev.touches[0].clientX - startX) * scaleX;
+        const dy = (ev.touches[0].clientY - startY) * scaleY;
         showHand(ev.touches[0].clientX, ev.touches[0].clientY);
-        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) moved = true;
         if (moved) {
-          panOffset = Math.max(0, Math.round(startPan + dx / Math.max(step, 4)));
-          pricePanOffset = startPricePan + dy * spanStep;
+          panOffset = Math.max(0, Math.round(startPan + dx / Math.max(step, 1)));
+          pricePanOffset = startPricePan + (dy / plotH) * rangeP;
           redrawChart();
         }
       }
@@ -1702,7 +1928,7 @@
     canvas.ontouchcancel = function() { dragging = false; pStartDist = 0; hideHand(); };
 
     canvas.onclick = function(ev) {
-      if (moved) return;
+      if (moved || !isInsidePlotArea(ev.clientX, ev.clientY)) return;
       const rect = canvas.getBoundingClientRect();
       const clickX = (ev.clientX - rect.left) * (W / rect.width);
       const clickY = (ev.clientY - rect.top) * (H / rect.height);
@@ -1735,7 +1961,6 @@
   function changePriceZoom(f) { priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * f)); redrawChart(); }
   function resetZoom() { zoomCount = 50; panOffset = 0; priceZoom = 1.0; pricePanOffset = 0; selectedSrLine = null; redrawChart(); }
 
-  // بند ۱۸ و ۱۹: پایش افزایشی نرخ برد (هر ۵ معامله واقعی/از دست رفته و اول هر ماه میلادی با مقایسه ۷۰.۹٪ + گزارش تلگرام)
   async function evaluateIncrementalStrategyAudit(tradesList, missedList) {
     const sumBox = document.getElementById("strategy-audit-summary");
     const badge = document.getElementById("audit-status-badge");
@@ -1795,6 +2020,7 @@
   function updateExtraTabs(all) {
     if (!all) return;
     const posList = Array.isArray(all.open_positions) ? all.open_positions.filter(p => p && p.status === "OPEN") : new Array();
+    lastOpenPositions = posList;
     document.getElementById("open-pos-count").innerText = posList.length + " پوزیشن فعال";
     const posBody = document.getElementById("open-pos-body");
     posBody.innerHTML = "";
@@ -2134,5 +2360,4 @@
 </script>
 </body>
 </html>
-
 
