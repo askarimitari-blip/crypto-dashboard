@@ -234,7 +234,7 @@
                 <td style="color:#4ade80;">4x / 3x</td>
                 <td style="color:#4ade80;">3x (کف ۶۴$)</td>
                 <td style="color:#4ade80;">4x / 3x</td>
-                <td style="color:#4ade80;">5x (فقط LONG)</td>
+                <td style="color:#4ade80;">5x</td>
               </tr>
               <tr>
                 <td><b>جهت مجاز</b></td>
@@ -1614,7 +1614,8 @@
     if (hasRed) {
       shEl.innerText = "🔴 تلاطم شدید";
       shEl.style.color = "#f87171";
-      etaEl.innerText = (ns.simple_eta_text && ns.simple_eta_text !== "عادی و پایدار") ? ns.simple_eta_text : "حدود ۶ تا ۱۲ ساعت";
+      const rawEta = (ns.simple_eta_text && ns.simple_eta_text !== "عادی و پایدار") ? String(ns.simple_eta_text).replace(/\s*\(.*?\)\s*/g, "").trim() : "";
+      etaEl.innerText = rawEta || "۶ تا ۱۲ ساعت";
     } else if (yellowCount > 0) {
       shEl.innerText = "🟡 احتیاط نسبی";
       shEl.style.color = "#fde047";
@@ -1768,7 +1769,10 @@
   function updateMarket(d) {
     if (!d) return;
     const prev = lastMarketData || new Object();
-    if (!Number(d.current_price) && Number(prev.current_price)) d.current_price = prev.current_price;
+    if (!Number(d.current_price)) {
+      if (Number(prev.current_price) > 0) d.current_price = prev.current_price;
+      else if (d.chart && Array.isArray(d.chart.closes) && d.chart.closes.length > 0) d.current_price = d.chart.closes[d.chart.closes.length - 1];
+    }
     if (!Number(d.gold_price) && Number(prev.gold_price)) d.gold_price = prev.gold_price;
     if (!Number(d.sp500_price) && Number(prev.sp500_price)) d.sp500_price = prev.sp500_price;
     if (!Number(d.usdjpy_price) && Number(prev.usdjpy_price)) d.usdjpy_price = prev.usdjpy_price;
