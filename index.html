@@ -530,13 +530,24 @@
 
   <div class="tab-content" id="tab-3">
     <div class="card" style="overflow-x:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
         <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و وضعیت صندوق امن</h4>
-        <button type="button" onclick="deleteMissed(null, true)" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🧹 حذف همه</button>
+        <button type="button" onclick="deleteSelectedMissed()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🗑️ حذف موارد انتخاب‌شده</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>مبلغ پیشنهادی ($)</th><th>ورود / SL / TP</th><th>موجودی صندوق ($)</th><th>وضعیت / عملیات</th></tr></thead>
-        <tbody id="missed-body"><tr><td colspan="7">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+        <thead>
+          <tr>
+            <th style="width:32px;"><input type="checkbox" id="chk-missed-all" onchange="toggleAllMissedCheckboxes(this.checked)" title="انتخاب / لغو انتخاب همه" style="width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;"></th>
+            <th>زمان</th>
+            <th>نماد</th>
+            <th>جهت / اهرم</th>
+            <th>مبلغ پیشنهادی ($)</th>
+            <th>ورود / SL / TP</th>
+            <th>موجودی صندوق ($)</th>
+            <th>وضعیت / عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="missed-body"><tr><td colspan="8">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -557,10 +568,7 @@
       <button type="button" onclick="document.getElementById('start-trade-modal').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:3px 10px; cursor:pointer; font-weight:bold; font-size:11px;">بستن</button>
     </div>
     <div id="start-trade-summary" style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; font-size:12px; line-height:1.9; color:#e2e8f0;"></div>
-    <div class="grid-2" style="margin-top:12px;">
-      <button type="button" onclick="confirmStartTrade()" style="padding:11px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">✅ تایید و شروع ترید</button>
-      <button type="button" onclick="document.getElementById('start-trade-modal').style.display='none'" style="padding:11px; background:#475569; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer;">❌ کنسل</button>
-    </div>
+    <button type="button" id="btn-confirm-start-trade" onclick="confirmStartTrade()" style="width:100%; padding:11px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:12px; font-size:13px;">✅ تایید و شروع ترید</button>
   </div>
 </div>
 
@@ -735,6 +743,13 @@
     const exTxt = document.getElementById("exchange_select").options[document.getElementById("exchange_select").selectedIndex].text;
     const vaultOn = document.getElementById("vault_enabled").value === "true";
 
+    const btnStart = document.getElementById("btn-confirm-start-trade");
+    if (btnStart) {
+      btnStart.disabled = false;
+      btnStart.style.opacity = "1";
+      btnStart.style.cursor = "pointer";
+    }
+
     if (isMulti || isAuto) {
       let html = "<ul style='margin:0; padding-right:18px; line-height:1.9;'>";
       html += "<li><b>سبد / بازار انتخابی:</b> " + symTxt + "</li>";
@@ -782,7 +797,12 @@
 
     let html = "<div style='margin-bottom:8px; color:#fbbf24; font-weight:bold;'>🟡 حالت ترید دستی (" + symTxt + ") — سیگنال‌های مقرون‌به‌صرفه بر اساس قیمت لحظه‌ای:</div>";
     if (candidates.length === 0) {
-      html += "<div style='background:#1e293b; border:1px solid #475569; border-radius:8px; padding:12px; text-align:center; color:#94a3b8;'>در حال حاضر هیچ اعلان از دست رفته‌ای که از نظر قیمتی و نسبت سود/زیان هنوز مقرون‌به‌صرفه باشد برای این بازار وجود ندارد.</div>";
+      html += "<div style='background:#1e293b; border:1px solid #475569; border-radius:8px; padding:12px; text-align:center; color:#94a3b8; line-height:1.8;'>در حال حاضر هیچ پوزیشن پیشنهادی که با استراتژی این برنامه از نظر قیمتی و نسبت سود به زیان در این بازار مقرون‌به‌صرفه باشد، وجود ندارد.</div>";
+      if (btnStart) {
+        btnStart.disabled = true;
+        btnStart.style.opacity = "0.45";
+        btnStart.style.cursor = "not-allowed";
+      }
     } else {
       html += "<div style='display:flex; flex-direction:column; gap:8px; max-height:48vh; overflow-y:auto;'>";
       candidates.forEach((item, i) => {
@@ -2232,11 +2252,24 @@
 
     if (all.missed_signals) {
       const mBody = document.getElementById("missed-body");
+      const chkAll = document.getElementById("chk-missed-all");
+      if (chkAll) chkAll.checked = false;
       mBody.innerHTML = "";
       if (mList.length) {
         mList.forEach(m => {
-          const rowId = m.id || m.time;
+          const rowId = String(m.id || m.time);
           const tr = document.createElement("tr");
+
+          const chkTd = document.createElement("td");
+          const chkBox = document.createElement("input");
+          chkBox.type = "checkbox";
+          chkBox.className = "chk-missed-row";
+          chkBox.value = rowId;
+          chkBox.style.cssText = "width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;";
+          chkBox.onchange = syncMissedHeaderCheckbox;
+          chkTd.appendChild(chkBox);
+          tr.appendChild(chkTd);
+
           const vals = new Array(
             m.time,
             m.symbol,
@@ -2253,20 +2286,23 @@
             if (idx === 5) c.style.color = "#fbbf24";
             tr.appendChild(c);
           });
-          const actionTd = document.createElement("td");
-          const btnDel = document.createElement("button");
-          btnDel.type = "button";
-          btnDel.style.cssText = "background:#dc2626; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:10px;";
-          btnDel.textContent = "🗑️ حذف";
-          btnDel.onclick = () => deleteMissed(rowId, false);
-          actionTd.appendChild(btnDel);
-          tr.appendChild(actionTd);
+
+          const statusTd = document.createElement("td");
+          const out = String(m.outcome || "PENDING").toUpperCase();
+          if (out === "WIN") {
+            statusTd.innerHTML = "<span style='color:#4ade80; font-weight:bold;'>✅ بسته شده با سود</span>";
+          } else if (out === "LOSS") {
+            statusTd.innerHTML = "<span style='color:#f87171; font-weight:bold;'>❌ بسته شده با زیان</span>";
+          } else {
+            statusTd.innerHTML = "<span style='color:#fbbf24; font-weight:bold;'>⏳ در انتظار نتیجه</span>";
+          }
+          tr.appendChild(statusTd);
           mBody.appendChild(tr);
         });
       } else {
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
-        emptyTd.colSpan = 7;
+        emptyTd.colSpan = 8;
         emptyTd.textContent = "اعلان از دست رفته‌ای ثبت نشده است.";
         emptyTr.appendChild(emptyTd);
         mBody.appendChild(emptyTr);
@@ -2462,13 +2498,42 @@
     showSaveToast("✅ سیگنال آزمایشی ثبت شد!");
   }
 
-  async function deleteMissed(rowId, allFlag) {
+  function toggleAllMissedCheckboxes(checked) {
+    document.querySelectorAll(".chk-missed-row").forEach(cb => { cb.checked = Boolean(checked); });
+  }
+
+  function syncMissedHeaderCheckbox() {
+    const all = Array.from(document.querySelectorAll(".chk-missed-row"));
+    const chkAll = document.getElementById("chk-missed-all");
+    if (chkAll) chkAll.checked = all.length > 0 && all.every(cb => cb.checked);
+  }
+
+  async function deleteSelectedMissed() {
     if (!USER_GSHEET_URL) return;
-    await fetch(USER_GSHEET_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain" },
-      body: JSON.stringify({ action: "delete_missed", target_id: rowId, delete_all: allFlag })
-    });
+    const selectedIds = Array.from(document.querySelectorAll(".chk-missed-row:checked")).map(cb => cb.value);
+    if (!selectedIds.length) {
+      alert("⚠️ لطفاً ابتدا تیک پوزیشن(های) مورد نظر برای حذف را بزنید.");
+      return;
+    }
+    const totalRows = document.querySelectorAll(".chk-missed-row").length;
+    if (selectedIds.length === totalRows) {
+      await fetch(USER_GSHEET_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "delete_missed", target_id: null, delete_all: true })
+      });
+    } else {
+      for (const id of selectedIds) {
+        await fetch(USER_GSHEET_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "delete_missed", target_id: id, delete_all: false })
+        });
+      }
+    }
+    const chkAll = document.getElementById("chk-missed-all");
+    if (chkAll) chkAll.checked = false;
+    showSaveToast("🗑️ موارد انتخاب‌شده حذف شدند");
     syncAll();
   }
 
