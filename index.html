@@ -1109,8 +1109,13 @@
   function onAutoTradeChange() {
     const isAuto = document.getElementById("auto").value === "true";
     const amEl = document.getElementById("alloc_mode");
-    if (isAuto) amEl.value = "smart_8_38";
-    else if (amEl.value === "smart_8_38") amEl.value = "percent";
+    const valEl = document.getElementById("alloc_value");
+    if (isAuto) {
+      amEl.value = "smart_8_38";
+    } else if (amEl.value === "smart_8_38") {
+      amEl.value = "percent";
+      valEl.value = 20;
+    }
     triggerAutoSave(true);
   }
 
