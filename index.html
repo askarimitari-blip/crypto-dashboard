@@ -1098,10 +1098,13 @@
 
   function onAllocModeChange() {
     const am = document.getElementById("alloc_mode").value;
-    if (am === "smart_8_38") document.getElementById("auto").value = "true";
-    else {
+    const valEl = document.getElementById("alloc_value");
+    if (am === "smart_8_38") {
+      document.getElementById("auto").value = "true";
+    } else {
       document.getElementById("auto").value = "false";
-      if (am === "fixed") delete document.getElementById("alloc_value").dataset.userFixed;
+      if (am === "fixed") delete valEl.dataset.userFixed;
+      else if (am === "percent") valEl.value = 20;
     }
     triggerAutoSave(true);
   }
