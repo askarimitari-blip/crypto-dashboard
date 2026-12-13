@@ -1104,6 +1104,23 @@
       btnStart.style.cursor = "pointer";
     }
 
+    const lastSetStart = window.latestFullSettings || new Object();
+    const isAuto5AlreadyRunning = Boolean(lastSetStart.auto_5_active);
+    if (!isMulti && isAuto && isAuto5AlreadyRunning) {
+      let warnHtml = "<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:12px; color:#fde68a; line-height:1.85; text-align:center;'>" +
+        "<b>⚠️ معامله خودکار در سبد ۵ بازاری از قبل فعال است!</b><br/>" +
+        "بازار انتخابی شما جزئی از <b>معاملات هوشمند ۵ بازاری</b> است که قبلاً روشن شده و در حال پایش است؛ بنابراین نیازی به شروع مجدد معامله خودکار برای این بازار تکی نیست." +
+      "</div>";
+      if (btnStart) {
+        btnStart.disabled = true;
+        btnStart.style.opacity = "0.45";
+        btnStart.style.cursor = "not-allowed";
+      }
+      document.getElementById("start-trade-summary").innerHTML = warnHtml;
+      document.getElementById("start-trade-modal").style.display = "flex";
+      return;
+    }
+
     if (isMulti || isAuto) {
       let html = "<ul style='margin:0; padding-right:18px; line-height:1.9;'>";
       html += "<li><b>سبد / بازار انتخابی:</b> " + symTxt + "</li>";
@@ -1280,17 +1297,17 @@
     const isAutoCur = document.getElementById("auto").value === "true";
     const lastSet = window.latestFullSettings || new Object();
 
-    // بخش ۱: سبد هوشمند ۵ بازاری
-    const auto5Active = Boolean(lastSet.auto_5_active) || (isMultiCur && isAutoCur);
+    // بخش ۱: سبد هوشمند ۵ بازاری (فقط زمانی که فعال است نمایش داده می‌شود؛ با خاموش شدن حذف می‌گردد)
+    const auto5Active = (lastSet.auto_5_active !== undefined) ? Boolean(lastSet.auto_5_active) : (isMultiCur && isAutoCur);
     const auto5Positions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "AUTO_5" || (!x.p.source_type && isMultiCur));
 
-    if (auto5Active || auto5Positions.length > 0) {
+    if (auto5Active) {
       let sec1Html = "<div style='background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px;'>" +
         "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;'>" +
-          "<b style='color:#38bdf8; font-size:12.5px;'>🌟 بخش ۱: سبد هوشمند ۵ بازاری</b>" +
-          "<select id='modal-stop-auto5-sel' onchange=\"onModalScopeStopAttempt('AUTO_5', 'سبد هوشمند ۵ بازاری', this)\" style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;' " + (auto5Active ? "" : "disabled") + ">" +
-            "<option value='true' " + (auto5Active ? "selected" : "") + ">🟢 روشن (در حال پایش)</option>" +
-            "<option value='false' " + (!auto5Active ? "selected" : "") + ">⚪ خاموش (متوقف)</option>" +
+          "<b style='color:#38bdf8; font-size:12.5px;'>🌟 سبد هوشمند ۵ بازاری</b>" +
+          "<select id='modal-stop-auto5-sel' onchange=\"onModalScopeStopAttempt('AUTO_5', 'سبد هوشمند ۵ بازاری', this)\" style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;'>" +
+            "<option value='true' selected>🟢 روشن (در حال پایش)</option>" +
+            "<option value='false'>⚪ خاموش (متوقف)</option>" +
           "</select>" +
         "</div>";
       if (auto5Positions.length > 0) {
@@ -1302,43 +1319,45 @@
       container.innerHTML += sec1Html;
     }
 
-    // بخش ۲: معاملات خودکار تک‌بازار (تفکیک ۵ بازار مجزا)
-    const singleMarkets = new Array(
-      { key: "BTC", title: "₿ بیت‌کوین (BTC)" },
-      { key: "GOLD", title: "🪙 طلا (GOLD)" },
-      { key: "OIL", title: "🛢️ نفت خام (OIL)" },
-      { key: "SP500", title: "📈 شاخص بورس آمریکا (S&P 500)" },
-      { key: "USDJPY", title: "💱 دلار / ین ژاپن (USD/JPY)" }
-    );
-    const singleMap = lastSet.single_auto_map || new Object();
-    let singleBlocksHtml = "";
+    // بخش ۲: معاملات خودکار تک‌بازار (فقط زمانی که سبد ۵ بازاری روشن نباشد نمایش داده می‌شود)
+    if (!auto5Active) {
+      const singleMarkets = new Array(
+        { key: "BTC", title: "₿ بیت‌کوین (BTC)" },
+        { key: "GOLD", title: "🪙 طلا (GOLD)" },
+        { key: "OIL", title: "🛢️ نفت خام (OIL)" },
+        { key: "SP500", title: "📈 شاخص بورس آمریکا (S&P 500)" },
+        { key: "USDJPY", title: "💱 دلار / ین ژاپن (USD/JPY)" }
+      );
+      const singleMap = lastSet.single_auto_map || new Object();
+      let singleBlocksHtml = "";
 
-    singleMarkets.forEach(mkt => {
-      const mktActive = Boolean(singleMap[mkt.key]) || (!isMultiCur && isAutoCur && getTargetAssetFromMode(curSym) === mkt.key);
-      const mktPositions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === ("AUTO_SINGLE_" + mkt.key));
-      if (mktActive || mktPositions.length > 0) {
-        singleBlocksHtml += "<div style='background:#0f172a; border:1px solid #475569; border-radius:8px; padding:8px 9px; margin-top:6px;'>" +
-          "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;'>" +
-            "<b style='color:#e2e8f0; font-size:11.5px;'>" + mkt.title + "</b>" +
-            "<select onchange=\"onModalScopeStopAttempt('" + mkt.key + "', '" + mkt.title + "', this)\" style='width:auto; min-width:155px; margin:0; padding:5px 8px; font-size:10.5px;' " + (mktActive ? "" : "disabled") + ">" +
-              "<option value='true' " + (mktActive ? "selected" : "") + ">🟢 روشن (خودکار تکی)</option>" +
-              "<option value='false' " + (!mktActive ? "selected" : "") + ">⚪ خاموش (متوقف)</option>" +
-            "</select>" +
-          "</div>";
-        if (mktPositions.length > 0) {
-          singleBlocksHtml += "<div style='display:flex; flex-direction:column; gap:6px;'>" + mktPositions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>";
-        } else {
-          singleBlocksHtml += "<div style='font-size:10.5px; color:#94a3b8; text-align:center; padding:4px;'>پوزیشن بازی در انتظار نیست.</div>";
+      singleMarkets.forEach(mkt => {
+        const mktPositions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === ("AUTO_SINGLE_" + mkt.key));
+        const mktActive = Boolean(singleMap[mkt.key]) || (!isMultiCur && isAutoCur && getTargetAssetFromMode(curSym) === mkt.key) || (mktPositions.length > 0);
+        if (mktActive) {
+          singleBlocksHtml += "<div style='background:#0f172a; border:1px solid #475569; border-radius:8px; padding:8px 9px; margin-top:6px;'>" +
+            "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;'>" +
+              "<b style='color:#e2e8f0; font-size:11.5px;'>" + mkt.title + "</b>" +
+              "<select onchange=\"onModalScopeStopAttempt('" + mkt.key + "', '" + mkt.title + "', this)\" style='width:auto; min-width:155px; margin:0; padding:5px 8px; font-size:10.5px;'>" +
+                "<option value='true' selected>🟢 روشن (خودکار تکی)</option>" +
+                "<option value='false'>⚪ خاموش (متوقف)</option>" +
+              "</select>" +
+            "</div>";
+          if (mktPositions.length > 0) {
+            singleBlocksHtml += "<div style='display:flex; flex-direction:column; gap:6px;'>" + mktPositions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>";
+          } else {
+            singleBlocksHtml += "<div style='font-size:10.5px; color:#94a3b8; text-align:center; padding:4px;'>پوزیشن بازی در انتظار نیست.</div>";
+          }
+          singleBlocksHtml += "</div>";
         }
-        singleBlocksHtml += "</div>";
-      }
-    });
+      });
 
-    if (singleBlocksHtml) {
-      container.innerHTML += "<div style='background:#1e293b; border:1px solid #a855f7; border-radius:10px; padding:10px;'>" +
-        "<b style='color:#d8b4fe; font-size:12.5px;'>🤖 بخش ۲: معاملات خودکار تک‌بازار (تفکیک بازارها)</b>" +
-        singleBlocksHtml +
-      "</div>";
+      if (singleBlocksHtml) {
+        container.innerHTML += "<div style='background:#1e293b; border:1px solid #a855f7; border-radius:10px; padding:10px;'>" +
+          "<b style='color:#d8b4fe; font-size:12.5px;'>🤖 معاملات خودکار تک‌بازار (تفکیک بازارها)</b>" +
+          singleBlocksHtml +
+        "</div>";
+      }
     }
 
     // بخش ۳: پوزیشن‌های دستی بازشده توسط کاربر
@@ -1378,6 +1397,21 @@
               headers: { "Content-Type": "text/plain" },
               body: JSON.stringify({ action: "stop_auto_scope", scope: scopeKey === "AUTO_5" ? "AUTO_5" : "SINGLE", asset: scopeKey })
             });
+          }
+          window.latestFullSettings = window.latestFullSettings || new Object();
+          if (scopeKey === "AUTO_5") {
+            window.latestFullSettings.auto_5_active = false;
+            window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
+            (lastOpenPositions || new Array()).forEach(p => {
+              if (p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type)) {
+                const aKey = getTargetAssetFromMode(p.symbol);
+                p.source_type = "AUTO_SINGLE_" + aKey;
+                window.latestFullSettings.single_auto_map[aKey] = true;
+              }
+            });
+          } else {
+            window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
+            window.latestFullSettings.single_auto_map[scopeKey] = false;
           }
           showSaveToast("🛑 معاملات خودکار " + labelFa + " متوقف شد");
           await syncAll();
@@ -3605,13 +3639,13 @@
     const longTot = longWins + longLosses;
     const shortTot = shortWins + shortLosses;
     resBox.innerHTML =
-      "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:8px; margin-bottom:8px;'>" +
-        "<div class='box'>تعداد کل معاملات<br><b style='color:#38bdf8; font-size:14px;'>" + total + " معامله</b> <span style='font-size:11px;'>(<b style='color:#4ade80;'>" + wins + " برد</b> / <b style='color:#f87171;'>" + losses + " باخت</b>)</span></div>" +
-        "<div class='box'>📈 معاملات خرید (LONG)<br><b style='color:#4ade80; font-size:13px;'>" + longTot + " معامله</b> <span style='font-size:11px;'>(<b style='color:#4ade80;'>" + longWins + " برد</b> / <b style='color:#f87171;'>" + longLosses + " باخت</b>)</span></div>" +
-        "<div class='box'>📉 معاملات فروش (SHORT)<br><b style='color:#fb7185; font-size:13px;'>" + shortTot + " معامله</b> <span style='font-size:11px;'>(<b style='color:#4ade80;'>" + shortWins + " برد</b> / <b style='color:#f87171;'>" + shortLosses + " باخت</b>)</span></div>" +
-        "<div class='box'>نرخ برد کل (Win Rate)<br><b style='color:" + (total === 0 ? "#94a3b8" : (Number(winRate) >= 55 ? "#4ade80" : "#f87171")) + "; font-size:14px;'>" + (total === 0 ? "---" : (winRate + "%")) + "</b></div>" +
-        "<div class='box'>ضریب سود (Profit Factor)<br><b style='color:#fbbf24; font-size:14px;'>" + (total === 0 ? "---" : pf) + "</b></div>" +
-        "<div class='box'>بازده خالص / افت سرمایه<br><b style='color:" + (Number(netPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netPct) >= 0 ? "+" : "") + netPct + "%</b> <span style='color:#94a3b8;'>(DD: " + maxDd.toFixed(1) + "%)</span></div>" +
+      "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(112px, 1fr)); gap:6px; margin-bottom:8px;'>" +
+        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>تعداد کل معاملات</div><div style='color:#38bdf8; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + total + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + wins + " برد</b> / <b style='color:#f87171;'>" + losses + " باخت</b></div></div>" +
+        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>📈 معاملات LONG</div><div style='color:#4ade80; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + longTot + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + longWins + " برد</b> / <b style='color:#f87171;'>" + longLosses + " باخت</b></div></div>" +
+        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>📉 معاملات SHORT</div><div style='color:#fb7185; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + shortTot + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + shortWins + " برد</b> / <b style='color:#f87171;'>" + shortLosses + " باخت</b></div></div>" +
+        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>نرخ برد کل</div><div style='color:" + (total === 0 ? "#94a3b8" : (Number(winRate) >= 55 ? "#4ade80" : "#f87171")) + "; font-size:14px; font-weight:bold; margin-top:6px;'>" + (total === 0 ? "---" : (winRate + "%")) + "</div></div>" +
+        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>ضریب سود (PF)</div><div style='color:#fbbf24; font-size:14px; font-weight:bold; margin-top:6px;'>" + (total === 0 ? "---" : pf) + "</div></div>" +
+        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>بازده / افت سرمایه</div><div style='color:" + (Number(netPct) >= 0 ? "#4ade80" : "#f87171") + "; font-size:13px; font-weight:bold; direction:ltr; margin:3px 0;'>" + (Number(netPct) >= 0 ? "+" : "") + netPct + "%</div><div style='color:#94a3b8; font-size:10.5px; direction:ltr;'>DD: " + maxDd.toFixed(1) + "%</div></div>" +
       "</div>" +
       extraAnalysisHtml;
   }
