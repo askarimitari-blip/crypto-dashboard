@@ -2919,7 +2919,9 @@
   let lastAppliedSettingsSig = "";
   function applySettings(s) {
     if (!s) return;
-    const sig = JSON.stringify(s);
+    const cleanS = Object.assign(new Object(), s);
+    delete cleanS.updated_at;
+    const sig = JSON.stringify(cleanS);
     if (sig === lastAppliedSettingsSig) return;
     const isInitialLoad = !settingsLoaded;
     lastAppliedSettingsSig = sig;
@@ -2945,17 +2947,24 @@
       const normSym = (s.symbol.startsWith("AUTO_5") || s.symbol.startsWith("PAPER_5")) ? "AUTO_5" : s.symbol;
       setIfIdle("symbol", normSym);
     }
+    const emaElTmp = document.getElementById("ema_period");
+    const rsiElTmp = document.getElementById("rsi_period");
+    const rkElTmp = document.getElementById("risk");
+    if (emaElTmp) { emaElTmp.min = 5; emaElTmp.max = 300; }
+    if (rsiElTmp) { rsiElTmp.min = 2; rsiElTmp.max = 50; }
+    if (rkElTmp) { rkElTmp.min = 0.5; rkElTmp.max = 10; }
+
     if (s.exchange) setIfIdle("exchange_select", s.exchange);
     if (s.timeframe) setIfIdle("timeframe", s.timeframe);
     if (s.leverage) setIfIdle("leverage", s.leverage);
-    if (s.ema_period) setIfIdle("ema_period", s.ema_period);
-    if (s.rsi_period) setIfIdle("rsi_period", s.rsi_period);
+    if (s.ema_period !== undefined) setIfIdle("ema_period", s.ema_period);
+    if (s.rsi_period !== undefined) setIfIdle("rsi_period", s.rsi_period);
     if (s.alloc_mode) setIfIdle("alloc_mode", s.alloc_mode);
-    if (s.alloc_value) setIfIdle("alloc_value", s.alloc_value);
+    if (s.alloc_value !== undefined) setIfIdle("alloc_value", s.alloc_value);
     setIfIdle("vault_enabled", String(s.vault_enabled !== false));
     if (s.base_capital !== undefined) setIfIdle("base_capital", s.base_capital);
     if (s.vault_percent !== undefined) setIfIdle("vault_percent", s.vault_percent);
-    if (s.risk_percent) setIfIdle("risk", s.risk_percent);
+    if (s.risk_percent !== undefined) setIfIdle("risk", s.risk_percent);
     setIfIdle("auto", String(s.auto_trade !== false));
     setIfIdle("tg_enabled", String(s.tg_enabled || false));
     if (s.tg_token) setIfIdle("tg_token", s.tg_token);
@@ -3014,14 +3023,17 @@
       tg_token: document.getElementById("tg_token").value.trim(),
       tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
       api_key: document.getElementById("api_key").value.trim(),
-      api_secret: document.getElementById("api_secret").value.trim()
+      api_secret: document.getElementById("api_secret").value.trim(),
+      updated_at: Date.now()
     };
-    lastAppliedSettingsSig = JSON.stringify(payload);
+    const cleanSig = Object.assign(new Object(), payload);
+    delete cleanSig.updated_at;
+    lastAppliedSettingsSig = JSON.stringify(cleanSig);
     try {
       await fetch(USER_GSHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: payload }) });
       lastLocalSaveTs = Date.now();
     } finally {
-      setTimeout(() => { isSavingSettings = false; }, 1200);
+      setTimeout(() => { isSavingSettings = false; }, 900);
     }
     if (!silent) showSaveToast();
     const isSingleManual = !payload.symbol.startsWith("AUTO_5") && !payload.symbol.startsWith("PAPER_5") && !payload.auto_trade;
