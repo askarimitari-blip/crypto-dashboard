@@ -2132,9 +2132,19 @@
     toggleStatusPill("chart-loading-badge", true);
     try {
       let cd = null;
-      if (asset === "BTC" || asset === "GOLD") {
+      if (USER_GSHEET_URL) {
+        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+        const url = USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf;
+        const r = await fetch(url);
+        if (r.ok) {
+          const j = await r.json();
+          const rawCd = j.chart_data || j.chart || null;
+          if (rawCd && Array.isArray(rawCd.closes) && rawCd.closes.length > 10) cd = rawCd;
+        }
+      }
+      if (!cd && (asset === "BTC" || asset === "GOLD")) {
         const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const bUrl = new Array("https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500").join("");
+        const bUrl = new Array("https://", "data-api.binance.", "vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500").join("");
         const rb = await fetch(bUrl);
         if (rb.ok) {
           const bars = await rb.json();
@@ -2149,7 +2159,6 @@
           }
         }
       }
-      if (!cd && USER_GSHEET_URL) {
         const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
         const url = USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf;
         const r = await fetch(url);
@@ -3442,11 +3451,24 @@
 
     let bars = new Array();
     try {
-      if (asset === "BTC" || asset === "GOLD") {
+      // اولویت اول: دریافت یکپارچه ۵۰۰ کندل از سرور گوگل (بدون فیلتر و کاملاً یکسان برای گوشی و کامپیوتر)
+      if (USER_GSHEET_URL) {
+        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+        const rG = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf);
+        if (rG.ok) {
+          const jG = await rG.json();
+          const cd = jG.chart_data || jG.chart;
+          if (cd && Array.isArray(cd.closes) && cd.closes.length >= 60) {
+            bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
+          }
+        }
+      }
+      // اولویت دوم (فقط در صورت قطع بودن دیتابیس گوگل): دریافت مستقیم از بایننس
+      if (bars.length < 450 && (asset === "BTC" || asset === "GOLD")) {
         const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
         const binanceHosts = [
-          ["https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join(""),
-          ["https://", "data-api.binance.", "vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join("")
+          ["https://", "data-api.binance.", "vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join(""),
+          ["https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join("")
         ];
         for (let u = 0; u < binanceHosts.length; u++) {
           try {
@@ -3461,7 +3483,6 @@
           } catch (errB) {}
         }
       }
-      if (bars.length < 450 && USER_GSHEET_URL) {
         const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
         const rG = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf);
         if (rG.ok) {
