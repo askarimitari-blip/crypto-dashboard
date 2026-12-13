@@ -2986,31 +2986,6 @@
     refreshConnectionLayout();
     if (!isInitialLoad) showSaveToast("🔄 تنظیمات از دستگاه دیگر همگام‌سازی شد");
   }
-    else if (s.symbol && s.symbol.includes("VST")) document.getElementById("account_mode").value = "VST";
-    else document.getElementById("account_mode").value = "PAPER";
-    if (s.symbol) document.getElementById("symbol").value = (s.symbol.startsWith("AUTO_5") || s.symbol.startsWith("PAPER_5")) ? "AUTO_5" : s.symbol;
-    if (s.exchange) document.getElementById("exchange_select").value = s.exchange;
-    if (s.timeframe) document.getElementById("timeframe").value = s.timeframe;
-    if (s.leverage) document.getElementById("leverage").value = s.leverage;
-    if (s.ema_period) document.getElementById("ema_period").value = s.ema_period;
-    if (s.rsi_period) document.getElementById("rsi_period").value = s.rsi_period;
-    if (s.alloc_mode) document.getElementById("alloc_mode").value = s.alloc_mode;
-    if (s.alloc_value) document.getElementById("alloc_value").value = s.alloc_value;
-    document.getElementById("vault_enabled").value = String(s.vault_enabled !== false);
-    if (s.base_capital !== undefined) document.getElementById("base_capital").value = s.base_capital;
-    if (s.vault_percent !== undefined) document.getElementById("vault_percent").value = s.vault_percent;
-    if (s.risk_percent) document.getElementById("risk").value = s.risk_percent;
-    document.getElementById("auto").value = String(s.auto_trade !== false);
-    document.getElementById("tg_enabled").value = String(s.tg_enabled || false);
-    if (s.tg_token) document.getElementById("tg_token").value = s.tg_token;
-    if (s.tg_chat_id) document.getElementById("tg_chat_id").value = s.tg_chat_id;
-    if (s.api_key) document.getElementById("api_key").value = s.api_key;
-    if (s.api_secret) document.getElementById("api_secret").value = s.api_secret;
-    toggleVaultInputs();
-    enforceAllRules();
-    settingsLoaded = true;
-    refreshConnectionLayout();
-  }
 
   async function save(silent) {
     enforceAllRules();
@@ -3465,7 +3440,6 @@
         "<div>📌 <b>ارزیابی خودکار:</b> <span style='color:#4ade80; font-weight:bold;'>✅ عملکرد عالی بدون حتی یک معامله ناموفق در این بازه!</span></div>" +
         "<div style='color:#cbd5e1; font-size:11px; margin-top:4px;'>💡 <b>حداقل‌های استاندارد تایم‌فریم " + tf + ":</b> " + spec.note + "</div>";
     } else {
-      // تحلیل هوشمند علت باخت‌ها در حالت دستی منحصراً بر اساس ۵ پارامتر قابل تغییر توسط کاربر
       const tips = new Array();
       const allocModeNow = document.getElementById("alloc_mode").value;
       const allocValNow = parseFloat(document.getElementById("alloc_value").value) || 20;
@@ -3490,7 +3464,6 @@
       if (tips.length === 0) {
         tips.push("تنظیم دقیق <b>اهرم</b> روی 2x–3x، نگه داشتن <b>ATR</b> روی 2.0 و محدود کردن <b>پول ورودی هر پوزیشن</b> به ۱۵٪ برای کاهش ریسک باخت‌های متوالی");
       }
-
 
       const verdict = (Number(winRate) >= 55 && Number(pf) >= 1.3 && Number(netPct) > 0)
         ? "<span style='color:#4ade80; font-weight:bold;'>✅ ترکیب قابل قبول با برتری آماری مثبت</span>"
