@@ -3461,7 +3461,7 @@
           } catch (errB) {}
         }
       }
-      if (bars.length < 120 && USER_GSHEET_URL) {
+      if (bars.length < 450 && USER_GSHEET_URL) {
         const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
         const rG = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf);
         if (rG.ok) {
