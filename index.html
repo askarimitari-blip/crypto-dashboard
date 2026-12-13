@@ -1768,12 +1768,13 @@
     const btDescEl = document.getElementById("bt-mode-desc");
     if (btDescEl) {
       const isAutoMode = (autoEl.value === "true");
+      const historyNote = "<br><span style='color:#cbd5e1;'>🕒 <b>مبنای محاسبه:</b> شبیه‌سازی دقیق روی <b>۵۰۰ کندل گذشته</b> متناسب با بازار و تایم‌فریم انتخاب‌شده انجام می‌شود (عملکرد گذشته برای سنجش اعتبار پارامترهاست و با سیگنال‌های زنده آینده متفاوت است).</span>";
       if (isMulti) {
-        btDescEl.innerHTML = "شما در حال استفاده از <b style='color:#4ade80;'>سبد هوشمند ۵ بازاری</b> هستید؛ این ابزار به عنوان پیش‌فرض عملکرد <b style='color:#38bdf8;'>بیت‌کوین (BTC — تایم‌فریم 4h)</b> را شبیه‌سازی می‌کند (برای تست سایر بازارها، در منوی «انتخاب بازار و حالت ترید» بازار تکی مورد نظر را انتخاب کنید).";
+        btDescEl.innerHTML = "شما در حال استفاده از <b style='color:#4ade80;'>سبد هوشمند ۵ بازاری</b> هستید؛ این ابزار به عنوان پیش‌فرض عملکرد <b style='color:#38bdf8;'>بیت‌کوین (BTC — تایم‌فریم 4h)</b> را شبیه‌سازی می‌کند (برای تست سایر بازارها، در منوی «انتخاب بازار و حالت ترید» بازار تکی مورد نظر را انتخاب کنید)." + historyNote;
       } else if (isAutoMode) {
-        btDescEl.innerHTML = "معامله خودکار برای <b style='color:#4ade80;'>بازار " + targetAsset + " (تایم‌فریم استاندارد " + std.tf + ")</b> فعال است و این ابزار عملکرد همین استراتژی استاندارد را روی تاریخچه کندل‌ها شبیه‌سازی می‌کند.";
+        btDescEl.innerHTML = "معامله خودکار برای <b style='color:#4ade80;'>بازار " + targetAsset + " (تایم‌فریم استاندارد " + std.tf + ")</b> فعال است و این ابزار عملکرد همین استراتژی استاندارد را شبیه‌سازی می‌کند." + historyNote;
       } else {
-        btDescEl.innerHTML = "این ابزار عملکرد <b>بازار انتخابی نمودار (" + (activeChartAsset || "BTC") + ")</b>، <b>تایم‌فریم (" + (activeChartTf || "4h") + ")</b>، <b>EMA</b> و <b>RSI</b> فعلی شما را روی تاریخچه کندل‌ها شبیه‌سازی می‌کند.";
+        btDescEl.innerHTML = "این ابزار عملکرد <b>بازار انتخابی (" + (activeChartAsset || "BTC") + ")</b>، <b>تایم‌فریم (" + (activeChartTf || "4h") + ")</b>، <b>EMA</b> و <b>RSI</b> فعلی شما را ارزیابی می‌کند." + historyNote;
       }
     }
   }
@@ -2915,9 +2916,76 @@
     }
   }
 
+  let lastAppliedSettingsSig = "";
   function applySettings(s) {
-    if (!s || settingsLoaded) return;
-    if (s.account_mode) document.getElementById("account_mode").value = s.account_mode;
+    if (!s) return;
+    const sig = JSON.stringify(s);
+    if (sig === lastAppliedSettingsSig) return;
+    const isInitialLoad = !settingsLoaded;
+    lastAppliedSettingsSig = sig;
+
+    const activeId = document.activeElement ? document.activeElement.id : "";
+    const setIfIdle = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && activeId !== id && val !== undefined && String(el.value) !== String(val)) {
+        el.value = val;
+        return true;
+      }
+      return false;
+    };
+
+    const prevSym = document.getElementById("symbol").value;
+    const prevTf = document.getElementById("timeframe").value;
+
+    if (s.account_mode) setIfIdle("account_mode", s.account_mode);
+    else if (s.symbol && s.symbol.includes("VST")) setIfIdle("account_mode", "VST");
+    else setIfIdle("account_mode", "PAPER");
+
+    if (s.symbol) {
+      const normSym = (s.symbol.startsWith("AUTO_5") || s.symbol.startsWith("PAPER_5")) ? "AUTO_5" : s.symbol;
+      setIfIdle("symbol", normSym);
+    }
+    if (s.exchange) setIfIdle("exchange_select", s.exchange);
+    if (s.timeframe) setIfIdle("timeframe", s.timeframe);
+    if (s.leverage) setIfIdle("leverage", s.leverage);
+    if (s.ema_period) setIfIdle("ema_period", s.ema_period);
+    if (s.rsi_period) setIfIdle("rsi_period", s.rsi_period);
+    if (s.alloc_mode) setIfIdle("alloc_mode", s.alloc_mode);
+    if (s.alloc_value) setIfIdle("alloc_value", s.alloc_value);
+    setIfIdle("vault_enabled", String(s.vault_enabled !== false));
+    if (s.base_capital !== undefined) setIfIdle("base_capital", s.base_capital);
+    if (s.vault_percent !== undefined) setIfIdle("vault_percent", s.vault_percent);
+    if (s.risk_percent) setIfIdle("risk", s.risk_percent);
+    setIfIdle("auto", String(s.auto_trade !== false));
+    setIfIdle("tg_enabled", String(s.tg_enabled || false));
+    if (s.tg_token) setIfIdle("tg_token", s.tg_token);
+    if (s.tg_chat_id) setIfIdle("tg_chat_id", s.tg_chat_id);
+    if (s.api_key) setIfIdle("api_key", s.api_key);
+    if (s.api_secret) setIfIdle("api_secret", s.api_secret);
+
+    const newSym = document.getElementById("symbol").value;
+    const newTf = document.getElementById("timeframe").value;
+    if (newSym !== prevSym || newTf !== prevTf) {
+      const isMultiNow = newSym.startsWith("AUTO_5") || newSym.startsWith("PAPER_5");
+      activeChartAsset = isMultiNow ? "BTC" : getTargetAssetFromMode(newSym);
+      activeChartTf = isMultiNow ? "4h" : newTf;
+      ["btc", "gold", "sp500", "usdjpy", "oil"].forEach(k => {
+        const btn = document.getElementById("btn-chart-" + k);
+        const card = document.getElementById("card-asset-" + k);
+        if (btn) btn.classList.toggle("active", activeChartAsset === k.toUpperCase());
+        if (card) card.classList.toggle("selected-asset", activeChartAsset === k.toUpperCase());
+      });
+      fetchCloudChart(activeChartAsset, activeChartTf);
+      renderNewsBox();
+    }
+
+    toggleVaultInputs();
+    enforceAllRules();
+    renderPrimaryStats();
+    settingsLoaded = true;
+    refreshConnectionLayout();
+    if (!isInitialLoad) showSaveToast("🔄 تنظیمات از دستگاه دیگر همگام‌سازی شد");
+  }
     else if (s.symbol && s.symbol.includes("VST")) document.getElementById("account_mode").value = "VST";
     else document.getElementById("account_mode").value = "PAPER";
     if (s.symbol) document.getElementById("symbol").value = (s.symbol.startsWith("AUTO_5") || s.symbol.startsWith("PAPER_5")) ? "AUTO_5" : s.symbol;
@@ -2968,6 +3036,7 @@
       api_key: document.getElementById("api_key").value.trim(),
       api_secret: document.getElementById("api_secret").value.trim()
     };
+    lastAppliedSettingsSig = JSON.stringify(payload);
     await fetch(USER_GSHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: payload }) });
     if (!silent) showSaveToast();
     const isSingleManual = !payload.symbol.startsWith("AUTO_5") && !payload.symbol.startsWith("PAPER_5") && !payload.auto_trade;
