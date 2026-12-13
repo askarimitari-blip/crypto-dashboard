@@ -2160,7 +2160,7 @@
     window.currentScopeNews = items;
     window.currentScopeTitle = labelMap[scope] || scope;
 
-    items.forEach(it => {
+    items.forEach((it, idx) => {
       const sev = it.severity || "LOW";
       const row = document.createElement("div");
       row.className = "news-item-row news-sev-" + sev;
@@ -2170,8 +2170,8 @@
       const enText = it.title_en || it.title_fa || "";
       const cachedFa = getCachedFaTranslation(enText, it.title_fa);
       tSpan.textContent = cachedFa;
-      if (cachedFa === enText && /[a-zA-Z]{4,}/.test(enText)) {
-        translateNewsInBrowser(enText, tSpan);
+      if (cachedFa === enText && /[a-zA-Z]{4,}/.test(enText) && idx < 6) {
+        setTimeout(() => translateNewsInBrowser(enText, tSpan), idx * 450);
       }
       row.appendChild(tSpan);
 
