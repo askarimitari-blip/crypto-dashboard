@@ -47,7 +47,7 @@
     .btn-help { background: #f59e0b; color: #0f172a; border: none; padding: 5px 12px; border-radius: 6px; font-weight: bold; cursor: pointer; font-size: 11px; }
     .help-box { display: none; background: #0f172a; border: 1px solid #f59e0b; border-radius: 10px; padding: 12px; margin-bottom: 12px; font-size: 12px; line-height: 1.7; }
     .notif-banner { display: none; background: #1e3a8a; border: 2px solid #38bdf8; color: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 12px; white-space: pre-line; }
-    .btn-excel { background: #16a34a; color: white; border: none; padding: 8px 14px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+    .btn-excel { background: #16a34a; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 10.5px; width: auto !important; display: inline-flex; align-items: center; gap: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; margin-top: 10px; }
     th, td { padding: 7px 4px; border-bottom: 1px solid #334155; }
     th { background: #0f172a; color: #38bdf8; }
@@ -643,26 +643,26 @@
   </div>
 </div>
 
-<!-- مودال ۲: مدیریت، بستن پوزیشن‌های باز و توقف معاملات خودکار -->
+<!-- مودال ۲: مدیریت هوشمند و ۳ بخشی بستن پوزیشن‌ها و توقف معاملات خودکار -->
 <div id="close-pos-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) this.style.display='none'">
-  <div class="modal-box" style="border-color:#ef4444; max-width:660px;">
-    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:10px;">
-      <h3 style="margin:0; color:#f87171; font-size:15px;">🛑 مدیریت بستن پوزیشن‌ها و توقف معاملات خودکار</h3>
-      <button type="button" onclick="document.getElementById('close-pos-modal').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:3px 10px; cursor:pointer; font-weight:bold; font-size:11px;">بستن</button>
-    </div>
-
-    <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:10px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-      <div>
-        <b style="color:#fbbf24; font-size:12px;">🤖 وضعیت موتور معاملات خودکار:</b>
-        <div id="modal-auto-lock-hint" style="font-size:11px; color:#94a3b8; margin-top:2px;"></div>
+  <div class="modal-box" style="border:2px solid #f59e0b; background:#162033; max-width:720px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:9px; margin-bottom:10px;">
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:8px; background:rgba(245,158,11,0.18); border:1px solid #f59e0b; font-size:16px;">🛡️</span>
+        <div>
+          <h3 style="margin:0; color:#fbbf24; font-size:14.5px;">مرکز مدیریت، توقف خودکار و بستن پوزیشن‌های باز</h3>
+          <div style="font-size:10.5px; color:#94a3b8;">پوزیشن‌های مورد نظر را تیک بزنید تا با قیمت لحظه‌ای تسویه شوند</div>
+        </div>
       </div>
-      <select id="modal-auto-toggle" onchange="onModalAutoStopAttempt()" style="width:auto; min-width:170px; margin:0;">
-        <option value="true">🟢 روشن (در حال پایش)</option>
-        <option value="false">🔴 خاموش (متوقف)</option>
-      </select>
+      <button type="button" onclick="document.getElementById('close-pos-modal').style.display='none'" style="background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 10px; cursor:pointer; font-weight:bold; font-size:11px;">✕ بستن</button>
     </div>
 
-    <div id="modal-open-pos-list" style="display:flex; flex-direction:column; gap:8px; max-height:52vh; overflow-y:auto;"></div>
+    <div id="modal-sections-container" style="display:flex; flex-direction:column; gap:10px; max-height:58vh; overflow-y:auto; padding-left:2px;"></div>
+
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid #334155; flex-wrap:wrap;">
+      <span id="modal-selected-count" style="font-size:11.5px; color:#38bdf8; font-weight:bold;">۰ پوزیشن انتخاب شده</span>
+      <button type="button" id="btn-close-selected-pos" onclick="askConfirmCloseCheckedPositions()" style="padding:9px 18px; background:linear-gradient(90deg, #d97706, #b45309); color:#ffffff; border:1px solid #fbbf24; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🛑 بستن پوزیشن‌های انتخاب‌شده</button>
+    </div>
   </div>
 </div>
 
@@ -1020,9 +1020,13 @@
     '  } else if (incoming.action === "delete_missed") {',
     '    if (incoming.delete_all) current.missed_signals = new Array();',
     '    else if (incoming.target_id) current.missed_signals = (current.missed_signals || new Array()).filter(m => String(m.id || m.time) !== String(incoming.target_id));',
-    '  } else if (incoming.action === "manual_close_position") {',
+    '  } else if (incoming.action === "manual_close_batch" && Array.isArray(incoming.items)) {',
     '    current.manual_close_requests = current.manual_close_requests || new Array();',
-    '    current.manual_close_requests.push({ symbol: incoming.symbol, open_time: incoming.open_time || "", requested_at: new Date().toISOString() });',
+    '    incoming.items.forEach(it => { current.manual_close_requests.push({ symbol: it.symbol, open_time: it.open_time || "", requested_at: new Date().toISOString() }); });',
+    '  } else if (incoming.action === "stop_auto_scope") {',
+    '    current.settings = current.settings || new Object();',
+    '    if (incoming.scope === "AUTO_5") { current.settings.auto_5_active = false; }',
+    '    else if (incoming.asset) { current.settings.single_auto_map = current.settings.single_auto_map || new Object(); current.settings.single_auto_map[incoming.asset] = false; }',
     '  } else if (incoming.action === "start_trade_command") {',
     '    current.settings = current.settings || new Object();',
     '    current.settings.auto_trade = true;',
@@ -1203,6 +1207,7 @@
             sl: it.raw.sl,
             tp: it.raw.tp,
             leverage: parseInt(document.getElementById("leverage").value) || 4,
+            tf_used: it.raw.tf_used || document.getElementById("timeframe").value,
             alloc_mode: document.getElementById("alloc_mode").value,
             alloc_value: parseFloat(document.getElementById("alloc_value").value) || 20
           };
@@ -1232,98 +1237,185 @@
     }
     showSaveToast("✅ ترید خودکار فعال شد و مطابق استراتژی پایش می‌شود!");
   }
+
+  function buildClosePosRowHtml(pos, idx) {
+    const pnl = Number(pos.unrealized_pnl || 0);
+    const mrg = Number(pos.margin || pos.initial_margin || 0);
+    const finalVal = Math.max(0, mrg + pnl);
+    const pnlColor = pnl >= 0 ? "#4ade80" : "#fb7185";
+    const sideStr = String(pos.side || "LONG").toUpperCase();
+    const tfStr = pos.tf_used || (getTargetAssetFromMode(pos.symbol) === "BTC" ? "4h" : "1d");
+
+    return "<label style='display:flex; align-items:flex-start; gap:9px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:9px 10px; margin:0; cursor:pointer; color:#f8fafc;'>" +
+      "<input type='checkbox' class='chk-close-pos-item' data-idx='" + idx + "' onchange='updateCloseModalSelectionCount()' style='width:17px; height:17px; margin-top:3px; accent-color:#f59e0b; flex-shrink:0;'>" +
+      "<div style='flex:1; font-size:11px; line-height:1.75;'>" +
+        "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-bottom:1px solid #1e293b; padding-bottom:4px; margin-bottom:4px;'>" +
+          "<span><b style='color:#38bdf8; font-size:12px;'>" + pos.symbol + "</b> &nbsp;|&nbsp; <b style='color:" + (sideStr === "LONG" ? "#4ade80" : "#fb7185") + "; direction:ltr;'>" + sideStr + " / " + (pos.leverage || 4) + "x / " + tfStr + "</b></span>" +
+          "<span style='color:#94a3b8; font-size:10.5px;'>🕒 " + (pos.open_time || "---") + "</span>" +
+        "</div>" +
+        "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:4px 10px;'>" +
+          "<div>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b></div>" +
+          "<div>ورود / SL / TP: <b style='color:#cbd5e1; direction:ltr;'>" + pos.entry_price + " / " + pos.sl + " / " + pos.tp + "</b></div>" +
+          "<div>سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
+          "<div>مبلغ نهایی لحظه‌ای: <b style='color:#fbbf24; direction:ltr;'>" + finalVal.toFixed(2) + " $</b></div>" +
+        "</div>" +
+      "</div>" +
+    "</label>";
+  }
+
+  function updateCloseModalSelectionCount() {
+    const cnt = document.querySelectorAll(".chk-close-pos-item:checked").length;
+    const lbl = document.getElementById("modal-selected-count");
+    if (lbl) lbl.innerText = cnt + " پوزیشن برای بستن انتخاب شده";
+  }
+
   function openClosePositionsModal() {
-    const isAutoCurrentlyOn = document.getElementById("auto").value === "true";
-    const toggleSel = document.getElementById("modal-auto-toggle");
-    const hintEl = document.getElementById("modal-auto-lock-hint");
-
-    toggleSel.value = isAutoCurrentlyOn ? "true" : "false";
-    if (isAutoCurrentlyOn) {
-      toggleSel.disabled = false;
-      toggleSel.style.opacity = "1";
-      hintEl.innerText = "در صورت تغییر به «خاموش»، خریدهای خودکار متوقف خواهند شد.";
-      hintEl.style.color = "#4ade80";
-    } else {
-      toggleSel.disabled = true;
-      toggleSel.style.opacity = "0.55";
-      hintEl.innerText = "🔒 ترید خودکار خاموش است (برای شروع خودکار از تب بازار اقدام کنید).";
-      hintEl.style.color = "#94a3b8";
-    }
-
-    const listBox = document.getElementById("modal-open-pos-list");
-    listBox.innerHTML = "";
+    const container = document.getElementById("modal-sections-container");
+    container.innerHTML = "";
     const activePos = Array.isArray(lastOpenPositions) ? lastOpenPositions.filter(p => p && p.status === "OPEN") : new Array();
+    window.modalCachedActivePositions = activePos;
 
-    if (activePos.length === 0) {
-      listBox.innerHTML = "<div style='text-align:center; padding:16px; color:#94a3b8; background:#0f172a; border-radius:8px;'>در حال حاضر هیچ پوزیشن بازی برای بستن وجود ندارد.</div>";
-    } else {
-      activePos.forEach((pos, idx) => {
-        const pnl = Number(pos.unrealized_pnl || 0);
-        const pnlColor = pnl >= 0 ? "#4ade80" : "#f87171";
-        const card = document.createElement("div");
-        card.style.cssText = "background:#0f172a; border:1px solid #334155; border-radius:8px; padding:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:11.5px;";
-        card.innerHTML =
-          "<div style='line-height:1.7;'>" +
-            "<b style='color:#38bdf8;'>" + pos.symbol + "</b> — " + pos.side + " (" + pos.leverage + "x) | مارجین: <b>" + pos.margin + " $</b><br/>" +
-            "ورود: <b style='direction:ltr;'>" + pos.entry_price + "</b> | SL: <b style='color:#f87171;'>" + pos.sl + "</b> | TP: <b style='color:#4ade80;'>" + pos.tp + "</b><br/>" +
-            "سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b>" +
-          "</div>" +
-          "<button type='button' onclick='askConfirmCloseSinglePosition(" + idx + ")' style='background:#dc2626; color:white; border:none; border-radius:6px; padding:8px 12px; font-weight:bold; cursor:pointer; font-size:11px;'>🛑 بستن پوزیشن</button>";
-        listBox.appendChild(card);
-      });
+    const curSym = document.getElementById("symbol").value;
+    const isMultiCur = curSym.startsWith("AUTO_5") || curSym.startsWith("PAPER_5");
+    const isAutoCur = document.getElementById("auto").value === "true";
+    const lastSet = window.latestFullSettings || new Object();
+
+    // بخش ۱: سبد هوشمند ۵ بازاری
+    const auto5Active = Boolean(lastSet.auto_5_active) || (isMultiCur && isAutoCur);
+    const auto5Positions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "AUTO_5" || (!x.p.source_type && isMultiCur));
+
+    if (auto5Active || auto5Positions.length > 0) {
+      let sec1Html = "<div style='background:#1e293b; border:1px solid #38bdf8; border-radius:10px; padding:10px;'>" +
+        "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;'>" +
+          "<b style='color:#38bdf8; font-size:12.5px;'>🌟 بخش ۱: سبد هوشمند ۵ بازاری</b>" +
+          "<select id='modal-stop-auto5-sel' onchange=\"onModalScopeStopAttempt('AUTO_5', 'سبد هوشمند ۵ بازاری', this)\" style='width:auto; min-width:165px; margin:0; padding:6px 8px; font-size:11px;' " + (auto5Active ? "" : "disabled") + ">" +
+            "<option value='true' " + (auto5Active ? "selected" : "") + ">🟢 روشن (در حال پایش)</option>" +
+            "<option value='false' " + (!auto5Active ? "selected" : "") + ">⚪ خاموش (متوقف)</option>" +
+          "</select>" +
+        "</div>";
+      if (auto5Positions.length > 0) {
+        sec1Html += "<div style='display:flex; flex-direction:column; gap:6px;'>" + auto5Positions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>";
+      } else {
+        sec1Html += "<div style='font-size:11px; color:#94a3b8; text-align:center; padding:6px; background:#0f172a; border-radius:6px;'>در حال حاضر پوزیشن باز در انتظار برای سبد ۵ بازاری وجود ندارد.</div>";
+      }
+      sec1Html += "</div>";
+      container.innerHTML += sec1Html;
     }
 
+    // بخش ۲: معاملات خودکار تک‌بازار (تفکیک ۵ بازار مجزا)
+    const singleMarkets = new Array(
+      { key: "BTC", title: "₿ بیت‌کوین (BTC)" },
+      { key: "GOLD", title: "🪙 طلا (GOLD)" },
+      { key: "OIL", title: "🛢️ نفت خام (OIL)" },
+      { key: "SP500", title: "📈 شاخص بورس آمریکا (S&P 500)" },
+      { key: "USDJPY", title: "💱 دلار / ین ژاپن (USD/JPY)" }
+    );
+    const singleMap = lastSet.single_auto_map || new Object();
+    let singleBlocksHtml = "";
+
+    singleMarkets.forEach(mkt => {
+      const mktActive = Boolean(singleMap[mkt.key]) || (!isMultiCur && isAutoCur && getTargetAssetFromMode(curSym) === mkt.key);
+      const mktPositions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === ("AUTO_SINGLE_" + mkt.key));
+      if (mktActive || mktPositions.length > 0) {
+        singleBlocksHtml += "<div style='background:#0f172a; border:1px solid #475569; border-radius:8px; padding:8px 9px; margin-top:6px;'>" +
+          "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;'>" +
+            "<b style='color:#e2e8f0; font-size:11.5px;'>" + mkt.title + "</b>" +
+            "<select onchange=\"onModalScopeStopAttempt('" + mkt.key + "', '" + mkt.title + "', this)\" style='width:auto; min-width:155px; margin:0; padding:5px 8px; font-size:10.5px;' " + (mktActive ? "" : "disabled") + ">" +
+              "<option value='true' " + (mktActive ? "selected" : "") + ">🟢 روشن (خودکار تکی)</option>" +
+              "<option value='false' " + (!mktActive ? "selected" : "") + ">⚪ خاموش (متوقف)</option>" +
+            "</select>" +
+          "</div>";
+        if (mktPositions.length > 0) {
+          singleBlocksHtml += "<div style='display:flex; flex-direction:column; gap:6px;'>" + mktPositions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>";
+        } else {
+          singleBlocksHtml += "<div style='font-size:10.5px; color:#94a3b8; text-align:center; padding:4px;'>پوزیشن بازی در انتظار نیست.</div>";
+        }
+        singleBlocksHtml += "</div>";
+      }
+    });
+
+    if (singleBlocksHtml) {
+      container.innerHTML += "<div style='background:#1e293b; border:1px solid #a855f7; border-radius:10px; padding:10px;'>" +
+        "<b style='color:#d8b4fe; font-size:12.5px;'>🤖 بخش ۲: معاملات خودکار تک‌بازار (تفکیک بازارها)</b>" +
+        singleBlocksHtml +
+      "</div>";
+    }
+
+    // بخش ۳: پوزیشن‌های دستی بازشده توسط کاربر
+    const manualPositions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "MANUAL");
+    if (manualPositions.length > 0) {
+      container.innerHTML += "<div style='background:#1e293b; border:1px solid #22c55e; border-radius:10px; padding:10px;'>" +
+        "<b style='color:#4ade80; font-size:12.5px; display:block; margin-bottom:8px;'>🖐️ بخش ۳: پوزیشن‌های بازشده توسط کاربر (حالت دستی)</b>" +
+        "<div style='display:flex; flex-direction:column; gap:6px;'>" + manualPositions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>" +
+      "</div>";
+    }
+
+    if (!container.innerHTML) {
+      container.innerHTML = "<div style='text-align:center; padding:18px; color:#94a3b8; background:#0f172a; border-radius:8px; font-size:12px;'>در حال حاضر هیچ معامله خودکار فعالی یا پوزیشن بازی برای مدیریت وجود ندارد.</div>";
+    }
+
+    updateCloseModalSelectionCount();
     document.getElementById("close-pos-modal").style.display = "flex";
   }
 
-  function onModalAutoStopAttempt() {
-    const toggleSel = document.getElementById("modal-auto-toggle");
-    if (toggleSel.value === "false") {
+  function onModalScopeStopAttempt(scopeKey, labelFa, selectEl) {
+    if (selectEl.value === "false") {
       openConfirmActionModal(
-        "⚠️ تایید توقف معاملات خودکار",
-        "آیا از خاموش کردن موتور معاملات خودکار اطمینان دارید؟ پس از تایید، هیچ معامله خودکار جدیدی باز نخواهد شد.",
+        "⚠️ تایید توقف معاملات خودکار (" + labelFa + ")",
+        "آیا مطمئن هستید که می‌خواهید معاملات خودکار <b>" + labelFa + "</b> را از این لحظه به بعد خاموش کنید؟ (پوزیشن‌های باز فعلی تا زمان بستن دستی یا رسیدن به حد سود/ضرر باز می‌مانند).",
         async () => {
-          document.getElementById("auto").value = "false";
-          const amEl = document.getElementById("alloc_mode");
-          if (amEl.value === "smart_8_38") {
-            amEl.value = "percent";
-            document.getElementById("alloc_value").value = 20;
+          if (scopeKey === "AUTO_5") {
+            const curS = document.getElementById("symbol").value;
+            if (curS.startsWith("AUTO_5") || curS.startsWith("PAPER_5")) document.getElementById("auto").value = "false";
+          } else {
+            const curS = document.getElementById("symbol").value;
+            if (getTargetAssetFromMode(curS) === scopeKey) document.getElementById("auto").value = "false";
           }
           enforceAllRules();
-          await save(true);
+          if (USER_GSHEET_URL) {
+            await fetch(USER_GSHEET_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain" },
+              body: JSON.stringify({ action: "stop_auto_scope", scope: scopeKey === "AUTO_5" ? "AUTO_5" : "SINGLE", asset: scopeKey })
+            });
+          }
+          showSaveToast("🛑 معاملات خودکار " + labelFa + " متوقف شد");
+          await syncAll();
           openClosePositionsModal();
-          showSaveToast("🛑 معاملات خودکار متوقف شد");
         },
         () => {
-          toggleSel.value = "true";
+          selectEl.value = "true";
         }
       );
     }
   }
 
-  function askConfirmCloseSinglePosition(posIdx) {
-    const activePos = Array.isArray(lastOpenPositions) ? lastOpenPositions.filter(p => p && p.status === "OPEN") : new Array();
-    const pos = activePos[posIdx];
-    if (!pos) return;
+  function askConfirmCloseCheckedPositions() {
+    const checked = Array.from(document.querySelectorAll(".chk-close-pos-item:checked"));
+    const list = window.modalCachedActivePositions || new Array();
+    if (checked.length === 0) {
+      alert("⚠️ لطفاً ابتدا تیک حداقل یک پوزیشن را برای بستن فعال کنید.");
+      return;
+    }
+    const itemsToClose = checked.map(cb => list[Number(cb.dataset.idx)]).filter(Boolean);
+    const namesStr = itemsToClose.map(p => "<b style='color:#38bdf8;'>" + p.symbol + " (" + p.side + ")</b>").join(" ، ");
+
     openConfirmActionModal(
-      "⚠️ تایید بستن پوزیشن باز",
-      "آیا مطمئن هستید که می‌خواهید پوزیشن <b style='color:#38bdf8;'>" + pos.symbol + " (" + pos.side + ")</b> با سود/زیان لحظه‌ای <b style='direction:ltr;'>" + (pos.unrealized_pnl || 0) + " $</b> را هم‌اکنون به قیمت بازار ببندید؟",
+      "⚠️ تایید نهایی بستن پوزیشن‌های انتخاب‌شده",
+      "آیا از بستن <b>" + itemsToClose.length + " پوزیشن</b> انتخاب‌شده (" + namesStr + ") به قیمت لحظه‌ای بازار و ثبت سود/زیان آن‌ها اطمینان دارید؟",
       async () => {
         if (!USER_GSHEET_URL) return;
-        try {
-          await fetch(USER_GSHEET_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain" },
-            body: JSON.stringify({
-              action: "manual_close_position",
-              symbol: pos.symbol,
-              open_time: pos.open_time || ""
-            })
-          });
-          showSaveToast("✅ دستور بستن پوزیشن " + pos.symbol + " ارسال شد");
-          await syncAll();
-          openClosePositionsModal();
-        } catch (e) {}
+        await fetch(USER_GSHEET_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({
+            action: "manual_close_batch",
+            items: itemsToClose.map(p => ({ symbol: p.symbol, open_time: p.open_time || "" }))
+          })
+        });
+        document.getElementById("close-pos-modal").style.display = "none";
+        showSaveToast("✅ دستور بستن " + itemsToClose.length + " پوزیشن صادر شد");
+        await syncAll();
       }
     );
   }
@@ -2919,6 +3011,7 @@
   let lastAppliedSettingsSig = "";
   function applySettings(s) {
     if (!s) return;
+    window.latestFullSettings = s;
     const cleanS = Object.assign(new Object(), s);
     delete cleanS.updated_at;
     const sig = JSON.stringify(cleanS);
@@ -3359,6 +3452,7 @@
     }
 
     let wins = 0, losses = 0, grossWin = 0, grossLoss = 0, equity = 100, peak = 100, maxDd = 0;
+    let longWins = 0, longLosses = 0, shortWins = 0, shortLosses = 0;
     let inTrade = null;
     const allowShort = (asset !== "BTC" && asset !== "USDJPY");
     const ema200 = new Array(bars.length).fill(0);
@@ -3399,8 +3493,17 @@
           if (equity > peak) peak = equity;
           const dd = ((peak - equity) / peak) * 100;
           if (dd > maxDd) maxDd = dd;
-          if (net >= 0) { wins++; grossWin += net; }
-          else { losses++; grossLoss += Math.abs(net); }
+          if (net >= 0) {
+            wins++;
+            grossWin += net;
+            if (inTrade.side === "LONG") longWins++;
+            else shortWins++;
+          } else {
+            losses++;
+            grossLoss += Math.abs(net);
+            if (inTrade.side === "LONG") longLosses++;
+            else shortLosses++;
+          }
           inTrade = null;
         }
         continue;
@@ -3499,10 +3602,14 @@
         "<div style='color:#cbd5e1; font-size:11px; margin-top:4px;'>💡 <b>حداقل‌های استاندارد تایم‌فریم " + tf + ":</b> " + spec.note + "</div>";
     }
 
+    const longTot = longWins + longLosses;
+    const shortTot = shortWins + shortLosses;
     resBox.innerHTML =
-      "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(135px,1fr)); gap:8px; margin-bottom:8px;'>" +
-        "<div class='box'>تعداد کل سیگنال‌ها<br><b style='color:#38bdf8; font-size:14px;'>" + total + " معامله</b> (" + wins + " برد / " + losses + " باخت)</div>" +
-        "<div class='box'>نرخ برد (Win Rate)<br><b style='color:" + (total === 0 ? "#94a3b8" : (Number(winRate) >= 55 ? "#4ade80" : "#f87171")) + "; font-size:14px;'>" + (total === 0 ? "---" : (winRate + "%")) + "</b></div>" +
+      "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(150px,1fr)); gap:8px; margin-bottom:8px;'>" +
+        "<div class='box'>تعداد کل معاملات<br><b style='color:#38bdf8; font-size:14px;'>" + total + " معامله</b> <span style='font-size:11px;'>(<b style='color:#4ade80;'>" + wins + " برد</b> / <b style='color:#f87171;'>" + losses + " باخت</b>)</span></div>" +
+        "<div class='box'>📈 معاملات خرید (LONG)<br><b style='color:#4ade80; font-size:13px;'>" + longTot + " معامله</b> <span style='font-size:11px;'>(<b style='color:#4ade80;'>" + longWins + " برد</b> / <b style='color:#f87171;'>" + longLosses + " باخت</b>)</span></div>" +
+        "<div class='box'>📉 معاملات فروش (SHORT)<br><b style='color:#fb7185; font-size:13px;'>" + shortTot + " معامله</b> <span style='font-size:11px;'>(<b style='color:#4ade80;'>" + shortWins + " برد</b> / <b style='color:#f87171;'>" + shortLosses + " باخت</b>)</span></div>" +
+        "<div class='box'>نرخ برد کل (Win Rate)<br><b style='color:" + (total === 0 ? "#94a3b8" : (Number(winRate) >= 55 ? "#4ade80" : "#f87171")) + "; font-size:14px;'>" + (total === 0 ? "---" : (winRate + "%")) + "</b></div>" +
         "<div class='box'>ضریب سود (Profit Factor)<br><b style='color:#fbbf24; font-size:14px;'>" + (total === 0 ? "---" : pf) + "</b></div>" +
         "<div class='box'>بازده خالص / افت سرمایه<br><b style='color:" + (Number(netPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netPct) >= 0 ? "+" : "") + netPct + "%</b> <span style='color:#94a3b8;'>(DD: " + maxDd.toFixed(1) + "%)</span></div>" +
       "</div>" +
