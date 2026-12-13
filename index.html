@@ -2134,7 +2134,7 @@
       let cd = null;
       if (asset === "BTC" || asset === "GOLD") {
         const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const bUrl = new Array("https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=180").join("");
+        const bUrl = new Array("https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500").join("");
         const rb = await fetch(bUrl);
         if (rb.ok) {
           const bars = await rb.json();
@@ -3659,7 +3659,7 @@
     const shortTot = shortWins + shortLosses;
     resBox.innerHTML =
       "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(112px, 1fr)); gap:6px; margin-bottom:8px;'>" +
-        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>تعداد کل معاملات</div><div style='color:#38bdf8; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + total + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + wins + " برد</b> / <b style='color:#f87171;'>" + losses + " باخت</b></div></div>" +
+        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>تعداد کل (" + bars.length + " کندل)</div><div style='color:#38bdf8; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + total + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + wins + " برد</b> / <b style='color:#f87171;'>" + losses + " باخت</b></div></div>" +
         "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>📈 معاملات LONG</div><div style='color:#4ade80; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + longTot + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + longWins + " برد</b> / <b style='color:#f87171;'>" + longLosses + " باخت</b></div></div>" +
         "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>📉 معاملات SHORT</div><div style='color:#fb7185; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + shortTot + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + shortWins + " برد</b> / <b style='color:#f87171;'>" + shortLosses + " باخت</b></div></div>" +
         "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>نرخ برد کل</div><div style='color:" + (total === 0 ? "#94a3b8" : (Number(winRate) >= 55 ? "#4ade80" : "#f87171")) + "; font-size:14px; font-weight:bold; margin-top:6px;'>" + (total === 0 ? "---" : (winRate + "%")) + "</div></div>" +
