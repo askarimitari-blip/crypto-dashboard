@@ -1105,11 +1105,12 @@
     }
 
     const lastSetStart = window.latestFullSettings || new Object();
-    const isAuto5AlreadyRunning = Boolean(lastSetStart.auto_5_active);
+    const hasOpenAuto5Pos = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type));
+    const isAuto5AlreadyRunning = (lastSetStart.auto_5_active === true) || hasOpenAuto5Pos;
     if (!isMulti && isAuto && isAuto5AlreadyRunning) {
-      let warnHtml = "<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:12px; color:#fde68a; line-height:1.85; text-align:center;'>" +
-        "<b>⚠️ معامله خودکار در سبد ۵ بازاری از قبل فعال است!</b><br/>" +
-        "بازار انتخابی شما جزئی از <b>معاملات هوشمند ۵ بازاری</b> است که قبلاً روشن شده و در حال پایش است؛ بنابراین نیازی به شروع مجدد معامله خودکار برای این بازار تکی نیست." +
+      let warnHtml = "<div style='background:#451a03; border:1.5px solid #f59e0b; border-radius:8px; padding:14px; color:#fde68a; line-height:1.9; text-align:center;'>" +
+        "<b>⚠️ این بازار هم‌اکنون در سبد هوشمند ۵ بازاری فعال است!</b><br/>" +
+        "بازار انتخابی شما (<b>" + symTxt + "</b>) به صورت اتوماتیک جزئی از <b>معاملات ۵ بازاری</b> است که از قبل باز و فعال می‌باشد؛ بنابراین هیچ اقدام جدیدی برای شروع مجدد آن انجام نشد." +
       "</div>";
       if (btnStart) {
         btnStart.disabled = true;
@@ -2049,6 +2050,14 @@
     const isAuto = document.getElementById("auto").value === "true";
     const amEl = document.getElementById("alloc_mode");
     const valEl = document.getElementById("alloc_value");
+    const lastSetChk = window.latestFullSettings || new Object();
+    const hasOpenA5 = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type));
+    if (!isMulti && isAuto && (lastSetChk.auto_5_active === true || hasOpenA5)) {
+      document.getElementById("auto").value = "false";
+      enforceAllRules();
+      alert("⚠️ این بازار هم‌اکنون به صورت اتوماتیک جزئی از سبد هوشمند ۵ بازاری است که فعال می‌باشد؛ نیازی به روشن کردن معامله خودکار تک‌بازار نیست.");
+      return;
+    }
     if (isAuto) {
       amEl.value = "smart_8_38";
       if (!isMulti) {
@@ -3435,11 +3444,21 @@
     try {
       if (asset === "BTC" || asset === "GOLD") {
         const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const bUrl = ["https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join("");
-        const rb = await fetch(bUrl);
-        if (rb.ok) {
-          const raw = await rb.json();
-          bars = raw.map(b => ({ o: Number(b[1]), h: Number(b[2]), l: Number(b[3]), c: Number(b[4]) }));
+        const binanceHosts = [
+          ["https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join(""),
+          ["https://", "data-api.binance.", "vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join("")
+        ];
+        for (let u = 0; u < binanceHosts.length; u++) {
+          try {
+            const rb = await fetch(binanceHosts[u]);
+            if (rb.ok) {
+              const raw = await rb.json();
+              if (Array.isArray(raw) && raw.length >= 60) {
+                bars = raw.map(b => ({ o: Number(b[1]), h: Number(b[2]), l: Number(b[3]), c: Number(b[4]) }));
+                break;
+              }
+            }
+          } catch (errB) {}
         }
       }
       if (bars.length < 120 && USER_GSHEET_URL) {
