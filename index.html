@@ -3559,21 +3559,31 @@
     };
     const spec = tfSpecs[tf] || tfSpecs["4h"];
 
+    const fetchTimed = async (u, ms = 8500) => {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), ms);
+      try {
+        return await fetch(u, { signal: ctrl.signal });
+      } finally {
+        clearTimeout(tid);
+      }
+    };
+
     let bars = new Array();
     try {
       // اولویت اول: دریافت یکپارچه ۵۰۰ کندل از سرور گوگل (بدون فیلتر و کاملاً یکسان برای گوشی و کامپیوتر)
       if (USER_GSHEET_URL) {
         const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-        const rG = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf);
-        if (rG.ok) {
+        const rG = await fetchTimed(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf, 9000);
+        if (rG && rG.ok) {
           const jG = await rG.json();
           const cd = jG.chart_data || jG.chart;
-          if (cd && Array.isArray(cd.closes) && cd.closes.length >= 60) {
+          if (cd && Array.isArray(cd.closes) && cd.closes.length >= 55) {
             bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
           }
         }
       }
-      // اولویت دوم (فقط در صورت قطع بودن دیتابیس گوگل): دریافت مستقیم از بایننس
+      // اولویت دوم: دریافت از بایننس یا کوکوین در صورت تاخیر سرور گوگل
       if (bars.length < 450 && (asset === "BTC" || asset === "GOLD")) {
         const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
         const binanceHosts = [
@@ -3582,10 +3592,10 @@
         ];
         for (let u = 0; u < binanceHosts.length; u++) {
           try {
-            const rb = await fetch(binanceHosts[u]);
-            if (rb.ok) {
+            const rb = await fetchTimed(binanceHosts[u], 4500);
+            if (rb && rb.ok) {
               const raw = await rb.json();
-              if (Array.isArray(raw) && raw.length >= 60) {
+              if (Array.isArray(raw) && raw.length >= 55) {
                 bars = raw.map(b => ({ o: Number(b[1]), h: Number(b[2]), l: Number(b[3]), c: Number(b[4]) }));
                 break;
               }
@@ -3593,9 +3603,11 @@
           } catch (errB) {}
         }
       }
-      if (bars.length < 60) {
-        const cached = liveChartCache[asset + "_" + tf]?.chart;
-        if (cached && cached.closes) {
+      // اولویت سوم: استفاده فوری از کندل‌های کش‌شده یا همگام‌سازی‌شده در صفحه تا هرگز روی صفحه گیر نکند
+      if (bars.length < 55) {
+        const cached = (liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart) ||
+          (lastMarketData ? (asset === "BTC" ? lastMarketData.chart : (asset === "GOLD" ? lastMarketData.gold_chart : (asset === "OIL" ? lastMarketData.oil_chart : (asset === "SP500" ? lastMarketData.sp500_chart : lastMarketData.usdjpy_chart)))) : null);
+        if (cached && Array.isArray(cached.closes) && cached.closes.length >= 55) {
           bars = cached.closes.map((c, i) => ({ o: cached.opens[i], h: cached.highs[i], l: cached.lows[i], c }));
         }
       }
