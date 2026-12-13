@@ -2987,9 +2987,14 @@
     if (!isInitialLoad) showSaveToast("🔄 تنظیمات از دستگاه دیگر همگام‌سازی شد");
   }
 
+  let isSavingSettings = false;
+  let lastLocalSaveTs = 0;
+
   async function save(silent) {
     enforceAllRules();
     if (!USER_GSHEET_URL) return;
+    isSavingSettings = true;
+    lastLocalSaveTs = Date.now();
     const payload = {
       account_mode: document.getElementById("account_mode").value,
       symbol: document.getElementById("symbol").value,
@@ -3012,11 +3017,16 @@
       api_secret: document.getElementById("api_secret").value.trim()
     };
     lastAppliedSettingsSig = JSON.stringify(payload);
-    await fetch(USER_GSHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: payload }) });
+    try {
+      await fetch(USER_GSHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: payload }) });
+      lastLocalSaveTs = Date.now();
+    } finally {
+      setTimeout(() => { isSavingSettings = false; }, 1200);
+    }
     if (!silent) showSaveToast();
     const isSingleManual = !payload.symbol.startsWith("AUTO_5") && !payload.symbol.startsWith("PAPER_5") && !payload.auto_trade;
     if (isSingleManual) {
-      setTimeout(syncAll, 2500);
+      setTimeout(syncAll, 3200);
     }
   }
 
@@ -3039,7 +3049,9 @@
           showExchangeWarningModal(all.exchange_compliance, false);
         }
       }
-      if (all.settings) applySettings(all.settings);
+      if (all.settings && !isSavingSettings && (Date.now() - lastLocalSaveTs > 3500)) {
+        applySettings(all.settings);
+      }
       if (all.live_market) updateMarket(all.live_market);
       updateExtraTabs(all);
       return true;
@@ -3486,7 +3498,7 @@
   }
 
   checkAccessGateOnBoot();
-  setInterval(syncAll, 15000);
+  setInterval(syncAll, 4000);
   setInterval(() => fetchCloudNews(false), 180000);
 </script>
 </body>
