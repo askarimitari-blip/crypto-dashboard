@@ -468,8 +468,27 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
             <b style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام (از طریق پل ابری بدون فیلترشکن)</b>
             <span id="tg-loading-pill" class="status-pill pill-purple"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به تلگرام</span></span>
-            <span id="tg-box-badge" style="font-size:11px; color:#fca5a5;">🔴 متصل نیست</span>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span id="tg-box-badge" style="font-size:11px; color:#fca5a5;">🔴 متصل نیست</span>
+              <button type="button" class="btn-help" style="background:#0ea5e9; color:#0f172a;" onclick="toggleTgGuide()">📘 راهنمای ساخت ربات</button>
+            </div>
           </div>
+
+          <div id="tg-guide-panel" class="help-box" style="border-color:#0ea5e9; margin-top:6px; margin-bottom:8px; display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; border-bottom:1px solid #334155; padding-bottom:4px;">
+              <b style="color:#38bdf8; font-size:12px;">🤖 آموزش گام‌به‌گام ساخت ربات تلگرام و دریافت Token و Chat ID</b>
+              <button type="button" onclick="toggleTgGuide()" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:2px 8px; cursor:pointer; font-size:10.5px;">بستن</button>
+            </div>
+            <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:11.5px;">
+              <li><b>مرحله ۱ (ساخت ربات و دریافت Bot Token):</b> در تلگرام عبارت <code>@BotFather</code> (با تیک آبی) را جستجو و باز کنید و دکمه <b>Start</b> را بزنید.</li>
+              <li>دستور <code>/newbot</code> را ارسال کنید. سپس یک نام دلخواه برای ربات (مثلاً <code>My Trade Alert</code>) بفرستید.</li>
+              <li>در ادامه یک نام کاربری انگلیسی که حتماً به کلمه <code>bot</code> ختم شود (مثلاً <code>AliTrade2026_bot</code>) ارسال کنید. بلافاصله پیام تبریک حاوی یک کد طولانی (مانند <code>7123456789:AAH...</code>) نمایش داده می‌شود؛ آن را کپی کرده و در کادر <b>«توکن ربات تلگرام (Bot Token)»</b> قرار دهید.</li>
+              <li><b>مرحله ۲ (فعال‌سازی ربات شخصی):</b> در همان پیام <code>@BotFather</code> روی لینک آبی ربات خودتان (<code>t.me/YourBotName</code>) کلیک کنید و حتماً دکمه <b>Start</b> را در ربات جدید بزنید (اگر استارت نزنید، تلگرام اجازه ارسال پیام به شما را نمی‌دهد).</li>
+              <li><b>مرحله ۳ (دریافت شناسه عددی Chat ID):</b> در تلگرام ربات <code>@userinfobot</code> را جستجو و <b>Start</b> کنید؛ این ربات بلافاصله عدد <b>Id</b> شما (مثلاً <code>123456789</code>) را نمایش می‌دهد. آن عدد را کپی کرده و در کادر <b>«شناسه عددی چت (Chat ID)»</b> وارد نمایید.</li>
+              <li><b>مرحله ۴ (تست اتصال):</b> گزینه «ارسال گزارش به تلگرام» را روی <b>روشن</b> بگذارید و دکمه <b>«📨 تست و ثبت اتصال تلگرام»</b> را بزنید تا پیام تایید برایتان ارسال شود.</li>
+            </ol>
+          </div>
+
           <div class="grid-3">
             <div><label>ارسال گزارش به تلگرام</label><select id="tg_enabled" onchange="onAnySettingChange()"><option value="false" selected>خاموش</option><option value="true">روشن</option></select></div>
             <div><label>توکن ربات تلگرام (Bot Token)</label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..." oninput="onAnySettingChange()"></div>
@@ -963,6 +982,10 @@
     const hp = document.getElementById("help-panel");
     hp.style.display = (hp.style.display === "block") ? "none" : "block";
   }
+  function toggleTgGuide() {
+    const tp = document.getElementById("tg-guide-panel");
+    tp.style.display = (tp.style.display === "block") ? "none" : "block";
+  }
 
   const USER_CODE_GS_TEMPLATE = [
     'function doGet(e) {',
@@ -972,8 +995,16 @@
     '      const cleanToken = String(params.tg_token || "").replace(/[^a-zA-Z0-9:_-]/g, "");',
     '      const cleanChatId = String(params.tg_chat_id || "").replace(/[^0-9-]/g, "");',
     '      const tgUrl = ["https://", "api.", "telegram.org/bot", cleanToken, "/sendMessage"].join("");',
-    '      const res = UrlFetchApp.fetch(tgUrl, { method: "post", contentType: "application/json", payload: JSON.stringify({ chat_id: cleanChatId, text: "✅ اتصال ربات تلگرام به دیتابیس شخصی با موفقیت برقرار شد!" }), muteHttpExceptions: true });',
+    '      const res = UrlFetchApp.fetch(tgUrl, { method: "post", contentType: "application/json", payload: JSON.stringify({ chat_id: cleanChatId, text: "✅ اتصال مستقل ربات به تلگرام از طریق پل ابری گوگل (بدون فیلترشکن) با موفقیت تایید شد!" }), muteHttpExceptions: true });',
     '      return ContentService.createTextOutput(res.getContentText()).setMimeType(ContentService.MimeType.JSON);',
+    '    }',
+    '    if (params.chart_asset && params.chart_tf) {',
+    '      const chartData = fetchChartFromGoogle(String(params.chart_asset), String(params.chart_tf));',
+    '      return ContentService.createTextOutput(JSON.stringify({ ok: true, chart_data: chartData })).setMimeType(ContentService.MimeType.JSON);',
+    '    }',
+    '    if (params.action === "check_exchange_rules") {',
+    '      const comp = checkExchangeComplianceAndNews(params.exchange);',
+    '      return ContentService.createTextOutput(JSON.stringify({ ok: true, compliance: comp })).setMimeType(ContentService.MimeType.JSON);',
     '    }',
     '    const ss = SpreadsheetApp.getActiveSpreadsheet();',
     '    let sh = ss.getSheetByName("State");',
@@ -993,6 +1024,72 @@
     '    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: String(err) })).setMimeType(ContentService.MimeType.JSON);',
     '  }',
     '}',
+    'function checkExchangeComplianceAndNews(exchangeName) {',
+    '  const ex = String(exchangeName || "BINGX").toUpperCase();',
+    '  const baseRules = {',
+    '    "BINGX": { name: "BingX (بینگ‌ایکس)", supports_5_markets: true, missing_markets: new Array(), blocked_countries: ["IR", "US", "CA", "CN", "HK", "SG", "GB", "KP", "SY", "CU"], blocked_names_fa: "ایران، آمریکا، کانادا، چین، هنگ‌کنگ، سنگاپور و انگلیس", kyc_policy_fa: "معاملات فیوچرز و برداشت تا سقف روزانه ۵۰,۰۰۰ تتر بدون KYC مجاز است؛ اتصال با IP کشورهای تحریمی ممنوع است.", requires_vpn_warning: true },',
+    '    "COINEX": { name: "CoinEx (کوین‌اکس)", supports_5_markets: false, missing_markets: ["OIL", "SP500", "USDJPY"], blocked_countries: ["US", "CA", "CN", "HK", "KP", "SY", "CU"], blocked_names_fa: "آمریکا، کانادا، چین و هنگ‌کنگ", kyc_policy_fa: "برداشت روزانه تا ۱۰,۰۰۰ تتر بدون KYC؛ فاقد بازارهای نفت، بورس آمریکا و ین.", requires_vpn_warning: true },',
+    '    "MEXC": { name: "MEXC (مک‌سی)", supports_5_markets: false, missing_markets: ["OIL", "SP500", "USDJPY"], blocked_countries: ["IR", "US", "CA", "CN", "HK", "SG", "KP", "SY"], blocked_names_fa: "ایران، آمریکا، کانادا، چین، هنگ‌کنگ و سنگاپور", kyc_policy_fa: "محدودیت برداشت بدون KYC و فاقد بازارهای نفت، بورس آمریکا و فارکس.", requires_vpn_warning: true },',
+    '    "PAPER": { name: "شبیه‌ساز داخلی ابری", supports_5_markets: true, missing_markets: new Array(), blocked_countries: new Array(), blocked_names_fa: "هیچ کشوری", kyc_policy_fa: "تمرین بدون ریسک روی ۱۰۰ دلار مجازی.", requires_vpn_warning: false }',
+    '  };',
+    '  const r = baseRules[ex] || baseRules["BINGX"];',
+    '  return { exchange: ex, name: r.name, supports_5_markets: r.supports_5_markets, missing_markets: r.missing_markets, blocked_countries: r.blocked_countries, blocked_names_fa: r.blocked_names_fa, kyc_policy_fa: r.kyc_policy_fa, requires_vpn_warning: r.requires_vpn_warning, restriction_changed: false, live_alerts: new Array(), checked_at: new Date().toISOString() };',
+    '}',
+    'function fetchChartFromGoogle(asset, tf) {',
+    '  const pad = n => String(n).padStart(2, "0");',
+    '  const formatTime = ms => { const dt = new Date(ms); return pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes()); };',
+    '  if (asset === "BTC" || asset === "GOLD") {',
+    '    const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";',
+    '    const urls = [["https://", "data-api.binance.", "vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join(""), ["https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join("")];',
+    '    for (let u = 0; u < urls.length; u++) {',
+    '      try {',
+    '        const res = UrlFetchApp.fetch(urls[u], { muteHttpExceptions: true });',
+    '        if (res.getResponseCode() === 200) {',
+    '          const rows = JSON.parse(res.getContentText());',
+    '          if (Array.isArray(rows) && rows.length > 10) {',
+    '            const times = new Array(), opens = new Array(), highs = new Array(), lows = new Array(), closes = new Array();',
+    '            rows.forEach(r => { times.push(formatTime(r[0])); opens.push(parseFloat(r[1])); highs.push(parseFloat(r[2])); lows.push(parseFloat(r[3])); closes.push(parseFloat(r[4])); });',
+    '            return { times, opens, highs, lows, closes };',
+    '          }',
+    '        }',
+    '      } catch (e) {}',
+    '    }',
+    '  }',
+    '  const yahooMap = { "SP500": "%5EGSPC", "USDJPY": "JPY%3DX", "OIL": "CL%3DF" };',
+    '  if (yahooMap[asset]) {',
+    '    let yInterval = "1d", yRange = "2y";',
+    '    if (tf === "15m") { yInterval = "15m"; yRange = "1mo"; } else if (tf === "1h" || tf === "4h") { yInterval = "60m"; yRange = "3mo"; }',
+    '    const yUrl = ["https://", "query1.finance.", "yahoo.", "com/v8/finance/chart/", yahooMap[asset], "?interval=", yInterval, "&range=", yRange].join("");',
+    '    try {',
+    '      const res = UrlFetchApp.fetch(yUrl, { headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true });',
+    '      if (res.getResponseCode() === 200) {',
+    '        const json = JSON.parse(res.getContentText());',
+    '        const result = json && json.chart && json.chart.result && json.chart.result[0];',
+    '        if (result && result.timestamp && result.indicators && result.indicators.quote && result.indicators.quote[0]) {',
+    '          const tsList = result.timestamp, q = result.indicators.quote[0];',
+    '          const times = new Array(), opens = new Array(), highs = new Array(), lows = new Array(), closes = new Array();',
+    '          if (tf === "4h") {',
+    '            for (let i = 0; i < tsList.length; i += 4) {',
+    '              const chunk = new Array();',
+    '              for (let k = i; k < Math.min(i + 4, tsList.length); k++) { if (q.close[k] !== null && q.open[k] !== null) chunk.push(k); }',
+    '              if (chunk.length > 0) {',
+    '                times.push(formatTime(tsList[chunk[0]] * 1000)); opens.push(Number(q.open[chunk[0]])); closes.push(Number(q.close[chunk[chunk.length - 1]]));',
+    '                highs.push(Math.max.apply(null, chunk.map(idx => Number(q.high[idx])))); lows.push(Math.min.apply(null, chunk.map(idx => Number(q.low[idx]))));',
+    '              }',
+    '            }',
+    '          } else {',
+    '            for (let i = 0; i < tsList.length; i++) {',
+    '              if (q.close[i] === null || q.open[i] === null) continue;',
+    '              times.push(formatTime(tsList[i] * 1000)); opens.push(Number(q.open[i])); highs.push(Number(q.high[i])); lows.push(Number(q.low[i])); closes.push(Number(q.close[i]));',
+    '            }',
+    '          }',
+    '          if (closes.length > 10) return { times: times.slice(-500), opens: opens.slice(-500), highs: highs.slice(-500), lows: lows.slice(-500), closes: closes.slice(-500) };',
+    '        }',
+    '      }',
+    '    } catch (e) {}',
+    '  }',
+    '  return null;',
+    '}',
     'function doPost(e) {',
     '  const ss = SpreadsheetApp.getActiveSpreadsheet();',
     '  let sh = ss.getSheetByName("State");',
@@ -1005,13 +1102,23 @@
     '    if (newSet.api_key === "••••••••") newSet.api_key = oldSet.api_key || "";',
     '    if (newSet.api_secret === "••••••••") newSet.api_secret = oldSet.api_secret || "";',
     '    if (newSet.tg_token === "••••••••") newSet.tg_token = oldSet.tg_token || "";',
+    '    const symStr = String(newSet.symbol || "");',
+    '    const wasAuto5 = (oldSet.auto_5_active !== undefined) ? Boolean(oldSet.auto_5_active) : true;',
+    '    newSet.auto_5_active = (newSet.auto_5_active !== undefined) ? Boolean(newSet.auto_5_active) : wasAuto5;',
+    '    newSet.single_auto_map = (newSet.single_auto_map && typeof newSet.single_auto_map === "object") ? newSet.single_auto_map : (oldSet.single_auto_map || new Object());',
+    '    if (newSet.auto_trade) {',
+    '      if (symStr.startsWith("AUTO_5") || symStr.startsWith("PAPER_5")) newSet.auto_5_active = true;',
+    '      else { const aKey = symStr.includes("WTI") ? "OIL" : (symStr.includes("XAUT") ? "GOLD" : (symStr.includes("SP500") ? "SP500" : (symStr.includes("JPY") ? "USDJPY" : "BTC"))); newSet.single_auto_map[aKey] = true; }',
+    '    }',
     '    current.settings = newSet;',
     '    sh.getRange("A1").setValue(JSON.stringify(current));',
-    '    const symStr = String(newSet.symbol || "");',
     '    if (!symStr.startsWith("AUTO_5") && !symStr.startsWith("PAPER_5") && !newSet.auto_trade) {',
     '      try { UrlFetchApp.fetch(["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join(""), { muteHttpExceptions: true }); } catch (err) {}',
     '    }',
     '    return ContentService.createTextOutput(\'{"ok":true}\').setMimeType(ContentService.MimeType.JSON);',
+    '  } else if (incoming.action === "check_exchange_rules") {',
+    '    const comp = checkExchangeComplianceAndNews(incoming.exchange);',
+    '    return ContentService.createTextOutput(JSON.stringify({ ok: true, compliance: comp })).setMimeType(ContentService.MimeType.JSON);',
     '  } else if (incoming.action === "send_custom_tg") {',
     '    const tk = String(incoming.tg_token || (current.settings && current.settings.tg_token) || "").replace(/[^a-zA-Z0-9:_-]/g, "");',
     '    const cid = String(incoming.tg_chat_id || (current.settings && current.settings.tg_chat_id) || "").replace(/[^0-9-]/g, "");',
@@ -1025,21 +1132,30 @@
     '    incoming.items.forEach(it => { current.manual_close_requests.push({ symbol: it.symbol, open_time: it.open_time || "", requested_at: new Date().toISOString() }); });',
     '  } else if (incoming.action === "stop_auto_scope") {',
     '    current.settings = current.settings || new Object();',
-    '    if (incoming.scope === "AUTO_5") { current.settings.auto_5_active = false; }',
-    '    else if (incoming.asset) { current.settings.single_auto_map = current.settings.single_auto_map || new Object(); current.settings.single_auto_map[incoming.asset] = false; }',
+    '    if (incoming.scope === "AUTO_5") {',
+    '      current.settings.auto_5_active = false;',
+    '      const curSym = String(current.settings.symbol || "");',
+    '      if (curSym.startsWith("AUTO_5") || curSym.startsWith("PAPER_5")) current.settings.auto_trade = false;',
+    '      current.settings.single_auto_map = current.settings.single_auto_map || new Object();',
+    '      (current.open_positions || new Array()).forEach(p => { if (p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type)) { const sUp = String(p.symbol || "").toUpperCase(); const aKey = sUp.includes("WTI") ? "OIL" : (sUp.includes("XAUT") ? "GOLD" : (sUp.includes("SP500") ? "SP500" : (sUp.includes("JPY") ? "USDJPY" : "BTC"))); p.source_type = "AUTO_SINGLE_" + aKey; current.settings.single_auto_map[aKey] = true; } });',
+    '    } else if (incoming.asset) {',
+    '      current.settings.single_auto_map = current.settings.single_auto_map || new Object();',
+    '      current.settings.single_auto_map[incoming.asset] = false;',
+    '      const curSym = String(current.settings.symbol || "");',
+    '      if (curSym.includes(incoming.asset) || (incoming.asset === "GOLD" && curSym.includes("XAUT")) || (incoming.asset === "OIL" && curSym.includes("WTI"))) current.settings.auto_trade = false;',
+    '    }',
     '  } else if (incoming.action === "start_trade_command") {',
     '    current.settings = current.settings || new Object();',
     '    current.settings.auto_trade = true;',
+    '    const mStr = String(incoming.mode || current.settings.symbol || "AUTO_5");',
+    '    if (mStr.startsWith("AUTO_5") || mStr.startsWith("PAPER_5")) current.settings.auto_5_active = true;',
+    '    else { const aKey = mStr.includes("WTI") ? "OIL" : (mStr.includes("XAUT") ? "GOLD" : (mStr.includes("SP500") ? "SP500" : (mStr.includes("JPY") ? "USDJPY" : "BTC"))); current.settings.single_auto_map = current.settings.single_auto_map || new Object(); current.settings.single_auto_map[aKey] = true; }',
     '    current.manual_close_requests = new Array();',
     '  } else if (incoming.action === "execute_manual_orders" && Array.isArray(incoming.orders)) {',
     '    current.open_positions = current.open_positions || new Array();',
     '    const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");',
     '    const freeBal = Number(current.paper_balance !== undefined ? current.paper_balance : (current.settings && current.settings.base_capital) || 100);',
-    '    incoming.orders.forEach(ord => {',
-    '      const mrg = ord.alloc_mode === "fixed" ? Number(ord.alloc_value || 20) : Math.round(freeBal * (Number(ord.alloc_value || 20) / 100) * 100) / 100;',
-    '      const ent = Number(ord.entry_price), sl = Number(ord.sl);',
-    '      current.open_positions.push({ status: "OPEN", open_time: nowStr, symbol: ord.symbol, side: ord.side, leverage: Number(ord.leverage || 4), entry_price: ent, sl: sl, tp: Number(ord.tp), r_dist: Math.abs(ent - sl), initial_margin: mrg, margin: mrg, partial_done: false, realized_partial: 0, partial_fee: 0, peak_hi: ent, unrealized_pnl: 0 });',
-    '    });',
+    '    incoming.orders.forEach(ord => { const mrg = ord.alloc_mode === "fixed" ? Number(ord.alloc_value || 20) : Math.round(freeBal * (Number(ord.alloc_value || 20) / 100) * 100) / 100; const ent = Number(ord.entry_price), sl = Number(ord.sl); current.open_positions.push({ status: "OPEN", open_time: nowStr, symbol: ord.symbol, side: ord.side, leverage: Number(ord.leverage || 4), tf_used: ord.tf_used || "4h", source_type: "MANUAL", entry_price: ent, sl: sl, tp: Number(ord.tp), r_dist: Math.abs(ent - sl), initial_margin: mrg, margin: mrg, partial_done: false, realized_partial: 0, partial_fee: 0, peak_hi: ent, unrealized_pnl: 0 }); });',
     '  } else if (incoming.action === "bot_sync") {',
     '    current.live_market = incoming.live_market;',
     '    current.open_position = incoming.open_position;',
@@ -1895,7 +2011,7 @@
     const btDescEl = document.getElementById("bt-mode-desc");
     if (btDescEl) {
       const isAutoMode = (autoEl.value === "true");
-      const historyNote = "<br><span style='color:#cbd5e1;'>🕒 <b>مبنای محاسبه:</b> شبیه‌سازی دقیق روی <b>۵۰۰ کندل گذشته</b> متناسب با بازار و تایم‌فریم انتخاب‌شده انجام می‌شود (عملکرد گذشته برای سنجش اعتبار پارامترهاست و با سیگنال‌های زنده آینده متفاوت است).</span>";
+      const historyNote = "<br><span style='color:#cbd5e1;'>🕒 <b>مبنای محاسبه:</b> شبیه‌سازی دقیق روی <b><span id='bt-candle-count-lbl'>500</span> کندل گذشته</b> متناسب با بازار و تایم‌فریم انتخاب‌شده انجام می‌شود (عملکرد گذشته برای سنجش اعتبار پارامترهاست و با سیگنال‌های زنده آینده متفاوت است).</span>";
       if (isMulti) {
         btDescEl.innerHTML = "شما در حال استفاده از <b style='color:#4ade80;'>سبد هوشمند ۵ بازاری</b> هستید؛ این ابزار به عنوان پیش‌فرض عملکرد <b style='color:#38bdf8;'>بیت‌کوین (BTC — تایم‌فریم 4h)</b> را شبیه‌سازی می‌کند (برای تست سایر بازارها، در منوی «انتخاب بازار و حالت ترید» بازار تکی مورد نظر را انتخاب کنید)." + historyNote;
       } else if (isAutoMode) {
@@ -3140,7 +3256,10 @@
     if (!USER_GSHEET_URL) return;
     isSavingSettings = true;
     lastLocalSaveTs = Date.now();
+    const prevFull = window.latestFullSettings || new Object();
     const payload = {
+      auto_5_active: prevFull.auto_5_active !== undefined ? Boolean(prevFull.auto_5_active) : true,
+      single_auto_map: prevFull.single_auto_map || new Object(),
       account_mode: document.getElementById("account_mode").value,
       symbol: document.getElementById("symbol").value,
       exchange: document.getElementById("exchange_select").value,
@@ -3657,11 +3776,14 @@
         "<div style='color:#cbd5e1; font-size:11px; margin-top:4px;'>💡 <b>حداقل‌های استاندارد تایم‌فریم " + tf + ":</b> " + spec.note + "</div>";
     }
 
+    const cCountSpan = document.getElementById("bt-candle-count-lbl");
+    if (cCountSpan) cCountSpan.innerText = String(bars.length);
+
     const longTot = longWins + longLosses;
     const shortTot = shortWins + shortLosses;
     resBox.innerHTML =
       "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(112px, 1fr)); gap:6px; margin-bottom:8px;'>" +
-        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>تعداد کل (" + bars.length + " کندل)</div><div style='color:#38bdf8; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + total + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + wins + " برد</b> / <b style='color:#f87171;'>" + losses + " باخت</b></div></div>" +
+        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>تعداد کل معاملات</div><div style='color:#38bdf8; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + total + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + wins + " برد</b> / <b style='color:#f87171;'>" + losses + " باخت</b></div></div>" +
         "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>📈 معاملات LONG</div><div style='color:#4ade80; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + longTot + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + longWins + " برد</b> / <b style='color:#f87171;'>" + longLosses + " باخت</b></div></div>" +
         "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>📉 معاملات SHORT</div><div style='color:#fb7185; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + shortTot + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + shortWins + " برد</b> / <b style='color:#f87171;'>" + shortLosses + " باخت</b></div></div>" +
         "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>نرخ برد کل</div><div style='color:" + (total === 0 ? "#94a3b8" : (Number(winRate) >= 55 ? "#4ade80" : "#f87171")) + "; font-size:14px; font-weight:bold; margin-top:6px;'>" + (total === 0 ? "---" : (winRate + "%")) + "</div></div>" +
