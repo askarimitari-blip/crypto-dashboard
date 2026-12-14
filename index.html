@@ -87,7 +87,11 @@
       #news-shield-bar > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 6px 8px !important; font-size: 11px !important; }
       #assets-cards-grid { grid-template-columns: 1fr 1fr !important; }
       #card-asset-oil { grid-column: 1 / -1; width: 52%; justify-self: center; }
-      .grid-3 { gap: 6px !important; }
+      .grid-3 { gap: 6px !important; align-items: stretch !important; }
+      .grid-2 { align-items: stretch !important; }
+      .grid-3 > div, .grid-2 > div { display: flex !important; flex-direction: column !important; justify-content: flex-end !important; }
+      .grid-3 label, .grid-2 label { font-size: 10px !important; line-height: 1.35 !important; margin-top: 6px !important; margin-bottom: 4px !important; }
+      .grid-3 input, .grid-3 select, .grid-2 input, .grid-2 select { padding: 7px 5px !important; font-size: 11px !important; height: 35px !important; margin-top: 0 !important; }
     }
     @media (orientation: landscape) and (max-width: 950px) {
       #news-shield-bar > div:first-child { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; align-items: center !important; gap: 6px !important; font-size: 11px !important; }
