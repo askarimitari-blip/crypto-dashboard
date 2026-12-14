@@ -88,6 +88,11 @@
       #assets-cards-grid { grid-template-columns: 1fr 1fr !important; }
       #card-asset-oil { grid-column: 1 / -1; width: 52%; justify-self: center; }
       .grid-3 { gap: 6px !important; }
+    }
+    @media (orientation: landscape) and (max-width: 950px) {
+      #news-shield-bar > div:first-child { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; align-items: center !important; gap: 6px !important; font-size: 11px !important; }
+      #assets-cards-grid { grid-template-columns: repeat(4, 1fr) !important; }
+      #card-asset-oil { grid-column: 2 / 4 !important; width: 100% !important; justify-self: center; }
       .grid-3 label, .grid-2 label { font-size: 10.5px !important; line-height: 1.45 !important; margin-bottom: 4px !important; }
       .grid-3 input, .grid-3 select, .grid-2 input, .grid-2 select { padding: 7px 6px !important; font-size: 11px !important; }
     }
@@ -168,9 +173,6 @@
 </div>
 
 <div class="container" id="main-app" style="display:none;">
-  <div id="net-status-banner" style="display:none; background:#7f1d1d; border:2px solid #ef4444; color:#fecaca; padding:10px 12px; border-radius:10px; margin-bottom:10px; font-size:12px; font-weight:bold; text-align:center;">
-    ⚠️ اتصال اینترنت قطع شده است! دریافت سیگنال‌ها و قیمت‌های لحظه‌ای موقتاً متوقف است.
-  </div>
   <div id="live-notif-banner" class="notif-banner">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
       <b id="notif-title" style="color:#38bdf8;">🔔 هشدار جدید</b>
@@ -204,9 +206,16 @@
 
       <label style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
       <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
-        <input id="custom_db_url" class="ltr" type="text" placeholder=["https://", "script.google.", "com/macros/s/.../exec"].join("") style="flex:1; min-width:220px; margin-top:0;">
-        <button type="button" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره</button>
+        <input id="custom_db_url" class="ltr" type="text" oninput="onCustomDbUrlInput()" placeholder=["https://", "script.google.", "com/macros/s/.../exec"].join("") style="flex:1; min-width:220px; margin-top:0;">
+        <button type="button" id="btn-connect-custom-db" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره</button>
         <button type="button" onclick="disconnectCustomDb()" style="background:#dc2626; color:white; border:none; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer;">✖</button>
+      </div>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:7px; border-top:1px dashed #334155;">
+        <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:10.5px; color:#cbd5e1; cursor:pointer;">
+          <input type="checkbox" id="db-conn-notif-chk" onchange="toggleDbConnNotif(this.checked)" style="width:14px; height:14px; margin:0; accent-color:#38bdf8;">
+          <span>اعلان صوتی و ویبره هنگام قطع یا وصل شدن دیتابیس</span>
+        </label>
+        <span id="db-conn-notif-badge" style="font-size:10px; color:#94a3b8;">غیرفعال</span>
       </div>
     </div>
   </div>
@@ -365,8 +374,11 @@
       </table>
     </div>
 
-    <div class="card">
-      <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، صرافی و صندوق ذخیره سود (ذخیره خودکار)</h4>
+    <div class="card" id="params-settings-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+        <h4 style="margin:0; color:#38bdf8;">⚙️ تنظیمات بازار، صرافی و صندوق ذخیره سود (ذخیره خودکار)</h4>
+        <button type="button" id="btn-param-touch-lock" onclick="toggleParamTouchLock()" style="background:#0f172a; border:1px solid #f59e0b; color:#fbbf24; border-radius:7px; padding:4px 10px; font-size:11px; font-weight:bold; cursor:pointer;">🔓 ویرایش آزاد</button>
+      </div>
       <div class="grid-3">
         <div>
           <label>نوع حساب / پول معاملاتی</label>
@@ -462,25 +474,6 @@
         </div>
       </div>
 
-      <h4 style="margin:14px 0 6px 0; color:#fbbf24;">🔔 تنظیمات هشدار، ویبره و زنگ صوتی گوشی (بدون فیلترشکن)</h4>
-      <div class="grid-3">
-        <div><label>زنگ صوتی و اعلان مرورگر</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option value="true" selected>روشن (پخش زنگ و ویبره)</option><option value="false">خاموش</option></select></div>
-        <div>
-          <label>انتخاب صدای زنگ اعلان</label>
-          <select id="ringtone_type" onchange="playSelectedRingtone(); onAnySettingChange();">
-            <option value="classic" selected>🔔 زنگ کلاسیک معامله</option>
-            <option value="urgent">🚨 آژیر فوری سیگنال</option>
-            <option value="chime">🎵 ملودی دیجیتال سه‌گانه</option>
-            <option value="double">📢 زنگ دوبل هشدار</option>
-          </select>
-        </div>
-        <div><label>هشدار موقعیت از دست رفته</label><select id="missed_alert" onchange="onAnySettingChange()"><option value="true" selected>روشن (اعلام فرصت‌ها)</option><option value="false">خاموش</option></select></div>
-      </div>
-      <div class="grid-2" style="margin-top:6px;">
-        <button type="button" onclick="testMobileAlertNow()" style="padding:8px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🔊 تست صدا، ویبره و اعلان گوشی</button>
-        <button type="button" id="btn-install-pwa" onclick="triggerInstallPwa()" style="padding:8px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">📲 نصب میانبر روی صفحه گوشی</button>
-      </div>
-
       <div id="tg-slot-main">
         <div id="tg-conn-box" style="background:#0f172a; border:1px solid #0ea5e9; border-radius:10px; padding:12px; margin-top:12px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
@@ -509,7 +502,7 @@
 
           <div class="grid-3">
             <div><label>ارسال گزارش به تلگرام</label><select id="tg_enabled" onchange="onAnySettingChange()"><option value="false" selected>خاموش</option><option value="true">روشن</option></select></div>
-            <div><label>توکن ربات تلگرام (Bot Token)</label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..." oninput="onAnySettingChange()"></div>
+            <div><label style="line-height:1.35;">توکن ربات تلگرام<br><span style="font-size:10.5px; color:#64748b;">(Bot Token)</span></label><input id="tg_token" class="ltr" type="password" placeholder="123456:ABC-DEF..." oninput="onAnySettingChange()"></div>
             <div><label>شناسه عددی چت (Chat ID)</label><input id="tg_chat_id" class="ltr" type="text" placeholder="123456789" oninput="onAnySettingChange()"></div>
           </div>
           <div class="grid-2">
@@ -629,7 +622,7 @@
             <th>جهت / اهرم / تایم‌فریم</th>
             <th>مبلغ پیشنهادی</th>
             <th>ورود / SL / TP</th>
-            <th>صندوق (اولیه / نهایی)</th>
+            <th style="line-height:1.35;">صندوق<br><span style="font-size:10px; font-weight:normal;">(اولیه و نهایی)</span></th>
             <th style="width:54px;">🎯 نتیجه</th>
           </tr>
         </thead>
@@ -662,7 +655,7 @@
 
   <div class="card" style="display:flex; justify-content:center; align-items:center; margin-top:14px; border-color:#334155; padding:10px;">
     <button type="button" onclick="toggleConnModal(true)" style="background:#0f172a; color:#f8fafc; border:1px solid #22c55e; border-radius:8px; padding:8px 16px; font-weight:bold; cursor:pointer; font-size:11.5px; display:flex; align-items:center; gap:8px;">
-      <span>⚙️ وضعیت اتصالات و API</span>
+      <span>⚙️ تنظیمات و وضعیت سیستم</span>
       <span id="mini-status-dots" style="font-size:11px; color:#94a3b8;">(دیتابیس 🔴 | تلگرام 🔴 | صرافی 🔴)</span>
     </button>
   </div>
@@ -718,16 +711,37 @@
 <div id="conn-modal" class="modal-overlay" style="display:none;" onclick="if(event.target===this) toggleConnModal(false)">
   <div class="modal-box" style="border-color:#22c55e; max-width:650px;">
     <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #334155; padding-bottom:8px; margin-bottom:12px;">
-      <h3 style="margin:0; color:#4ade80; font-size:15px;">⚙️ مرکز مدیریت اتصالات (دیتابیس، تلگرام و صرافی)</h3>
+      <h3 style="margin:0; color:#4ade80; font-size:15px;">⚙️ تنظیمات و وضعیت سیستم</h3>
       <button type="button" onclick="toggleConnModal(false)" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:4px 10px; cursor:pointer; font-weight:bold;">بستن</button>
     </div>
+
+    <div style="background:#0f172a; border:1px solid #4f46e5; border-radius:10px; padding:12px; margin-bottom:12px;">
+      <h4 style="margin:0 0 8px 0; color:#fbbf24; font-size:12.5px;">🔔 تنظیمات هشدار، ویبره و زنگ صوتی گوشی</h4>
+      <div class="grid-3">
+        <div><label>زنگ صوتی و اعلان مرورگر</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option value="true" selected>روشن (پخش زنگ و ویبره)</option><option value="false">خاموش</option></select></div>
+        <div>
+          <label>انتخاب صدای زنگ اعلان</label>
+          <select id="ringtone_type" onchange="playSelectedRingtone(); onAnySettingChange();">
+            <option value="classic" selected>🔔 زنگ کلاسیک معامله</option>
+            <option value="urgent">🚨 آژیر فوری سیگنال</option>
+            <option value="chime">🎵 ملودی دیجیتال سه‌گانه</option>
+            <option value="double">📢 زنگ دوبل هشدار</option>
+          </select>
+        </div>
+        <div><label>هشدار موقعیت از دست رفته</label><select id="missed_alert" onchange="onAnySettingChange()"><option value="true" selected>روشن (اعلام فرصت‌ها)</option><option value="false">خاموش</option></select></div>
+      </div>
+      <div class="grid-2" style="margin-top:8px;">
+        <button type="button" onclick="testMobileAlertNow()" style="padding:8px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🔊 تست صدا، ویبره و اعلان گوشی</button>
+        <button type="button" id="btn-install-pwa" onclick="triggerInstallPwa()" style="padding:8px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">📲 نصب میانبر روی صفحه گوشی</button>
+      </div>
+    </div>
+
     <div id="db-slot-modal"></div>
     <div id="tg-slot-modal"></div>
     <div id="api-slot-modal"></div>
-    <div id="conn-modal-empty" style="text-align:center; padding:16px; color:#94a3b8; font-size:12px; background:#0f172a; border-radius:8px;">
-      هنوز هیچ بخشی متصل نشده است؛ فرم‌های اتصال در صفحه اصلی در دسترس هستند.
+    <div id="conn-modal-empty" style="text-align:center; padding:14px; color:#94a3b8; font-size:11.5px; background:#0f172a; border-radius:8px;">
+      سایر فرم‌های اتصال (در صورت متصل نبودن) در صفحه اصلی در دسترس هستند.
     </div>
-    <button type="button" onclick="save(true); toggleConnModal(false);" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; margin-top:12px; font-size:12px;">✅ تایید و بستن پنجره</button>
   </div>
 </div>
 
@@ -1823,6 +1837,70 @@
     el.classList.toggle("active", Boolean(show));
   }
 
+  let isParamTouchLocked = localStorage.getItem("t5_param_touch_lock") === "1";
+  let dbConnNotifEnabled = localStorage.getItem("t5_db_conn_notif") === "1";
+  let prevDbConnectedState = null;
+
+  function applyParamTouchLock() {
+    const card = document.getElementById("params-settings-card");
+    const btn = document.getElementById("btn-param-touch-lock");
+    if (card) {
+      card.querySelectorAll("input, select, .btn-reset").forEach(el => {
+        if (!el.closest("#tg-slot-main") && !el.closest("#api-slot-main")) {
+          if (isParamTouchLocked) {
+            el.disabled = true;
+            if (el.classList.contains("btn-reset")) { el.style.opacity = "0.45"; el.style.cursor = "not-allowed"; }
+          } else if (el.classList.contains("btn-reset")) {
+            el.disabled = false; el.style.opacity = "1"; el.style.cursor = "pointer";
+          }
+        }
+      });
+    }
+    if (btn) {
+      btn.innerHTML = isParamTouchLocked ? "🔒 پارامترها قفل است" : "🔓 ویرایش آزاد";
+      btn.style.borderColor = isParamTouchLocked ? "#ef4444" : "#f59e0b";
+      btn.style.color = isParamTouchLocked ? "#fca5a5" : "#fbbf24";
+    }
+  }
+
+  function toggleParamTouchLock() {
+    isParamTouchLocked = !isParamTouchLocked;
+    localStorage.setItem("t5_param_touch_lock", isParamTouchLocked ? "1" : "0");
+    if (!isParamTouchLocked) enforceAllRules();
+    applyParamTouchLock();
+    showSaveToast(isParamTouchLocked ? "🔒 تغییر پارامترها قفل شد (محافظت از لمس تصادفی)" : "🔓 ویرایش پارامترها آزاد شد");
+  }
+
+  function setConnectDbButtonDisabled(disabled) {
+    const btn = document.getElementById("btn-connect-custom-db");
+    if (!btn) return;
+    btn.disabled = Boolean(disabled);
+    btn.style.opacity = disabled ? "0.45" : "1";
+    btn.style.cursor = disabled ? "not-allowed" : "pointer";
+    btn.innerText = disabled ? "✓ متصل و ذخیره شده" : "🔗 اتصال و ذخیره";
+  }
+
+  function onCustomDbUrlInput() {
+    setConnectDbButtonDisabled(false);
+  }
+
+  function initDbConnNotifUI() {
+    const chk = document.getElementById("db-conn-notif-chk");
+    const badge = document.getElementById("db-conn-notif-badge");
+    if (chk) chk.checked = dbConnNotifEnabled;
+    if (badge) {
+      badge.innerText = dbConnNotifEnabled ? "فعال" : "غیرفعال";
+      badge.style.color = dbConnNotifEnabled ? "#4ade80" : "#94a3b8";
+    }
+  }
+
+  function toggleDbConnNotif(checked) {
+    dbConnNotifEnabled = Boolean(checked);
+    localStorage.setItem("t5_db_conn_notif", dbConnNotifEnabled ? "1" : "0");
+    initDbConnNotifUI();
+    if (dbConnNotifEnabled) requestNotifPerm();
+  }
+
   function updateDbBadge(connected, errTxt, isLoading) {
     const badge = document.getElementById("db-status-badge");
     const card = document.getElementById("db-conn-card");
@@ -1832,15 +1910,35 @@
       badge.style.background = "#052e16";
       badge.style.color = "#4ade80";
       card.style.borderColor = "#22c55e";
+      setConnectDbButtonDisabled(true);
     } else {
       badge.innerText = isLoading ? "🟡 در انتظار پاسخ..." : (errTxt || "🔴 متصل نیست");
       badge.style.background = isLoading ? "#172554" : "#450a0a";
       badge.style.color = isLoading ? "#7dd3fc" : "#fca5a5";
       card.style.borderColor = isLoading ? "#38bdf8" : "#fbbf24";
+      if (!isLoading) setConnectDbButtonDisabled(false);
+    }
+
+    if (!isLoading && USER_GSHEET_URL) {
+      if (prevDbConnectedState === null) {
+        prevDbConnectedState = Boolean(connected);
+      } else if (prevDbConnectedState !== Boolean(connected)) {
+        prevDbConnectedState = Boolean(connected);
+        if (dbConnNotifEnabled) {
+          if ("vibrate" in navigator) {
+            try { navigator.vibrate(connected ? [250, 120, 250] : [500, 150, 500]); } catch (e) {}
+          }
+          fireSystemNotification(
+            connected ? "✅ اتصال دیتابیس مجدداً برقرار شد" : "⚠️ قطع ارتباط با دیتابیس",
+            connected
+              ? "ارتباط با دیتابیس اختصاصی برقرار شد و همگام‌سازی در حال انجام است."
+              : "ارتباط با دیتابیس قطع شد! لطفاً اتصال اینترنت یا آدرس دیتابیس را بررسی کنید."
+          );
+        }
+      }
     }
     refreshConnectionLayout(connected);
   }
-
   function setZoneColor(el, zone) {
     if (!el) return;
     el.classList.remove("zone-green", "zone-orange", "zone-yellow", "zone-red", "zone-neutral");
@@ -2038,6 +2136,7 @@
         btDescEl.innerHTML = "این ابزار عملکرد <b>بازار انتخابی (" + (activeChartAsset || "BTC") + ")</b>، <b>تایم‌فریم (" + (activeChartTf || "4h") + ")</b>، <b>EMA</b> و <b>RSI</b> فعلی شما را ارزیابی می‌کند." + historyNote;
       }
     }
+    if (typeof applyParamTouchLock === "function" && isParamTouchLocked) applyParamTouchLock();
   }
 
   function onAnySettingChange() {
@@ -3958,29 +4057,8 @@
     fireSystemNotification("تست هشدار دستیار ترید ۵ بازاری", "✅ زنگ صوتی، ویبره و اعلان سیستمی گوشی بدون نیاز به فیلترشکن فعال است!");
   }
 
-  // پایش لحظه‌ای قطع و وصل شدن اینترنت گوشی و کامپیوتر
-  function updateNetworkBanner(isOnline) {
-    const netBanner = document.getElementById("net-status-banner");
-    if (!netBanner) return;
-    if (!isOnline) {
-      netBanner.style.display = "block";
-      netBanner.style.background = "#7f1d1d";
-      netBanner.style.borderColor = "#ef4444";
-      netBanner.style.color = "#fecaca";
-      netBanner.innerText = "⚠️ اتصال اینترنت قطع شد! پایش لحظه‌ای و دریافت اعلان‌ها متوقف شده است.";
-      if ("vibrate" in navigator) { try { navigator.vibrate([300, 150, 300]); } catch (e) {} }
-    } else {
-      netBanner.style.display = "block";
-      netBanner.style.background = "#052e16";
-      netBanner.style.borderColor = "#22c55e";
-      netBanner.style.color = "#4ade80";
-      netBanner.innerText = "✅ اتصال اینترنت مجدداً برقرار شد؛ در حال همگام‌سازی زنده...";
-      syncAll();
-      setTimeout(() => { if (navigator.onLine) netBanner.style.display = "none"; }, 4000);
-    }
-  }
-  window.addEventListener("offline", () => updateNetworkBanner(false));
-  window.addEventListener("online", () => updateNetworkBanner(true));
+  initDbConnNotifUI();
+  setTimeout(applyParamTouchLock, 300);
 
   // جلوگیری از خروج تصادفی از صفحه هنگام باز بودن برنامه
   window.addEventListener("beforeunload", (e) => {
