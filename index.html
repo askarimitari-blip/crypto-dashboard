@@ -1855,6 +1855,14 @@
       assetsGrid.style.pointerEvents = isParamTouchLocked ? "none" : "auto";
       assetsGrid.style.opacity = isParamTouchLocked ? "0.78" : "1";
     }
+    ["btn-ctf-15m", "btn-ctf-1h", "btn-ctf-4h", "btn-ctf-1d", "btn-chart-btc", "btn-chart-gold", "btn-chart-sp500", "btn-chart-usdjpy", "btn-chart-oil"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.disabled = isParamTouchLocked;
+        el.style.pointerEvents = isParamTouchLocked ? "none" : "auto";
+        el.style.opacity = isParamTouchLocked ? "0.55" : "1";
+      }
+    });
     if (card) {
       card.querySelectorAll("input, select, .btn-reset").forEach(el => {
         if (!el.closest("#tg-slot-main") && !el.closest("#api-slot-main")) {
@@ -2719,6 +2727,35 @@
     document.getElementById("rsi-box").innerText = rsi ? Number(rsi).toFixed(1) : "---";
   }
 
+  let isFetchingGoldFb = false;
+  async function fetchLiveGoldFallback() {
+    if (isFetchingGoldFb) return;
+    isFetchingGoldFb = true;
+    try {
+      const urls = [
+        ["https://", "data-api.binance.", "vision/api/v3/ticker/price?symbol=PAXGUSDT"].join(""),
+        ["https://", "api.binance.", "com/api/v3/ticker/price?symbol=PAXGUSDT"].join("")
+      ];
+      for (let i = 0; i < urls.length; i++) {
+        try {
+          const r = await fetch(urls[i]);
+          if (r.ok) {
+            const j = await r.json();
+            const p = Number(j && j.price);
+            if (p > 0) {
+              if (!lastMarketData) lastMarketData = new Object();
+              lastMarketData.gold_price = p;
+              document.getElementById("gold-prc").innerText = "$ " + p.toFixed(2);
+              break;
+            }
+          }
+        } catch (err) {}
+      }
+    } finally {
+      isFetchingGoldFb = false;
+    }
+  }
+
   function updateMarket(d) {
     if (!d) return;
     const prev = lastMarketData || new Object();
@@ -2733,7 +2770,11 @@
     lastMarketData = d;
     if (d.news_shield) window.latestNewsShield = d.news_shield;
     document.getElementById("prc").innerText = Number(d.current_price) > 0 ? ("$ " + Number(d.current_price).toFixed(2)) : "---";
-    document.getElementById("gold-prc").innerText = Number(d.gold_price) > 0 ? ("$ " + Number(d.gold_price).toFixed(2)) : "---";
+    if (Number(d.gold_price) > 0) {
+      document.getElementById("gold-prc").innerText = "$ " + Number(d.gold_price).toFixed(2);
+    } else {
+      fetchLiveGoldFallback();
+    }
     document.getElementById("sp500-prc").innerText = Number(d.sp500_price) > 0 ? Number(d.sp500_price).toFixed(2) : "---";
     document.getElementById("usdjpy-prc").innerText = Number(d.usdjpy_price) > 0 ? Number(d.usdjpy_price).toFixed(3) : "---";
     document.getElementById("oil-prc").innerText = Number(d.oil_price) > 0 ? ("$ " + Number(d.oil_price).toFixed(2)) : "---";
