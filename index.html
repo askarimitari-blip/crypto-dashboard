@@ -168,6 +168,9 @@
 </div>
 
 <div class="container" id="main-app" style="display:none;">
+  <div id="net-status-banner" style="display:none; background:#7f1d1d; border:2px solid #ef4444; color:#fecaca; padding:10px 12px; border-radius:10px; margin-bottom:10px; font-size:12px; font-weight:bold; text-align:center;">
+    ⚠️ اتصال اینترنت قطع شده است! دریافت سیگنال‌ها و قیمت‌های لحظه‌ای موقتاً متوقف است.
+  </div>
   <div id="live-notif-banner" class="notif-banner">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
       <b id="notif-title" style="color:#38bdf8;">🔔 هشدار جدید</b>
@@ -3948,9 +3951,56 @@
   }
 
   function testMobileAlertNow() {
+    if ("vibrate" in navigator) {
+      try { navigator.vibrate([450, 150, 450, 150, 650]); } catch (e) {}
+    }
     requestNotifPerm();
     fireSystemNotification("تست هشدار دستیار ترید ۵ بازاری", "✅ زنگ صوتی، ویبره و اعلان سیستمی گوشی بدون نیاز به فیلترشکن فعال است!");
   }
+
+  // پایش لحظه‌ای قطع و وصل شدن اینترنت گوشی و کامپیوتر
+  function updateNetworkBanner(isOnline) {
+    const netBanner = document.getElementById("net-status-banner");
+    if (!netBanner) return;
+    if (!isOnline) {
+      netBanner.style.display = "block";
+      netBanner.style.background = "#7f1d1d";
+      netBanner.style.borderColor = "#ef4444";
+      netBanner.style.color = "#fecaca";
+      netBanner.innerText = "⚠️ اتصال اینترنت قطع شد! پایش لحظه‌ای و دریافت اعلان‌ها متوقف شده است.";
+      if ("vibrate" in navigator) { try { navigator.vibrate([300, 150, 300]); } catch (e) {} }
+    } else {
+      netBanner.style.display = "block";
+      netBanner.style.background = "#052e16";
+      netBanner.style.borderColor = "#22c55e";
+      netBanner.style.color = "#4ade80";
+      netBanner.innerText = "✅ اتصال اینترنت مجدداً برقرار شد؛ در حال همگام‌سازی زنده...";
+      syncAll();
+      setTimeout(() => { if (navigator.onLine) netBanner.style.display = "none"; }, 4000);
+    }
+  }
+  window.addEventListener("offline", () => updateNetworkBanner(false));
+  window.addEventListener("online", () => updateNetworkBanner(true));
+
+  // جلوگیری از خروج تصادفی از صفحه هنگام باز بودن برنامه
+  window.addEventListener("beforeunload", (e) => {
+    if (document.getElementById("main-app").style.display === "block") {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+
+  // جلوگیری از به خواب رفتن صفحه هنگام باز بودن داشبورد در گوشی
+  let wakeLockObj = null;
+  async function keepScreenAwake() {
+    try {
+      if ("wakeLock" in navigator && document.visibilityState === "visible") {
+        wakeLockObj = await navigator.wakeLock.request("screen");
+      }
+    } catch (e) {}
+  }
+  document.addEventListener("visibilitychange", keepScreenAwake);
+  keepScreenAwake();
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(() => {});
