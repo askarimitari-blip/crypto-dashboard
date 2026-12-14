@@ -183,10 +183,10 @@
 
   <div id="db-slot-main">
     <div class="card" id="db-conn-card" style="border: 1px solid #fbbf24;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; width:100%;">
         <b style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی</b>
         <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به دیتابیس</span></span>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; gap:6px; align-items:center; margin-right:auto;">
           <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
           <button type="button" class="btn-help" style="background:#38bdf8; color:#0f172a;" onclick="toggleDbGuide()">📘 راهنمای دیتابیس</button>
         </div>
@@ -244,10 +244,15 @@
   <div class="tab-content active" id="tab-0">
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; font-size:12px; color:#94a3b8; flex-wrap:wrap; gap:6px; margin-bottom:10px;">
-        <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00 $</b></span>
-        <span>🏦 صندوق امن: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
+        <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+          <span>💰 موجودی فعال: <b id="wallet-bal" style="color:#4ade80; direction:ltr;">0.00 $</b></span>
+          <span>🏦 صندوق امن: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
+        </div>
         <span id="sym" style="display:none;"></span>
-        <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
+        <div style="display:flex; align-items:center; gap:6px; margin-right:auto;">
+          <button type="button" id="btn-param-touch-lock" onclick="toggleParamTouchLock()" style="background:#0f172a; border:1px solid #f59e0b; color:#fbbf24; border-radius:6px; padding:4px 9px; font-size:11px; font-weight:bold; cursor:pointer;">🔓 ویرایش آزاد</button>
+          <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
+        </div>
       </div>
 
       <div id="help-panel" class="help-box">
@@ -375,10 +380,7 @@
     </div>
 
     <div class="card" id="params-settings-card">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
-        <h4 style="margin:0; color:#38bdf8;">⚙️ تنظیمات بازار، صرافی و صندوق ذخیره سود (ذخیره خودکار)</h4>
-        <button type="button" id="btn-param-touch-lock" onclick="toggleParamTouchLock()" style="background:#0f172a; border:1px solid #f59e0b; color:#fbbf24; border-radius:7px; padding:4px 10px; font-size:11px; font-weight:bold; cursor:pointer;">🔓 ویرایش آزاد</button>
-      </div>
+      <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، صرافی و صندوق ذخیره سود (ذخیره خودکار)</h4>
       <div class="grid-3">
         <div>
           <label>نوع حساب / پول معاملاتی</label>
@@ -476,10 +478,10 @@
 
       <div id="tg-slot-main">
         <div id="tg-conn-box" style="background:#0f172a; border:1px solid #0ea5e9; border-radius:10px; padding:12px; margin-top:12px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-            <b style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام (از طریق پل ابری بدون فیلترشکن)</b>
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px; width:100%;">
+            <b style="color:#38bdf8; font-size:12px;">📨 اتصال ربات گزارش‌دهنده تلگرام</b>
             <span id="tg-loading-pill" class="status-pill pill-purple"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به تلگرام</span></span>
-            <div style="display:flex; align-items:center; gap:6px;">
+            <div style="display:flex; align-items:center; gap:6px; margin-right:auto;">
               <span id="tg-box-badge" style="font-size:11px; color:#fca5a5;">🔴 متصل نیست</span>
               <button type="button" class="btn-help" style="background:#0ea5e9; color:#0f172a;" onclick="toggleTgGuide()">📘 راهنمای ساخت ربات</button>
             </div>
@@ -1843,7 +1845,12 @@
 
   function applyParamTouchLock() {
     const card = document.getElementById("params-settings-card");
+    const assetsGrid = document.getElementById("assets-cards-grid");
     const btn = document.getElementById("btn-param-touch-lock");
+    if (assetsGrid) {
+      assetsGrid.style.pointerEvents = isParamTouchLocked ? "none" : "auto";
+      assetsGrid.style.opacity = isParamTouchLocked ? "0.78" : "1";
+    }
     if (card) {
       card.querySelectorAll("input, select, .btn-reset").forEach(el => {
         if (!el.closest("#tg-slot-main") && !el.closest("#api-slot-main")) {
@@ -2456,6 +2463,18 @@
   }
 
   async function translateNewsInBrowser(enText, targetEl) {
+    const saveAndApplyFa = (rawFa) => {
+      const polished = refineFinancialPersian(rawFa);
+      if (targetEl) targetEl.textContent = polished;
+      try {
+        const cache = JSON.parse(localStorage.getItem("newsFaCache_v2") || "{}");
+        cache[enText] = polished;
+        const keys = Object.keys(cache);
+        if (keys.length > 200) delete cache[keys[0]];
+        localStorage.setItem("newsFaCache_v2", JSON.stringify(cache));
+      } catch (e) {}
+    };
+
     try {
       const gUrl = new Array("https://", "translate.googleapis.", "com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=", encodeURIComponent(enText)).join("");
       const r = await fetch(gUrl);
@@ -2463,14 +2482,21 @@
         const j = await r.json();
         const fa = (j && j[0] ? j[0].map(x => x[0]).join("") : "").trim();
         if (fa && /[\u0600-\u06FF]/.test(fa)) {
-          const polished = refineFinancialPersian(fa);
-          if (targetEl) targetEl.textContent = polished;
-          const cache = JSON.parse(localStorage.getItem("newsFaCache_v2") || "{}");
-          cache[enText] = polished;
-          const keys = Object.keys(cache);
-          if (keys.length > 200) delete cache[keys[0]];
-          localStorage.setItem("newsFaCache_v2", JSON.stringify(cache));
+          saveAndApplyFa(fa);
+          return;
         }
+      }
+    } catch (e) {}
+
+    // سرویس ترجمه پشتیبان در صورت محدود شدن درخواست‌ها در مرورگر کامپیوتر
+    try {
+      const mUrl = ["https://", "api.mymemory.", "translated.", "net/get?q=", encodeURIComponent(enText.slice(0, 480)), "&langpair=en|fa"].join("");
+      const rm = await fetch(mUrl);
+      if (rm.ok) {
+
+        const jm = await rm.json();
+        const fa2 = (jm && jm.responseData && jm.responseData.translatedText) ? String(jm.responseData.translatedText).trim() : "";
+        if (fa2 && /[\u0600-\u06FF]/.test(fa2)) saveAndApplyFa(fa2);
       }
     } catch (e) {}
   }
