@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0284c7">
+  <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="data:,">
   <title>دستیار هوشمند ترید ۵ بازاری (بیت‌کوین، طلا، بورس آمریکا، دلار/ین و نفت)</title>
   <style>
@@ -457,10 +459,23 @@
         </div>
       </div>
 
-      <h4 style="margin:14px 0 6px 0; color:#fbbf24;">🔔 تنظیمات هشدار و زنگ صوتی</h4>
-      <div class="grid-2">
-        <div><label>زنگ صوتی و اعلان مرورگر</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option value="true" selected>روشن (پخش زنگ)</option><option value="false">خاموش</option></select></div>
+      <h4 style="margin:14px 0 6px 0; color:#fbbf24;">🔔 تنظیمات هشدار، ویبره و زنگ صوتی گوشی (بدون فیلترشکن)</h4>
+      <div class="grid-3">
+        <div><label>زنگ صوتی و اعلان مرورگر</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option value="true" selected>روشن (پخش زنگ و ویبره)</option><option value="false">خاموش</option></select></div>
+        <div>
+          <label>انتخاب صدای زنگ اعلان</label>
+          <select id="ringtone_type" onchange="playSelectedRingtone(); onAnySettingChange();">
+            <option value="classic" selected>🔔 زنگ کلاسیک معامله</option>
+            <option value="urgent">🚨 آژیر فوری سیگنال</option>
+            <option value="chime">🎵 ملودی دیجیتال سه‌گانه</option>
+            <option value="double">📢 زنگ دوبل هشدار</option>
+          </select>
+        </div>
         <div><label>هشدار موقعیت از دست رفته</label><select id="missed_alert" onchange="onAnySettingChange()"><option value="true" selected>روشن (اعلام فرصت‌ها)</option><option value="false">خاموش</option></select></div>
+      </div>
+      <div class="grid-2" style="margin-top:6px;">
+        <button type="button" onclick="testMobileAlertNow()" style="padding:8px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🔊 تست صدا، ویبره و اعلان گوشی</button>
+        <button type="button" id="btn-install-pwa" onclick="triggerInstallPwa()" style="padding:8px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">📲 نصب میانبر روی صفحه گوشی</button>
       </div>
 
       <div id="tg-slot-main">
@@ -3017,6 +3032,29 @@
 
   function updateExtraTabs(all) {
     if (!all) return;
+    if (all.last_notif && all.last_notif.id && String(all.last_notif.id) !== String(lastNotifId)) {
+      const isFirstBootNotif = !lastNotifId;
+      lastNotifId = String(all.last_notif.id);
+      localStorage.setItem("lastNotifId", lastNotifId);
+      if (!isFirstBootNotif) {
+        fireSystemNotification(all.last_notif.title || "هشدار معاملاتی جدید", all.last_notif.body || "");
+      }
+    }
+    const mArrCheck = all.missed_signals ? Object.values(all.missed_signals) : new Array();
+    if (mArrCheck.length > 0 && document.getElementById("missed_alert").value === "true") {
+      const newestM = mArrCheck[mArrCheck.length - 1];
+      const newestId = String(newestM.id || newestM.time || "");
+      const prevKnownMissedId = localStorage.getItem("lastKnownMissedId_v1") || "";
+      if (newestId && newestId !== prevKnownMissedId) {
+        localStorage.setItem("lastKnownMissedId_v1", newestId);
+        if (prevKnownMissedId) {
+          fireSystemNotification(
+            "🔔 سیگنال جدید: " + newestM.symbol + " (" + newestM.side + ")",
+            "تایم‌فریم: " + (newestM.tf_used || "4h") + " | ورود: " + newestM.entry + " | SL: " + newestM.sl + " | TP: " + newestM.tp
+          );
+        }
+      }
+    }
     if (all.shadow_5m_audit) window.latestShadowAudit = all.shadow_5m_audit;
     const posList = Array.isArray(all.open_positions) ? all.open_positions.filter(p => p && p.status === "OPEN") : new Array();
     lastOpenPositions = posList;
@@ -3218,6 +3256,7 @@
     if (s.vault_percent !== undefined) setIfIdle("vault_percent", s.vault_percent);
     if (s.risk_percent !== undefined) setIfIdle("risk", s.risk_percent);
     setIfIdle("auto", String(s.auto_trade !== false));
+    if (s.ringtone_type) setIfIdle("ringtone_type", s.ringtone_type);
     setIfIdle("tg_enabled", String(s.tg_enabled || false));
     if (s.tg_token) setIfIdle("tg_token", s.tg_token);
     if (s.tg_chat_id) setIfIdle("tg_chat_id", s.tg_chat_id);
@@ -3274,6 +3313,7 @@
       vault_percent: parseFloat(document.getElementById("vault_percent").value) || 10,
       risk_percent: parseFloat(document.getElementById("risk").value) || 2,
       auto_trade: document.getElementById("auto").value === "true",
+      ringtone_type: (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic",
       tg_enabled: document.getElementById("tg_enabled").value === "true",
       tg_token: document.getElementById("tg_token").value.trim(),
       tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
@@ -3803,6 +3843,117 @@
         "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>بازده / افت سرمایه</div><div style='color:" + (Number(netPct) >= 0 ? "#4ade80" : "#f87171") + "; font-size:13px; font-weight:bold; direction:ltr; margin:3px 0;'>" + (Number(netPct) >= 0 ? "+" : "") + netPct + "%</div><div style='color:#94a3b8; font-size:10.5px; direction:ltr;'>DD: " + maxDd.toFixed(1) + "%</div></div>" +
       "</div>" +
       extraAnalysisHtml;
+  }
+
+  let deferredPwaPrompt = null;
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPwaPrompt = e;
+  });
+
+  async function triggerInstallPwa() {
+    if (deferredPwaPrompt) {
+      deferredPwaPrompt.prompt();
+      await deferredPwaPrompt.userChoice;
+      deferredPwaPrompt = null;
+    } else {
+      alert("📲 برای نصب روی صفحه اصلی گوشی:\n• در کروم اندروید: منوی سه نقطه بالا را بزنید و گزینه «Add to Home screen / نصب برنامه» را انتخاب کنید.\n• در فایرفاکس: منوی سه نقطه را بزنید و گزینه «Install / افزودن به صفحه اصلی» را بزنید.");
+    }
+  }
+
+  function requestNotifPerm() {
+    if ("Notification" in window && Notification.permission === "default") {
+      Notification.requestPermission().catch(() => {});
+    }
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === "suspended") ctx.resume();
+    } catch (e) {}
+  }
+
+  function playSelectedRingtone() {
+    if (document.getElementById("sound_enabled").value !== "true") return;
+    const toneType = (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic";
+    if (navigator.vibrate) {
+      try { navigator.vibrate([400, 180, 400, 180, 650]); } catch (e) {}
+    }
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const now = ctx.currentTime;
+      const beep = (freq, start, dur, type = "sine") => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.32, now + start);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur);
+      };
+      if (toneType === "urgent") {
+        beep(880, 0.0, 0.22, "sawtooth");
+        beep(660, 0.24, 0.22, "sawtooth");
+        beep(880, 0.48, 0.22, "sawtooth");
+        beep(1046, 0.72, 0.35, "sawtooth");
+      } else if (toneType === "chime") {
+        beep(523.25, 0.0, 0.25, "triangle");
+        beep(659.25, 0.22, 0.25, "triangle");
+        beep(783.99, 0.44, 0.25, "triangle");
+        beep(1046.5, 0.66, 0.45, "triangle");
+      } else if (toneType === "double") {
+        beep(784, 0.0, 0.18, "square");
+        beep(784, 0.24, 0.28, "square");
+        beep(987, 0.62, 0.35, "square");
+      } else {
+        beep(659.25, 0.0, 0.25, "sine");
+        beep(880.00, 0.28, 0.45, "sine");
+      }
+    } catch (e) {}
+  }
+
+  async function fireSystemNotification(title, bodyText) {
+    playSelectedRingtone();
+    const banner = document.getElementById("live-notif-banner");
+    if (banner) {
+      document.getElementById("notif-title").innerText = "🔔 " + title;
+      document.getElementById("notif-body").innerText = bodyText;
+      banner.style.display = "block";
+    }
+    if (!("Notification" in window)) return;
+    if (Notification.permission === "default") {
+      try { await Notification.requestPermission(); } catch (e) {}
+    }
+    if (Notification.permission === "granted") {
+      const opts = {
+        body: bodyText,
+        vibrate: [400, 180, 400, 180, 650],
+        tag: "trade-bot-alert-" + Date.now(),
+        renotify: true,
+        requireInteraction: true
+      };
+      try {
+        if ("serviceWorker" in navigator) {
+          const reg = await navigator.serviceWorker.ready;
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, opts);
+            return;
+          }
+        }
+        new Notification(title, opts);
+      } catch (e) {}
+    }
+  }
+
+  function testMobileAlertNow() {
+    requestNotifPerm();
+    fireSystemNotification("تست هشدار دستیار ترید ۵ بازاری", "✅ زنگ صوتی، ویبره و اعلان سیستمی گوشی بدون نیاز به فیلترشکن فعال است!");
+  }
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
   }
 
   checkAccessGateOnBoot();
