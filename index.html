@@ -1321,7 +1321,7 @@
       if (m.tf_used && String(m.tf_used) !== String(selectedTfNow)) return;
 
       const curP = getLivePriceForSymbol(m.symbol) || Number(m.entry);
-      const ent = Number(m.entry), sl = Number(m.sl), tp = Number(m.tp);
+      const tp = Number(m.tp), sl = Number(m.sl), ent = Number(m.entry);
       const isLong = String(m.side).toUpperCase() === "LONG";
 
       // قیمت لحظه‌ای نباید از SL عبور کرده باشد و حداقل ۶۵٪ مسیر تا TP هنوز باقی مانده باشد
@@ -3451,7 +3451,7 @@
             m.symbol + optMarkM,
             tfStr + " | " + levStr + " | " + sideStr,
             vInit.toFixed(2) + " $",
-            m.sl + " / " + m.entry + " / " + m.tp,
+            m.entry + " / " + m.sl + " / " + m.tp,
             fundDisplay
           );
           vals.forEach((v, idx) => {
