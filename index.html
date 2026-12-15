@@ -82,10 +82,16 @@
     .news-link-btn:hover { background: #0284c7; color: #ffffff; }
     .grid-2 > div, .grid-3 > div { display: flex; flex-direction: column; justify-content: space-between; }
     .grid-2 > div > input, .grid-2 > div > select, .grid-3 > div > input, .grid-3 > div > select { margin-top: auto; }
-    .num-step-wrap { display: flex; align-items: stretch; width: 100%; margin-top: auto; gap: 2px; }
-    .num-step-wrap input { margin-top: 0 !important; text-align: center !important; padding-left: 2px !important; padding-right: 2px !important; min-width: 0; flex: 1; }
-    .num-step-btn { width: 24px; flex-shrink: 0; background: #334155; color: #f8fafc; border: 1px solid #64748b; border-radius: 6px; font-weight: bold; font-size: 13px; padding: 0; cursor: pointer; box-shadow: none !important; display: flex; align-items: center; justify-content: center; }
-    .num-step-btn:active { transform: scale(0.92); background: #0284c7; }
+    .num-step-wrap { position: relative; display: flex; align-items: stretch; width: 100%; margin-top: auto; }
+    .num-step-wrap input { margin-top: 0 !important; width: 100%; min-width: 0; }
+    .num-step-col { display: none; }
+    @media (max-width: 768px) {
+      .num-step-wrap input { padding-left: 19px !important; text-align: center !important; }
+      .num-step-col { position: absolute; left: 2px; top: 2px; bottom: 2px; width: 15px; display: flex; flex-direction: column; z-index: 2; border-radius: 5px; overflow: hidden; border: 1px solid rgba(148,163,184,0.35); background: rgba(15,23,42,0.82); }
+      .num-step-btn { flex: 1; width: 100%; background: transparent; color: #cbd5e1; border: none; border-radius: 0; font-size: 7px; line-height: 1; padding: 0; cursor: pointer; box-shadow: none !important; display: flex; align-items: center; justify-content: center; }
+      .num-step-btn:first-child { border-bottom: 1px solid rgba(148,163,184,0.25); }
+      .num-step-btn:active { background: #0284c7; color: #ffffff; transform: none; }
+    }
 
     @media (max-width: 600px) {
       #news-shield-bar > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 6px 8px !important; font-size: 11px !important; }
@@ -4197,14 +4203,16 @@
       if (inp.parentElement && inp.parentElement.classList.contains("num-step-wrap")) return;
       const wrap = document.createElement("div");
       wrap.className = "num-step-wrap";
-      const btnMinus = document.createElement("button");
-      btnMinus.type = "button";
-      btnMinus.className = "num-step-btn";
-      btnMinus.textContent = "−";
-      const btnPlus = document.createElement("button");
-      btnPlus.type = "button";
-      btnPlus.className = "num-step-btn";
-      btnPlus.textContent = "+";
+      const col = document.createElement("div");
+      col.className = "num-step-col";
+      const btnUp = document.createElement("button");
+      btnUp.type = "button";
+      btnUp.className = "num-step-btn";
+      btnUp.textContent = "▲";
+      const btnDown = document.createElement("button");
+      btnDown.type = "button";
+      btnDown.className = "num-step-btn";
+      btnDown.textContent = "▼";
 
       const stepChange = (dir) => {
         if (inp.disabled) return;
@@ -4214,13 +4222,14 @@
         inp.value = (cur + dir * st).toFixed(decs);
         inp.dispatchEvent(new Event("input", { bubbles: true }));
       };
-      btnMinus.onclick = () => stepChange(-1);
-      btnPlus.onclick = () => stepChange(1);
+      btnUp.onclick = () => stepChange(1);
+      btnDown.onclick = () => stepChange(-1);
 
       inp.parentNode.insertBefore(wrap, inp);
-      wrap.appendChild(btnPlus);
       wrap.appendChild(inp);
-      wrap.appendChild(btnMinus);
+      col.appendChild(btnUp);
+      col.appendChild(btnDown);
+      wrap.appendChild(col);
     });
   }
 
