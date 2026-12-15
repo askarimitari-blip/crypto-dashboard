@@ -1878,27 +1878,35 @@
       : ("آیا مطمئن هستید که می‌خواهید فقط موجودی شبیه‌ساز و صندوق امن را به <b>" + baseCap + " $</b> بازنشانی کنید (بدون حذف تاریخچه معاملات)؟");
 
     openConfirmActionModal("⚠️ تایید ریست شبیه‌ساز ابری", msg, async () => {
+      isSavingSettings = true;
+      lastLocalSaveTs = Date.now();
       if (lastMarketData) {
         lastMarketData.wallet_balance = baseCap;
         lastMarketData.vault_balance = 0;
       }
+      lastOpenPositions = new Array();
       document.getElementById("vault-bal").innerText = "0.00 $";
       refreshWalletDisplay();
       if (clearHistory) {
         globalTrades = new Array();
-        updateExtraTabs({ trade_history: new Array() });
+        updateExtraTabs({ trade_history: new Array(), open_positions: new Array() });
       }
       if (USER_GSHEET_URL) {
         try {
           await fetch(USER_GSHEET_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
+            redirect: "follow",
             body: JSON.stringify({ action: "reset_simulator", base_capital: baseCap, clear_history: Boolean(clearHistory) })
           });
+          lastLocalSaveTs = Date.now();
         } catch (e) {}
       }
       showSaveToast(clearHistory ? "✅ موجودی ریست و تاریخچه معاملات قبلی پاک شد" : "✅ موجودی شبیه‌ساز به " + baseCap + " $ بازنشانی شد");
-      setTimeout(syncAll, 800);
+      setTimeout(async () => {
+        isSavingSettings = false;
+        await syncAll();
+      }, 2500);
     });
   }
 
