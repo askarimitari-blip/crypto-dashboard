@@ -185,44 +185,7 @@
     <div id="notif-body"></div>
   </div>
 
-  <div id="db-slot-main">
-    <div class="card" id="db-conn-card" style="border: 1px solid #fbbf24;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; width:100%;">
-        <b style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی</b>
-        <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به دیتابیس</span></span>
-        <div style="display:flex; gap:6px; align-items:center; margin-right:auto;">
-          <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
-          <button type="button" class="btn-help" style="background:#38bdf8; color:#0f172a;" onclick="toggleDbGuide()">📘 راهنمای دیتابیس</button>
-        </div>
-      </div>
-
-      <div id="db-guide-panel" class="help-box" style="border-color:#38bdf8; margin-top:10px; display:none;">
-        <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:12px;">
-          <li>وارد <b>Google Sheets</b> شوید و یک صفحه گسترده جدید بسازید.</li>
-          <li>از منوی بالا وارد <b>Extensions &gt; Apps Script</b> شوید، کد <b>Code.gs</b> را از دکمه زیر کپی کرده، جایگزین کد پیش‌فرض کنید و ذخیره نمایید.</li>
-          <li>روی <b>Deploy &gt; New deployment</b> کلیک کنید، نوع را <b>Web app</b> و دسترسی را روی <b>Anyone</b> بگذارید.</li>
-          <li>لینک <b>Web app URL</b> را کپی کرده و در کادر زیر بچسبانید.</li>
-        </ol>
-        <div style="margin-top:10px;">
-          <button type="button" onclick="copyCodeGsToClipboard()" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">📋 کپی مستقیم کد Code.gs در حافظه</button>
-        </div>
-      </div>
-
-      <label style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
-      <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
-        <input id="custom_db_url" class="ltr" type="text" oninput="onCustomDbUrlInput()" placeholder=["https://", "script.google.", "com/macros/s/.../exec"].join("") style="flex:1; min-width:220px; margin-top:0;">
-        <button type="button" id="btn-connect-custom-db" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره</button>
-        <button type="button" onclick="disconnectCustomDb()" style="background:#dc2626; color:white; border:none; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer;">✖</button>
-      </div>
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:7px; border-top:1px dashed #334155;">
-        <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:10.5px; color:#cbd5e1; cursor:pointer;">
-          <input type="checkbox" id="db-conn-notif-chk" onchange="toggleDbConnNotif(this.checked)" style="width:14px; height:14px; margin:0; accent-color:#38bdf8;">
-          <span>اعلان صوتی و ویبره هنگام قطع یا وصل شدن دیتابیس</span>
-        </label>
-        <span id="db-conn-notif-badge" style="font-size:10px; color:#94a3b8;">غیرفعال</span>
-      </div>
-    </div>
-  </div>
+  <div id="db-slot-main"></div>
 
   <!-- نوار وضعیت سپر خبری (VIX) با ارتفاع ثابت ۳ خبر و ستون‌بندی ثابت دسکتاپ -->
   <div id="news-shield-bar" class="card" style="padding:10px 14px; border-color:#38bdf8; font-size:12px;">
@@ -375,7 +338,7 @@
       </div>
       <table>
         <thead>
-          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>سرمایه ($)</th><th>ورود / SL / TP</th><th>وضعیت / سود و زیان</th></tr>
+          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>ورود / SL / TP</th><th>وضعیت / سود و زیان</th></tr>
         </thead>
         <tbody id="open-pos-body">
           <tr><td colspan="6" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
@@ -648,12 +611,12 @@
       </div>
     </div>
     <div class="card" style="overflow-x:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h4 style="margin:0; color:#38bdf8;">📜 گزارش کامل معاملات و صندوق امن</h4>
-        <button type="button" class="btn-excel" onclick="exportExcel()">📥 خروجی اکسل</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <h4 style="margin:0; color:#38bdf8; font-size:13px;">📜 گزارش کامل معاملات و صندوق امن</h4>
+        <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap;" onclick="exportExcel()">📥 اکسل</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم</th><th>ورود / SL / TP</th><th>مبلغ ورودی ($)</th><th>سود/زیان خالص ($)</th><th>انتقال به صندوق ($)</th><th>موجودی صندوق ($)</th></tr></thead>
+        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>ورود / SL / TP</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی صندوق</th></tr></thead>
         <tbody id="trades-body"><tr><td colspan="8">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
@@ -742,7 +705,42 @@
       </div>
     </div>
 
-    <div id="db-slot-modal"></div>
+    <div id="db-slot-modal">
+      <div class="card" id="db-conn-card" style="border: 1px solid #fbbf24;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; width:100%;">
+          <b style="color:#fbbf24; font-size:13px;">🗄️ اتصال دیتابیس اختصاصی</b>
+          <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به دیتابیس</span></span>
+          <div style="display:flex; gap:6px; align-items:center; margin-right:auto;">
+            <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
+            <button type="button" class="btn-help" style="background:#38bdf8; color:#0f172a;" onclick="toggleDbGuide()">📘 راهنمای دیتابیس</button>
+          </div>
+        </div>
+        <div id="db-guide-panel" class="help-box" style="border-color:#38bdf8; margin-top:10px; display:none;">
+          <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:12px;">
+            <li>وارد <b>Google Sheets</b> شوید و یک صفحه گسترده جدید بسازید.</li>
+            <li>از منوی بالا وارد <b>Extensions &gt; Apps Script</b> شوید، کد <b>Code.gs</b> را از دکمه زیر کپی کرده، جایگزین کد پیش‌فرض کنید و ذخیره نمایید.</li>
+            <li>روی <b>Deploy &gt; New deployment</b> کلیک کنید، نوع را <b>Web app</b> و دسترسی را روی <b>Anyone</b> بگذارید.</li>
+            <li>لینک <b>Web app URL</b> را کپی کرده و در کادر زیر بچسبانید.</li>
+          </ol>
+          <div style="margin-top:10px;">
+            <button type="button" onclick="copyCodeGsToClipboard()" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">📋 کپی مستقیم کد Code.gs در حافظه</button>
+          </div>
+        </div>
+        <label style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
+        <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
+          <input id="custom_db_url" class="ltr" type="text" oninput="onCustomDbUrlInput()" placeholder=["https://", "script.google.", "com/macros/s/.../exec"].join("") style="flex:1; min-width:220px; margin-top:0;">
+          <button type="button" id="btn-connect-custom-db" onclick="connectCustomDb()" style="background:#16a34a; color:white; border:none; border-radius:8px; padding:9px 14px; font-weight:bold; cursor:pointer;">🔗 اتصال و ذخیره</button>
+          <button type="button" onclick="disconnectCustomDb()" style="background:#dc2626; color:white; border:none; border-radius:8px; padding:9px 10px; font-weight:bold; cursor:pointer;">✖</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px; padding-top:7px; border-top:1px dashed #334155;">
+          <label style="display:flex; align-items:center; gap:6px; margin:0; font-size:10.5px; color:#cbd5e1; cursor:pointer;">
+            <input type="checkbox" id="db-conn-notif-chk" onchange="toggleDbConnNotif(this.checked)" style="width:14px; height:14px; margin:0; accent-color:#38bdf8;">
+            <span>اعلان صوتی و ویبره هنگام قطع یا وصل شدن دیتابیس</span>
+          </label>
+          <span id="db-conn-notif-badge" style="font-size:10px; color:#94a3b8;">غیرفعال</span>
+        </div>
+      </div>
+    </div>
     <div id="tg-slot-modal"></div>
     <div id="api-slot-modal"></div>
     <div id="conn-modal-empty" style="text-align:center; padding:14px; color:#94a3b8; font-size:11.5px; background:#0f172a; border-radius:8px;">
@@ -1193,7 +1191,9 @@
     '    current.open_positions = current.open_positions || new Array();',
     '    const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");',
     '    const freeBal = Number(current.paper_balance !== undefined ? current.paper_balance : (current.settings && current.settings.base_capital) || 100);',
-    '    incoming.orders.forEach(ord => { const mrg = ord.alloc_mode === "fixed" ? Number(ord.alloc_value || 20) : Math.round(freeBal * (Number(ord.alloc_value || 20) / 100) * 100) / 100; const ent = Number(ord.entry_price), sl = Number(ord.sl); current.open_positions.push({ status: "OPEN", open_time: nowStr, symbol: ord.symbol, side: ord.side, leverage: Number(ord.leverage || 4), tf_used: ord.tf_used || "4h", source_type: "MANUAL", entry_price: ent, sl: sl, tp: Number(ord.tp), r_dist: Math.abs(ent - sl), initial_margin: mrg, margin: mrg, partial_done: false, realized_partial: 0, partial_fee: 0, peak_hi: ent, unrealized_pnl: 0 }); });',
+    '    const openedMissedIds = new Set();',
+    '    incoming.orders.forEach(ord => { if (ord.missed_id) openedMissedIds.add(String(ord.missed_id)); const mrg = ord.alloc_mode === "fixed" ? Number(ord.alloc_value || 20) : Math.round(freeBal * (Number(ord.alloc_value || 20) / 100) * 100) / 100; const ent = Number(ord.entry_price), sl = Number(ord.sl); current.open_positions.push({ status: "OPEN", open_time: nowStr, symbol: ord.symbol, side: ord.side, leverage: Number(ord.leverage || 4), tf_used: ord.tf_used || "4h", source_type: "MANUAL", entry_price: ent, sl: sl, tp: Number(ord.tp), r_dist: Math.abs(ent - sl), initial_margin: mrg, margin: mrg, partial_done: false, realized_partial: 0, partial_fee: 0, peak_hi: ent, unrealized_pnl: 0 }); });',
+    '    if (openedMissedIds.size > 0 && Array.isArray(current.missed_signals)) { current.missed_signals = current.missed_signals.filter(m => !openedMissedIds.has(String(m.id || m.time))); }',
     '  } else if (incoming.action === "bot_sync") {',
     '    current.live_market = incoming.live_market;',
     '    current.open_position = incoming.open_position;',
@@ -1373,6 +1373,7 @@
         const selectedOrders = checkedBoxes.map(cb => {
           const it = picks[Number(cb.dataset.idx)];
           return {
+            missed_id: String(it.raw.id || it.raw.time || ""),
             symbol: it.raw.symbol,
             side: it.raw.side,
             entry_price: it.livePrice,
@@ -1887,7 +1888,8 @@
     localStorage.setItem("t5_param_touch_lock", isParamTouchLocked ? "1" : "0");
     if (!isParamTouchLocked) enforceAllRules();
     applyParamTouchLock();
-    showSaveToast(isParamTouchLocked ? "🔒 تغییر پارامترها قفل شد (محافظت از لمس تصادفی)" : "🔓 ویرایش پارامترها آزاد شد");
+    triggerAutoSave(true);
+    showSaveToast(isParamTouchLocked ? "🔒 تغییر پارامترها قفل شد و همگام‌سازی گردید" : "🔓 ویرایش پارامترها آزاد شد");
   }
 
   function setConnectDbButtonDisabled(disabled) {
@@ -1951,7 +1953,8 @@
             connected ? "✅ اتصال دیتابیس مجدداً برقرار شد" : "⚠️ قطع ارتباط با دیتابیس",
             connected
               ? "ارتباط با دیتابیس اختصاصی برقرار شد و همگام‌سازی در حال انجام است."
-              : "ارتباط با دیتابیس قطع شد! لطفاً اتصال اینترنت یا آدرس دیتابیس را بررسی کنید."
+              : "ارتباط با دیتابیس قطع شد! لطفاً اتصال اینترنت یا آدرس دیتابیس را بررسی کنید.",
+            true
           );
         }
       }
@@ -3238,10 +3241,12 @@
       posList.forEach(pos => {
         const tr = document.createElement("tr");
         const cls = pos.unrealized_pnl >= 0 ? "pos-green" : "neg-red";
+        const pTf = pos.tf_used || (getTargetAssetFromMode(pos.symbol) === "BTC" ? "4h" : "1d");
+        const pSide = String(pos.side || "LONG").toUpperCase();
         const vals = new Array(
           pos.open_time || "---",
           pos.symbol,
-          pos.side + " (" + pos.leverage + "x)",
+          pTf + " | " + (pos.leverage || 4) + "x | " + pSide,
           pos.margin + " $",
           pos.entry_price + " / " + pos.sl + " / " + pos.tp,
           (pos.unrealized_pnl >= 0 ? "+" : "") + pos.unrealized_pnl + " $"
@@ -3279,10 +3284,12 @@
           const w = t.pnl >= 0;
           const tr = document.createElement("tr");
           const estStr = (t.entry_price !== undefined) ? (t.entry_price + " / " + (t.sl || "-") + " / " + (t.tp || "-")) : "---";
+          const tTf = t.tf_used || (getTargetAssetFromMode(t.symbol) === "BTC" ? "4h" : "1d");
+          const tSide = String(t.side || "LONG").toUpperCase();
           const cells = new Array(
             t.time,
             t.symbol,
-            t.side + " (" + (t.leverage || 2) + "x)",
+            tTf + " | " + (t.leverage || 2) + "x | " + tSide,
             estStr,
             t.invested + " $",
             (w ? "+" : "") + t.pnl + " $",
@@ -3321,12 +3328,16 @@
           const rowId = String(m.id || m.time);
           const tr = document.createElement("tr");
 
+          const outState = String(m.outcome || "PENDING").toUpperCase();
+          const isResolved = (outState === "WIN" || outState === "LOSS");
           const chkTd = document.createElement("td");
           const chkBox = document.createElement("input");
           chkBox.type = "checkbox";
           chkBox.className = "chk-missed-row";
           chkBox.value = rowId;
-          chkBox.style.cssText = "width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;";
+          chkBox.disabled = !isResolved;
+          chkBox.title = isResolved ? "انتخاب برای حذف" : "پوزیشن در انتظار نتیجه قابل حذف نیست";
+          chkBox.style.cssText = "width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:" + (isResolved ? "pointer" : "not-allowed") + "; opacity:" + (isResolved ? "1" : "0.35") + ";";
           chkBox.onchange = syncMissedHeaderCheckbox;
           chkTd.appendChild(chkBox);
           tr.appendChild(chkTd);
@@ -3430,6 +3441,10 @@
     if (s.risk_percent !== undefined) setIfIdle("risk", s.risk_percent);
     setIfIdle("auto", String(s.auto_trade !== false));
     if (s.ringtone_type) setIfIdle("ringtone_type", s.ringtone_type);
+    if (s.param_touch_locked !== undefined) {
+      isParamTouchLocked = Boolean(s.param_touch_locked);
+      localStorage.setItem("t5_param_touch_lock", isParamTouchLocked ? "1" : "0");
+    }
     setIfIdle("tg_enabled", String(s.tg_enabled || false));
     if (s.tg_token) setIfIdle("tg_token", s.tg_token);
     if (s.tg_chat_id) setIfIdle("tg_chat_id", s.tg_chat_id);
@@ -3486,6 +3501,7 @@
       vault_percent: parseFloat(document.getElementById("vault_percent").value) || 10,
       risk_percent: parseFloat(document.getElementById("risk").value) || 2,
       auto_trade: document.getElementById("auto").value === "true",
+      param_touch_locked: Boolean(isParamTouchLocked),
       ringtone_type: (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic",
       tg_enabled: document.getElementById("tg_enabled").value === "true",
       tg_token: document.getElementById("tg_token").value.trim(),
@@ -3686,11 +3702,11 @@
   }
 
   function toggleAllMissedCheckboxes(checked) {
-    document.querySelectorAll(".chk-missed-row").forEach(cb => { cb.checked = Boolean(checked); });
+    document.querySelectorAll(".chk-missed-row:not(:disabled)").forEach(cb => { cb.checked = Boolean(checked); });
   }
 
   function syncMissedHeaderCheckbox() {
-    const all = Array.from(document.querySelectorAll(".chk-missed-row"));
+    const all = Array.from(document.querySelectorAll(".chk-missed-row:not(:disabled)"));
     const chkAll = document.getElementById("chk-missed-all");
     if (chkAll) chkAll.checked = all.length > 0 && all.every(cb => cb.checked);
   }
@@ -4087,13 +4103,16 @@
     } catch (e) {}
   }
 
-  async function fireSystemNotification(title, bodyText) {
+  let liveBannerHideTimer = null;
+  async function fireSystemNotification(title, bodyText, systemOnly) {
     playSelectedRingtone();
     const banner = document.getElementById("live-notif-banner");
-    if (banner) {
+    if (banner && !systemOnly) {
       document.getElementById("notif-title").innerText = "🔔 " + title;
       document.getElementById("notif-body").innerText = bodyText;
       banner.style.display = "block";
+      clearTimeout(liveBannerHideTimer);
+      liveBannerHideTimer = setTimeout(() => { banner.style.display = "none"; }, 5000);
     }
     if (!("Notification" in window)) return;
     if (Notification.permission === "default") {
