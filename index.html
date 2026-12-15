@@ -598,9 +598,9 @@
 
   <div class="tab-content" id="tab-2">
     <div class="card" style="overflow-x:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%;">
-        <h4 style="margin:0; color:#38bdf8; font-size:13px;">📜 گزارش کامل معاملات و صندوق امن</h4>
-        <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap; margin-right:auto;" onclick="exportExcel()">📥 اکسل</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; width:100%;">
+        <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و وضعیت صندوق امن</h4>
+        <button type="button" onclick="deleteSelectedMissed()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; margin-right:auto;">🗑️ حذف موارد انتخاب‌شده</button>
       </div>
       <table>
         <thead>
@@ -623,17 +623,17 @@
   <div class="tab-content" id="tab-3">
     <div class="card" style="border-color:#0284c7; margin-bottom:10px;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-        <h4 style="margin:0; color:#38bdf8;">📊 پایش نرخ برد (هر ۵ معامله / اول ماه میلادی — مقایسه با مرجع ۷۰.۹٪)</h4>
+        <h4 style="margin:0; color:#38bdf8;">📊 پایش نرخ برد مستقل استراتژی ۵ بازاری (مقایسه با مرجع ۷۳.۵٪)</h4>
         <span id="audit-status-badge" style="font-size:11px; padding:2px 8px; border-radius:6px; background:#052e16; color:#4ade80;">✅ هم‌راستا با بک‌تست</span>
       </div>
       <div id="strategy-audit-summary" style="font-size:11.5px; line-height:1.8; color:#e2e8f0; background:#0f172a; padding:8px 10px; border-radius:8px; border:1px solid #334155;">
-        آمار پایه مرجع (۲۰۲۰ تا ۲۰۲۶): <b>۲۳۴ معامله (۱۶۶ سود / ۶۸ زیان | نرخ برد پایه: ۷۰.۹٪)</b>. در هر ۵ معامله جدید یا اول هر ماه میلادی، آمار جدید به صورت افزایشی با این پایه ترکیب و بررسی می‌شود.
+        آمار پایه مرجع استراتژی ۵ بازاری (۲۰۲۰ تا کنون): <b>۸۳ معامله (۶۱ سود / ۲۲ زیان | نرخ برد پایه: ۷۳.۵٪)</b>. این شاخص به‌صورت کاملاً مستقل در پس‌زمینه پایش می‌شود و معاملات دستی یا تنظیمات کاربر هیچ تاثیری بر آن ندارند.
       </div>
     </div>
     <div class="card" style="overflow-x:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%;">
         <h4 style="margin:0; color:#38bdf8; font-size:13px;">📜 گزارش کامل معاملات و صندوق امن</h4>
-        <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap;" onclick="exportExcel()">📥 اکسل</button>
+        <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap; margin-right:auto;" onclick="exportExcel()">📥 اکسل</button>
       </div>
       <table>
         <thead><tr><th>زمان</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم</th><th>ورود / SL / TP</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
@@ -3215,31 +3215,30 @@
   function changePriceZoom(f) { priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * f)); redrawChart(); }
   function resetZoom() { zoomCount = 50; panOffset = 0; priceZoom = 1.0; pricePanOffset = 0; selectedSrLine = null; redrawChart(); }
 
-  async function evaluateIncrementalStrategyAudit(tradesList, missedList) {
+  async function evaluateIncrementalStrategyAudit() {
     const sumBox = document.getElementById("strategy-audit-summary");
     const badge = document.getElementById("audit-status-badge");
     if (!sumBox || !badge) return;
 
-    const baseTotal = 234, baseWins = 166;
+    const baseTotal = 83, baseWins = 61;
     const sh = window.latestShadowAudit || { wins: 0, losses: 0, open: new Array() };
-    const shWins = Number(sh.wins || 0);
-    const shLosses = Number(sh.losses || 0);
-    const closedMissed = missedList.filter(m => m.outcome === "WIN" || m.outcome === "LOSS");
-    const newTotal = (shWins + shLosses > 0) ? (shWins + shLosses) : (tradesList.length + closedMissed.length);
-    const newWins = (shWins + shLosses > 0) ? shWins : (tradesList.filter(t => Number(t.pnl) > 0).length + closedMissed.filter(m => m.outcome === "WIN").length);
+    const newWins = Number(sh.wins || 0);
+    const newLosses = Number(sh.losses || 0);
+    const newTotal = newWins + newLosses;
+    const openShadowCount = Array.isArray(sh.open) ? sh.open.length : 0;
 
     const cumTotal = baseTotal + newTotal;
     const cumWins = baseWins + newWins;
     const cumRate = ((cumWins / cumTotal) * 100).toFixed(1);
-    const diff = (Number(cumRate) - 70.9).toFixed(1);
+    const diff = (Number(cumRate) - 73.5).toFixed(1);
     const isHealthy = Number(cumRate) >= 65.0;
 
     badge.innerText = isHealthy ? "✅ هم‌راستا با بک‌تست" : "⚠️ هشدار بازنگری استراتژی";
     badge.style.background = isHealthy ? "#052e16" : "#7f1d1d";
     badge.style.color = isHealthy ? "#4ade80" : "#fca5a5";
 
-    sumBox.innerHTML = "📊 <b>آمار پایه مرجع (۲۰۲۰ تا ۲۰۲۶):</b> ۲۳۴ معامله (۱۶۶ سود / ۶۸ زیان | نرخ برد پایه: <b>۷۰.۹٪</b>)<br/>" +
-      "➕ <b>عملکرد جدید ثبت‌شده:</b> " + newTotal + " معامله ارزیابی‌شده (" + newWins + " سود) | <b>نرخ برد تجمعی فعلی: <span style='color:" + (isHealthy ? "#4ade80" : "#f87171") + ";'>" + cumRate + "%</span></b> (تغییر نسبت به مرجع: <b style='direction:ltr;'>" + (Number(diff) >= 0 ? "+" : "") + diff + "%</b>)";
+    sumBox.innerHTML = "📊 <b>آمار پایه مرجع استراتژی ۵ بازاری (۲۰۲۰ تا کنون):</b> ۸۳ معامله (۶۱ سود / ۲۲ زیان | نرخ برد پایه: <b>۷۳.۵٪</b>)<br/>" +
+      "➕ <b>عملکرد زنده استراتژی ۵ بازاری:</b> " + newTotal + " معامله بسته‌شده (" + newWins + " سود / " + newLosses + " زیان" + (openShadowCount > 0 ? (" | " + openShadowCount + " موقعیت در جریان") : "") + ") | <b>نرخ برد تجمعی فعلی: <span style='color:" + (isHealthy ? "#4ade80" : "#f87171") + ";'>" + cumRate + "%</span></b> (تغییر نسبت به مرجع: <b style='direction:ltr;'>" + (Number(diff) >= 0 ? "+" : "") + diff + "%</b>)";
 
     const now = new Date();
     const monthKey = now.getUTCFullYear() + "-" + (now.getUTCMonth() + 1);
@@ -3258,9 +3257,9 @@
       const cid = document.getElementById("tg_chat_id").value.trim();
       const tgOn = document.getElementById("tg_enabled").value === "true";
       if (tgOn && tk && cid) {
-        const repText = "📊 گزارش دوره‌ای پایش نرخ برد استراتژی ۵ بازاری\n" +
-          "• معیار پایه (۲۰۲۰ تا ۲۰۲۶): 70.9% (166 از 234)\n" +
-          "• معاملات جدید ارزیابی‌شده: " + newTotal + " معامله (" + newWins + " برد)\n" +
+        const repText = "📊 گزارش دوره‌ای پایش نرخ برد مستقل استراتژی ۵ بازاری\n" +
+          "• معیار پایه (۲۰۲۰ تا کنون): 73.5% (61 از 83)\n" +
+          "• معاملات زنده جدید استراتژی: " + newTotal + " معامله (" + newWins + " برد / " + newLosses + " باخت)\n" +
           "• نرخ برد تجمعی فعلی: " + cumRate + "% (" + (Number(diff) >= 0 ? "+" : "") + diff + "%)\n" +
           (isHealthy ? "✅ وضعیت: عملکرد استراتژی کاملاً سالم و هم‌راستا با بک‌تست است." : "⚠️ هشدار: نرخ برد از مرز ۶۵٪ پایین‌تر آمده و نیازمند بازنگری است.");
         try {
@@ -3303,6 +3302,7 @@
       }
     }
     if (all.shadow_5m_audit) window.latestShadowAudit = all.shadow_5m_audit;
+    evaluateIncrementalStrategyAudit();
     const posList = Array.isArray(all.open_positions) ? all.open_positions.filter(p => p && p.status === "OPEN") : new Array();
     lastOpenPositions = posList;
     document.getElementById("open-pos-count").innerText = posList.length + " پوزیشن فعال";
@@ -3348,7 +3348,6 @@
 
     if (all.trade_history) {
       globalTrades = Object.values(all.trade_history).reverse();
-      evaluateIncrementalStrategyAudit(globalTrades, mList);
       const tBody = document.getElementById("trades-body");
       tBody.innerHTML = "";
       if (globalTrades.length) {
