@@ -82,6 +82,10 @@
     .news-link-btn:hover { background: #0284c7; color: #ffffff; }
     .grid-2 > div, .grid-3 > div { display: flex; flex-direction: column; justify-content: space-between; }
     .grid-2 > div > input, .grid-2 > div > select, .grid-3 > div > input, .grid-3 > div > select { margin-top: auto; }
+    .num-step-wrap { display: flex; align-items: stretch; width: 100%; margin-top: auto; gap: 2px; }
+    .num-step-wrap input { margin-top: 0 !important; text-align: center !important; padding-left: 2px !important; padding-right: 2px !important; min-width: 0; flex: 1; }
+    .num-step-btn { width: 24px; flex-shrink: 0; background: #334155; color: #f8fafc; border: 1px solid #64748b; border-radius: 6px; font-weight: bold; font-size: 13px; padding: 0; cursor: pointer; box-shadow: none !important; display: flex; align-items: center; justify-content: center; }
+    .num-step-btn:active { transform: scale(0.92); background: #0284c7; }
 
     @media (max-width: 600px) {
       #news-shield-bar > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 6px 8px !important; font-size: 11px !important; }
@@ -284,7 +288,7 @@
         <ul style="margin:0; padding-right:18px; line-height:1.85;">
           <li><b>۳. انتخاب صرافی و امنیت IP:</b> صرافی <b>BingX</b> تنها صرافی است که هر ۵ بازار را (هم با پول واقعی USDT و هم پول مجازی VST) پشتیبانی می‌کند، اما به IP <b>ایران، آمریکا، کانادا، چین و هنگ‌کنگ</b> حساس است و باید با VPN با IP ثابت کشورهای مجاز (مثل آلمان یا هلند) متصل شوید.</li>
           <li><b>۴. صندوق امن مجازی داخل صرافی (Vault):</b> سهم ۱۰٪ سود معاملات برنده بدون هیچ‌گونه انتقال وجه خارجی، در حسابداری ربات قفل می‌شود تا در معاملات بعدی وارد ریسک نشود.</li>
-          <li><b>۵. کلیدهای شروع و بستن ترید:</b> با زدن کلید <b>«🚀 باز کردن / شروع ترید»</b> در حالت خودکار پیش‌نمایش پارامترها و در حالت دستی لیست سیگنال‌های مقرون‌به‌صرفه نمایش داده می‌شود؛ و با کلید <b>«🛑 بستن پوزیشن‌ها / توقف»</b> می‌توانید پوزیشن‌های باز را تک‌به‌تک ببندید یا موتور خودکار را متوقف کنید.</li>
+          <li><b>۵. بهینه‌سازی خودکار حد سود و ضرر (⚡ SL / TP) و مدیریت پوزیشن‌ها:</b> سامانه حتی پس از ثبت پیشنهاد در اعلان‌های از دست رفته یا باز کردن پوزیشن در هر دو حالت <b>خودکار</b> و <b>دستی</b>، به‌طور مداوم بازار را پایش می‌کند و برای <b>کاهش ضرر (انتقال SL به سربه‌سر/تریلینگ)</b> و <b>افزایش سود (ارتقای TP در روندهای قوی)</b> به‌صورت خودکار اقدام می‌نماید. همچنین تمام پوزیشن‌های بازشده خودکار و دستی در جدول پوزیشن‌های باز و پنجره «🛑 بستن پوزیشن‌ها» نمایش داده می‌شوند و کاربر امکان بستن دستی تک‌به‌تک آن‌ها را دارد.</li>
           <li><b>۶. راهنمای رنگ‌بندی کادرها و بازه علمی تغییر پارامترها در حالت دستی:</b>
             <br>• <span style="color:#4ade80; font-weight:bold;">🟢 کادر سبز (ناحیه بهینه آماری ۲۰۲۰–۲۰۲۶):</span> نشان‌دهنده دقیق‌ترین اعداد تاییدشده است؛ شامل <b>EMA</b> تا <code>±۱۰٪</code> نقطه بهینه، <b>RSI</b> تا <code>±۱ واحد</code> نقطه بهینه، <b>ضریب ATR</b> تا <code>±۱۲٪</code> مقدار بهینه، <b>اهرم</b> کمتر یا مساوی اهرم استاندارد بازار، و <b>حجم معامله</b> تا حداکثر <code>۳۸٪</code> سرمایه.
             <br>• <span style="color:#fb923c; font-weight:bold;">🟠 کادر نارنجی (انحراف متوسط / احتیاط نسبی):</span> تغییر <b>EMA</b> بین <code>۱۰٪ تا ۳۵٪</code>، <b>RSI</b> بین <code>۲ تا ۳ واحد</code>، <b>ATR</b> بین <code>۱۲٪ تا ۳۵٪</code> یا تایم‌فریم‌های مرزی.
@@ -616,8 +620,8 @@
         <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap;" onclick="exportExcel()">📥 اکسل</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>ورود / SL / TP</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی صندوق</th></tr></thead>
-        <tbody id="trades-body"><tr><td colspan="8">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم</th><th>ورود / SL / TP</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
+        <tbody id="trades-body"><tr><td colspan="10">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -1768,7 +1772,8 @@
     const apiSec = document.getElementById("api_secret").value.trim();
     const isApiOk = (ex === "PAPER") || Boolean(apiKey && apiSec);
 
-    (isDbOk ? document.getElementById("db-slot-modal") : document.getElementById("db-slot-main")).appendChild(document.getElementById("db-conn-card"));
+    const showDbInMain = !USER_GSHEET_URL;
+    (showDbInMain ? document.getElementById("db-slot-main") : document.getElementById("db-slot-modal")).appendChild(document.getElementById("db-conn-card"));
     (isTgOk ? document.getElementById("tg-slot-modal") : document.getElementById("tg-slot-main")).appendChild(document.getElementById("tg-conn-box"));
     (isApiOk ? document.getElementById("api-slot-modal") : document.getElementById("api-slot-main")).appendChild(document.getElementById("api-conn-box"));
 
@@ -1865,12 +1870,12 @@
       }
     });
     if (card) {
-      card.querySelectorAll("input, select, .btn-reset").forEach(el => {
+      card.querySelectorAll("input, select, .btn-reset, .num-step-btn").forEach(el => {
         if (!el.closest("#tg-slot-main") && !el.closest("#api-slot-main")) {
           if (isParamTouchLocked) {
             el.disabled = true;
-            if (el.classList.contains("btn-reset")) { el.style.opacity = "0.45"; el.style.cursor = "not-allowed"; }
-          } else if (el.classList.contains("btn-reset")) {
+            if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) { el.style.opacity = "0.45"; el.style.cursor = "not-allowed"; }
+          } else if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) {
             el.disabled = false; el.style.opacity = "1"; el.style.cursor = "pointer";
           }
         }
@@ -3221,14 +3226,17 @@
       const newestM = mArrCheck[mArrCheck.length - 1];
       const newestId = String(newestM.id || newestM.time || "");
       const prevKnownMissedId = localStorage.getItem("lastKnownMissedId_v1") || "";
-      if (newestId && newestId !== prevKnownMissedId) {
+      const isPendingNew = String(newestM.outcome || "PENDING").toUpperCase() === "PENDING";
+      if (newestId && newestId !== prevKnownMissedId && isPendingNew) {
         localStorage.setItem("lastKnownMissedId_v1", newestId);
         if (prevKnownMissedId) {
           fireSystemNotification(
-            "🔔 سیگنال جدید: " + newestM.symbol + " (" + newestM.side + ")",
+            "🔔 پیشنهاد معامله: " + newestM.symbol + " (" + newestM.side + ")",
             "تایم‌فریم: " + (newestM.tf_used || "4h") + " | ورود: " + newestM.entry + " | SL: " + newestM.sl + " | TP: " + newestM.tp
           );
         }
+      } else if (newestId && !prevKnownMissedId) {
+        localStorage.setItem("lastKnownMissedId_v1", newestId);
       }
     }
     if (all.shadow_5m_audit) window.latestShadowAudit = all.shadow_5m_audit;
@@ -3243,9 +3251,10 @@
         const cls = pos.unrealized_pnl >= 0 ? "pos-green" : "neg-red";
         const pTf = pos.tf_used || (getTargetAssetFromMode(pos.symbol) === "BTC" ? "4h" : "1d");
         const pSide = String(pos.side || "LONG").toUpperCase();
+        const optBadgeP = (pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? " ⚡" : "";
         const vals = new Array(
           pos.open_time || "---",
-          pos.symbol,
+          pos.symbol + optBadgeP,
           pTf + " | " + (pos.leverage || 4) + "x | " + pSide,
           pos.margin + " $",
           pos.entry_price + " / " + pos.sl + " / " + pos.tp,
@@ -3286,24 +3295,36 @@
           const estStr = (t.entry_price !== undefined) ? (t.entry_price + " / " + (t.sl || "-") + " / " + (t.tp || "-")) : "---";
           const tTf = t.tf_used || (getTargetAssetFromMode(t.symbol) === "BTC" ? "4h" : "1d");
           const tSide = String(t.side || "LONG").toUpperCase();
+          const isManualT = String(t.exec_mode || "").toUpperCase() === "MANUAL" || String(t.symbol || "").includes("تست");
+          const optMarkT = t.auto_optimized ? " ⚡" : "";
+          const execLabel = (isManualT ? "🖐️ دستی" : "🤖 خودکار") + optMarkT;
+          const aModeT = String(t.account_mode || document.getElementById("account_mode").value || "PAPER").toUpperCase();
+          const modeIcon = aModeT === "USDT" ? "💵" : (aModeT === "VST" ? "🧪" : "☁️");
+          const activeBalAfter = Number(t.balance_after !== undefined ? t.balance_after : 0).toFixed(2);
+          const vaultTotalAfter = Number(t.vault_total || 0).toFixed(2);
+
           const cells = new Array(
             t.time,
             t.symbol,
+            execLabel,
             tTf + " | " + (t.leverage || 2) + "x | " + tSide,
             estStr,
             t.invested + " $",
             (w ? "+" : "") + t.pnl + " $",
             "+" + (t.vault_saved || 0) + " $",
-            (t.vault_total || 0) + " $"
+            modeIcon + " " + activeBalAfter + " $",
+            "🏦 " + vaultTotalAfter + " $"
           );
           cells.forEach((val, idx) => {
             const c = document.createElement("td");
             c.textContent = val;
             if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
-            if (idx === 3) c.style.direction = "ltr";
-            if (idx === 4) c.style.fontWeight = "bold";
-            if (idx === 5) c.className = w ? "pos-green" : "neg-red";
-            if (idx === 6 || idx === 7) c.style.color = "#fbbf24";
+            if (idx === 2) c.style.cssText = "font-weight:bold; white-space:nowrap; color:" + (isManualT ? "#fbbf24" : "#4ade80") + ";";
+            if (idx === 4) c.style.direction = "ltr";
+            if (idx === 5) c.style.fontWeight = "bold";
+            if (idx === 6) c.className = w ? "pos-green" : "neg-red";
+            if (idx === 7 || idx === 9) c.style.color = "#fbbf24";
+            if (idx === 8) c.style.cssText = "color:#38bdf8; font-weight:bold; white-space:nowrap;";
             tr.appendChild(c);
           });
           tBody.appendChild(tr);
@@ -3311,12 +3332,11 @@
       } else {
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
-        emptyTd.colSpan = 8;
+        emptyTd.colSpan = 10;
         emptyTd.textContent = "هنوز معامله‌ای ثبت نشده است.";
         emptyTr.appendChild(emptyTd);
         tBody.appendChild(emptyTr);
       }
-    }
 
     if (all.missed_signals) {
       const mBody = document.getElementById("missed-body");
@@ -3345,16 +3365,22 @@
           const tfStr = m.tf_used || "4h";
           const levStr = (m.leverage || 2) + "x";
           const sideStr = String(m.side || "LONG").toUpperCase();
-          const vInit = Number(m.vault_initial !== undefined ? m.vault_initial : (m.vault_total || 0));
-          const vFinal = Number(m.vault_final !== undefined ? m.vault_final : (m.vault_total || 0));
+          const vInit = Number(m.margin !== undefined ? m.margin : (m.vault_initial || 0));
+          const vFinal = isResolved
+            ? Number(m.vault_final !== undefined ? m.vault_final : vInit)
+            : null;
+          const fundDisplay = isResolved
+            ? (vInit.toFixed(2) + " / " + vFinal.toFixed(2) + " $")
+            : (vInit.toFixed(2) + " / ⏳ $");
 
+          const optMarkM = (m.auto_opt_sl || m.auto_opt_tp) ? " ⚡" : "";
           const vals = new Array(
             m.time,
-            m.symbol,
+            m.symbol + optMarkM,
             tfStr + " | " + levStr + " | " + sideStr,
-            (m.margin || 0) + " $",
+            vInit.toFixed(2) + " $",
             m.entry + " / " + m.sl + " / " + m.tp,
-            vInit.toFixed(2) + " / " + vFinal.toFixed(2) + " $"
+            fundDisplay
           );
           vals.forEach((v, idx) => {
             const c = document.createElement("td");
@@ -3531,7 +3557,11 @@
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
       const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1");
-      if (!r.ok) { updateDbBadge(false, "🔴 خطا در پاسخ دیتابیس"); return false; }
+      if (!r.ok) {
+        updateDbBadge(false, "🔴 خطا در پاسخ دیتابیس");
+        showTempBanner5s("⚠️ خطا در ارتباط با دیتابیس", "پاسخ معتبری از دیتابیس دریافت نشد؛ لطفاً اتصال اینترنت یا تنظیمات را بررسی کنید.");
+        return false;
+      }
       const all = await r.json();
       updateDbBadge(true);
       if (all.news_shield) {
@@ -3553,6 +3583,7 @@
       return true;
     } catch (e) {
       updateDbBadge(false, "🔴 خطا: " + (e.message || "نامشخص"));
+      showTempBanner5s("⚠️ قطع ارتباط موقت با دیتابیس", "امکان برقراری ارتباط با دیتابیس وجود ندارد؛ لطفاً اینترنت خود را بررسی نمایید.");
       return false;
     }
   }
@@ -4147,6 +4178,52 @@
     fireSystemNotification("تست هشدار دستیار ترید ۵ بازاری", "✅ زنگ صوتی، ویبره و اعلان سیستمی گوشی بدون نیاز به فیلترشکن فعال است!");
   }
 
+  let lastErrorBannerTs = 0;
+  function showTempBanner5s(title, bodyText) {
+    if (Date.now() - lastErrorBannerTs < 25000) return;
+    lastErrorBannerTs = Date.now();
+    const banner = document.getElementById("live-notif-banner");
+    if (!banner) return;
+    document.getElementById("notif-title").innerText = title;
+    document.getElementById("notif-body").innerText = bodyText;
+    banner.style.display = "block";
+    clearTimeout(liveBannerHideTimer);
+    liveBannerHideTimer = setTimeout(() => { banner.style.display = "none"; }, 5000);
+  }
+
+  function initNumberSteppers() {
+    document.querySelectorAll("#params-settings-card input[type='number']").forEach(inp => {
+      if (inp.parentElement && inp.parentElement.classList.contains("num-step-wrap")) return;
+      const wrap = document.createElement("div");
+      wrap.className = "num-step-wrap";
+      const btnMinus = document.createElement("button");
+      btnMinus.type = "button";
+      btnMinus.className = "num-step-btn";
+      btnMinus.textContent = "−";
+      const btnPlus = document.createElement("button");
+      btnPlus.type = "button";
+      btnPlus.className = "num-step-btn";
+      btnPlus.textContent = "+";
+
+      const stepChange = (dir) => {
+        if (inp.disabled) return;
+        const st = parseFloat(inp.step) || 1;
+        const cur = parseFloat(inp.value) || 0;
+        const decs = (String(st).split(".")[1] || "").length;
+        inp.value = (cur + dir * st).toFixed(decs);
+        inp.dispatchEvent(new Event("input", { bubbles: true }));
+      };
+      btnMinus.onclick = () => stepChange(-1);
+      btnPlus.onclick = () => stepChange(1);
+
+      inp.parentNode.insertBefore(wrap, inp);
+      wrap.appendChild(btnPlus);
+      wrap.appendChild(inp);
+      wrap.appendChild(btnMinus);
+    });
+  }
+
+  initNumberSteppers();
   initDbConnNotifUI();
   setTimeout(applyParamTouchLock, 300);
 
@@ -4171,7 +4248,16 @@
   keepScreenAwake();
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js").then(async (reg) => {
+      try {
+        if ("periodicSync" in reg) {
+          await reg.periodicSync.register("trade-5m-bg-check", { minInterval: 180000 });
+        }
+      } catch (e) {}
+      if (reg.active && USER_GSHEET_URL) {
+        reg.active.postMessage({ type: "SET_DB_URL", url: USER_GSHEET_URL, sound: document.getElementById("sound_enabled").value === "true" });
+      }
+    }).catch(() => {});
   }
 
   checkAccessGateOnBoot();
