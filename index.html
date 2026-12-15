@@ -358,7 +358,7 @@
       </div>
       <table>
         <thead>
-          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>ورود / SL / TP</th><th>وضعیت / سود و زیان</th></tr>
+          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>ورود / TP / SL</th><th>وضعیت / سود و زیان</th></tr>
         </thead>
         <tbody id="open-pos-body">
           <tr><td colspan="6" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
@@ -610,7 +610,7 @@
             <th>نماد</th>
             <th>جهت / اهرم / تایم‌فریم</th>
             <th>مبلغ پیشنهادی</th>
-            <th>ورود / SL / TP</th>
+            <th>ورود / TP / SL</th>
             <th style="line-height:1.35;">صندوق<br><span style="font-size:10px; font-weight:normal;">(اولیه و نهایی)</span></th>
             <th style="width:54px;">🎯 نتیجه</th>
           </tr>
@@ -636,7 +636,7 @@
         <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap; margin-right:auto;" onclick="exportExcel()">📥 اکسل</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم</th><th>ورود / SL / TP</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
+        <thead><tr><th>زمان</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم</th><th>ورود / TP / SL</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
         <tbody id="trades-body"><tr><td colspan="10">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
@@ -1321,7 +1321,7 @@
       if (m.tf_used && String(m.tf_used) !== String(selectedTfNow)) return;
 
       const curP = getLivePriceForSymbol(m.symbol) || Number(m.entry);
-      const ent = Number(m.entry), sl = Number(m.sl), tp = Number(m.tp);
+      const ent = tp = Number(m.tp), sl = Number(m.sl), Number(m.entry);
       const isLong = String(m.side).toUpperCase() === "LONG";
 
       // قیمت لحظه‌ای نباید از SL عبور کرده باشد و حداقل ۶۵٪ مسیر تا TP هنوز باقی مانده باشد
@@ -1448,7 +1448,7 @@
         "</div>" +
         "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:4px 10px;'>" +
           "<div>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b></div>" +
-          "<div>ورود / SL / TP: <b style='color:#cbd5e1; direction:ltr;'>" + pos.entry_price + " / " + pos.sl + " / " + pos.tp + "</b></div>" +
+          "<div>ورود / TP / SL: <b style='color:#cbd5e1; direction:ltr;'>" + pos.entry_price + " / " + pos.sl + " / " + pos.tp + "</b></div>" +
           "<div>سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
           "<div>مبلغ نهایی لحظه‌ای: <b style='color:#fbbf24; direction:ltr;'>" + finalVal.toFixed(2) + " $</b></div>" +
         "</div>" +
@@ -3451,7 +3451,7 @@
             m.symbol + optMarkM,
             tfStr + " | " + levStr + " | " + sideStr,
             vInit.toFixed(2) + " $",
-            m.sl + " / " + m.entry + " / " + m.tp,
+            m.tp + " / " + m.sl + "/ " + m.entry,
             fundDisplay
           );
           vals.forEach((v, idx) => {
