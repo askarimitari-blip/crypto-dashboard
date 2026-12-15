@@ -673,7 +673,7 @@
           <div style="font-size:10.5px; color:#94a3b8;">پوزیشن‌های مورد نظر را تیک بزنید تا با قیمت لحظه‌ای تسویه شوند</div>
         </div>
       </div>
-      <button type="button" onclick="document.getElementById('close-pos-modal').style.display='none'" style="background:#334155; color:#f8fafc; border:1px solid #475569; border-radius:6px; padding:4px 10px; cursor:pointer; font-weight:bold; font-size:11px;">✕ بستن</button>
+      <button type="button" onclick="document.getElementById('close-pos-modal').style.display='none'" style="background:#ef4444; color:white; border:none; border-radius:4px; padding:3px 10px; cursor:pointer; font-weight:bold; font-size:11px;">بستن</button>
     </div>
 
     <div id="modal-sections-container" style="display:flex; flex-direction:column; gap:10px; max-height:58vh; overflow-y:auto; padding-left:2px;"></div>
@@ -3451,7 +3451,7 @@
             m.symbol + optMarkM,
             tfStr + " | " + levStr + " | " + sideStr,
             vInit.toFixed(2) + " $",
-            m.entry + " / " + m.sl + " / " + m.tp,
+            m.sl + " / " + m.entry + " / " + m.tp,
             fundDisplay
           );
           vals.forEach((v, idx) => {
