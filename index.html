@@ -1204,7 +1204,7 @@
     '      current.settings.auto_5_active = false;',
     '      const curSym = String(current.settings.symbol || "");',
     '      if (curSym.startsWith("AUTO_5") || curSym.startsWith("PAPER_5")) current.settings.auto_trade = false;',
-    '      current.settings.single_auto_map = current.settings.single_auto_map || new Object();',
+    '      current.settings.single_auto_map = new Object();',
     '      (current.open_positions || new Array()).forEach(p => { if (p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type)) { const sUp = String(p.symbol || "").toUpperCase(); const aKey = sUp.includes("WTI") ? "OIL" : (sUp.includes("XAUT") ? "GOLD" : (sUp.includes("SP500") ? "SP500" : (sUp.includes("JPY") ? "USDJPY" : "BTC"))); p.source_type = "AUTO_SINGLE_" + aKey; current.settings.single_auto_map[aKey] = true; } });',
     '    } else if (incoming.asset) {',
     '      current.settings.single_auto_map = current.settings.single_auto_map || new Object();',
@@ -1331,7 +1331,7 @@
       const remReward = Math.abs(tp - curP);
       const remRisk = Math.abs(curP - sl) || 1;
       const rrRatio = remReward / remRisk;
-      if (rrRatio < 1.15) return;
+      if (rrRatio < 0.75) return;
 
       const decM = mAsset === "USDJPY" ? 3 : 2;
       const origR = Math.abs(ent - sl) || remRisk;
@@ -1340,9 +1340,9 @@
 
       const priceAdvantage = isLong ? ((ent - curP) / origDist) * 25 : ((curP - ent) / origDist) * 25;
       const rrScore = Math.min(85, Math.round((rrRatio / 2.2) * 75));
-      const profitPct = Math.min(99, Math.max(55, Math.round(rrScore + priceAdvantage)));
+      const profitPct = Math.min(99, Math.max(40, Math.round(rrScore + priceAdvantage)));
 
-      candidates.push({ raw: m, livePrice: curP, adjSl, adjTp, rrRatio: rrRatio.toFixed(2), profitPct, isGoodRr: true });
+      candidates.push({ raw: m, livePrice: curP, adjSl, adjTp, rrRatio: rrRatio.toFixed(2), profitPct, isGoodRr: rrRatio >= 1.15 });
     });
 
     candidates.sort((a, b) => b.profitPct - a.profitPct);
@@ -1646,7 +1646,7 @@
           window.latestFullSettings = window.latestFullSettings || new Object();
           if (scopeKey === "AUTO_5") {
             window.latestFullSettings.auto_5_active = false;
-            window.latestFullSettings.single_auto_map = window.latestFullSettings.single_auto_map || new Object();
+            window.latestFullSettings.single_auto_map = new Object();
             (lastOpenPositions || new Array()).forEach(p => {
               if (p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type)) {
                 const aKey = getTargetAssetFromMode(p.symbol);
