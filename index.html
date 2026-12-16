@@ -9,7 +9,7 @@
   <title>دستیار هوشمند ترید ۵ بازاری (بیت‌کوین، طلا، بورس آمریکا، دلار/ین و نفت)</title>
   <style>
     body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; padding: 12px; margin: 0; }
-    .container { max-width: 880px; margin: 0 auto; }
+    .container { max-width: 1060px; margin: 0 auto; }
     button { transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease; box-shadow: 0 3px 0 rgba(0,0,0,0.45); user-select: none; }
     button:hover { filter: brightness(1.08); }
     button:active { transform: translateY(3px) scale(0.97); box-shadow: 0 0 0 rgba(0,0,0,0.45); filter: brightness(0.92); }
@@ -51,11 +51,17 @@
     .notif-banner { display: none; background: #1e3a8a; border: 2px solid #38bdf8; color: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 12px; white-space: pre-line; }
     .btn-excel { background: #16a34a; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 10.5px; width: auto !important; display: inline-flex; align-items: center; gap: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; margin-top: 10px; }
-    th, td { padding: 7px 6px; border-bottom: 1px solid #334155; vertical-align: middle; }
-    th { background: #0f172a; color: #38bdf8; white-space: nowrap; line-height: 1.4; }
+    th, td { padding: 6px 4px; border-bottom: 1px solid #334155; vertical-align: middle; }
+    th { background: #0f172a; color: #38bdf8; white-space: nowrap; line-height: 1.4; font-size: 10.5px; }
     td { white-space: nowrap; }
-    .est-rtl-inline { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px; direction: rtl; white-space: nowrap; font-size: 10.5px; }
+    .est-rtl-inline { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 3px; direction: rtl; white-space: nowrap; font-size: 10.5px; }
     .est-rtl-inline span { direction: ltr; unicode-bidi: isolate; font-weight: bold; }
+    @media (max-width: 680px) {
+      .card { padding: 11px 8px; }
+      table { font-size: 9.5px; }
+      th, td { padding: 5px 2px; font-size: 9.5px; }
+      .est-rtl-inline { gap: 2px; font-size: 9.2px; }
+    }
     .pos-green { color: #4ade80; font-weight: bold; direction: ltr; }
     .neg-red { color: #f87171; font-weight: bold; direction: ltr; }
     .chart-toggles { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; background: #0f172a; padding: 10px; border-radius: 8px; }
@@ -3286,11 +3292,16 @@
   function formatEntrySlTpHtml(entryV, slV, tpV) {
     return "<span class='est-rtl-inline'>" +
       "<span style='color:#e2e8f0;'>" + entryV + "</span>" +
-      " / " +
+      "/" +
       "<span style='color:#fca5a5;'>" + slV + "</span>" +
-      " / " +
+      "/" +
       "<span style='color:#86efac;'>" + tpV + "</span>" +
     "</span>";
+  }
+
+  function formatCompactTime(tStr) {
+    const s = String(tStr || "---").trim();
+    return s.length >= 16 && s[4] === "-" ? s.slice(5, 16) : s;
   }
 
   function updateExtraTabs(all) {
@@ -3336,7 +3347,7 @@
         const pSide = String(pos.side || "LONG").toUpperCase();
         const optBadgeP = (pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? " ⚡" : "";
         const vals = new Array(
-          pos.open_time || "---",
+          formatCompactTime(pos.open_time),
           pos.symbol + optBadgeP,
           pTf + " | " + (pos.leverage || 4) + "x | " + pSide,
           pos.margin + " $",
@@ -3390,7 +3401,7 @@
           const returnedToPool = Math.max(0, Number(t.invested || 0) + Number(t.pnl || 0)).toFixed(2);
 
           const cells = new Array(
-            t.time,
+            formatCompactTime(t.time),
             t.symbol,
             execLabel,
             tTf + " | " + (t.leverage || 2) + "x | " + tSide,
@@ -3465,7 +3476,7 @@
 
           const optMarkM = (m.auto_opt_sl || m.auto_opt_tp) ? " ⚡" : "";
           const vals = new Array(
-            m.time,
+            formatCompactTime(m.time),
             m.symbol + optMarkM,
             tfStr + " | " + levStr + " | " + sideStr,
             vInit.toFixed(2) + " $",
