@@ -1518,7 +1518,7 @@
         "</div>" +
         "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:6px 14px;'>" +
           "<div>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b></div>" +
-          "<div>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp) + " <span style='color:#38bdf8; font-size:10px;'>(R:R " + calcRrString(pos.entry_price, pos.sl, pos.tp) + ")</span></div>" +
+          "<div dir='rtl'><bdi>ورود / &rlm;SL / &rlm;TP:</bdi> " + formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp) + " <bdi dir='ltr' style='color:#38bdf8; font-size:10px;'>(R:R " + calcRrString(pos.entry_price, pos.sl, pos.tp) + ")</bdi></div>" +
           "<div>سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
           "<div>مبلغ نهایی لحظه‌ای: <b style='color:#fbbf24; direction:ltr;'>" + finalVal.toFixed(2) + " $</b></div>" +
         "</div>" +
