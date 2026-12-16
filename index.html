@@ -1314,9 +1314,11 @@
 
     const targetAsset = getTargetAssetFromMode(symVal);
     const allPending = (lastMissedSignals || new Array()).filter(m => m && (!m.outcome || String(m.outcome).toUpperCase() === "PENDING"));
+    const hasTargetPending = allPending.some(m => getTargetAssetFromMode(m.symbol) === targetAsset);
     const candidates = new Array();
     allPending.forEach(m => {
       const mAsset = getTargetAssetFromMode(m.symbol);
+      if (!isMulti && hasTargetPending && mAsset !== targetAsset) return;
 
       const curP = getLivePriceForSymbol(m.symbol) || Number(m.entry);
       const tp = Number(m.tp), sl = Number(m.sl), ent = Number(m.entry);
@@ -1340,12 +1342,11 @@
       const priceAdvantage = isLong ? ((ent - curP) / origDist) * 25 : ((curP - ent) / origDist) * 25;
       const rrScore = Math.min(85, Math.round((rrRatio / 2.2) * 75));
       const profitPct = Math.min(99, Math.max(40, Math.round(rrScore + priceAdvantage)));
-      const isCurMarket = (mAsset === targetAsset);
 
-      candidates.push({ raw: m, livePrice: curP, adjSl, adjTp, rrRatio: rrRatio.toFixed(2), profitPct, isGoodRr: rrRatio >= 1.15, isCurMarket });
+      candidates.push({ raw: m, livePrice: curP, adjSl, adjTp, rrRatio: rrRatio.toFixed(2), profitPct, isGoodRr: rrRatio >= 1.15 });
     });
 
-    candidates.sort((a, b) => (Number(b.isCurMarket) - Number(a.isCurMarket)) || (b.profitPct - a.profitPct));
+    candidates.sort((a, b) => b.profitPct - a.profitPct);
     window.currentProfitableManualPicks = candidates;
 
     if (isMulti || isAuto) {
@@ -1382,7 +1383,7 @@
     candidates.sort((a, b) => b.profitPct - a.profitPct);
     window.currentProfitableManualPicks = candidates;
 
-    let html = "<div style='margin-bottom:8px; color:#fbbf24; font-weight:bold;'>🟡 حالت ترید دستی — کلیه موقعیت‌های در انتظار و مقرون‌به‌صرفه (اولویت با " + symTxt + "):</div>";
+    let html = "<div style='margin-bottom:8px; color:#fbbf24; font-weight:bold;'>🟡 حالت ترید دستی (" + symTxt + ") — سیگنال‌های مقرون‌به‌صرفه بر اساس قیمت لحظه‌ای:</div>";
     if (candidates.length === 0) {
       html += "<div style='background:#1e293b; border:1px solid #475569; border-radius:8px; padding:12px; text-align:center; color:#94a3b8; line-height:1.8;'>در حال حاضر هیچ پوزیشن پیشنهادی که با استراتژی این برنامه از نظر قیمتی و نسبت سود به زیان در این بازار مقرون‌به‌صرفه باشد، وجود ندارد.</div>";
       if (btnStart) {
@@ -1515,11 +1516,11 @@
           "<span><b style='color:#38bdf8; font-size:12px;'>" + pos.symbol + "</b> &nbsp;|&nbsp; <b style='color:" + (sideStr === "LONG" ? "#4ade80" : "#fb7185") + "; direction:ltr;'>" + sideStr + " / " + (pos.leverage || 4) + "x / " + tfStr + "</b></span>" +
           "<span style='color:#94a3b8; font-size:10.5px;'>🕒 " + (pos.open_time || "---") + "</span>" +
         "</div>" +
-        "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:5px 12px;'>" +
-          "<div style='white-space:nowrap;'>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b></div>" +
-          "<div style='white-space:nowrap;'>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp) + " <span style='color:#38bdf8; font-size:10px;'>(R:R " + calcRrString(pos.entry_price, pos.sl, pos.tp) + ")</span></div>" +
-          "<div style='white-space:nowrap;'>سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
-          "<div style='white-space:nowrap;'>مبلغ نهایی لحظه‌ای: <b style='color:#fbbf24; direction:ltr;'>" + finalVal.toFixed(2) + " $</b></div>" +
+        "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:6px 14px;'>" +
+          "<div>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b></div>" +
+          "<div>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp) + " <span style='color:#38bdf8; font-size:10px;'>(R:R " + calcRrString(pos.entry_price, pos.sl, pos.tp) + ")</span></div>" +
+          "<div>سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
+          "<div>مبلغ نهایی لحظه‌ای: <b style='color:#fbbf24; direction:ltr;'>" + finalVal.toFixed(2) + " $</b></div>" +
         "</div>" +
       "</div>" +
     "</label>";
@@ -1605,15 +1606,14 @@
       }
     }
 
-    // بخش ۳: پوزیشن‌های دستی بازشده توسط کاربر
+    // پوزیشن‌های دستی بازشده توسط کاربر
     const manualPositions = activePos.map((p, i) => ({ p, i })).filter(x => x.p.source_type === "MANUAL");
     if (manualPositions.length > 0) {
       container.innerHTML += "<div style='background:#1e293b; border:1px solid #22c55e; border-radius:10px; padding:10px;'>" +
-        "<b style='color:#4ade80; font-size:12.5px; display:block; margin-bottom:8px;'>🖐️ بخش ۳: پوزیشن‌های بازشده توسط کاربر (حالت دستی)</b>" +
+        "<b style='color:#4ade80; font-size:12.5px; display:block; margin-bottom:8px;'>🖐️ پوزیشن‌های بازشده توسط کاربر (حالت دستی)</b>" +
         "<div style='display:flex; flex-direction:column; gap:6px;'>" + manualPositions.map(x => buildClosePosRowHtml(x.p, x.i)).join("") + "</div>" +
       "</div>";
     }
-
     if (!container.innerHTML) {
       container.innerHTML = "<div style='text-align:center; padding:18px; color:#94a3b8; background:#0f172a; border-radius:8px; font-size:12px;'>در حال حاضر هیچ معامله خودکار فعالی یا پوزیشن بازی برای مدیریت وجود ندارد.</div>";
     }
