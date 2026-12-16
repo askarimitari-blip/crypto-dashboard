@@ -1313,11 +1313,10 @@
     }
 
     const targetAsset = getTargetAssetFromMode(symVal);
+    const allPending = (lastMissedSignals || new Array()).filter(m => m && (!m.outcome || String(m.outcome).toUpperCase() === "PENDING"));
     const candidates = new Array();
-    (lastMissedSignals || new Array()).forEach(m => {
-      if (!m || (m.outcome && String(m.outcome).toUpperCase() !== "PENDING")) return;
+    allPending.forEach(m => {
       const mAsset = getTargetAssetFromMode(m.symbol);
-      if (!isMulti && mAsset !== targetAsset) return;
 
       const curP = getLivePriceForSymbol(m.symbol) || Number(m.entry);
       const tp = Number(m.tp), sl = Number(m.sl), ent = Number(m.entry);
@@ -1341,11 +1340,12 @@
       const priceAdvantage = isLong ? ((ent - curP) / origDist) * 25 : ((curP - ent) / origDist) * 25;
       const rrScore = Math.min(85, Math.round((rrRatio / 2.2) * 75));
       const profitPct = Math.min(99, Math.max(40, Math.round(rrScore + priceAdvantage)));
+      const isCurMarket = (mAsset === targetAsset);
 
-      candidates.push({ raw: m, livePrice: curP, adjSl, adjTp, rrRatio: rrRatio.toFixed(2), profitPct, isGoodRr: rrRatio >= 1.15 });
+      candidates.push({ raw: m, livePrice: curP, adjSl, adjTp, rrRatio: rrRatio.toFixed(2), profitPct, isGoodRr: rrRatio >= 1.15, isCurMarket });
     });
 
-    candidates.sort((a, b) => b.profitPct - a.profitPct);
+    candidates.sort((a, b) => (Number(b.isCurMarket) - Number(a.isCurMarket)) || (b.profitPct - a.profitPct));
     window.currentProfitableManualPicks = candidates;
 
     if (isMulti || isAuto) {
@@ -1382,7 +1382,7 @@
     candidates.sort((a, b) => b.profitPct - a.profitPct);
     window.currentProfitableManualPicks = candidates;
 
-    let html = "<div style='margin-bottom:8px; color:#fbbf24; font-weight:bold;'>🟡 حالت ترید دستی (" + symTxt + ") — سیگنال‌های مقرون‌به‌صرفه بر اساس قیمت لحظه‌ای:</div>";
+    let html = "<div style='margin-bottom:8px; color:#fbbf24; font-weight:bold;'>🟡 حالت ترید دستی — کلیه موقعیت‌های در انتظار و مقرون‌به‌صرفه (اولویت با " + symTxt + "):</div>";
     if (candidates.length === 0) {
       html += "<div style='background:#1e293b; border:1px solid #475569; border-radius:8px; padding:12px; text-align:center; color:#94a3b8; line-height:1.8;'>در حال حاضر هیچ پوزیشن پیشنهادی که با استراتژی این برنامه از نظر قیمتی و نسبت سود به زیان در این بازار مقرون‌به‌صرفه باشد، وجود ندارد.</div>";
       if (btnStart) {
