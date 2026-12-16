@@ -2126,7 +2126,7 @@
 
       const isAutoOn = (autoEl.value === "true");
       if (isAutoOn) {
-        tfEl.value = std.tf; tfEl.disabled = false; tfEl.style.opacity = "1"; setZoneColor(tfEl, "green");
+        tfEl.value = std.tf; tfEl.disabled = isParamTouchLocked; tfEl.style.opacity = isParamTouchLocked ? "0.65" : "1"; setZoneColor(tfEl, "green");
         const oldWarn = document.getElementById("tf-scientific-warn");
         const oldBtn = document.getElementById("btn-tf-warn-icon");
         if (oldWarn) oldWarn.style.display = "none";
@@ -2140,7 +2140,7 @@
         rkEl.value = std.risk; rkEl.disabled = true; rkEl.style.opacity = "0.65"; setZoneColor(rkEl, "green");
         allocModeEl.value = "smart_8_38"; allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
       } else {
-        tfEl.disabled = false; tfEl.style.opacity = "1";
+        tfEl.disabled = isParamTouchLocked; tfEl.style.opacity = isParamTouchLocked ? "0.65" : "1";
         const curTf = tfEl.value;
         const optInfo = (TF_OPTIMAL_MATRIX[targetAsset] && TF_OPTIMAL_MATRIX[targetAsset][curTf]) || { zone: "orange", ema: 100, rsi: 14, warn: "" };
         setZoneColor(tfEl, optInfo.zone);
