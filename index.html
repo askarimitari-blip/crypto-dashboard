@@ -3458,9 +3458,9 @@
             const c = document.createElement("td");
             c.textContent = v;
             if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
-            if (idx === 2) c.style.cssText = "font-weight:bold; white-space:nowrap; color:" + (isManualT ? "#fbbf24" : "#4ade80") + ";";
+            if (idx === 2) c.style.cssText = "direction:ltr; font-weight:bold; white-space:nowrap; color:" + (sideStr === "LONG" ? "#4ade80" : "#f87171") + ";";
             if (idx === 4) c.style.cssText = "direction:rtl; unicode-bidi:embed; font-size:10.5px; white-space:nowrap;";
-            if (idx === 5) c.style.fontWeight = "bold";
+            if (idx === 5) c.style.cssText = "color:#fbbf24; direction:ltr; white-space:nowrap;";
             tr.appendChild(c);
           });
 
