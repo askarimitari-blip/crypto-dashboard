@@ -1312,6 +1312,42 @@
       return;
     }
 
+    const targetAsset = getTargetAssetFromMode(symVal);
+    const candidates = new Array();
+    (lastMissedSignals || new Array()).forEach(m => {
+      if (!m || (m.outcome && String(m.outcome).toUpperCase() !== "PENDING")) return;
+      const mAsset = getTargetAssetFromMode(m.symbol);
+      if (!isMulti && mAsset !== targetAsset) return;
+
+      const curP = getLivePriceForSymbol(m.symbol) || Number(m.entry);
+      const tp = Number(m.tp), sl = Number(m.sl), ent = Number(m.entry);
+      const isLong = String(m.side).toUpperCase() === "LONG";
+
+      // بررسی علمی مقرون‌به‌صرفه بودن: قیمت نباید از SL یا TP عبور کرده باشد و R:R باقی‌مانده باید حداقل 1.15 باشد
+      const priceInZone = isLong ? (curP > sl && curP < tp) : (curP < sl && curP > tp);
+      if (!priceInZone) return;
+
+      const origDist = Math.abs(tp - ent) || 1;
+      const remReward = Math.abs(tp - curP);
+      const remRisk = Math.abs(curP - sl) || 1;
+      const rrRatio = remReward / remRisk;
+      if (rrRatio < 1.15) return;
+
+      const decM = mAsset === "USDJPY" ? 3 : 2;
+      const origR = Math.abs(ent - sl) || remRisk;
+      const adjSl = Number((isLong ? (curP - origR) : (curP + origR)).toFixed(decM));
+      const adjTp = Number((isLong ? (curP + remReward) : (curP - remReward)).toFixed(decM));
+
+      const priceAdvantage = isLong ? ((ent - curP) / origDist) * 25 : ((curP - ent) / origDist) * 25;
+      const rrScore = Math.min(85, Math.round((rrRatio / 2.2) * 75));
+      const profitPct = Math.min(99, Math.max(55, Math.round(rrScore + priceAdvantage)));
+
+      candidates.push({ raw: m, livePrice: curP, adjSl, adjTp, rrRatio: rrRatio.toFixed(2), profitPct, isGoodRr: true });
+    });
+
+    candidates.sort((a, b) => b.profitPct - a.profitPct);
+    window.currentProfitableManualPicks = candidates;
+
     if (isMulti || isAuto) {
       let html = "<ul style='margin:0; padding-right:18px; line-height:1.9;'>";
       html += "<li><b>سبد / بازار انتخابی:</b> " + symTxt + "</li>";
@@ -1321,39 +1357,27 @@
       html += "<li><b>نحوه ورود سرمایه:</b> " + allocTxt + " (" + allocVal + ")</li>";
       html += "<li><b>صندوق امن حفظ سود:</b> " + (vaultOn ? ("فعال (" + document.getElementById("vault_percent").value + "٪ از سود)") : "غیرفعال") + "</li>";
       html += "</ul>";
-      window.currentProfitableManualPicks = new Array();
+      if (candidates.length > 0) {
+        html += "<div style='margin-top:10px; padding-top:8px; border-top:1px dashed #334155;'>" +
+          "<div style='color:#38bdf8; font-weight:bold; font-size:11.5px; margin-bottom:6px;'>🌟 سیگنال‌های در انتظار (اعلان‌های از دست رفته) آماده باز شدن فوری:</div>" +
+          candidates.map((item, i) => {
+            const m = item.raw;
+            return "<label style='display:flex; align-items:flex-start; gap:8px; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; padding:8px; margin-bottom:6px; cursor:pointer; color:#f8fafc;'>" +
+              "<input type='checkbox' class='manual-pick-chk' data-idx='" + i + "' style='width:16px; height:16px; margin-top:2px; accent-color:#38bdf8;'>" +
+              "<div style='flex:1; font-size:11px; line-height:1.65;'>" +
+                "<div style='display:flex; justify-content:space-between; align-items:center;'>" +
+                  "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | " + (m.tf_used || "1d") + ")</b>" +
+                  "<span style='color:#4ade80; font-size:10px;'>✨ امتیاز: " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
+                "</div>" +
+                "<div>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, item.adjSl || m.sl, item.adjTp || m.tp) + "</div>" +
+              "</div></label>";
+          }).join("") +
+        "</div>";
+      }
       document.getElementById("start-trade-summary").innerHTML = html;
       document.getElementById("start-trade-modal").style.display = "flex";
       return;
     }
-
-    const targetAsset = getTargetAssetFromMode(symVal);
-    const candidates = new Array();
-    (lastMissedSignals || new Array()).forEach(m => {
-      if (!m || (m.outcome && String(m.outcome).toUpperCase() !== "PENDING")) return;
-      const mAsset = getTargetAssetFromMode(m.symbol);
-      if (mAsset !== targetAsset) return;
-
-      const curP = getLivePriceForSymbol(m.symbol) || Number(m.entry);
-      const tp = Number(m.tp), sl = Number(m.sl), ent = Number(m.entry);
-      const isLong = String(m.side).toUpperCase() === "LONG";
-
-      // قیمت لحظه‌ای نباید از SL عبور کرده باشد و حداقل ۶۵٪ مسیر تا TP هنوز باقی مانده باشد
-      const stillValid = isLong ? (curP > sl && curP < tp) : (curP < sl && curP > tp);
-      if (!stillValid) return;
-
-      const origDist = Math.abs(tp - ent) || 1;
-      const remReward = Math.abs(tp - curP);
-      const remRisk = Math.abs(curP - sl) || 1;
-      const rrRatio = remReward / remRisk;
-      if (rrRatio < 1.15) return;
-
-      const priceAdvantage = isLong ? ((ent - curP) / origDist) * 25 : ((curP - ent) / origDist) * 25;
-      const rrScore = Math.min(85, Math.round((rrRatio / 2.5) * 75));
-      const profitPct = Math.min(99, Math.max(55, Math.round(rrScore + priceAdvantage)));
-
-      candidates.push({ raw: m, livePrice: curP, rrRatio: rrRatio.toFixed(2), profitPct });
-    });
 
     candidates.sort((a, b) => b.profitPct - a.profitPct);
     window.currentProfitableManualPicks = candidates;
@@ -1377,7 +1401,7 @@
               "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | " + (m.tf_used || tfVal) + " | اهرم " + levVal + "x)" + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + "</b>" +
               "<span style='background:#14532d; color:#4ade80; border:1px solid #22c55e; padding:1px 7px; border-radius:5px; font-size:10.5px;'>✨ مقرون‌به‌صرفه: " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
             "</div>" +
-            "<div style='white-space:nowrap;'>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, m.sl, m.tp) + " <span style='color:#94a3b8; font-size:10px;'>(اولیه: " + m.entry + ")</span></div>" +
+            "<div style='white-space:nowrap;'>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, item.adjSl || m.sl, item.adjTp || m.tp) + " <span style='color:#94a3b8; font-size:10px;'>(اولیه: " + m.entry + ")</span></div>" +
           "</div>" +
         "</label>";
       });
@@ -1410,8 +1434,8 @@
             symbol: it.raw.symbol,
             side: it.raw.side,
             entry_price: it.livePrice,
-            sl: it.raw.sl,
-            tp: it.raw.tp,
+            sl: it.adjSl || it.raw.sl,
+            tp: it.adjTp || it.raw.tp,
             leverage: parseInt(document.getElementById("leverage").value) || 4,
             tf_used: it.raw.tf_used || document.getElementById("timeframe").value,
             ema_period: parseInt(document.getElementById("ema_period").value) || 100,
@@ -1433,9 +1457,38 @@
       return;
     }
 
+    const autoCheckedBoxes = Array.from(document.querySelectorAll(".manual-pick-chk:checked"));
+    const autoPicks = window.currentProfitableManualPicks || new Array();
     document.getElementById("start-trade-modal").style.display = "none";
     await save(true);
     if (USER_GSHEET_URL) {
+      if (autoCheckedBoxes.length > 0) {
+        const instantOrders = autoCheckedBoxes.map(cb => {
+          const it = autoPicks[Number(cb.dataset.idx)];
+          return {
+            missed_id: String(it.raw.id || it.raw.time || ""),
+            symbol: it.raw.symbol,
+            side: it.raw.side,
+            entry_price: it.livePrice,
+            sl: it.adjSl || it.raw.sl,
+            tp: it.adjTp || it.raw.tp,
+            leverage: Number(it.raw.leverage || 4),
+            tf_used: it.raw.tf_used || "1d",
+            ema_period: 100,
+            rsi_period: 14,
+            atr_mult: 2.0,
+            alloc_mode: "smart_8_38",
+            alloc_value: 20
+          };
+        });
+        try {
+          await fetch(USER_GSHEET_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "execute_manual_orders", orders: instantOrders })
+          });
+        } catch (e) {}
+      }
       try {
         await fetch(USER_GSHEET_URL, {
           method: "POST",
@@ -3298,12 +3351,12 @@
   }
 
   function formatEntrySlTpHtml(entryV, slV, tpV) {
-    return "<span class='est-rtl-inline'>" +
-      "<span style='color:#e2e8f0;'>" + entryV + "</span>" +
-      "/" +
-      "<span style='color:#fca5a5;'>" + slV + "</span>" +
-      "/" +
-      "<span style='color:#86efac;'>" + tpV + "</span>" +
+    return "<span class='est-rtl-inline' dir='rtl'>" +
+      "<bdi style='color:#e2e8f0; direction:ltr;'>" + entryV + "</bdi>" +
+      "<span style='color:#64748b;'>&rlm;/&rlm;</span>" +
+      "<bdi style='color:#fca5a5; direction:ltr;'>" + slV + "</bdi>" +
+      "<span style='color:#64748b;'>&rlm;/&rlm;</span>" +
+      "<bdi style='color:#86efac; direction:ltr;'>" + tpV + "</bdi>" +
     "</span>";
   }
 
