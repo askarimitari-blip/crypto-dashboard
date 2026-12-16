@@ -1328,13 +1328,11 @@
     }
 
     const targetAsset = getTargetAssetFromMode(symVal);
-    const selectedTfNow = document.getElementById("timeframe").value;
     const candidates = new Array();
     (lastMissedSignals || new Array()).forEach(m => {
-      if (!m || (m.outcome && m.outcome !== "PENDING")) return;
+      if (!m || (m.outcome && String(m.outcome).toUpperCase() !== "PENDING")) return;
       const mAsset = getTargetAssetFromMode(m.symbol);
       if (mAsset !== targetAsset) return;
-      if (m.tf_used && String(m.tf_used) !== String(selectedTfNow)) return;
 
       const curP = getLivePriceForSymbol(m.symbol) || Number(m.entry);
       const tp = Number(m.tp), sl = Number(m.sl), ent = Number(m.entry);
@@ -1375,8 +1373,8 @@
         html += "<label style='display:flex; align-items:flex-start; gap:8px; background:#1e293b; border:1px solid #22c55e; border-radius:8px; padding:9px; margin:0; cursor:pointer; color:#f8fafc;'>" +
           "<input type='checkbox' class='manual-pick-chk' data-idx='" + i + "' checked style='width:17px; height:17px; margin-top:2px; accent-color:#22c55e;'>" +
           "<div style='flex:1; font-size:11.5px; line-height:1.7;'>" +
-            "<div style='display:flex; justify-content:space-between; align-items:center;'>" +
-              "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | اهرم " + levVal + "x)</b>" +
+            "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;'>" +
+              "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | " + (m.tf_used || tfVal) + " | اهرم " + levVal + "x)" + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + "</b>" +
               "<span style='background:#14532d; color:#4ade80; border:1px solid #22c55e; padding:1px 7px; border-radius:5px; font-size:10.5px;'>✨ مقرون‌به‌صرفه: " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
             "</div>" +
             "<div style='white-space:nowrap;'>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, m.sl, m.tp) + " <span style='color:#94a3b8; font-size:10px;'>(اولیه: " + m.entry + ")</span></div>" +
