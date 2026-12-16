@@ -1501,8 +1501,22 @@
     showSaveToast("✅ ترید خودکار فعال شد و مطابق استراتژی پایش می‌شود!");
   }
 
+  function calcLivePositionPnl(pos) {
+    const entry = Number(pos.entry_price || 0);
+    const margin = Number(pos.margin || pos.initial_margin || 0);
+    const lev = Number(pos.leverage || 4);
+    const realized = Number(pos.realized_partial || 0);
+    const liveP = getLivePriceForSymbol(pos.symbol) || Number(pos.current_price || 0);
+    if (entry > 0 && liveP > 0 && margin > 0) {
+      const isLong = String(pos.side || "LONG").toUpperCase() === "LONG";
+      const pct = isLong ? ((liveP - entry) / entry) : ((entry - liveP) / entry);
+      return Math.round((realized + margin * lev * pct) * 100) / 100;
+    }
+    return Number(pos.unrealized_pnl || 0);
+  }
+
   function buildClosePosRowHtml(pos, idx) {
-    const pnl = Number(pos.unrealized_pnl || 0);
+    const pnl = calcLivePositionPnl(pos);
     const mrg = Number(pos.margin || pos.initial_margin || 0);
     const finalVal = Math.max(0, mrg + pnl);
     const pnlColor = pnl >= 0 ? "#4ade80" : "#fb7185";
@@ -2930,6 +2944,12 @@
     refreshWalletDisplay();
     renderNewsBox();
     renderPrimaryStats();
+    if (document.getElementById("close-pos-modal").style.display === "flex") {
+      const prevChecked = new Set(Array.from(document.querySelectorAll(".chk-close-pos-item:checked")).map(cb => cb.dataset.idx));
+      openClosePositionsModal();
+      document.querySelectorAll(".chk-close-pos-item").forEach(cb => { if (prevChecked.has(cb.dataset.idx)) cb.checked = true; });
+      updateCloseModalSelectionCount();
+    }
     if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
   }
 
@@ -3427,7 +3447,8 @@
     if (posList.length) {
       posList.forEach(pos => {
         const tr = document.createElement("tr");
-        const cls = pos.unrealized_pnl >= 0 ? "pos-green" : "neg-red";
+        const livePnl = calcLivePositionPnl(pos);
+        const cls = livePnl >= 0 ? "pos-green" : "neg-red";
         const pTf = pos.tf_used || (getTargetAssetFromMode(pos.symbol) === "BTC" ? "4h" : "1d");
         const pSide = String(pos.side || "LONG").toUpperCase();
         const optBadgeP = (pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? " ⚡" : "";
@@ -3437,7 +3458,7 @@
           pTf + " | " + (pos.leverage || 4) + "x | " + pSide,
           pos.margin + " $",
           formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp),
-          (pos.unrealized_pnl >= 0 ? "+" : "") + pos.unrealized_pnl + " $"
+          (livePnl >= 0 ? "+" : "") + livePnl.toFixed(2) + " $"
         );
         vals.forEach((v, idx) => {
           const td = document.createElement("td");
