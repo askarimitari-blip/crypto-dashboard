@@ -51,8 +51,11 @@
     .notif-banner { display: none; background: #1e3a8a; border: 2px solid #38bdf8; color: #f8fafc; padding: 12px; border-radius: 10px; margin-bottom: 12px; font-size: 12px; white-space: pre-line; }
     .btn-excel { background: #16a34a; color: white; border: none; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 10.5px; width: auto !important; display: inline-flex; align-items: center; gap: 4px; }
     table { width: 100%; border-collapse: collapse; font-size: 11px; text-align: center; margin-top: 10px; }
-    th, td { padding: 7px 4px; border-bottom: 1px solid #334155; }
-    th { background: #0f172a; color: #38bdf8; }
+    th, td { padding: 7px 6px; border-bottom: 1px solid #334155; vertical-align: middle; }
+    th { background: #0f172a; color: #38bdf8; white-space: nowrap; line-height: 1.4; }
+    td { white-space: nowrap; }
+    .est-rtl-inline { display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 4px; direction: rtl; white-space: nowrap; font-size: 10.5px; }
+    .est-rtl-inline span { direction: ltr; unicode-bidi: isolate; font-weight: bold; }
     .pos-green { color: #4ade80; font-weight: bold; direction: ltr; }
     .neg-red { color: #f87171; font-weight: bold; direction: ltr; }
     .chart-toggles { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12px; background: #0f172a; padding: 10px; border-radius: 8px; }
@@ -358,7 +361,7 @@
       </div>
       <table>
         <thead>
-          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>وضعیت / سود و زیان</th></tr>
+          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>ورود / &rlm;SL / &rlm;TP</th><th>سود و زیان</th></tr>
         </thead>
         <tbody id="open-pos-body">
           <tr><td colspan="6" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
@@ -610,8 +613,8 @@
             <th>نماد</th>
             <th>جهت / اهرم / تایم‌فریم</th>
             <th>مبلغ پیشنهادی</th>
-            <th dir="rtl">ورود / &rlm;SL / &rlm;TP</th>
-            <th style="line-height:1.35;">صندوق<br><span style="font-size:10px; font-weight:normal;">(اولیه و نهایی)</span></th>
+            <th>ورود / &rlm;SL / &rlm;TP</th>
+            <th>صندوق (اولیه / نهایی)</th>
             <th style="width:54px;">🎯 نتیجه</th>
           </tr>
         </thead>
@@ -636,7 +639,7 @@
         <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap; margin-right:auto;" onclick="exportExcel()">📥 اکسل</button>
       </div>
       <table>
-        <thead><tr><th>زمان</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
+        <thead><tr><th>زمان</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم</th><th>ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
         <tbody id="trades-body"><tr><td colspan="10">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
@@ -1363,8 +1366,7 @@
               "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | اهرم " + levVal + "x)</b>" +
               "<span style='background:#14532d; color:#4ade80; border:1px solid #22c55e; padding:1px 7px; border-radius:5px; font-size:10.5px;'>✨ مقرون‌به‌صرفه: " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
             "</div>" +
-            "<div>قیمت لحظه‌ای ورود: <b style='color:#fbbf24; direction:ltr;'>" + item.livePrice + "</b> (سیگنال اولیه: " + m.entry + ")</div>" +
-            "<div>حد ضرر (SL): <b style='color:#f87171;'>" + m.sl + "</b> | حد سود (TP): <b style='color:#4ade80;'>" + m.tp + "</b></div>" +
+            "<div style='white-space:nowrap;'>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, m.sl, m.tp) + " <span style='color:#94a3b8; font-size:10px;'>(اولیه: " + m.entry + ")</span></div>" +
           "</div>" +
         "</label>";
       });
@@ -1446,11 +1448,11 @@
           "<span><b style='color:#38bdf8; font-size:12px;'>" + pos.symbol + "</b> &nbsp;|&nbsp; <b style='color:" + (sideStr === "LONG" ? "#4ade80" : "#fb7185") + "; direction:ltr;'>" + sideStr + " / " + (pos.leverage || 4) + "x / " + tfStr + "</b></span>" +
           "<span style='color:#94a3b8; font-size:10.5px;'>🕒 " + (pos.open_time || "---") + "</span>" +
         "</div>" +
-        "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:4px 10px;'>" +
-          "<div>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b></div>" +
-          "<div dir='rtl'>ورود / &rlm;SL / &rlm;TP: <b style='color:#cbd5e1; direction:rtl; unicode-bidi:embed;'>" + pos.entry_price + " / " + pos.sl + " / " + pos.tp + "</b></div>" +
-          "<div>سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
-          "<div>مبلغ نهایی لحظه‌ای: <b style='color:#fbbf24; direction:ltr;'>" + finalVal.toFixed(2) + " $</b></div>" +
+        "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:5px 12px;'>" +
+          "<div style='white-space:nowrap;'>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b></div>" +
+          "<div style='white-space:nowrap;'>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp) + "</div>" +
+          "<div style='white-space:nowrap;'>سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
+          "<div style='white-space:nowrap;'>مبلغ نهایی لحظه‌ای: <b style='color:#fbbf24; direction:ltr;'>" + finalVal.toFixed(2) + " $</b></div>" +
         "</div>" +
       "</div>" +
     "</label>";
@@ -3281,6 +3283,16 @@
     }
   }
 
+  function formatEntrySlTpHtml(entryV, slV, tpV) {
+    return "<span class='est-rtl-inline'>" +
+      "<span style='color:#e2e8f0;'>" + entryV + "</span>" +
+      " / " +
+      "<span style='color:#fca5a5;'>" + slV + "</span>" +
+      " / " +
+      "<span style='color:#86efac;'>" + tpV + "</span>" +
+    "</span>";
+  }
+
   function updateExtraTabs(all) {
     if (!all) return;
     if (all.last_notif && all.last_notif.id && String(all.last_notif.id) !== String(lastNotifId)) {
@@ -3328,14 +3340,17 @@
           pos.symbol + optBadgeP,
           pTf + " | " + (pos.leverage || 4) + "x | " + pSide,
           pos.margin + " $",
-          pos.entry_price + " / " + pos.sl + " / " + pos.tp,
+          formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp),
           (pos.unrealized_pnl >= 0 ? "+" : "") + pos.unrealized_pnl + " $"
         );
         vals.forEach((v, idx) => {
           const td = document.createElement("td");
-          td.textContent = v;
+          if (idx === 4) {
+            td.innerHTML = v;
+          } else {
+            td.textContent = v;
+          }
           if (idx === 1) td.style.cssText = "color:#38bdf8; font-weight:bold;";
-          if (idx === 4) td.style.cssText = "direction:rtl; font-size:10.5px; white-space:nowrap;";
           if (idx === 5) td.className = cls;
           tr.appendChild(td);
         });
@@ -3362,7 +3377,7 @@
         globalTrades.forEach(t => {
           const w = t.pnl >= 0;
           const tr = document.createElement("tr");
-          const estStr = (t.entry_price !== undefined) ? (t.entry_price + " / " + (t.sl || "-") + " / " + (t.tp || "-")) : "---";
+          const estHtml = (t.entry_price !== undefined) ? formatEntrySlTpHtml(t.entry_price, t.sl || "-", t.tp || "-") : "---";
           const tTf = t.tf_used || (getTargetAssetFromMode(t.symbol) === "BTC" ? "4h" : "1d");
           const tSide = String(t.side || "LONG").toUpperCase();
           const isManualT = String(t.exec_mode || "").toUpperCase() === "MANUAL" || String(t.symbol || "").includes("تست");
@@ -3379,7 +3394,7 @@
             t.symbol,
             execLabel,
             tTf + " | " + (t.leverage || 2) + "x | " + tSide,
-            estStr,
+            estHtml,
             t.invested + " $",
             (w ? "+" : "") + t.pnl + " $",
             returnedToPool + " $",
@@ -3388,10 +3403,13 @@
           );
           cells.forEach((val, idx) => {
             const c = document.createElement("td");
-            c.textContent = val;
+            if (idx === 4) {
+              c.innerHTML = val;
+            } else {
+              c.textContent = val;
+            }
             if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
             if (idx === 2) c.style.cssText = "font-weight:bold; white-space:nowrap; color:" + (isManualT ? "#fbbf24" : "#4ade80") + ";";
-            if (idx === 4) c.style.direction = "ltr";
             if (idx === 5) c.style.fontWeight = "bold";
             if (idx === 6) c.className = w ? "pos-green" : "neg-red";
             if (idx === 7 || idx === 9) c.style.color = "#fbbf24";
@@ -3451,15 +3469,18 @@
             m.symbol + optMarkM,
             tfStr + " | " + levStr + " | " + sideStr,
             vInit.toFixed(2) + " $",
-            m.entry + " / " + m.sl + " / " + m.tp,
+            formatEntrySlTpHtml(m.entry, m.sl, m.tp),
             fundDisplay
           );
           vals.forEach((v, idx) => {
             const c = document.createElement("td");
-            c.textContent = v;
+            if (idx === 4) {
+              c.innerHTML = v;
+            } else {
+              c.textContent = v;
+            }
             if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
             if (idx === 2) c.style.cssText = "direction:ltr; font-weight:bold; white-space:nowrap; color:" + (sideStr === "LONG" ? "#4ade80" : "#f87171") + ";";
-            if (idx === 4) c.style.cssText = "direction:rtl; unicode-bidi:embed; font-size:10.5px; white-space:nowrap;";
             if (idx === 5) c.style.cssText = "color:#fbbf24; direction:ltr; white-space:nowrap;";
             tr.appendChild(c);
           });
