@@ -2,15 +2,17 @@
   "name": "دستیار هوشمند ترید ۵ بازاری",
   "short_name": "ترید ۵ بازاری",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
   "theme_color": "#0284c7",
-  "orientation": "portrait",
+  "orientation": "any",
   "icons": [
     {
-      "src": "data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230284c7'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='white'>📈</text></svg>",
-      "sizes": "192x192",
-      "type": "image/svg+xml"
+      "src": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzBmMTcyYSIvPjxyZWN0IHg9IjIyIiB5PSIyMiIgd2lkdGg9IjQ2OCIgaGVpZ2h0PSI0NjgiIHJ4PSI5NCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjMzhiZGY4IiBzdHJva2Utd2lkdGg9IjE2Ii8+PHBhdGggZD0iTTEwNSAzNDAgTDE5NSAyNDUgTDI2NSAyOTAgTDQwMCAxNTAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzIyYzU1ZSIgc3Ryb2tlLXdpZHRoPSIzMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBvbHlnb24gcG9pbnRzPSI0MDAsMTUwIDM0NiwxNTUgMzk0LDIwNCIgZmlsbD0iIzIyYzU1ZSIvPjx0ZXh0IHg9IjI1NiIgeT0iNDMyIiBmb250LWZhbWlseT0iVGFob21hLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iNjgiIGZvbnQtd2VpZ2h0PSJib2xkIiBmaWxsPSIjZmJiZjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIj41TSBBSTwvdGV4dD48L3N2Zz4=",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }

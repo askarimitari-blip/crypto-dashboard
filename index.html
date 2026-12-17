@@ -110,11 +110,10 @@
       #news-shield-bar > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 6px 8px !important; font-size: 11px !important; }
       #assets-cards-grid { grid-template-columns: 1fr 1fr !important; }
       #card-asset-oil { grid-column: 1 / -1; width: 52%; justify-self: center; }
-      .grid-3 { gap: 6px !important; align-items: stretch !important; }
-      .grid-2 { align-items: stretch !important; }
-      .grid-3 > div, .grid-2 > div { display: flex !important; flex-direction: column !important; justify-content: flex-end !important; }
+      .grid-3 { gap: 6px !important; align-items: end !important; }
+      .grid-2 { align-items: end !important; }
       .grid-3 label, .grid-2 label { font-size: 10px !important; line-height: 1.35 !important; margin-top: 6px !important; margin-bottom: 4px !important; }
-      .grid-3 input, .grid-3 select, .grid-2 input, .grid-2 select { padding: 7px 5px !important; font-size: 11px !important; height: 35px !important; margin-top: 0 !important; }
+      .grid-3 input, .grid-3 select, .grid-2 input, .grid-2 select { padding: 7px 5px !important; font-size: 11px !important; height: 36px !important; margin-top: 0 !important; touch-action: manipulation; }
     }
     @media (orientation: landscape) and (max-width: 950px) {
       #news-shield-bar > div:first-child { display: flex !important; flex-wrap: nowrap !important; justify-content: space-between !important; align-items: center !important; gap: 6px !important; font-size: 11px !important; }
@@ -246,10 +245,10 @@
           <span>🏦 صندوق امن: <b id="vault-bal" style="color:#fbbf24; direction:ltr;">0.00 $</b></span>
         </div>
         <span id="sym" style="display:none;"></span>
-        <div style="display:flex; align-items:center; gap:6px; margin-right:auto; flex-wrap:wrap;">
-          <button type="button" id="btn-explore-mode" onclick="toggleExploreMode()" style="background:#052e16; border:1.5px solid #22c55e; color:#4ade80; border-radius:6px; padding:4px 9px; font-size:11px; font-weight:bold; cursor:pointer;">🟢 حالت ترید (همگام)</button>
-          <button type="button" id="btn-param-touch-lock" onclick="toggleParamTouchLock()" style="background:#0f172a; border:1px solid #f59e0b; color:#fbbf24; border-radius:6px; padding:4px 9px; font-size:11px; font-weight:bold; cursor:pointer;">🔓 ویرایش آزاد</button>
-          <button type="button" class="btn-help" onclick="toggleHelp()">❓ راهنما (Help)</button>
+        <div style="display:flex; align-items:center; gap:5px; margin-right:auto; flex-wrap:nowrap;">
+          <button type="button" id="btn-explore-mode" onclick="toggleExploreMode()" style="background:#052e16; border:1.5px solid #22c55e; color:#4ade80; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap;">🟢 حالت ترید</button>
+          <button type="button" id="btn-param-touch-lock" onclick="toggleParamTouchLock()" style="background:#0f172a; border:1px solid #f59e0b; color:#fbbf24; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap;">🔓 ویرایش آزاد</button>
+          <button type="button" class="btn-help" style="padding:4px 8px; font-size:10.5px; white-space:nowrap;" onclick="toggleHelp()">❓ راهنما</button>
         </div>
       </div>
 
@@ -2004,16 +2003,17 @@
   }
 
   let isParamTouchLocked = localStorage.getItem("t5_param_touch_lock") === "1";
-  let dbConnNotifEnabled = localStorage.getItem("t5_db_conn_notif") === "1";
+  let dbConnNotifEnabled = localStorage.getItem("t5_db_conn_notif") !== "0";
   let prevDbConnectedState = null;
 
   function applyParamTouchLock() {
+    const effectiveLock = isParamTouchLocked && !isExploreMode;
     const card = document.getElementById("params-settings-card");
     const assetsGrid = document.getElementById("assets-cards-grid");
     const btn = document.getElementById("btn-param-touch-lock");
     if (assetsGrid) {
-      assetsGrid.style.pointerEvents = isParamTouchLocked ? "none" : "auto";
-      assetsGrid.style.opacity = isParamTouchLocked ? "0.78" : "1";
+      assetsGrid.style.pointerEvents = effectiveLock ? "none" : "auto";
+      assetsGrid.style.opacity = effectiveLock ? "0.78" : "1";
     }
     ["btn-ctf-15m", "btn-ctf-1h", "btn-ctf-4h", "btn-ctf-1d", "btn-chart-btc", "btn-chart-gold", "btn-chart-sp500", "btn-chart-usdjpy", "btn-chart-oil"].forEach(id => {
       const el = document.getElementById(id);
@@ -2026,7 +2026,7 @@
     if (card) {
       card.querySelectorAll("input, select, .btn-reset, .num-step-btn").forEach(el => {
         if (!el.closest("#tg-slot-main") && !el.closest("#api-slot-main")) {
-          if (isParamTouchLocked) {
+          if (effectiveLock) {
             el.disabled = true;
             if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) { el.style.opacity = "0.45"; el.style.cursor = "not-allowed"; }
           } else if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) {
@@ -2036,9 +2036,9 @@
       });
     }
     if (btn) {
-      btn.innerHTML = isParamTouchLocked ? "🔒 پارامترها قفل است" : "🔓 ویرایش آزاد";
-      btn.style.borderColor = isParamTouchLocked ? "#ef4444" : "#f59e0b";
-      btn.style.color = isParamTouchLocked ? "#fca5a5" : "#fbbf24";
+      btn.innerHTML = effectiveLock ? "🔒 ویرایش قفل" : "🔓 ویرایش آزاد";
+      btn.style.borderColor = effectiveLock ? "#ef4444" : "#f59e0b";
+      btn.style.color = effectiveLock ? "#fca5a5" : "#fbbf24";
     }
   }
 
@@ -3700,6 +3700,11 @@
       isParamTouchLocked = Boolean(s.param_touch_locked);
       localStorage.setItem("t5_param_touch_lock", isParamTouchLocked ? "1" : "0");
     }
+    if (s.db_conn_notif !== undefined) {
+      dbConnNotifEnabled = Boolean(s.db_conn_notif);
+      localStorage.setItem("t5_db_conn_notif", dbConnNotifEnabled ? "1" : "0");
+      initDbConnNotifUI();
+    }
     setIfIdle("tg_enabled", String(s.tg_enabled || false));
     if (s.tg_token) setIfIdle("tg_token", s.tg_token);
     if (s.tg_chat_id) setIfIdle("tg_chat_id", s.tg_chat_id);
@@ -3739,23 +3744,26 @@
     const btn = document.getElementById("btn-explore-mode");
     if (isExploreMode) {
       if (btn) {
-        btn.innerHTML = "🧭 حالت کاوش و تحلیل";
+        btn.innerHTML = "🧭 حالت کاوش";
         btn.style.background = "#1e1b4b";
         btn.style.borderColor = "#a855f7";
         btn.style.color = "#d8b4fe";
       }
-      showSaveToast("🧭 حالت کاوش و تحلیل فعال شد (تغییرات ذخیره یا به دستگاه دیگر منتقل نمی‌شوند)");
+      enforceAllRules();
+      applyParamTouchLock();
+      showSaveToast("🧭 حالت کاوش فعال شد (منوها آزاد هستند و تغییرات ذخیره نمی‌شوند)");
     } else {
       if (btn) {
-        btn.innerHTML = "🟢 حالت ترید (همگام)";
+        btn.innerHTML = "🟢 حالت ترید";
         btn.style.background = "#052e16";
         btn.style.borderColor = "#22c55e";
         btn.style.color = "#4ade80";
       }
       lastAppliedSettingsSig = "";
       if (window.latestFullSettings) applySettings(window.latestFullSettings);
+      applyParamTouchLock();
       syncAll();
-      showSaveToast("🟢 بازگشت به حالت ترید (همگام) — تنظیمات اصلی بازیابی شدند");
+      showSaveToast("🟢 بازگشت به حالت ترید — تنظیمات اصلی بازیابی شدند");
     }
   }
 
@@ -3784,6 +3792,7 @@
       risk_percent: parseFloat(document.getElementById("risk").value) || 2,
       auto_trade: document.getElementById("auto").value === "true",
       param_touch_locked: Boolean(isParamTouchLocked),
+      db_conn_notif: Boolean(dbConnNotifEnabled),
       ringtone_type: (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic",
       tg_enabled: document.getElementById("tg_enabled").value === "true",
       tg_token: document.getElementById("tg_token").value.trim(),
@@ -4588,7 +4597,20 @@
   initDbConnNotifUI();
   setTimeout(applyParamTouchLock, 300);
 
-  // جلوگیری از خروج تصادفی از صفحه هنگام باز بودن برنامه
+  // قفل کردن دکمه Back گوشی و جلوگیری از خروج تصادفی هنگام باز بودن برنامه
+  function lockBrowserBackButton() {
+    try {
+      window.history.pushState({ t5_locked: true }, "", window.location.href);
+    } catch (e) {}
+  }
+  lockBrowserBackButton();
+  window.addEventListener("popstate", () => {
+    if (document.getElementById("main-app").style.display === "block") {
+      lockBrowserBackButton();
+      showSaveToast("🔒 دکمه بازگشت (Back) برای جلوگیری از خروج تصادفی قفل است");
+    }
+  });
+
   window.addEventListener("beforeunload", (e) => {
     if (document.getElementById("main-app").style.display === "block") {
       e.preventDefault();
