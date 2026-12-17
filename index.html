@@ -1223,7 +1223,7 @@
     '    const nowStr = new Date().toISOString().slice(0, 16).replace("T", " ");',
     '    let freeBal = Number(current.paper_balance !== undefined ? current.paper_balance : (current.settings && current.settings.base_capital) || 100);',
     '    const openedMissedIds = new Set();',
-    '    incoming.orders.forEach(ord => { if (ord.missed_id) openedMissedIds.add(String(ord.missed_id)); const ent = Number(ord.entry_price), sl = Number(ord.sl), lev = Number(ord.leverage || 4), aMode = String(ord.alloc_mode || "percent"); let mrg = aMode === "fixed" ? Math.min(freeBal, Number(ord.alloc_value || 20)) : (aMode === "all" ? freeBal : (aMode === "smart_8_38" ? Math.min(freeBal * 0.38, (freeBal * 0.036) / Math.max(lev * ((Math.abs(ent - sl) / Math.max(ent, 1e-8)) + 0.001), 1e-6), freeBal) : freeBal * (Number(ord.alloc_value || 20) / 100))); mrg = Math.round(Math.max(0, mrg) * 100) / 100; if (mrg > 0) { freeBal = Math.round(Math.max(0, freeBal - mrg) * 100) / 100; current.open_positions.push({ status: "OPEN", open_time: nowStr, symbol: ord.symbol, side: ord.side, leverage: lev, tf_used: ord.tf_used || "4h", ema_period: Number(ord.ema_period || 100), rsi_period: Number(ord.rsi_period || 14), atr_mult: Number(ord.atr_mult || 2.0), source_type: "MANUAL", exec_mode: "MANUAL", entry_price: ent, initial_sl: sl, sl: sl, tp: Number(ord.tp), r_dist: Math.abs(ent - sl), initial_margin: mrg, margin: mrg, partial_done: false, realized_partial: 0, partial_fee: 0, peak_hi: ent, unrealized_pnl: 0 }); } });',
+    '    incoming.orders.forEach(ord => { if (ord.missed_id) openedMissedIds.add(String(ord.missed_id)); const ent = Number(ord.entry_price), sl = Number(ord.sl), lev = Number(ord.leverage || 4), aMode = String(ord.alloc_mode || "percent"); let mrg = aMode === "fixed" ? Math.min(freeBal, Number(ord.alloc_value || 20)) : (aMode === "all" ? freeBal : (aMode === "smart_8_38" ? Math.min(freeBal * 0.38, (freeBal * 0.036) / Math.max(lev * ((Math.abs(ent - sl) / Math.max(ent, 1e-8)) + 0.001), 1e-6), freeBal) : freeBal * (Number(ord.alloc_value || 20) / 100))); mrg = Math.round(Math.max(0, mrg) * 100) / 100; if (mrg > 0) { freeBal = Math.round(Math.max(0, freeBal - mrg) * 100) / 100; current.open_positions.push({ status: "OPEN", open_time: nowStr, symbol: ord.symbol, side: ord.side, leverage: lev, tf_used: ord.tf_used || "4h", ema_period: Number(ord.ema_period || 100), rsi_period: Number(ord.rsi_period || 14), atr_mult: Number(ord.atr_mult || 2.0), source_type: "MANUAL", source_strategy: String(ord.source_strategy || ""), exec_mode: "MANUAL", entry_price: ent, initial_sl: sl, sl: sl, tp: Number(ord.tp), r_dist: Math.abs(ent - sl), initial_margin: mrg, margin: mrg, partial_done: false, realized_partial: 0, partial_fee: 0, peak_hi: ent, unrealized_pnl: 0 }); } });',
     '    current.paper_balance = freeBal;',
     '    if (openedMissedIds.size > 0 && Array.isArray(current.missed_signals)) { current.missed_signals = current.missed_signals.filter(m => !openedMissedIds.has(String(m.id || m.time))); }',
     '  } else if (incoming.action === "reset_simulator") {',
@@ -1467,6 +1467,7 @@
           const it = autoPicks[Number(cb.dataset.idx)];
           return {
             missed_id: String(it.raw.id || it.raw.time || ""),
+            source_strategy: String(it.raw.source_strategy || it.raw.source_type || ""),
             symbol: it.raw.symbol,
             side: it.raw.side,
             entry_price: it.livePrice,
@@ -3389,10 +3390,11 @@
 
   function getSourceBadgeIcon(obj) {
     if (!obj) return "";
-    const src = String(obj.source_type || obj.source_strategy || "").toUpperCase();
+    const strat = String(obj.source_strategy || "").toUpperCase();
+    const src = String(obj.source_type || "").toUpperCase();
     const execM = String(obj.exec_mode || "").toUpperCase();
-    if (src === "AUTO_5") return "🌟";
-    if (src.startsWith("AUTO_SINGLE") || (execM === "AUTO" && src !== "MANUAL")) return "🤖";
+    if (strat === "AUTO_5" || src === "AUTO_5") return "🌟";
+    if (strat.startsWith("AUTO_SINGLE") || src.startsWith("AUTO_SINGLE") || (execM === "AUTO" && src !== "MANUAL")) return "🤖";
     return "";
   }
 
