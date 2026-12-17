@@ -360,7 +360,7 @@
 
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-        <h4 style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال (سبد ۵ بازاری)</h4>
+         <h4 style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال</h4>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <button type="button" onclick="openStartTradeModal()" style="background:#16a34a; color:white; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px;">🚀 باز کردن / شروع ترید</button>
           <button type="button" onclick="openClosePositionsModal()" style="background:#dc2626; color:white; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px;">🛑 بستن پوزیشن‌ها / توقف</button>
@@ -1364,11 +1364,11 @@
             const m = item.raw;
             return "<label style='display:flex; align-items:flex-start; gap:8px; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; padding:8px; margin-bottom:6px; cursor:pointer; color:#f8fafc;'>" +
               "<input type='checkbox' class='manual-pick-chk' data-idx='" + i + "' style='width:16px; height:16px; margin-top:2px; accent-color:#38bdf8;'>" +
-              "<div style='flex:1; font-size:11px; line-height:1.65;'>" +
-                "<div style='display:flex; justify-content:space-between; align-items:center;'>" +
-                  "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | " + (m.tf_used || "1d") + ")</b>" +
-                  "<span style='color:#4ade80; font-size:10px;'>✨ امتیاز: " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
-                "</div>" +
+            "<div style='flex:1; font-size:11px; line-height:1.65;'>" +
+              "<div style='display:flex; justify-content:space-between; align-items:center;'>" +
+                "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | " + (m.tf_used || "1d") + ") " + getSourceBadgeIcon(m) + "</b>" +
+                "<span style='color:#4ade80; font-size:10px;'>✨ امتیاز: " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
+              "</div>" +
                 "<div>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, item.adjSl || m.sl, item.adjTp || m.tp) + "</div>" +
               "</div></label>";
           }).join("") +
@@ -1526,7 +1526,7 @@
       "<input type='checkbox' class='chk-close-pos-item' data-idx='" + idx + "' onchange='updateCloseModalSelectionCount()' style='width:17px; height:17px; margin-top:3px; accent-color:#f59e0b; flex-shrink:0;'>" +
       "<div style='flex:1; font-size:11px; line-height:1.75;'>" +
         "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-bottom:1px solid #1e293b; padding-bottom:4px; margin-bottom:4px;'>" +
-          "<span><b style='color:#38bdf8; font-size:12px;'>" + pos.symbol + "</b> &nbsp;|&nbsp; <b style='color:" + (sideStr === "LONG" ? "#4ade80" : "#fb7185") + "; direction:ltr;'>" + sideStr + " / " + (pos.leverage || 4) + "x / " + tfStr + "</b></span>" +
+          "<span><b style='color:#38bdf8; font-size:12px;'>" + pos.symbol + " " + getSourceBadgeIcon(pos) + ((pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? " ⚡" : "") + "</b> &nbsp;|&nbsp; <b style='color:" + (sideStr === "LONG" ? "#4ade80" : "#fb7185") + "; direction:ltr;'>" + sideStr + " / " + (pos.leverage || 4) + "x / " + tfStr + "</b></span>" +
           "<span style='color:#94a3b8; font-size:10.5px;'>🕒 " + (pos.open_time || "---") + "</span>" +
         "</div>" +
         "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:6px 14px;'>" +
@@ -2029,11 +2029,13 @@
           if (effectiveLock) {
             el.disabled = true;
             if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) { el.style.opacity = "0.45"; el.style.cursor = "not-allowed"; }
-          } else if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) {
-            el.disabled = false; el.style.opacity = "1"; el.style.cursor = "pointer";
+          } else {
+            el.disabled = false;
+            if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) { el.style.opacity = "1"; el.style.cursor = "pointer"; }
           }
         }
       });
+      enforceAllRules();
     }
     if (btn) {
       btn.innerHTML = effectiveLock ? "🔒 ویرایش قفل" : "🔓 ویرایش آزاد";
@@ -2664,7 +2666,7 @@
 
     // سرویس ترجمه پشتیبان در صورت محدود شدن درخواست‌ها در مرورگر کامپیوتر
     try {
-      const mUrl = ["https://", "api.mymemory.", "translated.", "net/get?q=", encodeURIComponent(enText.slice(0, 480)), "&langpair=en|fa"].join("");
+      const mUrl = ["https://", "api.", "mymemory.", "translated.", "net/get?q=", encodeURIComponent(enText.slice(0, 480)), "&langpair=en|fa"].join("");
       const rm = await fetch(mUrl);
       if (rm.ok) {
 
@@ -3385,6 +3387,36 @@
     return s.length >= 16 && s[4] === "-" ? s.slice(5, 16) : s;
   }
 
+  function getSourceBadgeIcon(obj) {
+    if (!obj) return "";
+    const src = String(obj.source_type || obj.source_strategy || "").toUpperCase();
+    const execM = String(obj.exec_mode || "").toUpperCase();
+    if (src === "AUTO_5") return "🌟";
+    if (src.startsWith("AUTO_SINGLE") || (execM === "AUTO" && src !== "MANUAL")) return "🤖";
+    return "";
+  }
+
+  function formatSymbolTwoLineHtml(symStr, extraBadges) {
+    const aKey = getTargetAssetFromMode(symStr);
+    const iconMap = { BTC: "₿", GOLD: "🪙", OIL: "🛢️", SP500: "📈", USDJPY: "💱" };
+    const mIcon = iconMap[aKey] || "📊";
+    const subLine = mIcon + (extraBadges ? (" " + extraBadges.trim()) : "");
+    return "<div style='line-height:1.35; text-align:center;'>" +
+      "<div style='color:#38bdf8; font-weight:bold; direction:ltr;'>" + symStr + "</div>" +
+      "<div style='font-size:11px; margin-top:1px;'>" + subLine + "</div>" +
+    "</div>";
+  }
+
+  function formatFundInitFinalHtml(initVal, finalVal, isResolved) {
+    const initStr = Number(initVal || 0).toFixed(2) + " $";
+    const finalStr = isResolved ? (Number(finalVal || 0).toFixed(2) + " $") : "⏳";
+    return "<span class='est-rtl-inline' dir='rtl' style='color:#fbbf24;'>" +
+      "<bdi style='direction:ltr; font-weight:bold;'>" + initStr + "</bdi>" +
+      "<span style='color:#64748b;'>&rlm;/&rlm;</span>" +
+      "<bdi style='direction:ltr; font-weight:bold;'>" + finalStr + "</bdi>" +
+    "</span>";
+  }
+
   function calcRrString(entryV, slV, tpV) {
     const e = Number(entryV || 0), s = Number(slV || 0), t = Number(tpV || 0);
     const r = Math.abs(e - s);
@@ -3451,10 +3483,10 @@
         const cls = livePnl >= 0 ? "pos-green" : "neg-red";
         const pTf = pos.tf_used || (getTargetAssetFromMode(pos.symbol) === "BTC" ? "4h" : "1d");
         const pSide = String(pos.side || "LONG").toUpperCase();
-        const optBadgeP = (pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? " ⚡" : "";
+        const optBadgeP = ((pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? "⚡ " : "") + getSourceBadgeIcon(pos);
         const vals = new Array(
           formatCompactTime(pos.open_time),
-          pos.symbol + optBadgeP,
+          formatSymbolTwoLineHtml(pos.symbol, optBadgeP),
           pTf + " | " + (pos.leverage || 4) + "x | " + pSide,
           pos.margin + " $",
           formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp),
@@ -3462,12 +3494,11 @@
         );
         vals.forEach((v, idx) => {
           const td = document.createElement("td");
-          if (idx === 4) {
+          if (idx === 1 || idx === 4) {
             td.innerHTML = v;
           } else {
             td.textContent = v;
           }
-          if (idx === 1) td.style.cssText = "color:#38bdf8; font-weight:bold;";
           if (idx === 5) td.className = cls;
           tr.appendChild(td);
         });
@@ -3512,9 +3543,10 @@
           const rrValT = t.rr_ratio || calcRrString(t.entry_price, t.sl, t.tp);
           const dirTwoLineHtml = "<div style='line-height:1.35; direction:ltr;'><div>" + tTf + " | " + (t.leverage || 2) + "x | " + tSide + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + rrValT + "</div></div>";
 
+          const symTwoLineT = formatSymbolTwoLineHtml(t.symbol, getSourceBadgeIcon(t));
           const cells = new Array(
             timeTwoLineHtml,
-            t.symbol,
+            symTwoLineT,
             execLabel,
             dirTwoLineHtml,
             estHtml,
@@ -3526,12 +3558,11 @@
           );
           cells.forEach((val, idx) => {
             const c = document.createElement("td");
-            if (idx === 0 || idx === 3 || idx === 4) {
+            if (idx === 0 || idx === 1 || idx === 3 || idx === 4) {
               c.innerHTML = val;
             } else {
               c.textContent = val;
             }
-            if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
             if (idx === 2) c.style.cssText = "font-weight:bold; white-space:nowrap; color:" + (isManualT ? "#fbbf24" : "#4ade80") + ";";
             if (idx === 5) c.style.fontWeight = "bold";
             if (idx === 6) c.className = w ? "pos-green" : "neg-red";
@@ -3595,29 +3626,26 @@
           const vFinal = isResolved
             ? Number(m.vault_final !== undefined ? m.vault_final : vInit)
             : null;
-          const fundDisplay = isResolved
-            ? (vInit.toFixed(2) + " / " + vFinal.toFixed(2) + " $")
-            : (vInit.toFixed(2) + " / ⏳ $");
+          const fundDisplayHtml = formatFundInitFinalHtml(vInit, vFinal, isResolved);
 
-          const optMarkM = (m.auto_opt_sl || m.auto_opt_tp) ? " ⚡" : "";
+          const optMarkM = ((m.auto_opt_sl || m.auto_opt_tp) ? "⚡ " : "") + getSourceBadgeIcon(m);
+          const symTwoLineM = formatSymbolTwoLineHtml(m.symbol, optMarkM);
           const vals = new Array(
             timeAgeHtml,
-            m.symbol + optMarkM,
+            symTwoLineM,
             dirRrHtml,
             vInit.toFixed(2) + " $",
             formatEntrySlTpHtml(m.entry, m.sl, m.tp),
-            fundDisplay
+            fundDisplayHtml
           );
           vals.forEach((v, idx) => {
             const c = document.createElement("td");
-            if (idx === 0 || idx === 2 || idx === 4) {
+            if (idx === 0 || idx === 1 || idx === 2 || idx === 4 || idx === 5) {
               c.innerHTML = v;
             } else {
               c.textContent = v;
             }
-            if (idx === 1) c.style.cssText = "color:#38bdf8; font-weight:bold;";
             if (idx === 2) c.style.cssText = "font-weight:bold; white-space:nowrap; color:" + (sideStr === "LONG" ? "#4ade80" : "#f87171") + ";";
-            if (idx === 5) c.style.cssText = "color:#fbbf24; direction:ltr; white-space:nowrap;";
             tr.appendChild(c);
           });
 
@@ -4068,7 +4096,8 @@
       "به صندوق ($)", "موجودی فعال ($)", "صندوق امن ($)"
     ];
 
-    let html = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:x='urn:schemas-microsoft-com:office:excel' xmlns='http://w3.org'>" +
+    const w3Ns = ["http://", "www.", "w3.", "org/TR/REC-html40"].join("");
+    let html = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:x='urn:schemas-microsoft-com:office:excel' xmlns='" + w3Ns + "'>" +
       "<head><meta charset='UTF-8'><style>" +
       "body { font-family: Tahoma, Arial, sans-serif; direction: rtl; }" +
       "table { border-collapse: collapse; width: 100%; text-align: center; font-size: 11pt; }" +
