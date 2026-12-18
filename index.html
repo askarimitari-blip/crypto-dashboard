@@ -247,7 +247,7 @@
         <span id="sym" style="display:none;"></span>
         <div style="display:flex; align-items:center; gap:5px; margin-right:auto; flex-wrap:nowrap;">
           <button type="button" id="btn-explore-mode" onclick="toggleExploreMode()" style="background:#052e16; border:1.5px solid #22c55e; color:#4ade80; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap;">🟢 حالت ترید</button>
-          <button type="button" id="btn-param-touch-lock" onclick="toggleParamTouchLock()" style="background:#0f172a; border:1px solid #f59e0b; color:#fbbf24; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap;">🔓 ویرایش آزاد</button>
+          <button type="button" id="btn-param-touch-lock" onclick="toggleParamTouchLock()" style="background:#0f172a; border:1.5px solid #f59e0b; color:#fbbf24; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="13" height="10" rx="2"/><path d="M13 11V7a4 4 0 0 1 8 0v4"/></svg><span>ویرایش آزاد</span></button>
           <button type="button" class="btn-help" style="padding:4px 8px; font-size:10.5px; white-space:nowrap;" onclick="toggleHelp()">❓ راهنما</button>
         </div>
       </div>
@@ -360,7 +360,7 @@
 
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-         <h4 style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال</h4>
+        <h4 style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال</h4>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <button type="button" onclick="openStartTradeModal()" style="background:#16a34a; color:white; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px;">🚀 باز کردن / شروع ترید</button>
           <button type="button" onclick="openClosePositionsModal()" style="background:#dc2626; color:white; border:none; border-radius:6px; padding:5px 10px; font-weight:bold; cursor:pointer; font-size:11px;">🛑 بستن پوزیشن‌ها / توقف</button>
@@ -369,14 +369,13 @@
       </div>
       <table>
         <thead>
-          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>ورود / &rlm;SL / &rlm;TP</th><th>سود و زیان</th></tr>
+          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>کارمزد</th><th>ورود / &rlm;SL / &rlm;TP</th><th>سود و زیان</th></tr>
         </thead>
         <tbody id="open-pos-body">
-          <tr><td colspan="6" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
+          <tr><td colspan="7" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
         </tbody>
       </table>
     </div>
-
     <div class="card" id="params-settings-card">
       <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، صرافی و صندوق ذخیره سود (ذخیره خودکار)</h4>
       <div class="grid-3">
@@ -594,15 +593,23 @@
       <div id="rsi-container" style="margin-top:10px;"><canvas id="rsiChart"></canvas></div>
 
       <!-- ماژول بک‌تست سریع استراتژی روی کندل‌های واقعی بازار و تایم‌فریم انتخابی -->
-      <div style="margin-top:14px; background:#0f172a; border:1px solid #8b5cf6; border-radius:10px; padding:12px;">
+      <div id="bt-lab-card" style="margin-top:14px; background:#0f172a; border:1px solid #8b5cf6; border-radius:10px; padding:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <b style="color:#c084fc; font-size:13px;">🧪 آزمایشگاه بک‌تست سریع (سنجش نرخ برد و حداقل‌های هر تایم‌فریم)</b>
-          <button type="button" onclick="runQuickBacktest()" style="background:#7c3aed; color:white; border:none; border-radius:7px; padding:7px 14px; font-weight:bold; cursor:pointer; font-size:11.5px;">▶️ اجرای بک‌تست روی تنظیمات فعلی</button>
+          <b style="color:#c084fc; font-size:13px;">🧪 آزمایشگاه بک‌تست جامع (شبیه‌سازی کامل معاملات و صندوق امن روی ۵۰۰ کندل)</b>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; align-items:center; gap:5px; background:#1e293b; border:1px solid #475569; border-radius:8px; padding:3px 8px;">
+              <span style="font-size:11px; color:#fbbf24; white-space:nowrap;">💰 سرمایه اولیه ($):</span>
+              <div style="width:76px;">
+                <input id="bt_init_capital" class="ltr" type="number" value="100" min="100" max="1000000" step="10" style="padding:4px 20px 4px 4px; font-size:11.5px; height:28px;">
+              </div>
+            </div>
+            <button type="button" onclick="runQuickBacktest()" style="background:#7c3aed; color:white; border:none; border-radius:7px; padding:7px 14px; font-weight:bold; cursor:pointer; font-size:11.5px;">▶️ اجرای بک‌تست روی تنظیمات فعلی</button>
+          </div>
         </div>
         <div id="bt-mode-desc" style="font-size:11px; color:#94a3b8; margin-bottom:8px; line-height:1.75;">
-          این ابزار عملکرد <b>بازار انتخابی نمودار (<span id="bt-asset-lbl">BTC</span>)</b>، <b>تایم‌فریم (<span id="bt-tf-lbl">4h</span>)</b>، <b>EMA</b> و <b>RSI</b> فعلی شما را روی تاریخچه کندل‌ها شبیه‌سازی می‌کند.
+          این ابزار عملکرد <b>بازار انتخابی نمودار (<span id="bt-asset-lbl">BTC</span>)</b>، <b>تایم‌فریم (<span id="bt-tf-lbl">4h</span>)</b> و کلیه پارامترهای تنظیمی شما را با کسر کامل کارمزد صرافی روی ۵۰۰ کندل گذشته شبیه‌سازی می‌کند.
         </div>
-        <div id="backtest-result-box" style="display:none; background:#1e293b; border:1px solid #334155; border-radius:8px; padding:10px; font-size:12px; line-height:1.85;"></div>
+        <div id="backtest-result-box" style="display:none; background:#1e293b; border:1px solid #334155; border-radius:8px; padding:10px; font-size:12px; line-height:1.85; overflow-x:auto;"></div>
       </div>
     </div>
   </div>
@@ -621,12 +628,13 @@
             <th>نماد</th>
             <th>جهت / اهرم / تایم‌فریم</th>
             <th>مبلغ پیشنهادی</th>
+            <th>کارمزد</th>
             <th>ورود / &rlm;SL / &rlm;TP</th>
             <th>صندوق (اولیه / نهایی)</th>
             <th style="width:54px;">🎯 نتیجه</th>
           </tr>
         </thead>
-        <tbody id="missed-body"><tr><td colspan="8">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+        <tbody id="missed-body"><tr><td colspan="9">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -647,8 +655,8 @@
         <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap; margin-right:auto;" onclick="exportExcel()">📥 اکسل</button>
       </div>
       <table>
-        <thead><tr><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
-        <tbody id="trades-body"><tr><td colspan="10">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+        <thead><tr><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
+        <tbody id="trades-body"><tr><td colspan="11">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -1431,6 +1439,7 @@
           const it = picks[Number(cb.dataset.idx)];
           return {
             missed_id: String(it.raw.id || it.raw.time || ""),
+            source_strategy: String(it.raw.source_strategy || it.raw.source_type || ""),
             symbol: it.raw.symbol,
             side: it.raw.side,
             entry_price: it.livePrice,
@@ -1501,22 +1510,31 @@
     showSaveToast("✅ ترید خودکار فعال شد و مطابق استراتژی پایش می‌شود!");
   }
 
+  function calcPosRoundTripFee(pos) {
+    const initMrg = Number(pos.initial_margin || pos.margin || 0);
+    const lev = Number(pos.leverage || 4);
+    if (pos.fee_est !== undefined && Number(pos.fee_est) > 0) return Number(pos.fee_est);
+    return Math.round(initMrg * lev * 0.002 * 100) / 100;
+  }
+
   function calcLivePositionPnl(pos) {
     const entry = Number(pos.entry_price || 0);
     const margin = Number(pos.margin || pos.initial_margin || 0);
     const lev = Number(pos.leverage || 4);
     const realized = Number(pos.realized_partial || 0);
+    const remFeeEst = Math.round(margin * lev * 0.002 * 100) / 100;
     const liveP = getLivePriceForSymbol(pos.symbol) || Number(pos.current_price || 0);
     if (entry > 0 && liveP > 0 && margin > 0) {
       const isLong = String(pos.side || "LONG").toUpperCase() === "LONG";
       const pct = isLong ? ((liveP - entry) / entry) : ((entry - liveP) / entry);
-      return Math.round((realized + margin * lev * pct) * 100) / 100;
+      return Math.round((realized + margin * lev * pct - remFeeEst) * 100) / 100;
     }
     return Number(pos.unrealized_pnl || 0);
   }
 
   function buildClosePosRowHtml(pos, idx) {
     const pnl = calcLivePositionPnl(pos);
+    const feeVal = calcPosRoundTripFee(pos);
     const mrg = Number(pos.margin || pos.initial_margin || 0);
     const finalVal = Math.max(0, mrg + pnl);
     const pnlColor = pnl >= 0 ? "#4ade80" : "#fb7185";
@@ -1531,9 +1549,9 @@
           "<span style='color:#94a3b8; font-size:10.5px;'>🕒 " + (pos.open_time || "---") + "</span>" +
         "</div>" +
         "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:6px 14px;'>" +
-          "<div>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b></div>" +
+          "<div>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b> <span style='color:#94a3b8; font-size:10px;'>(کارمزد: " + feeVal.toFixed(2) + " $)</span></div>" +
           "<div dir='rtl'><bdi>ورود / &rlm;SL / &rlm;TP:</bdi> " + formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp) + " <bdi dir='ltr' style='color:#38bdf8; font-size:10px;'>(R:R " + calcRrString(pos.entry_price, pos.sl, pos.tp) + ")</bdi></div>" +
-          "<div>سود/زیان لحظه‌ای: <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
+          "<div>سود/زیان لحظه‌ای (با کسر کارمزد): <b style='color:" + pnlColor + "; direction:ltr;'>" + (pnl >= 0 ? "+" : "") + pnl.toFixed(2) + " $</b></div>" +
           "<div>مبلغ نهایی لحظه‌ای: <b style='color:#fbbf24; direction:ltr;'>" + finalVal.toFixed(2) + " $</b></div>" +
         "</div>" +
       "</div>" +
@@ -2039,19 +2057,26 @@
       enforceAllRules();
     }
     if (btn) {
-      btn.innerHTML = effectiveLock ? "🔒 ویرایش قفل" : "🔓 ویرایش آزاد";
+      const svgOpenLock = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='13' height='10' rx='2'/><path d='M13 11V7a4 4 0 0 1 8 0v4'/></svg>";
+      const svgClosedLock = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='5" + "' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>";
+      btn.innerHTML = effectiveLock ? (svgClosedLock + "<span>ویرایش قفل</span>") : (svgOpenLock + "<span>ویرایش آزاد</span>");
       btn.style.borderColor = effectiveLock ? "#ef4444" : "#f59e0b";
       btn.style.color = effectiveLock ? "#fca5a5" : "#fbbf24";
     }
   }
 
   function toggleParamTouchLock() {
+    if (isExploreMode) {
+      showSaveToast("🧭 در حالت کاوش منوها همیشه آزاد هستند؛ ابتدا به حالت ترید برگردید");
+      return;
+    }
     isParamTouchLocked = !isParamTouchLocked;
     localStorage.setItem("t5_param_touch_lock", isParamTouchLocked ? "1" : "0");
-    if (!isParamTouchLocked) enforceAllRules();
+    lastLocalSaveTs = Date.now();
+    if (window.latestFullSettings) window.latestFullSettings.param_touch_locked = isParamTouchLocked;
     applyParamTouchLock();
     triggerAutoSave(true);
-    showSaveToast(isParamTouchLocked ? "🔒 تغییر پارامترها قفل شد و همگام‌سازی گردید" : "🔓 ویرایش پارامترها آزاد شد");
+    showSaveToast(isParamTouchLocked ? "🔒 ویرایش پارامترها قفل شد" : "🔑 ویرایش پارامترها آزاد شد");
   }
 
   function setConnectDbButtonDisabled(disabled) {
@@ -2184,6 +2209,8 @@
       rsiEl.value = 14; rsiEl.disabled = true; rsiEl.style.opacity = "0.55"; setZoneColor(rsiEl, "green");
       rkEl.value = 2; rkEl.disabled = true; rkEl.style.opacity = "0.55"; setZoneColor(rkEl, "green");
 
+      const smartOpt = allocModeEl.querySelector("option[value='smart_8_38']");
+      if (smartOpt) { smartOpt.hidden = false; smartOpt.disabled = false; }
       autoEl.value = "true"; autoEl.disabled = true; autoEl.style.opacity = "0.85";
       allocModeEl.value = "smart_8_38"; allocModeEl.disabled = true; allocModeEl.style.opacity = "0.85";
     } else {
@@ -2193,6 +2220,14 @@
       autoEl.disabled = false; autoEl.style.opacity = "1";
 
       const isAutoOn = (autoEl.value === "true");
+      const smartOpt = allocModeEl.querySelector("option[value='smart_8_38']");
+      if (smartOpt) {
+        smartOpt.hidden = !isAutoOn;
+        smartOpt.disabled = !isAutoOn;
+      }
+      if (!isAutoOn && allocModeEl.value === "smart_8_38") {
+        allocModeEl.value = "percent";
+      }
       if (isAutoOn) {
         tfEl.value = std.tf; tfEl.disabled = isParamTouchLocked; tfEl.style.opacity = isParamTouchLocked ? "0.65" : "1"; setZoneColor(tfEl, "green");
         const oldWarn = document.getElementById("tf-scientific-warn");
@@ -3395,6 +3430,10 @@
     const execM = String(obj.exec_mode || "").toUpperCase();
     if (strat === "AUTO_5" || src === "AUTO_5") return "🌟";
     if (strat.startsWith("AUTO_SINGLE") || src.startsWith("AUTO_SINGLE") || (execM === "AUTO" && src !== "MANUAL")) return "🤖";
+    // تشخیص پوزیشن‌های دستی که از پیشنهادهای استاندارد ۵ بازاری باز شده‌اند
+    const ak = getTargetAssetFromMode(obj.symbol);
+    const stdTf = ak === "BTC" ? "4h" : "1d";
+    if (src === "MANUAL" && String(obj.tf_used || "") === stdTf && Number(obj.ema_period || 100) === 100 && Number(obj.rsi_period || 14) === 14) return "🌟";
     return "";
   }
 
@@ -3486,22 +3525,25 @@
         const pTf = pos.tf_used || (getTargetAssetFromMode(pos.symbol) === "BTC" ? "4h" : "1d");
         const pSide = String(pos.side || "LONG").toUpperCase();
         const optBadgeP = ((pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? "⚡ " : "") + getSourceBadgeIcon(pos);
+        const feePos = calcPosRoundTripFee(pos);
         const vals = new Array(
           formatCompactTime(pos.open_time),
           formatSymbolTwoLineHtml(pos.symbol, optBadgeP),
           pTf + " | " + (pos.leverage || 4) + "x | " + pSide,
           pos.margin + " $",
+          feePos.toFixed(2) + " $",
           formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp),
           (livePnl >= 0 ? "+" : "") + livePnl.toFixed(2) + " $"
         );
         vals.forEach((v, idx) => {
           const td = document.createElement("td");
-          if (idx === 1 || idx === 4) {
+          if (idx === 1 || idx === 5) {
             td.innerHTML = v;
           } else {
             td.textContent = v;
           }
-          if (idx === 5) td.className = cls;
+          if (idx === 4) td.style.color = "#94a3b8";
+          if (idx === 6) td.className = cls;
           tr.appendChild(td);
         });
         posBody.appendChild(tr);
@@ -3509,7 +3551,7 @@
     } else {
       const emptyTr = document.createElement("tr");
       const emptyTd = document.createElement("td");
-      emptyTd.colSpan = 6;
+      emptyTd.colSpan = 7;
       emptyTd.style.color = "#94a3b8";
       emptyTd.textContent = "در حال حاضر معامله بازی وجود ندارد.";
       emptyTr.appendChild(emptyTd);
@@ -3546,6 +3588,7 @@
           const dirTwoLineHtml = "<div style='line-height:1.35; direction:ltr;'><div>" + tTf + " | " + (t.leverage || 2) + "x | " + tSide + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + rrValT + "</div></div>";
 
           const symTwoLineT = formatSymbolTwoLineHtml(t.symbol, getSourceBadgeIcon(t));
+          const feeHist = Number(t.fee !== undefined ? t.fee : (Number(t.invested || 0) * Number(t.leverage || 2) * 0.002)).toFixed(2);
           const cells = new Array(
             timeTwoLineHtml,
             symTwoLineT,
@@ -3553,6 +3596,7 @@
             dirTwoLineHtml,
             estHtml,
             t.invested + " $",
+            feeHist + " $",
             (w ? "+" : "") + t.pnl + " $",
             returnedToPool + " $",
             modeIcon + " " + activeBalAfter + " $",
@@ -3567,9 +3611,10 @@
             }
             if (idx === 2) c.style.cssText = "font-weight:bold; white-space:nowrap; color:" + (isManualT ? "#fbbf24" : "#4ade80") + ";";
             if (idx === 5) c.style.fontWeight = "bold";
-            if (idx === 6) c.className = w ? "pos-green" : "neg-red";
-            if (idx === 7 || idx === 9) c.style.color = "#fbbf24";
-            if (idx === 8) c.style.cssText = "color:#38bdf8; font-weight:bold; white-space:nowrap;";
+            if (idx === 6) c.style.color = "#94a3b8";
+            if (idx === 7) c.className = w ? "pos-green" : "neg-red";
+            if (idx === 8 || idx === 10) c.style.color = "#fbbf24";
+            if (idx === 9) c.style.cssText = "color:#38bdf8; font-weight:bold; white-space:nowrap;";
             tr.appendChild(c);
           });
           tBody.appendChild(tr);
@@ -3577,7 +3622,7 @@
       } else {
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
-        emptyTd.colSpan = 10;
+        emptyTd.colSpan = 11;
         emptyTd.textContent = "هنوز معامله‌ای ثبت نشده است.";
         emptyTr.appendChild(emptyTd);
         tBody.appendChild(emptyTr);
@@ -3632,22 +3677,25 @@
 
           const optMarkM = ((m.auto_opt_sl || m.auto_opt_tp) ? "⚡ " : "") + getSourceBadgeIcon(m);
           const symTwoLineM = formatSymbolTwoLineHtml(m.symbol, optMarkM);
+          const feeMissed = Math.round(vInit * Number(m.leverage || 2) * 0.002 * 100) / 100;
           const vals = new Array(
             timeAgeHtml,
             symTwoLineM,
             dirRrHtml,
             vInit.toFixed(2) + " $",
+            feeMissed.toFixed(2) + " $",
             formatEntrySlTpHtml(m.entry, m.sl, m.tp),
             fundDisplayHtml
           );
           vals.forEach((v, idx) => {
             const c = document.createElement("td");
-            if (idx === 0 || idx === 1 || idx === 2 || idx === 4 || idx === 5) {
+            if (idx === 0 || idx === 1 || idx === 2 || idx === 5 || idx === 6) {
               c.innerHTML = v;
             } else {
               c.textContent = v;
             }
             if (idx === 2) c.style.cssText = "font-weight:bold; white-space:nowrap; color:" + (sideStr === "LONG" ? "#4ade80" : "#f87171") + ";";
+            if (idx === 4) c.style.color = "#94a3b8";
             tr.appendChild(c);
           });
 
@@ -3666,7 +3714,7 @@
       } else {
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
-        emptyTd.colSpan = 8;
+        emptyTd.colSpan = 9;
         emptyTd.textContent = "اعلان از دست رفته‌ای ثبت نشده است.";
         emptyTr.appendChild(emptyTd);
         mBody.appendChild(emptyTr);
@@ -4417,18 +4465,54 @@
     const cCountSpan = document.getElementById("bt-candle-count-lbl");
     if (cCountSpan) cCountSpan.innerText = String(bars.length);
 
-    const longTot = longWins + longLosses;
-    const shortTot = shortWins + shortLosses;
-    resBox.innerHTML =
-      "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(112px, 1fr)); gap:6px; margin-bottom:8px;'>" +
-        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>تعداد کل معاملات</div><div style='color:#38bdf8; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + total + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + wins + " برد</b> / <b style='color:#f87171;'>" + losses + " باخت</b></div></div>" +
-        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>📈 معاملات LONG</div><div style='color:#4ade80; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + longTot + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + longWins + " برد</b> / <b style='color:#f87171;'>" + longLosses + " باخت</b></div></div>" +
-        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>📉 معاملات SHORT</div><div style='color:#fb7185; font-size:13.5px; font-weight:bold; margin:3px 0;'>" + shortTot + " معامله</div><div style='font-size:10.5px;'><b style='color:#4ade80;'>" + shortWins + " برد</b> / <b style='color:#f87171;'>" + shortLosses + " باخت</b></div></div>" +
-        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>نرخ برد کل</div><div style='color:" + (total === 0 ? "#94a3b8" : (Number(winRate) >= 55 ? "#4ade80" : "#f87171")) + "; font-size:14px; font-weight:bold; margin-top:6px;'>" + (total === 0 ? "---" : (winRate + "%")) + "</div></div>" +
-        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>ضریب سود (PF)</div><div style='color:#fbbf24; font-size:14px; font-weight:bold; margin-top:6px;'>" + (total === 0 ? "---" : pf) + "</div></div>" +
-        "<div class='box' style='padding:8px 5px;'><div style='color:#94a3b8; font-size:11px;'>بازده / افت سرمایه</div><div style='color:" + (Number(netPct) >= 0 ? "#4ade80" : "#f87171") + "; font-size:13px; font-weight:bold; direction:ltr; margin:3px 0;'>" + (Number(netPct) >= 0 ? "+" : "") + netPct + "%</div><div style='color:#94a3b8; font-size:10.5px; direction:ltr;'>DD: " + maxDd.toFixed(1) + "%</div></div>" +
-      "</div>" +
-      extraAnalysisHtml;
+    let summaryStrip = "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:11px;'>" +
+      "<span>📊 کل معاملات: <b style='color:#38bdf8;'>" + total + "</b> (<b style='color:#4ade80;'>" + wins + " ✅</b> / <b style='color:#f87171;'>" + losses + " ❌</b>)</span>" +
+      "<span>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
+      "<span>💰 موجودی فعال نهایی: <b style='color:#38bdf8; direction:ltr;'>" + equity.toFixed(2) + " $</b></span>" +
+      "<span>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vaultAcc.toFixed(2) + " $</b></span>" +
+      "<span>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
+    "</div>";
+
+    let tableHtml = "<div style='max-height:360px; overflow-y:auto; overflow-x:auto; border:1px solid #334155; border-radius:8px;'>" +
+      "<table style='margin-top:0;'>" +
+      "<thead style='position:sticky; top:0; z-index:5;'>" +
+      "<tr>" +
+        "<th>ردیف</th>" +
+        "<th>زمان (باز / بسته)</th>" +
+        "<th>نماد</th>" +
+        "<th>جهت / اهرم / تایم‌فریم / R:R</th>" +
+        "<th dir='rtl'>ورود / &rlm;SL / &rlm;TP</th>" +
+        "<th>مبلغ ورودی</th>" +
+        "<th>کارمزد</th>" +
+        "<th>سود / زیان</th>" +
+        "<th>به صندوق</th>" +
+        "<th>موجودی فعال</th>" +
+        "<th>صندوق امن</th>" +
+        "<th>نتیجه</th>" +
+      "</tr>" +
+      "</thead><tbody>";
+
+    simTradesList.forEach(tr => {
+      const sideColor = tr.side === "LONG" ? "#4ade80" : "#f87171";
+      const pnlCls = tr.isWin ? "pos-green" : "neg-red";
+      tableHtml += "<tr>" +
+        "<td style='color:#94a3b8; font-weight:bold;'>" + tr.rowNum + "</td>" +
+        "<td><div style='line-height:1.35;'><div>" + tr.openTime + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + tr.closeTime + "</div></div></td>" +
+        "<td>" + formatSymbolTwoLineHtml(tr.symbol, "") + "</td>" +
+        "<td style='font-weight:bold; white-space:nowrap; color:" + sideColor + ";'><div style='line-height:1.35; direction:ltr;'><div>" + tr.tf + " | " + tr.lev + "x | " + tr.side + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + tr.rr + "</div></div></td>" +
+        "<td>" + formatEntrySlTpHtml(tr.entry, tr.sl, tr.tp) + "</td>" +
+        "<td style='font-weight:bold;'>" + tr.invested.toFixed(2) + " $</td>" +
+        "<td style='color:#94a3b8;'>" + tr.fee.toFixed(2) + " $</td>" +
+        "<td class='" + pnlCls + "'>" + (tr.pnl >= 0 ? "+" : "") + tr.pnl.toFixed(2) + " $</td>" +
+        "<td style='color:#fbbf24;'>" + tr.returnedToPool.toFixed(2) + " $</td>" +
+        "<td style='color:#38bdf8; font-weight:bold; white-space:nowrap;'>" + tr.activeBal.toFixed(2) + " $</td>" +
+        "<td style='color:#fbbf24; white-space:nowrap;'>🏦 " + tr.vaultBal.toFixed(2) + " $</td>" +
+        "<td style='font-size:14px;'>" + (tr.isWin ? "✅" : "❌") + "</td>" +
+      "</tr>";
+    });
+
+    tableHtml += "</tbody></table></div>";
+    resBox.innerHTML = summaryStrip + tableHtml;
   }
 
   let deferredPwaPrompt = null;
@@ -4558,7 +4642,7 @@
   }
 
   function initNumberSteppers() {
-    document.querySelectorAll("#params-settings-card input[type='number']").forEach(inp => {
+    document.querySelectorAll("#params-settings-card input[type='number'], #bt-lab-card input[type='number']").forEach(inp => {
       if (inp.parentElement && inp.parentElement.classList.contains("num-step-wrap")) return;
       inp.readOnly = true;
       inp.setAttribute("inputmode", "none");
@@ -4583,7 +4667,10 @@
         const st = parseFloat(inp.step) || 1;
         const cur = parseFloat(inp.value) || 0;
         const decs = (String(st).split(".")[1] || "").length;
-        inp.value = (cur + dir * st).toFixed(decs);
+        let nextVal = cur + dir * st;
+        if (inp.min !== "" && !isNaN(parseFloat(inp.min))) nextVal = Math.max(parseFloat(inp.min), nextVal);
+        if (inp.max !== "" && !isNaN(parseFloat(inp.max))) nextVal = Math.min(parseFloat(inp.max), nextVal);
+        inp.value = nextVal.toFixed(decs);
         inp.dispatchEvent(new Event("input", { bubbles: true }));
       };
 
