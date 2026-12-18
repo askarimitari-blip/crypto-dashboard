@@ -246,8 +246,8 @@
         </div>
         <span id="sym" style="display:none;"></span>
         <div style="display:flex; align-items:center; gap:5px; margin-right:auto; flex-wrap:nowrap;">
-          <button type="button" id="btn-explore-mode" onclick="toggleExploreMode()" style="background:#052e16; border:1.5px solid #22c55e; color:#4ade80; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap;">🟢 حالت ترید</button>
           <button type="button" id="btn-param-touch-lock" onclick="toggleParamTouchLock()" style="background:#0f172a; border:1.5px solid #f59e0b; color:#fbbf24; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="13" height="10" rx="2"/><path d="M13 11V7a4 4 0 0 1 8 0v4"/></svg><span>ویرایش آزاد</span></button>
+          <button type="button" id="btn-explore-mode" onclick="toggleExploreMode()" style="background:#052e16; border:1.5px solid #22c55e; color:#4ade80; border-radius:6px; padding:4px 7px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap;">🟢 حالت ترید</button>
           <button type="button" class="btn-help" style="padding:4px 8px; font-size:10.5px; white-space:nowrap;" onclick="toggleHelp()">❓ راهنما</button>
         </div>
       </div>
@@ -2030,6 +2030,14 @@
     const card = document.getElementById("params-settings-card");
     const assetsGrid = document.getElementById("assets-cards-grid");
     const btn = document.getElementById("btn-param-touch-lock");
+    if (btn) {
+      btn.style.display = isExploreMode ? "none" : "inline-flex";
+      const svgOpenLock = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='13' height='10' rx='2'/><path d='M13 11V7a4 4 0 0 1 8 0v4'/></svg>";
+      const svgClosedLock = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>";
+      btn.innerHTML = effectiveLock ? (svgClosedLock + "<span>ویرایش قفل</span>") : (svgOpenLock + "<span>ویرایش آزاد</span>");
+      btn.style.borderColor = effectiveLock ? "#ef4444" : "#f59e0b";
+      btn.style.color = effectiveLock ? "#fca5a5" : "#fbbf24";
+    }
     if (assetsGrid) {
       assetsGrid.style.pointerEvents = effectiveLock ? "none" : "auto";
       assetsGrid.style.opacity = effectiveLock ? "0.78" : "1";
@@ -2037,9 +2045,9 @@
     ["btn-ctf-15m", "btn-ctf-1h", "btn-ctf-4h", "btn-ctf-1d", "btn-chart-btc", "btn-chart-gold", "btn-chart-sp500", "btn-chart-usdjpy", "btn-chart-oil"].forEach(id => {
       const el = document.getElementById(id);
       if (el) {
-        el.disabled = isParamTouchLocked;
-        el.style.pointerEvents = isParamTouchLocked ? "none" : "auto";
-        el.style.opacity = isParamTouchLocked ? "0.55" : "1";
+        el.disabled = effectiveLock;
+        el.style.pointerEvents = effectiveLock ? "none" : "auto";
+        el.style.opacity = effectiveLock ? "0.55" : "1";
       }
     });
     if (card) {
@@ -2048,20 +2056,11 @@
           if (effectiveLock) {
             el.disabled = true;
             if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) { el.style.opacity = "0.45"; el.style.cursor = "not-allowed"; }
-          } else {
-            el.disabled = false;
-            if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) { el.style.opacity = "1"; el.style.cursor = "pointer"; }
+          } else if (el.classList.contains("btn-reset") || el.classList.contains("num-step-btn")) {
+            el.disabled = false; el.style.opacity = "1"; el.style.cursor = "pointer";
           }
         }
       });
-      enforceAllRules();
-    }
-    if (btn) {
-      const svgOpenLock = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='13' height='10' rx='2'/><path d='M13 11V7a4 4 0 0 1 8 0v4'/></svg>";
-      const svgClosedLock = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='5" + "' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>";
-      btn.innerHTML = effectiveLock ? (svgClosedLock + "<span>ویرایش قفل</span>") : (svgOpenLock + "<span>ویرایش آزاد</span>");
-      btn.style.borderColor = effectiveLock ? "#ef4444" : "#f59e0b";
-      btn.style.color = effectiveLock ? "#fca5a5" : "#fbbf24";
     }
   }
 
@@ -2219,6 +2218,7 @@
       document.getElementById("multi-lev-box").style.display = "none";
       autoEl.disabled = false; autoEl.style.opacity = "1";
 
+      const lockNow = isParamTouchLocked && !isExploreMode;
       const isAutoOn = (autoEl.value === "true");
       const smartOpt = allocModeEl.querySelector("option[value='smart_8_38']");
       if (smartOpt) {
@@ -2229,7 +2229,7 @@
         allocModeEl.value = "percent";
       }
       if (isAutoOn) {
-        tfEl.value = std.tf; tfEl.disabled = isParamTouchLocked; tfEl.style.opacity = isParamTouchLocked ? "0.65" : "1"; setZoneColor(tfEl, "green");
+        tfEl.value = std.tf; tfEl.disabled = lockNow; tfEl.style.opacity = lockNow ? "0.65" : "1"; setZoneColor(tfEl, "green");
         const oldWarn = document.getElementById("tf-scientific-warn");
         const oldBtn = document.getElementById("btn-tf-warn-icon");
         if (oldWarn) oldWarn.style.display = "none";
@@ -2243,7 +2243,7 @@
         rkEl.value = std.risk; rkEl.disabled = true; rkEl.style.opacity = "0.65"; setZoneColor(rkEl, "green");
         allocModeEl.value = "smart_8_38"; allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
       } else {
-        tfEl.disabled = isParamTouchLocked; tfEl.style.opacity = isParamTouchLocked ? "0.65" : "1";
+        tfEl.disabled = lockNow; tfEl.style.opacity = lockNow ? "0.65" : "1";
         const curTf = tfEl.value;
         const optInfo = (TF_OPTIMAL_MATRIX[targetAsset] && TF_OPTIMAL_MATRIX[targetAsset][curTf]) || { zone: "orange", ema: 100, rsi: 14, warn: "" };
         setZoneColor(tfEl, optInfo.zone);
@@ -2355,7 +2355,7 @@
         btDescEl.innerHTML = "این ابزار عملکرد <b>بازار انتخابی (" + (activeChartAsset || "BTC") + ")</b>، <b>تایم‌فریم (" + (activeChartTf || "4h") + ")</b>، <b>EMA</b> و <b>RSI</b> فعلی شما را ارزیابی می‌کند." + historyNote;
       }
     }
-    if (typeof applyParamTouchLock === "function" && isParamTouchLocked) applyParamTouchLock();
+    if (typeof applyParamTouchLock === "function") applyParamTouchLock();
   }
 
   function onAnySettingChange() {
@@ -4198,6 +4198,8 @@
   }
 
   async function runQuickBacktest() {
+    const resBox = document.getElementById("backtest-result-box");
+    try {
     const modeNow = document.getElementById("symbol").value;
     const isMultiNow = modeNow.startsWith("AUTO_5") || modeNow.startsWith("PAPER_5");
     if (isMultiNow) {
@@ -4219,7 +4221,6 @@
     if (lblA) lblA.innerText = asset;
     if (lblT) lblT.innerText = tf;
 
-    const resBox = document.getElementById("backtest-result-box");
     resBox.style.display = "block";
     resBox.innerHTML = "⏳ در حال دریافت کندل‌های تاریخی و شبیه‌سازی معاملات روی <b>" + asset + " (" + tf + ")</b>...";
 
@@ -4513,6 +4514,12 @@
 
     tableHtml += "</tbody></table></div>";
     resBox.innerHTML = summaryStrip + tableHtml;
+    } catch (btErr) {
+      if (resBox) {
+        resBox.style.display = "block";
+        resBox.innerHTML = "<div style='color:#f87171; text-align:center; padding:8px;'>⚠️ خطا در اجرای بک‌تست: " + (btErr && btErr.message ? btErr.message : "لطفاً دوباره تلاش کنید") + "</div>";
+      }
+    }
   }
 
   let deferredPwaPrompt = null;
