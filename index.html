@@ -595,7 +595,7 @@
       <!-- ماژول بک‌تست سریع استراتژی روی کندل‌های واقعی بازار و تایم‌فریم انتخابی -->
       <div id="bt-lab-card" style="margin-top:14px; background:#0f172a; border:1px solid #8b5cf6; border-radius:10px; padding:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <b style="color:#c084fc; font-size:13px;">🧪 آزمایشگاه بک‌تست جامع (شبیه‌سازی کامل معاملات و صندوق امن روی ۵۰۰ کندل)</b>
+          <b style="color:#c084fc; font-size:13px;">🧪 آزمایشگاه بک‌تست جامع</b>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:5px; background:#1e293b; border:1px solid #475569; border-radius:8px; padding:3px 8px;">
               <span style="font-size:11px; color:#fbbf24; white-space:nowrap;">💰 سرمایه اولیه ($):</span>
@@ -603,7 +603,7 @@
                 <input id="bt_init_capital" class="ltr" type="number" value="100" min="100" max="1000000" step="10" style="padding:4px 20px 4px 4px; font-size:11.5px; height:28px;">
               </div>
             </div>
-            <button type="button" id="btn-bt-risky-toggle" onclick="toggleBtRiskyDirections()" style="background:#14532d; color:#4ade80; border:1px solid #22c55e; border-radius:7px; padding:6px 10px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">جهت⚠️باز</button>
+            <button type="button" id="btn-bt-risky-toggle" onclick="toggleBtRiskyDirections()" style="min-width:84px; text-align:center; background:#14532d; color:#4ade80; border:1px solid #22c55e; border-radius:7px; padding:6px 8px; font-weight:bold; cursor:pointer; font-size:11px; white-space:nowrap;">جهت⚠️باز</button>
             <button type="button" onclick="runQuickBacktest()" style="background:#7c3aed; color:white; border:none; border-radius:7px; padding:7px 14px; font-weight:bold; cursor:pointer; font-size:11.5px;">▶️ اجرای بک‌تست روی تنظیمات فعلی</button>
           </div>
         </div>
@@ -2223,11 +2223,8 @@
       const isAutoOn = (autoEl.value === "true");
       const smartOpt = allocModeEl.querySelector("option[value='smart_8_38']");
       if (smartOpt) {
-        smartOpt.hidden = !isAutoOn;
-        smartOpt.disabled = !isAutoOn;
-      }
-      if (!isAutoOn && allocModeEl.value === "smart_8_38") {
-        allocModeEl.value = "percent";
+        smartOpt.hidden = false;
+        smartOpt.disabled = false;
       }
       if (isAutoOn) {
         tfEl.value = std.tf; tfEl.disabled = lockNow; tfEl.style.opacity = lockNow ? "0.65" : "1"; setZoneColor(tfEl, "green");
@@ -2316,7 +2313,7 @@
     const baseCap = parseFloat(document.getElementById("base_capital").value) || 100;
     if (allocModeEl.value === "smart_8_38") {
       allocBox.style.visibility = "visible";
-      allocLbl.innerText = "مقدار درصد سرمایه (هوشمند استراتژی 8% تا 38%)";
+      allocLbl.innerText = "محدوده تخصیص هوشمند (8% تا 38% با قفل ریسک 3.6%)";
       allocEl.value = 38; allocEl.disabled = true; allocEl.style.opacity = "0.55"; setZoneColor(allocEl, "green");
     } else if (allocModeEl.value === "all") {
       allocBox.style.visibility = "hidden"; allocEl.disabled = true;
@@ -2487,10 +2484,7 @@
   function onAllocModeChange() {
     const am = document.getElementById("alloc_mode").value;
     const valEl = document.getElementById("alloc_value");
-    if (am === "smart_8_38") {
-      document.getElementById("auto").value = "true";
-    } else {
-      document.getElementById("auto").value = "false";
+    if (am !== "smart_8_38") {
       if (am === "fixed") delete valEl.dataset.userFixed;
       else if (am === "percent") valEl.value = 20;
     }
@@ -2522,9 +2516,6 @@
         activeChartTf = std.tf;
         fetchCloudChart(activeChartAsset, activeChartTf);
       }
-    } else if (amEl.value === "smart_8_38") {
-      amEl.value = "percent";
-      valEl.value = 20;
     }
     triggerAutoSave(true);
   }
@@ -2593,23 +2584,6 @@
           const j = await r.json();
           const rawCd = j.chart_data || j.chart || null;
           if (rawCd && Array.isArray(rawCd.closes) && rawCd.closes.length > 10) cd = rawCd;
-        }
-      }
-      if (!cd && (asset === "BTC" || asset === "GOLD")) {
-        const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const bUrl = new Array("https://", "data-api.binance.", "vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500").join("");
-        const rb = await fetch(bUrl);
-        if (rb.ok) {
-          const bars = await rb.json();
-          if (Array.isArray(bars) && bars.length > 15) {
-            cd = {
-              times: bars.map(b => new Date(Number(b[0])).toISOString().slice(5, 16).replace("T", " ")),
-              opens: bars.map(b => Number(b[1])),
-              highs: bars.map(b => Number(b[2])),
-              lows: bars.map(b => Number(b[3])),
-              closes: bars.map(b => Number(b[4]))
-            };
-          }
         }
       }
       if (cd && Array.isArray(cd.closes) && cd.closes.length > 10) {
@@ -2930,29 +2904,24 @@
 
   let isFetchingGoldFb = false;
   async function fetchLiveGoldFallback() {
-    if (isFetchingGoldFb) return;
+    if (isFetchingGoldFb || !USER_GSHEET_URL) return;
     isFetchingGoldFb = true;
     try {
-      const urls = [
-        ["https://", "data-api.binance.", "vision/api/v3/ticker/price?symbol=PAXGUSDT"].join(""),
-        ["https://", "api.binance.", "com/api/v3/ticker/price?symbol=PAXGUSDT"].join("")
-      ];
-      for (let i = 0; i < urls.length; i++) {
-        try {
-          const r = await fetch(urls[i]);
-          if (r.ok) {
-            const j = await r.json();
-            const p = Number(j && j.price);
-            if (p > 0) {
-              if (!lastMarketData) lastMarketData = new Object();
-              lastMarketData.gold_price = p;
-              document.getElementById("gold-prc").innerText = "$ " + p.toFixed(2);
-              break;
-            }
+      const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+      const r = await fetch(USER_GSHEET_URL + sep + "chart_asset=GOLD&chart_tf=1d");
+      if (r.ok) {
+        const j = await r.json();
+        const cd = j.chart_data || j.chart;
+        if (cd && Array.isArray(cd.closes) && cd.closes.length > 0) {
+          const p = Number(cd.closes[cd.closes.length - 1]);
+          if (p > 0) {
+            if (!lastMarketData) lastMarketData = new Object();
+            lastMarketData.gold_price = p;
+            document.getElementById("gold-prc").innerText = "$ " + p.toFixed(2);
           }
-        } catch (err) {}
+        }
       }
-    } finally {
+    } catch (err) {} finally {
       isFetchingGoldFb = false;
     }
   }
@@ -4249,52 +4218,33 @@
     };
 
     let bars = new Array();
+    let btTimesArr = new Array();
     try {
-      // اولویت اول: دریافت یکپارچه ۵۰۰ کندل از سرور گوگل (بدون فیلتر و کاملاً یکسان برای گوشی و کامپیوتر)
+      // دریافت انحصاری و یکپارچه ۵۰۰ کندل از پل ابری گوگل (بدون نیاز به فیلترشکن و کاملاً یکسان در گوشی و کامپیوتر)
       if (USER_GSHEET_URL) {
         const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-        const rG = await fetchTimed(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf, 9000);
+        const rG = await fetchTimed(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf, 15000);
         if (rG && rG.ok) {
           const jG = await rG.json();
           const cd = jG.chart_data || jG.chart;
           if (cd && Array.isArray(cd.closes) && cd.closes.length >= 55) {
             bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
+            btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
           }
         }
       }
-      // اولویت دوم: دریافت از بایننس یا کوکوین در صورت تاخیر سرور گوگل
-      if (bars.length < 450 && (asset === "BTC" || asset === "GOLD")) {
-        const pair = asset === "BTC" ? "BTCUSDT" : "PAXGUSDT";
-        const binanceHosts = [
-          ["https://", "data-api.binance.", "vision/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join(""),
-          ["https://", "api.binance.", "com/api/v3/klines?symbol=", pair, "&interval=", tf, "&limit=500"].join("")
-        ];
-        for (let u = 0; u < binanceHosts.length; u++) {
-          try {
-            const rb = await fetchTimed(binanceHosts[u], 4500);
-            if (rb && rb.ok) {
-              const raw = await rb.json();
-              if (Array.isArray(raw) && raw.length >= 55) {
-                bars = raw.map(b => ({ o: Number(b[1]), h: Number(b[2]), l: Number(b[3]), c: Number(b[4]) }));
-                break;
-              }
-            }
-          } catch (errB) {}
-        }
-      }
-      // اولویت سوم: استفاده فوری از کندل‌های کش‌شده یا همگام‌سازی‌شده در صفحه تا هرگز روی صفحه گیر نکند
       if (bars.length < 55) {
-        const cached = (liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart) ||
-          (lastMarketData ? (asset === "BTC" ? lastMarketData.chart : (asset === "GOLD" ? lastMarketData.gold_chart : (asset === "OIL" ? lastMarketData.oil_chart : (asset === "SP500" ? lastMarketData.sp500_chart : lastMarketData.usdjpy_chart)))) : null);
+        const cached = (liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart) || null;
         if (cached && Array.isArray(cached.closes) && cached.closes.length >= 55) {
           bars = cached.closes.map((c, i) => ({ o: cached.opens[i], h: cached.highs[i], l: cached.lows[i], c }));
+          btTimesArr = Array.isArray(cached.times) ? cached.times : new Array();
         }
       }
     } catch (e) {}
 
     const minBarsNeeded = Math.max(Math.min(emaPeriod, 100) + 15, 55);
     if (bars.length < minBarsNeeded) {
-      resBox.innerHTML = "⚠️ داده کندلی کافی برای این بازار و تایم‌فریم در دسترس نبود (ابتدا نمودار را روی این تایم‌فریم باز کنید).";
+      resBox.innerHTML = "⚠️ ابتدا اتصال دیتابیس اختصاصی (پل گوگل) را برقرار کنید تا ۵۰۰ کندل واقعی دریافت شود.";
       return;
     }
 
@@ -4302,17 +4252,42 @@
     const ema = new Array(bars.length).fill(0);
     const atr = new Array(bars.length).fill(0);
     const rsi = new Array(bars.length).fill(50);
+    const trArr = new Array(bars.length).fill(0);
+    const plusDm = new Array(bars.length).fill(0);
+    const minusDm = new Array(bars.length).fill(0);
+    const dxArr = new Array(bars.length).fill(0);
+    const adx = new Array(bars.length).fill(0);
+    const bodyRatio = new Array(bars.length).fill(0);
     let ag = 0, al = 0;
 
     for (let i = 0; i < bars.length; i++) {
       ema[i] = i === 0 ? bars[i].c : (bars[i].c * k + ema[i - 1] * (1 - k));
-      const tr = i === 0 ? (bars[i].h - bars[i].l) : Math.max(bars[i].h - bars[i].l, Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c));
+      const rng = bars[i].h - bars[i].l;
+      bodyRatio[i] = rng > 0 ? (Math.abs(bars[i].c - bars[i].o) / rng) : 0;
+      const tr = i === 0 ? rng : Math.max(rng, Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c));
+      trArr[i] = tr;
       atr[i] = i === 0 ? tr : ((atr[i - 1] * 13 + tr) / 14);
       if (i > 0) {
+        const upM = bars[i].h - bars[i - 1].h;
+        const dnM = bars[i - 1].l - bars[i].l;
+        plusDm[i] = (upM > dnM && upM > 0) ? upM : 0;
+        minusDm[i] = (dnM > upM && dnM > 0) ? dnM : 0;
         const d = bars[i].c - bars[i - 1].c;
         ag = (ag * (rsiPeriod - 1) + (d > 0 ? d : 0)) / rsiPeriod;
         al = (al * (rsiPeriod - 1) + (d < 0 ? -d : 0)) / rsiPeriod;
         rsi[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
+      }
+      if (i >= 13) {
+        let sTr = 0, sP = 0, sM = 0;
+        for (let j = i - 13; j <= i; j++) { sTr += trArr[j]; sP += plusDm[j]; sM += minusDm[j]; }
+        const pDi = sTr > 0 ? (100 * sP / sTr) : 0;
+        const mDi = sTr > 0 ? (100 * sM / sTr) : 0;
+        dxArr[i] = (pDi + mDi) > 0 ? (100 * Math.abs(pDi - mDi) / (pDi + mDi)) : 0;
+      }
+      if (i >= 27) {
+        let sDx = 0;
+        for (let j = i - 13; j <= i; j++) sDx += dxArr[j];
+        adx[i] = sDx / 14;
       }
     }
 
@@ -4338,7 +4313,7 @@
     const k200 = 2 / 201;
     for (let i = 0; i < bars.length; i++) ema200[i] = i === 0 ? bars[i].c : (bars[i].c * k200 + ema200[i - 1] * (1 - k200));
 
-    const cachedTimes = (liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart && liveChartCache[asset + "_" + tf].chart.times) || new Array();
+    const cachedTimes = btTimesArr.length ? btTimesArr : ((liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart && liveChartCache[asset + "_" + tf].chart.times) || new Array());
     const getBarTimeLabel = (idx) => cachedTimes[idx] ? cachedTimes[idx] : ("کندل #" + (idx + 1));
 
     for (let i = Math.max(emaPeriod, rsiPeriod + 22, 45); i < bars.length - 1; i++) {
@@ -4435,9 +4410,14 @@
       const psT = bars.slice(i - tLen, i);
       const tPrev = (Math.max.apply(null, psT.map(x => x.h)) + Math.min.apply(null, psT.map(x => x.l))) / 2;
 
+      const minBodyReq = tf === "15m" ? 0.20 : 0.25;
+      if (adx[i] < spec.minAdx || bodyRatio[i] < minBodyReq) continue;
+      if (Math.abs(b.c - ema[i]) / atr[i] > 2.4) continue;
+
       const isBaseStrategy = (asset === "BTC" && tf === "4h") || (asset !== "BTC" && tf === "1d");
-      const trendFilterL = isBaseStrategy ? (b.c > ema200[i] && (b.c - kNow) <= 2.5 * atr[i]) : (b.c > ema[i] && ema[i] >= ema[i - 1]);
-      const trendFilterS = isBaseStrategy ? (b.c < ema200[i] && (kNow - b.c) <= 2.5 * atr[i]) : (b.c < ema[i] && ema[i] <= ema[i - 1]);
+      const htfBull = b.c >= ema200[i];
+      const trendFilterL = isBaseStrategy ? (htfBull && (b.c - kNow) <= 2.5 * atr[i]) : (htfBull && b.c > ema[i] && ema[i] >= ema[i - 1]);
+      const trendFilterS = isBaseStrategy ? (!htfBull && (kNow - b.c) <= 2.5 * atr[i]) : (!htfBull && b.c < ema[i] && ema[i] <= ema[i - 1]);
 
       const calcEntryMargin = (entP, slP) => {
         let m = 0;
@@ -4447,7 +4427,7 @@
         else {
           const slPct = (Math.abs(entP - slP) / Math.max(entP, 1e-8)) + 0.001;
           const riskCap = (equity * 0.036) / Math.max(lev * slPct, 1e-6);
-          m = Math.min(equity * 0.38, riskCap, equity);
+          m = Math.min(equity * 0.38, Math.max(equity * 0.08, riskCap), equity);
         }
         return Math.round(Math.max(0, m) * 100) / 100;
       };
@@ -4455,7 +4435,7 @@
       if (trendFilterL && rsi[i] >= spec.rsiL[0] && rsi[i] <= spec.rsiL[1]) {
         const trig = isBaseStrategy
           ? (tPrev <= kPrev && tNow > kNow)
-          : ((prev.c <= ema[i - 1] && b.c > ema[i]) || (rsi[i - 1] < 52 && rsi[i] >= 52 && b.c > b.o));
+          : ((prev.c <= ema[i - 1] && b.c > ema[i]) || (rsi[i - 1] < 51 && rsi[i] >= 51 && b.c > b.o));
         if (trig) {
           const entP = bars[i + 1].o;
           const slP = entP - rDist;
@@ -4466,10 +4446,10 @@
           }
         }
       } else if (allowShort && trendFilterS && rsi[i] >= spec.rsiS[0] && rsi[i] <= spec.rsiS[1]) {
-        if (asset === "OIL" && b.c <= 65.0 + Math.max(1.25 * atr[i], b.c * 0.045)) continue;
+        if (asset === "OIL" && b.c <= 64.0 + Math.max(1.25 * atr[i], b.c * 0.045)) continue;
         const trigS = isBaseStrategy
           ? (tPrev >= kPrev && tNow < kNow)
-          : ((prev.c >= ema[i - 1] && b.c < ema[i]) || (rsi[i - 1] > 48 && rsi[i] <= 48 && b.c < b.o));
+          : ((prev.c >= ema[i - 1] && b.c < ema[i]) || (rsi[i - 1] > 49 && rsi[i] <= 49 && b.c < b.o));
         if (trigS) {
           const entP = bars[i + 1].o;
           const slP = entP + rDist;
