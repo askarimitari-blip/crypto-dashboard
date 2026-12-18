@@ -4312,28 +4312,47 @@
       }
     }
 
-    let wins = 0, losses = 0, grossWin = 0, grossLoss = 0, equity = 100, peak = 100, maxDd = 0;
-    let longWins = 0, longLosses = 0, shortWins = 0, shortLosses = 0;
+    const btInitInp = document.getElementById("bt_init_capital");
+    const initCapBt = Math.max(100, parseFloat(btInitInp ? btInitInp.value : 100) || 100);
+    if (btInitInp) btInitInp.value = initCapBt;
+
+    const allocModeBt = document.getElementById("alloc_mode").value;
+    const allocValBt = parseFloat(document.getElementById("alloc_value").value) || 20;
+    const vaultOnBt = document.getElementById("vault_enabled").value === "true";
+    const baseCapBt = parseFloat(document.getElementById("base_capital").value) || initCapBt;
+    const vaultPctBt = Math.min(Math.max(parseFloat(document.getElementById("vault_percent").value) || 10, 0), 100) / 100;
+    const decBt = asset === "USDJPY" ? 3 : 2;
+    const symMapBt = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
+    const symDispBt = symMapBt[asset] || (asset + "/USDT");
+
+    let wins = 0, losses = 0, equity = initCapBt, vaultAcc = 0, peak = initCapBt, maxDd = 0;
     let inTrade = null;
+    const simTradesList = new Array();
     const allowShort = (asset !== "BTC" && asset !== "USDJPY");
     const ema200 = new Array(bars.length).fill(0);
     const k200 = 2 / 201;
     for (let i = 0; i < bars.length; i++) ema200[i] = i === 0 ? bars[i].c : (bars[i].c * k200 + ema200[i - 1] * (1 - k200));
 
+    const cachedTimes = (liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart && liveChartCache[asset + "_" + tf].chart.times) || new Array();
+    const getBarTimeLabel = (idx) => cachedTimes[idx] ? cachedTimes[idx] : ("کندل #" + (idx + 1));
+
     for (let i = Math.max(emaPeriod, rsiPeriod + 22, 45); i < bars.length - 1; i++) {
       const b = bars[i];
       if (inTrade) {
-        // سیو سود پله‌ای ۵۰٪ در 0.95R و انتقال حد ضرر به نقطه سربه‌سر (مطابق استراتژی اصلی)
         if (!inTrade.pDone) {
           if (inTrade.side === "LONG" && b.h >= inTrade.entry + 0.95 * inTrade.rDist) {
             const pm = inTrade.margin * 0.5;
-            inTrade.pNet += pm * lev * (0.95 * inTrade.rDist / inTrade.entry) - (pm * lev * 0.002);
+            const pf1 = pm * lev * 0.002;
+            inTrade.pNet += pm * lev * (0.95 * inTrade.rDist / inTrade.entry) - pf1;
+            inTrade.feePaid += pf1;
             inTrade.margin -= pm;
             inTrade.pDone = true;
             inTrade.sl = Math.max(inTrade.sl, inTrade.entry * 1.002);
           } else if (inTrade.side === "SHORT" && b.l <= inTrade.entry - 0.95 * inTrade.rDist) {
             const pm = inTrade.margin * 0.5;
-            inTrade.pNet += pm * lev * (0.95 * inTrade.rDist / inTrade.entry) - (pm * lev * 0.002);
+            const pf1 = pm * lev * 0.002;
+            inTrade.pNet += pm * lev * (0.95 * inTrade.rDist / inTrade.entry) - pf1;
+            inTrade.feePaid += pf1;
             inTrade.margin -= pm;
             inTrade.pDone = true;
             inTrade.sl = Math.min(inTrade.sl, inTrade.entry * 0.9985);
@@ -4349,27 +4368,53 @@
         }
         if (exitP !== null) {
           const pct = inTrade.side === "LONG" ? ((exitP - inTrade.entry) / inTrade.entry) : ((inTrade.entry - exitP) / inTrade.entry);
-          const net = inTrade.pNet + (inTrade.margin * lev * pct - inTrade.margin * lev * 0.002);
-          equity += net;
-          if (equity > peak) peak = equity;
-          const dd = ((peak - equity) / peak) * 100;
-          if (dd > maxDd) maxDd = dd;
-          if (net >= 0) {
-            wins++;
-            grossWin += net;
-            if (inTrade.side === "LONG") longWins++;
-            else shortWins++;
-          } else {
-            losses++;
-            grossLoss += Math.abs(net);
-            if (inTrade.side === "LONG") longLosses++;
-            else shortLosses++;
+          const remFee = inTrade.margin * lev * 0.002;
+          const totFee = Math.round((inTrade.feePaid + remFee) * 100) / 100;
+          const net = Math.round((inTrade.pNet + (inTrade.margin * lev * pct - remFee)) * 100) / 100;
+          equity = Math.round(Math.max(0, equity + net) * 100) / 100;
+
+          let savedV = 0;
+          if (vaultOnBt && net > 0 && equity > baseCapBt) {
+            savedV = Math.round(Math.min(net, equity - baseCapBt) * vaultPctBt * 100) / 100;
+            if (equity >= savedV) {
+              equity = Math.round((equity - savedV) * 100) / 100;
+              vaultAcc = Math.round((vaultAcc + savedV) * 100) / 100;
+            }
           }
+          if (equity + vaultAcc > peak) peak = equity + vaultAcc;
+          const dd = peak > 0 ? (((peak - (equity + vaultAcc)) / peak) * 100) : 0;
+          if (dd > maxDd) maxDd = dd;
+
+          const isWin = net >= 0;
+          if (isWin) wins++;
+          else losses++;
+
+          simTradesList.push({
+            rowNum: simTradesList.length + 1,
+            openTime: inTrade.openTime,
+            closeTime: getBarTimeLabel(i),
+            symbol: symDispBt,
+            side: inTrade.side,
+            lev: lev,
+            tf: tf,
+            rr: calcRrString(inTrade.entry, inTrade.initSl, inTrade.initTp),
+            entry: inTrade.entry.toFixed(decBt),
+            sl: inTrade.initSl.toFixed(decBt),
+            tp: inTrade.initTp.toFixed(decBt),
+            invested: inTrade.initMargin,
+            fee: totFee,
+            pnl: net,
+            returnedToPool: Math.max(0, inTrade.initMargin + net),
+            activeBal: equity,
+            vaultBal: vaultAcc,
+            isWin: isWin
+          });
           inTrade = null;
         }
         continue;
       }
 
+      if (equity <= 2) break;
       const prev = bars[i - 1];
       const rDist = riskMult * atr[i];
       if (rDist <= 0) continue;
@@ -4389,12 +4434,31 @@
       const trendFilterL = isBaseStrategy ? (b.c > ema200[i] && (b.c - kNow) <= 2.5 * atr[i]) : (b.c > ema[i] && ema[i] >= ema[i - 1]);
       const trendFilterS = isBaseStrategy ? (b.c < ema200[i] && (kNow - b.c) <= 2.5 * atr[i]) : (b.c < ema[i] && ema[i] <= ema[i - 1]);
 
+      const calcEntryMargin = (entP, slP) => {
+        let m = 0;
+        if (allocModeBt === "fixed") m = Math.min(equity, allocValBt);
+        else if (allocModeBt === "all") m = equity;
+        else if (allocModeBt === "percent") m = equity * (allocValBt / 100);
+        else {
+          const slPct = (Math.abs(entP - slP) / Math.max(entP, 1e-8)) + 0.001;
+          const riskCap = (equity * 0.036) / Math.max(lev * slPct, 1e-6);
+          m = Math.min(equity * 0.38, riskCap, equity);
+        }
+        return Math.round(Math.max(0, m) * 100) / 100;
+      };
+
       if (trendFilterL && rsi[i] >= spec.rsiL[0] && rsi[i] <= spec.rsiL[1]) {
         const trig = isBaseStrategy
           ? (tPrev <= kPrev && tNow > kNow)
           : ((prev.c <= ema[i - 1] && b.c > ema[i]) || (rsi[i - 1] < 52 && rsi[i] >= 52 && b.c > b.o));
         if (trig) {
-          inTrade = { side: "LONG", entry: bars[i + 1].o, sl: bars[i + 1].o - rDist, tp: bars[i + 1].o + spec.tpMult * rDist, rDist, margin: equity * 0.25, pDone: false, pNet: 0 };
+          const entP = bars[i + 1].o;
+          const slP = entP - rDist;
+          const tpP = entP + spec.tpMult * rDist;
+          const mrg = calcEntryMargin(entP, slP);
+          if (mrg >= 1.5) {
+            inTrade = { side: "LONG", openTime: getBarTimeLabel(i + 1), entry: entP, initSl: slP, initTp: tpP, sl: slP, tp: tpP, rDist, initMargin: mrg, margin: mrg, feePaid: 0, pDone: false, pNet: 0 };
+          }
         }
       } else if (allowShort && trendFilterS && rsi[i] >= spec.rsiS[0] && rsi[i] <= spec.rsiS[1]) {
         if (asset === "OIL" && b.c <= 65.0 + Math.max(1.25 * atr[i], b.c * 0.045)) continue;
@@ -4402,69 +4466,27 @@
           ? (tPrev >= kPrev && tNow < kNow)
           : ((prev.c >= ema[i - 1] && b.c < ema[i]) || (rsi[i - 1] > 48 && rsi[i] <= 48 && b.c < b.o));
         if (trigS) {
-          inTrade = { side: "SHORT", entry: bars[i + 1].o, sl: bars[i + 1].o + rDist, tp: bars[i + 1].o - spec.tpMult * rDist, rDist, margin: equity * 0.25, pDone: false, pNet: 0 };
+          const entP = bars[i + 1].o;
+          const slP = entP + rDist;
+          const tpP = entP - spec.tpMult * rDist;
+          const mrg = calcEntryMargin(entP, slP);
+          if (mrg >= 1.5) {
+            inTrade = { side: "SHORT", openTime: getBarTimeLabel(i + 1), entry: entP, initSl: slP, initTp: tpP, sl: slP, tp: tpP, rDist, initMargin: mrg, margin: mrg, feePaid: 0, pDone: false, pNet: 0 };
+          }
         }
       }
     }
 
-    const total = wins + losses;
+    const total = simTradesList.length;
     const winRate = total > 0 ? ((wins / total) * 100).toFixed(1) : "0.0";
-    const pf = grossLoss > 0 ? (grossWin / grossLoss).toFixed(2) : (grossWin > 0 ? "∞" : "0.00");
-    const netPct = (((equity - 100) / 100) * 100).toFixed(1);
-
-    const isAutoActiveNow = (document.getElementById("auto").value === "true");
-    let extraAnalysisHtml = "";
-    if (total === 0) {
-      extraAnalysisHtml = "<div style='color:#94a3b8; font-size:11.5px; margin-top:4px;'>ℹ️ در بازه کندلی بررسی‌شده، هیچ موقعیتی با تمام شروط فیلتر استراتژی شکل نگرفت (بنابراین آمار برد یا باختی برای ارزیابی وجود ندارد).</div>";
-    } else if (isAutoActiveNow) {
-      const verdictAuto = (Number(winRate) >= 55 && Number(pf) >= 1.3 && Number(netPct) > 0)
-        ? "<span style='color:#4ade80; font-weight:bold;'>✅ عملکرد استاندارد تاییدشده (معامله خودکار روشن)</span>"
-        : "<span style='color:#38bdf8; font-weight:bold;'>ℹ️ نتیجه شبیه‌سازی روی تنظیمات قفل‌شده و استاندارد استراتژی خودکار</span>";
-      extraAnalysisHtml =
-        "<div>📌 <b>ارزیابی خودکار:</b> " + verdictAuto + "</div>" +
-        "<div style='color:#cbd5e1; font-size:11px; margin-top:4px;'>💡 <b>مشخصات استراتژی پایه (" + asset + " — " + tf + "):</b> " + spec.note + "</div>";
-    } else if (losses === 0) {
-      extraAnalysisHtml =
-        "<div>📌 <b>ارزیابی خودکار:</b> <span style='color:#4ade80; font-weight:bold;'>✅ عملکرد عالی بدون حتی یک معامله ناموفق در این بازه!</span></div>" +
-        "<div style='color:#cbd5e1; font-size:11px; margin-top:4px;'>💡 <b>حداقل‌های استاندارد تایم‌فریم " + tf + ":</b> " + spec.note + "</div>";
-    } else {
-      const tips = new Array();
-      const allocModeNow = document.getElementById("alloc_mode").value;
-      const allocValNow = parseFloat(document.getElementById("alloc_value").value) || 20;
-      const baseCapNow = parseFloat(document.getElementById("base_capital").value) || 100;
-
-      if (optTip && Math.abs(emaPeriod - optTip.ema) / Math.max(optTip.ema, 10) > 0.10) {
-        tips.push("اصلاح <b>دوره EMA</b> از " + emaPeriod + " به مقدار بهینه <b>" + optTip.ema + "</b>");
-      }
-      if (optTip && Math.abs(rsiPeriod - optTip.rsi) > 1) {
-        tips.push("اصلاح <b>دوره RSI</b> از " + rsiPeriod + " به مقدار بهینه <b>" + optTip.rsi + "</b>");
-      }
-      if (maxDd > 10 && lev > 2) {
-        tips.push("کاهش <b>اهرم معاملاتی</b> از " + lev + "x به <b>" + Math.max(2, lev - 1) + "x</b>");
-      }
-      const targetOptAtr = (optTip && optTip.atr) ? optTip.atr : 2.0;
-      if (Math.abs(riskMult - targetOptAtr) / Math.max(targetOptAtr, 0.5) > 0.12) {
-        tips.push("تنظیم <b>ضریب حد ضرر ATR</b> از " + riskMult + " به مقدار بهینه این تایم‌فریم (<b>" + targetOptAtr + "</b>)");
-      }
-      if ((allocModeNow === "percent" && allocValNow > 25) || (allocModeNow === "fixed" && allocValNow > baseCapNow * 0.25) || allocModeNow === "all") {
-        tips.push("کاهش <b>میزان پول ورودی به هر پوزیشن</b> به حداکثر <b>۱۵٪ تا ۲۰٪</b> سرمایه فعال");
-      }
-      if (tips.length === 0) {
-        tips.push("تنظیم دقیق <b>اهرم</b> روی 2x–3x، نگه داشتن <b>ATR</b> روی 2.0 و محدود کردن <b>پول ورودی هر پوزیشن</b> به ۱۵٪ برای کاهش ریسک باخت‌های متوالی");
-      }
-
-      const verdict = (Number(winRate) >= 55 && Number(pf) >= 1.3 && Number(netPct) > 0)
-        ? "<span style='color:#4ade80; font-weight:bold;'>✅ ترکیب قابل قبول با برتری آماری مثبت</span>"
-        : "<span style='color:#fb923c; font-weight:bold;'>⚠️ نیاز به بهینه‌سازی پارامترها برای کاهش معاملات ناموفق</span>";
-
-      extraAnalysisHtml =
-        "<div>📌 <b>ارزیابی خودکار:</b> " + verdict + "</div>" +
-        "<div style='color:#fde68a; font-size:11.5px; margin-top:4px;'>🛠️ <b>پیشنهاد هوشمند بهبود عملکرد:</b> " + tips.join(" | ") + "</div>" +
-        "<div style='color:#cbd5e1; font-size:11px; margin-top:4px;'>💡 <b>حداقل‌های استاندارد تایم‌فریم " + tf + ":</b> " + spec.note + "</div>";
-    }
-
+    const netTotalPct = (((equity + vaultAcc - initCapBt) / initCapBt) * 100).toFixed(1);
     const cCountSpan = document.getElementById("bt-candle-count-lbl");
     if (cCountSpan) cCountSpan.innerText = String(bars.length);
+
+    if (total === 0) {
+      resBox.innerHTML = "<div style='color:#94a3b8; text-align:center; padding:10px;'>ℹ️ در ۵۰۰ کندل گذشته، هیچ معامله‌ای با پارامترهای فعلی شکل نگرفت.</div>";
+      return;
+    }
 
     let summaryStrip = "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:11px;'>" +
       "<span>📊 کل معاملات: <b style='color:#38bdf8;'>" + total + "</b> (<b style='color:#4ade80;'>" + wins + " ✅</b> / <b style='color:#f87171;'>" + losses + " ❌</b>)</span>" +
