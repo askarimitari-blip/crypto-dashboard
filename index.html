@@ -3670,9 +3670,6 @@
           const akMissed = getTargetAssetFromMode(m.symbol);
           const isRiskyDirM = (sideStr === "SHORT" && (akMissed === "BTC" || akMissed === "USDJPY"));
           const dirWarnBadgeM = isRiskyDirM ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
-          const akMissed = getTargetAssetFromMode(m.symbol);
-          const isRiskyDirM = (sideStr === "SHORT" && (akMissed === "BTC" || akMissed === "USDJPY"));
-          const dirWarnBadgeM = isRiskyDirM ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
           const dirRrHtml = "<div style='line-height:1.35; direction:ltr;'><div>" + tfStr + " | " + levStr + " | " + sideStr + dirWarnBadgeM + "</div>" +
             "<div style='font-size:9.5px; color:#38bdf8;'>R:R " + rrStrM + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + "</div></div>";
 
