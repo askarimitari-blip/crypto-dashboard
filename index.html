@@ -315,7 +315,7 @@
           <li><b>۳. انتخاب صرافی و امنیت IP:</b> صرافی <b>BingX</b> تنها صرافی است که هر ۵ بازار را (هم با پول واقعی USDT و هم پول مجازی VST) پشتیبانی می‌کند، اما به IP <b>ایران، آمریکا، کانادا، چین و هنگ‌کنگ</b> حساس است و باید با VPN با IP ثابت کشورهای مجاز (مثل آلمان یا هلند) متصل شوید.</li>
           <li><b>۴. صندوق امن مجازی داخل صرافی (Vault):</b> سهم ۱۰٪ سود معاملات برنده بدون هیچ‌گونه انتقال وجه خارجی، در حسابداری ربات قفل می‌شود تا در معاملات بعدی وارد ریسک نشود.</li>
           <li><b>۵. کلید دوحالته «🟢 حالت ترید (همگام)» و «🧭 حالت کاوش و تحلیل»:</b> در <b>حالت ترید (همگام)</b>، هر تغییری در تنظیمات بلافاصله ذخیره شده و روی سیگنال‌ها، پیشنهادها و سایر دستگاه‌های شما (گوشی/کامپیوتر) اعمال می‌شود. اما با انتخاب <b>«🧭 حالت کاوش و تحلیل»</b>، همگام‌سازی با دیتابیس و سایر دستگاه‌ها موقتاً متوقف می‌شود تا بتوانید بدون هیچ اثری بر معاملات زنده یا صفحات باز دیگر، آزادانه بازارها، تایم‌فریم‌ها، نمودارها، اخبار و وابستگی پارامترها را بررسی و آزمایش کنید؛ به محض بازگشت به <b>«🟢 حالت ترید (همگام)»</b>، تمام پارامترها خودکار به آخرین تنظیمات اصلی ترید برمی‌گردند.</li>
-          <li><b>۶. بهینه‌سازی خودکار حد سود و ضرر (⚡ SL / TP) و مدیریت پوزیشن‌ها:</b> سامانه حتی پس از ثبت پیشنهاد در اعلان‌های از دست رفته یا باز کردن پوزیشن در هر دو حالت <b>خودکار</b> و <b>دستی</b>، به‌طور مداوم بازار را پایش می‌کند و برای <b>کاهش ضرر (انتقال SL به سربه‌سر/تریلینگ)</b> و <b>افزایش سود (ارتقای TP در روندهای قوی)</b> به‌صورت خودکار اقدام می‌نماید.</li>
+          <li><b>۶. قوانین جهت معامله (`LONG / SHORT`) و بهینه‌سازی خودکار (SL / TP):</b> در سبد هوشمند ۵ بازاری، جهت‌های زیان‌ده تاریخی (فروش بیت‌کوین و دلار/ین) برای امنیت سرمایه مسدود هستند؛ اما در <b>حالت دستی و آزمایشگاه بک‌تست</b> هر دو جهت <b>خرید (LONG)</b> و <b>فروش (SHORT)</b> برای تمام ۵ بازار باز هستند و جهت‌های پرریسک تاریخی با نشانگر <b>⚠️</b> مشخص می‌شوند. همچنین سامانه در تمام معاملات، بهینه‌سازی خودکار حد ضرر (سربه‌سر/تریلینگ) و حد سود را به‌طور مداوم اجرا می‌کند.</li>
           <li><b>۷. راهنمای رنگ‌بندی کادرها و بازه علمی تغییر پارامترها در حالت دستی:</b>
             <br>• <span style="color:#4ade80; font-weight:bold;">🟢 کادر سبز (ناحیه بهینه آماری ۲۰۲۰–۲۰۲۶):</span> نشان‌دهنده دقیق‌ترین اعداد تاییدشده است؛ شامل <b>EMA</b> تا <code>±۱۰٪</code> نقطه بهینه، <b>RSI</b> تا <code>±۱ واحد</code> نقطه بهینه، <b>ضریب ATR</b> تا <code>±۱۲٪</code> مقدار بهینه، <b>اهرم</b> کمتر یا مساوی اهرم استاندارد بازار، و <b>حجم معامله</b> تا حداکثر <code>۳۸٪</code> سرمایه.
             <br>• <span style="color:#fb923c; font-weight:bold;">🟠 کادر نارنجی (انحراف متوسط / احتیاط نسبی):</span> تغییر <b>EMA</b> بین <code>۱۰٪ تا ۳۵٪</code>، <b>RSI</b> بین <code>۲ تا ۳ واحد</code>، <b>ATR</b> بین <code>۱۲٪ تا ۳۵٪</code> یا تایم‌فریم‌های مرزی.
@@ -1406,7 +1406,7 @@
           "<input type='checkbox' class='manual-pick-chk' data-idx='" + i + "' checked style='width:17px; height:17px; margin-top:2px; accent-color:#22c55e;'>" +
           "<div style='flex:1; font-size:11.5px; line-height:1.7;'>" +
             "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;'>" +
-              "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | " + (m.tf_used || tfVal) + " | اهرم " + levVal + "x)" + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + "</b>" +
+              "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | " + (m.tf_used || tfVal) + " | اهرم " + levVal + "x)" + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + ((String(m.side).toUpperCase() === "SHORT" && (getTargetAssetFromMode(m.symbol) === "BTC" || getTargetAssetFromMode(m.symbol) === "USDJPY")) ? " <span title='هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ زیان‌ده بوده است'>⚠️</span>" : "") + "</b>" +
               "<span style='background:#14532d; color:#4ade80; border:1px solid #22c55e; padding:1px 7px; border-radius:5px; font-size:10.5px;'>✨ مقرون‌به‌صرفه: " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
             "</div>" +
             "<div style='white-space:nowrap;'>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, item.adjSl || m.sl, item.adjTp || m.tp) + " <span style='color:#94a3b8; font-size:10px;'>(اولیه: " + m.entry + ")</span></div>" +
@@ -2346,7 +2346,7 @@
     const btDescEl = document.getElementById("bt-mode-desc");
     if (btDescEl) {
       const isAutoMode = (autoEl.value === "true");
-      const historyNote = "<br><span style='color:#cbd5e1;'>🕒 <b>مبنای محاسبه:</b> شبیه‌سازی دقیق روی <b><span id='bt-candle-count-lbl'>500</span> کندل گذشته</b> متناسب با بازار و تایم‌فریم انتخاب‌شده انجام می‌شود (عملکرد گذشته برای سنجش اعتبار پارامترهاست و با سیگنال‌های زنده آینده متفاوت است).</span>";
+      const historyNote = "<br><span style='color:#cbd5e1;'>🕒 <b>مبنای محاسبه:</b> شبیه‌سازی روی <b><span id='bt-candle-count-lbl'>500</span> کندل گذشته</b> با کسر کامل کارمزد، سیو سود پله‌ای و بهینه‌سازی خودکار حد سود/ضرر انجام می‌شود. در حالت دستی هر دو جهت <b>LONG و SHORT</b> برای همه بازارها فعال است و جهت‌های دارای ریسک تاریخی با نشانگر <b>⚠️</b> نمایش داده می‌شوند.</span>";
       if (isMulti) {
         btDescEl.innerHTML = "شما در حال استفاده از <b style='color:#4ade80;'>سبد هوشمند ۵ بازاری</b> هستید؛ این ابزار به عنوان پیش‌فرض عملکرد <b style='color:#38bdf8;'>بیت‌کوین (BTC — تایم‌فریم 4h)</b> را شبیه‌سازی می‌کند (برای تست سایر بازارها، در منوی «انتخاب بازار و حالت ترید» بازار تکی مورد نظر را انتخاب کنید)." + historyNote;
       } else if (isAutoMode) {
@@ -3666,7 +3666,10 @@
           const ageShort = formatSignalAgeShort(m.time);
           const timeAgeHtml = "<div style='line-height:1.35;'><div>" + formatCompactTime(m.time) + "</div>" +
             (ageShort ? ("<div style='font-size:9.5px; color:#94a3b8; direction:ltr;'>⏱ " + ageShort + "</div>") : "") + "</div>";
-          const dirRrHtml = "<div style='line-height:1.35; direction:ltr;'><div>" + tfStr + " | " + levStr + " | " + sideStr + "</div>" +
+          const akMissed = getTargetAssetFromMode(m.symbol);
+          const isRiskyDirM = (sideStr === "SHORT" && (akMissed === "BTC" || akMissed === "USDJPY"));
+          const dirWarnBadgeM = isRiskyDirM ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
+          const dirRrHtml = "<div style='line-height:1.35; direction:ltr;'><div>" + tfStr + " | " + levStr + " | " + sideStr + dirWarnBadgeM + "</div>" +
             "<div style='font-size:9.5px; color:#38bdf8;'>R:R " + rrStrM + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + "</div></div>";
 
           const vInit = Number(m.margin !== undefined ? m.margin : (m.vault_initial || 0));
@@ -4328,7 +4331,8 @@
     let wins = 0, losses = 0, equity = initCapBt, vaultAcc = 0, peak = initCapBt, maxDd = 0;
     let inTrade = null;
     const simTradesList = new Array();
-    const allowShort = (asset !== "BTC" && asset !== "USDJPY");
+    const isAutoBtNow = (document.getElementById("auto").value === "true");
+    const allowShort = (!isAutoBtNow) || (asset !== "BTC" && asset !== "USDJPY");
     const ema200 = new Array(bars.length).fill(0);
     const k200 = 2 / 201;
     for (let i = 0; i < bars.length; i++) ema200[i] = i === 0 ? bars[i].c : (bars[i].c * k200 + ema200[i - 1] * (1 - k200));
@@ -4518,11 +4522,13 @@
     simTradesList.forEach(tr => {
       const sideColor = tr.side === "LONG" ? "#4ade80" : "#f87171";
       const pnlCls = tr.isWin ? "pos-green" : "neg-red";
+      const isRiskyBtDir = (tr.side === "SHORT" && (asset === "BTC" || asset === "USDJPY"));
+      const riskyBtMark = isRiskyBtDir ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
       tableHtml += "<tr>" +
         "<td style='color:#94a3b8; font-weight:bold;'>" + tr.rowNum + "</td>" +
         "<td><div style='line-height:1.35;'><div>" + tr.openTime + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + tr.closeTime + "</div></div></td>" +
         "<td>" + formatSymbolTwoLineHtml(tr.symbol, "") + "</td>" +
-        "<td style='font-weight:bold; white-space:nowrap; color:" + sideColor + ";'><div style='line-height:1.35; direction:ltr;'><div>" + tr.tf + " | " + tr.lev + "x | " + tr.side + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + tr.rr + "</div></div></td>" +
+        "<td style='font-weight:bold; white-space:nowrap; color:" + sideColor + ";'><div style='line-height:1.35; direction:ltr;'><div>" + tr.tf + " | " + tr.lev + "x | " + tr.side + riskyBtMark + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + tr.rr + "</div></div></td>" +
         "<td>" + formatEntrySlTpHtml(tr.entry, tr.sl, tr.tp) + "</td>" +
         "<td style='font-weight:bold;'>" + tr.invested.toFixed(2) + " $</td>" +
         "<td style='color:#94a3b8;'>" + tr.fee.toFixed(2) + " $</td>" +
