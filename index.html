@@ -4220,6 +4220,7 @@
 
     let bars = new Array();
     let btTimesArr = new Array();
+    let btSourceExchange = "Binance";
     const extractFromStateChart = () => {
       const cKey = asset + "_" + tf;
       if (window.latestChartsCache && window.latestChartsCache[cKey] && Array.isArray(window.latestChartsCache[cKey].closes) && window.latestChartsCache[cKey].closes.length >= 55) {
@@ -4243,6 +4244,7 @@
     if (preSyncedCd && preSyncedCd.closes.length >= 450) {
       bars = preSyncedCd.closes.map((c, i) => ({ o: preSyncedCd.opens[i], h: preSyncedCd.highs[i], l: preSyncedCd.lows[i], c }));
       btTimesArr = Array.isArray(preSyncedCd.times) ? preSyncedCd.times : new Array();
+      if (preSyncedCd.source_exchange) btSourceExchange = preSyncedCd.source_exchange;
     } else {
       try {
         if (USER_GSHEET_URL) {
@@ -4254,6 +4256,7 @@
             if (cd && Array.isArray(cd.closes) && cd.closes.length >= 55) {
               bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
               btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
+              if (cd.source_exchange) btSourceExchange = cd.source_exchange;
             }
           }
         }
@@ -4517,7 +4520,9 @@
       vaultOnBt,
       baseCapBt,
       vaultPctBt,
-      lev
+      lev,
+      sourceExchange: (asset === "BTC" || asset === "GOLD") ? btSourceExchange : "Yahoo Finance",
+      candleCount: bars.length
     };
     renderBacktestTableFromCache();
     } catch (btErr) {
@@ -4653,7 +4658,13 @@
       "</tr>" +
       "</thead><tbody>" + rowsHtml + "</tbody></table></div>";
 
-    resBox.innerHTML = summaryStrip + tableHtml;
+    const srcName = cache.sourceExchange || "Binance";
+    const isFallbackSrc = (srcName !== "Binance" && (cache.asset === "BTC" || cache.asset === "GOLD"));
+    const sourceBannerHtml = isFallbackSrc
+      ? ("<div style='margin-top:8px; background:#451a03; border:1px solid #f59e0b; border-radius:7px; padding:6px 10px; font-size:11px; color:#fde68a; text-align:center;'>⚠️ صرافی مرجع <b>Binance</b> پاسخ کامل نداد؛ اطلاعات <b>" + (cache.candleCount || 500) + " کندل</b> از اولویت بعدی (<b>" + srcName + "</b>) دریافت و محاسبه شد.</div>")
+      : ("<div style='margin-top:8px; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:6px 10px; font-size:11px; color:#94a3b8; text-align:center;'>📡 منبع داده کندل‌ها: <b style='color:#4ade80;'>" + srcName + "</b> (" + (cache.candleCount || 500) + " کندل کامل — هم‌تراز با BingX)</div>");
+
+    resBox.innerHTML = summaryStrip + tableHtml + sourceBannerHtml;
   }
 
   let deferredPwaPrompt = null;
