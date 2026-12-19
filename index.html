@@ -4231,21 +4231,25 @@
     let chunk1Bars = new Array(), chunk1Times = new Array(), statusLine1 = "";
     let chunk2Bars = new Array(), chunk2Times = new Array(), statusLine2 = "";
 
+    let dbg1 = "", dbg2 = "";
     // مرحله 1-2: دریافت بسته اول (۲۵۰ کندل اول)
     resBox.innerHTML = "⏳ <b>مرحله 1-2:</b> در حال دریافت 250 کندل اول (بسته ۱ از ۲) از پل گوگل برای <b>" + asset + " (" + tf + ")</b>...";
     try {
       const r1 = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf + "&chunk=1&t=" + Date.now(), { redirect: "follow" });
       if (r1 && r1.ok) {
         const j1 = await r1.json();
+        dbg1 = j1.debug_info || ("HTTP_" + r1.status);
         const cd1 = j1.chart_data;
         if (cd1 && Array.isArray(cd1.closes) && cd1.closes.length > 0) {
           chunk1Bars = cd1.closes.map((c, i) => ({ o: cd1.opens[i], h: cd1.highs[i], l: cd1.lows[i], c }));
           chunk1Times = Array.isArray(cd1.times) ? cd1.times : new Array();
           if (cd1.source_exchange) btSourceExchange = cd1.source_exchange;
         }
+      } else {
+        dbg1 = "GSHEET_HTTP_" + (r1 ? r1.status : "ERR");
       }
-    } catch (e1) {}
-    statusLine1 = "✅ <b>مرحله 1-2:</b> تعداد <b style='color:#4ade80;'>" + chunk1Bars.length + " از 250 کندل</b> دریافت شد (" + btSourceExchange + ")";
+    } catch (e1) { dbg1 = "FETCH_ERR:" + String(e1.message || e1); }
+    statusLine1 = (chunk1Bars.length > 0 ? "✅" : "⚠️") + " <b>مرحله 1-2:</b> تعداد <b style='color:" + (chunk1Bars.length > 0 ? "#4ade80" : "#f87171") + ";'>" + chunk1Bars.length + " از 250 کندل</b> دریافت شد (" + (chunk1Bars.length > 0 ? btSourceExchange : dbg1) + ")";
 
     // مرحله 2-2: دریافت بسته دوم (۲۵۰ کندل دوم)
     resBox.innerHTML = statusLine1 + "<br>⏳ <b>مرحله 2-2:</b> در حال دریافت 250 کندل دوم (بسته ۲ از ۲)...";
