@@ -4231,50 +4231,43 @@
     let chunk1Bars = new Array(), chunk1Times = new Array(), statusLine1 = "";
     let chunk2Bars = new Array(), chunk2Times = new Array(), statusLine2 = "";
 
-    let dbg1 = "", dbg2 = "";
-    // مرحله 1-2: دریافت بسته اول (۲۵۰ کندل اول)
-    resBox.innerHTML = "⏳ <b>مرحله 1-2:</b> در حال دریافت 250 کندل اول (بسته ۱ از ۲) از پل گوگل برای <b>" + asset + " (" + tf + ")</b>...";
+    let dbg1 = "";
+    // مرحله 1-2: ارسال دستور آماده‌سازی ۵۰۰ کندل به پل گوگل (ارتباط سرور-به-سرور با کلودفلر هلند)
+    resBox.innerHTML = "⏳ <b>مرحله 1-2:</b> در حال دریافت بسته اول (۲۵۰ کندل) از پل گوگل ← کلودفلر ← بایننس برای <b>" + asset + " (" + tf + ")</b>...";
     try {
-      const r1 = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf + "&chunk=1&t=" + Date.now(), { redirect: "follow" });
-      if (r1 && r1.ok) {
-        const j1 = await r1.json();
-        dbg1 = j1.debug_info || ("HTTP_" + r1.status);
-        const cd1 = j1.chart_data;
-        if (cd1 && Array.isArray(cd1.closes) && cd1.closes.length > 0) {
-          chunk1Bars = cd1.closes.map((c, i) => ({ o: cd1.opens[i], h: cd1.highs[i], l: cd1.lows[i], c }));
-          chunk1Times = Array.isArray(cd1.times) ? cd1.times : new Array();
-          if (cd1.source_exchange) btSourceExchange = cd1.source_exchange;
-        }
-      } else {
-        dbg1 = "GSHEET_HTTP_" + (r1 ? r1.status : "ERR");
-      }
-    } catch (e1) { dbg1 = "FETCH_ERR:" + String(e1.message || e1); }
-    statusLine1 = (chunk1Bars.length > 0 ? "✅" : "⚠️") + " <b>مرحله 1-2:</b> تعداد <b style='color:" + (chunk1Bars.length > 0 ? "#4ade80" : "#f87171") + ";'>" + chunk1Bars.length + " از 250 کندل</b> دریافت شد (" + (chunk1Bars.length > 0 ? btSourceExchange : dbg1) + ")";
+      await fetch(USER_GSHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({ action: "prepare_500_candles", asset, tf })
+      });
+    } catch (e1) { dbg1 = String(e1.message || e1); }
 
-    // مرحله 2-2: دریافت بسته دوم (۲۵۰ کندل دوم)
-    resBox.innerHTML = statusLine1 + "<br>⏳ <b>مرحله 2-2:</b> در حال دریافت 250 کندل دوم (بسته ۲ از ۲)...";
-    try {
-      const r2 = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf + "&chunk=2&t=" + (Date.now() + 1), { redirect: "follow" });
-      if (r2 && r2.ok) {
-        const j2 = await r2.json();
-        const cd2 = j2.chart_data;
-        if (cd2 && Array.isArray(cd2.closes) && cd2.closes.length > 0) {
-          chunk2Bars = cd2.closes.map((c, i) => ({ o: cd2.opens[i], h: cd2.highs[i], l: cd2.lows[i], c }));
-          chunk2Times = Array.isArray(cd2.times) ? cd2.times : new Array();
-          if (cd2.source_exchange) btSourceExchange = cd2.source_exchange;
-        }
-      }
-    } catch (e2) {}
-    statusLine2 = "✅ <b>مرحله 2-2:</b> تعداد <b style='color:#4ade80;'>" + chunk2Bars.length + " از 250 کندل</b> دریافت شد | مجموع کل: <b style='color:#38bdf8;'>" + (chunk1Bars.length + chunk2Bars.length) + " کندل</b>";
+    await new Promise(r => setTimeout(r, 2200));
+    await syncAll();
 
-    resBox.innerHTML = statusLine1 + "<br>" + statusLine2 + "<br>⚙️ در حال محاسبه استراتژی روی " + (chunk1Bars.length + chunk2Bars.length) + " کندل...";
-    await new Promise(r => setTimeout(r, 450));
+    const cKeyNow = asset + "_" + tf;
+    let cdFull = (window.latestChartsCache && window.latestChartsCache[cKeyNow]) ? window.latestChartsCache[cKeyNow] : null;
+    if (!cdFull || !Array.isArray(cdFull.closes) || cdFull.closes.length < 250) {
+      resBox.innerHTML = "⏳ <b>مرحله 2-2:</b> در حال تکمیل بسته دوم (۲۵۰ کندل دوم) و همگام‌سازی نهایی...";
+      await new Promise(r => setTimeout(r, 2200));
+      await syncAll();
+      cdFull = (window.latestChartsCache && window.latestChartsCache[cKeyNow]) ? window.latestChartsCache[cKeyNow] : null;
+    }
 
-    bars = chunk1Bars.concat(chunk2Bars);
-    btTimesArr = chunk1Times.concat(chunk2Times);
-
-    if (bars.length < 35) {
-      resBox.innerHTML = statusLine1 + "<br>" + statusLine2 + "<br>⚠️ دریافت کندل‌ها ناموفق بود؛ لطفاً دپلوی New Version در Code.gs و Save & Deploy در Cloudflare را بررسی کنید.";
+    if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length > 0) {
+      if (cdFull.source_exchange) btSourceExchange = cdFull.source_exchange;
+      const totalC = cdFull.closes.length;
+      const c1Len = Math.min(250, totalC);
+      const c2Len = Math.max(0, totalC - 250);
+      statusLine1 = "✅ <b>مرحله 1-2:</b> تعداد <b style='color:#4ade80;'>" + c1Len + " از 250 کندل</b> دریافت شد (" + btSourceExchange + ")";
+      statusLine2 = "✅ <b>مرحله 2-2:</b> تعداد <b style='color:#4ade80;'>" + c2Len + " از 250 کندل</b> دریافت شد | مجموع کل: <b style='color:#38bdf8;'>" + totalC + " کندل</b>";
+      resBox.innerHTML = statusLine1 + "<br>" + statusLine2 + "<br>⚙️ در حال محاسبه استراتژی روی " + totalC + " کندل...";
+      await new Promise(r => setTimeout(r, 400));
+      bars = cdFull.closes.map((c, i) => ({ o: cdFull.opens[i], h: cdFull.highs[i], l: cdFull.lows[i], c }));
+      btTimesArr = Array.isArray(cdFull.times) ? cdFull.times : new Array();
+    } else {
+      resBox.innerHTML = "⚠️ <b>مرحله 1-2:</b> 0 از 250 کندل (" + (dbg1 || "در حال انتظار برای انتشار New Version در Code.gs") + ")<br>لطفاً مطمئن شوید در Google Apps Script گزینه <b>New version</b> را Deploy کرده‌اید.";
       return;
     }
 
