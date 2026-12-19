@@ -4235,7 +4235,11 @@
       return null;
     };
 
-    const preSyncedCd = extractFromStateChart();
+    let preSyncedCd = extractFromStateChart();
+    if ((!preSyncedCd || preSyncedCd.closes.length < 450) && USER_GSHEET_URL) {
+      await syncAll();
+      preSyncedCd = extractFromStateChart();
+    }
     if (preSyncedCd && preSyncedCd.closes.length >= 450) {
       bars = preSyncedCd.closes.map((c, i) => ({ o: preSyncedCd.opens[i], h: preSyncedCd.highs[i], l: preSyncedCd.lows[i], c }));
       btTimesArr = Array.isArray(preSyncedCd.times) ? preSyncedCd.times : new Array();
