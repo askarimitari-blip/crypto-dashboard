@@ -2602,7 +2602,8 @@
         }
         liveChartCache[key] = {
           ts: Date.now(),
-          chart: { times: cd.times, opens: cd.opens, highs: cd.highs, lows: cd.lows, closes: cd.closes, ema: emaArr, rsi: rsiArr }
+          chart: { source_exchange: cd.source_exchange || "", times: cd.times, opens: cd.opens, highs: cd.highs, lows: cd.lows, closes: cd.closes, ema: emaArr, rsi: rsiArr }
+        };
         };
         redrawChart();
       }
@@ -4270,6 +4271,7 @@
         if (cached && Array.isArray(cached.closes) && cached.closes.length >= 55) {
           bars = cached.closes.map((c, i) => ({ o: cached.opens[i], h: cached.highs[i], l: cached.lows[i], c }));
           btTimesArr = Array.isArray(cached.times) ? cached.times : new Array();
+          if (cached.source_exchange) btSourceExchange = cached.source_exchange;
         }
       }
     }
