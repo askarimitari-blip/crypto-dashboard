@@ -4246,40 +4246,35 @@
       btTimesArr = Array.isArray(preSyncedCd.times) ? preSyncedCd.times : new Array();
       if (preSyncedCd.source_exchange) btSourceExchange = preSyncedCd.source_exchange;
     } else {
-      try {
-        if (USER_GSHEET_URL) {
-          const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-          const rG = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf, { redirect: "follow" });
-          if (rG && rG.ok) {
-            const jG = await rG.json();
-            const cd = jG.chart_data || jG.chart;
-            if (cd && Array.isArray(cd.closes) && cd.closes.length >= 55) {
-              bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
-              btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
-              if (cd.source_exchange) btSourceExchange = cd.source_exchange;
+      for (let gTry = 0; gTry < 3; gTry++) {
+        try {
+          if (USER_GSHEET_URL) {
+            const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+            const rG = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf + "&nocache=" + Date.now(), { redirect: "follow" });
+            if (rG && rG.ok) {
+              const jG = await rG.json();
+              const cd = jG.chart_data || jG.chart;
+              if (cd && Array.isArray(cd.closes) && cd.closes.length >= 450) {
+                bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
+                btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
+                if (cd.source_exchange) btSourceExchange = cd.source_exchange;
+                break;
+              } else if (cd && Array.isArray(cd.closes) && cd.closes.length > bars.length) {
+                bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
+                btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
+                if (cd.source_exchange) btSourceExchange = cd.source_exchange;
+              }
             }
           }
-        }
-      } catch (e) {}
-      if (bars.length < 55 && preSyncedCd && preSyncedCd.closes.length >= 55) {
-        bars = preSyncedCd.closes.map((c, i) => ({ o: preSyncedCd.opens[i], h: preSyncedCd.highs[i], l: preSyncedCd.lows[i], c }));
-        btTimesArr = Array.isArray(preSyncedCd.times) ? preSyncedCd.times : new Array();
+        } catch (e) {}
       }
-      if (bars.length < 55) {
+      if (bars.length < 200) {
         const cached = (liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart) || null;
-        if (cached && Array.isArray(cached.closes) && cached.closes.length >= 55) {
+        if (cached && Array.isArray(cached.closes) && cached.closes.length > bars.length) {
           bars = cached.closes.map((c, i) => ({ o: cached.opens[i], h: cached.highs[i], l: cached.lows[i], c }));
           btTimesArr = Array.isArray(cached.times) ? cached.times : new Array();
           if (cached.source_exchange) btSourceExchange = cached.source_exchange;
         }
-      }
-    }
-
-    if (bars.length < 55 && lastMarketData) {
-      const fbM = asset === "BTC" ? lastMarketData.chart : (asset === "GOLD" ? lastMarketData.gold_chart : (asset === "OIL" ? lastMarketData.oil_chart : (asset === "SP500" ? lastMarketData.sp500_chart : lastMarketData.usdjpy_chart)));
-      if (fbM && Array.isArray(fbM.closes) && fbM.closes.length >= 55) {
-        bars = fbM.closes.map((c, i) => ({ o: fbM.opens[i], h: fbM.highs[i], l: fbM.lows[i], c }));
-        btTimesArr = Array.isArray(fbM.times) ? fbM.times : new Array();
       }
     }
 
