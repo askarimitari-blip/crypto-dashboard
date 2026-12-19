@@ -4221,73 +4221,56 @@
     let bars = new Array();
     let btTimesArr = new Array();
     let btSourceExchange = "Binance";
-    const extractFromStateChart = () => {
-      const cKey = asset + "_" + tf;
-      if (window.latestChartsCache && window.latestChartsCache[cKey] && Array.isArray(window.latestChartsCache[cKey].closes) && window.latestChartsCache[cKey].closes.length >= 55) {
-        return window.latestChartsCache[cKey];
-      }
-      if (lastMarketData) {
-        if (asset === "BTC" && tf === "4h" && lastMarketData.chart) return lastMarketData.chart;
-        if (asset === "GOLD" && tf === "1d" && lastMarketData.gold_chart) return lastMarketData.gold_chart;
-        if (asset === "OIL" && tf === "1d" && lastMarketData.oil_chart) return lastMarketData.oil_chart;
-        if (asset === "SP500" && tf === "1d" && lastMarketData.sp500_chart) return lastMarketData.sp500_chart;
-        if (asset === "USDJPY" && tf === "1d" && lastMarketData.usdjpy_chart) return lastMarketData.usdjpy_chart;
-      }
-      return null;
-    };
 
-    let preSyncedCd = extractFromStateChart();
-    if ((!preSyncedCd || preSyncedCd.closes.length < 450) && USER_GSHEET_URL) {
-      await syncAll();
-      preSyncedCd = extractFromStateChart();
+    if (!USER_GSHEET_URL) {
+      resBox.innerHTML = "⚠️ ابتدا آدرس دیتابیس اختصاصی (پل گوگل) را متصل کنید.";
+      return;
     }
-    if (preSyncedCd && preSyncedCd.closes.length >= 450) {
-      bars = preSyncedCd.closes.map((c, i) => ({ o: preSyncedCd.opens[i], h: preSyncedCd.highs[i], l: preSyncedCd.lows[i], c }));
-      btTimesArr = Array.isArray(preSyncedCd.times) ? preSyncedCd.times : new Array();
-      if (preSyncedCd.source_exchange) btSourceExchange = preSyncedCd.source_exchange;
-    } else {
-      for (let gTry = 0; gTry < 3; gTry++) {
-        try {
-          if (USER_GSHEET_URL) {
-            const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-            const rG = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf + "&nocache=" + Date.now(), { redirect: "follow" });
-            if (rG && rG.ok) {
-              const jG = await rG.json();
-              const cd = jG.chart_data || jG.chart;
-              if (cd && Array.isArray(cd.closes) && cd.closes.length >= 450) {
-                bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
-                btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
-                if (cd.source_exchange) btSourceExchange = cd.source_exchange;
-                break;
-              } else if (cd && Array.isArray(cd.closes) && cd.closes.length > bars.length) {
-                bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
-                btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
-                if (cd.source_exchange) btSourceExchange = cd.source_exchange;
-              }
-            }
-          }
-        } catch (e) {}
-      }
-      if (bars.length < 200) {
-        const cached = (liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart) || null;
-        if (cached && Array.isArray(cached.closes) && cached.closes.length > bars.length) {
-          bars = cached.closes.map((c, i) => ({ o: cached.opens[i], h: cached.highs[i], l: cached.lows[i], c }));
-          btTimesArr = Array.isArray(cached.times) ? cached.times : new Array();
-          if (cached.source_exchange) btSourceExchange = cached.source_exchange;
+
+    const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+    let chunk1Bars = new Array(), chunk1Times = new Array(), statusLine1 = "";
+    let chunk2Bars = new Array(), chunk2Times = new Array(), statusLine2 = "";
+
+    // مرحله 1-2: دریافت بسته اول (۲۵۰ کندل اول)
+    resBox.innerHTML = "⏳ <b>مرحله 1-2:</b> در حال دریافت 250 کندل اول (بسته ۱ از ۲) از پل گوگل برای <b>" + asset + " (" + tf + ")</b>...";
+    try {
+      const r1 = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf + "&chunk=1&t=" + Date.now(), { redirect: "follow" });
+      if (r1 && r1.ok) {
+        const j1 = await r1.json();
+        const cd1 = j1.chart_data;
+        if (cd1 && Array.isArray(cd1.closes) && cd1.closes.length > 0) {
+          chunk1Bars = cd1.closes.map((c, i) => ({ o: cd1.opens[i], h: cd1.highs[i], l: cd1.lows[i], c }));
+          chunk1Times = Array.isArray(cd1.times) ? cd1.times : new Array();
+          if (cd1.source_exchange) btSourceExchange = cd1.source_exchange;
         }
       }
-    }
+    } catch (e1) {}
+    statusLine1 = "✅ <b>مرحله 1-2:</b> تعداد <b style='color:#4ade80;'>" + chunk1Bars.length + " از 250 کندل</b> دریافت شد (" + btSourceExchange + ")";
 
-    if (bars.length < 35 && lastMarketData) {
-      const fbM = asset === "BTC" ? lastMarketData.chart : (asset === "GOLD" ? lastMarketData.gold_chart : (asset === "OIL" ? lastMarketData.oil_chart : (asset === "SP500" ? lastMarketData.sp500_chart : lastMarketData.usdjpy_chart)));
-      if (fbM && Array.isArray(fbM.closes) && fbM.closes.length >= 35) {
-        bars = fbM.closes.map((c, i) => ({ o: fbM.opens[i], h: fbM.highs[i], l: fbM.lows[i], c }));
-        btTimesArr = Array.isArray(fbM.times) ? fbM.times : new Array();
+    // مرحله 2-2: دریافت بسته دوم (۲۵۰ کندل دوم)
+    resBox.innerHTML = statusLine1 + "<br>⏳ <b>مرحله 2-2:</b> در حال دریافت 250 کندل دوم (بسته ۲ از ۲)...";
+    try {
+      const r2 = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf + "&chunk=2&t=" + (Date.now() + 1), { redirect: "follow" });
+      if (r2 && r2.ok) {
+        const j2 = await r2.json();
+        const cd2 = j2.chart_data;
+        if (cd2 && Array.isArray(cd2.closes) && cd2.closes.length > 0) {
+          chunk2Bars = cd2.closes.map((c, i) => ({ o: cd2.opens[i], h: cd2.highs[i], l: cd2.lows[i], c }));
+          chunk2Times = Array.isArray(cd2.times) ? cd2.times : new Array();
+          if (cd2.source_exchange) btSourceExchange = cd2.source_exchange;
+        }
       }
-    }
+    } catch (e2) {}
+    statusLine2 = "✅ <b>مرحله 2-2:</b> تعداد <b style='color:#4ade80;'>" + chunk2Bars.length + " از 250 کندل</b> دریافت شد | مجموع کل: <b style='color:#38bdf8;'>" + (chunk1Bars.length + chunk2Bars.length) + " کندل</b>";
+
+    resBox.innerHTML = statusLine1 + "<br>" + statusLine2 + "<br>⚙️ در حال محاسبه استراتژی روی " + (chunk1Bars.length + chunk2Bars.length) + " کندل...";
+    await new Promise(r => setTimeout(r, 450));
+
+    bars = chunk1Bars.concat(chunk2Bars);
+    btTimesArr = chunk1Times.concat(chunk2Times);
 
     if (bars.length < 35) {
-      resBox.innerHTML = "⚠️ ارتباط با پل گوگل برقرار نشد؛ لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.";
+      resBox.innerHTML = statusLine1 + "<br>" + statusLine2 + "<br>⚠️ دریافت کندل‌ها ناموفق بود؛ لطفاً دپلوی New Version در Code.gs و Save & Deploy در Cloudflare را بررسی کنید.";
       return;
     }
 
