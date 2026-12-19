@@ -4243,16 +4243,18 @@
       });
     } catch (e1) { dbg1 = String(e1.message || e1); }
 
-    await new Promise(r => setTimeout(r, 2200));
-    await syncAll();
-
     const cKeyNow = asset + "_" + tf;
-    let cdFull = (window.latestChartsCache && window.latestChartsCache[cKeyNow]) ? window.latestChartsCache[cKeyNow] : null;
-    if (!cdFull || !Array.isArray(cdFull.closes) || cdFull.closes.length < 250) {
-      resBox.innerHTML = "⏳ <b>مرحله 2-2:</b> در حال تکمیل بسته دوم (۲۵۰ کندل دوم) و همگام‌سازی نهایی...";
-      await new Promise(r => setTimeout(r, 2200));
+    let cdFull = null;
+    for (let waitStep = 1; waitStep <= 6; waitStep++) {
+      await new Promise(r => setTimeout(r, 2000));
       await syncAll();
       cdFull = (window.latestChartsCache && window.latestChartsCache[cKeyNow]) ? window.latestChartsCache[cKeyNow] : null;
+      if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length >= 200) break;
+      if (waitStep === 2) {
+        resBox.innerHTML = "⏳ <b>مرحله 2-2:</b> در حال دریافت بسته دوم (۲۵۰ کندل دوم) از پل گوگل ← کلودفلر هلند...";
+      } else if (waitStep >= 3) {
+        resBox.innerHTML = "⏳ <b>مرحله 2-2:</b> در حال تکمیل همگام‌سازی ۵۰۰ کندل (تلاش " + waitStep + " از 6)...";
+      }
     }
 
     if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length > 0) {
