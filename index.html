@@ -4278,9 +4278,16 @@
       }
     }
 
-    const minBarsNeeded = Math.max(Math.min(emaPeriod, 100) + 15, 55);
-    if (bars.length < minBarsNeeded) {
-      resBox.innerHTML = "⚠️ در حال همگام‌سازی کندل‌های تاریخی از پل گوگل... چند ثانیه صبر کرده و دوباره دکمه اجرا را بزنید.";
+    if (bars.length < 35 && lastMarketData) {
+      const fbM = asset === "BTC" ? lastMarketData.chart : (asset === "GOLD" ? lastMarketData.gold_chart : (asset === "OIL" ? lastMarketData.oil_chart : (asset === "SP500" ? lastMarketData.sp500_chart : lastMarketData.usdjpy_chart)));
+      if (fbM && Array.isArray(fbM.closes) && fbM.closes.length >= 35) {
+        bars = fbM.closes.map((c, i) => ({ o: fbM.opens[i], h: fbM.highs[i], l: fbM.lows[i], c }));
+        btTimesArr = Array.isArray(fbM.times) ? fbM.times : new Array();
+      }
+    }
+
+    if (bars.length < 35) {
+      resBox.innerHTML = "⚠️ ارتباط با پل گوگل برقرار نشد؛ لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.";
       return;
     }
 
