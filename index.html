@@ -3891,6 +3891,7 @@
           showExchangeWarningModal(all.exchange_compliance, false);
         }
       }
+      if (all.charts_cache) window.latestChartsCache = all.charts_cache;
       if (all.settings) window.latestFullSettings = all.settings;
       if (all.settings && !isExploreMode && !isSavingSettings && (Date.now() - lastLocalSaveTs > 3500)) {
         applySettings(all.settings);
@@ -4200,10 +4201,10 @@
     const optTip = (TF_OPTIMAL_MATRIX[asset] && TF_OPTIMAL_MATRIX[asset][tf]) ? TF_OPTIMAL_MATRIX[asset][tf] : null;
     const bestHint = optTip ? (" | ترکیب بهینه کشف‌شده برای " + asset + " در " + tf + ": EMA=" + optTip.ema + " و RSI=" + optTip.rsi) : "";
     const tfSpecs = {
-      "15m": { minAdx: 18.0, rsiL: new Array(47, 72), rsiS: new Array(28, 53), tpMult: 2.4, note: "حالت پرفرکانس برای پایش و کنترل پارامترها (سیو سود پله‌ای در 0.9R)" + bestHint },
-      "1h":  { minAdx: 19.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.0, note: "تایم‌فریم میان‌روز با فیلتر تایم‌فریم بالاتر (4h)" + bestHint },
-      "4h":  { minAdx: 18.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.6, note: "تایم‌فریم استاندارد کریپتو و معاملات سوئینگ میان‌مدت" + bestHint },
-      "1d":  { minAdx: 17.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 4.0, note: "تایم‌فریم پایه طلا، نفت، S&P500 و دلار/ین" + bestHint }
+      "15m": { minAdx: 18.0, rsiL: new Array(47, 72), rsiS: new Array(28, 53), tpMult: 2.40, minBody: 0.20, maxStretch: 2.4, note: "حالت پرفرکانس برای پایش و کنترل پارامترها (سیو سود پله‌ای در 0.9R)" + bestHint },
+      "1h":  { minAdx: 19.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.00, minBody: 0.28, maxStretch: 2.0, note: "تایم‌فریم میان‌روز با فیلتر تایم‌فریم بالاتر (4h)" + bestHint },
+      "4h":  { minAdx: 18.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.60, minBody: 0.25, maxStretch: 2.0, note: "تایم‌فریم استاندارد کریپتو و معاملات سوئینگ میان‌مدت" + bestHint },
+      "1d":  { minAdx: 17.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 4.00, minBody: 0.25, maxStretch: 2.0, note: "تایم‌فریم پایه طلا، نفت، S&P500 و دلار/ین" + bestHint }
     };
     const spec = tfSpecs[tf] || tfSpecs["4h"];
 
@@ -4219,19 +4220,43 @@
 
     let bars = new Array();
     let btTimesArr = new Array();
-    try {
-      // دریافت انحصاری و یکپارچه ۵۰۰ کندل از پل ابری گوگل (بدون نیاز به فیلترشکن و کاملاً یکسان در گوشی و کامپیوتر)
-      if (USER_GSHEET_URL) {
-        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-        const rG = await fetchTimed(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf, 15000);
-        if (rG && rG.ok) {
-          const jG = await rG.json();
-          const cd = jG.chart_data || jG.chart;
-          if (cd && Array.isArray(cd.closes) && cd.closes.length >= 55) {
-            bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
-            btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
+    const extractFromStateChart = () => {
+      const cKey = asset + "_" + tf;
+      if (window.latestChartsCache && window.latestChartsCache[cKey] && Array.isArray(window.latestChartsCache[cKey].closes) && window.latestChartsCache[cKey].closes.length >= 55) {
+        return window.latestChartsCache[cKey];
+      }
+      if (lastMarketData) {
+        if (asset === "BTC" && tf === "4h" && lastMarketData.chart) return lastMarketData.chart;
+        if (asset === "GOLD" && tf === "1d" && lastMarketData.gold_chart) return lastMarketData.gold_chart;
+        if (asset === "OIL" && tf === "1d" && lastMarketData.oil_chart) return lastMarketData.oil_chart;
+        if (asset === "SP500" && tf === "1d" && lastMarketData.sp500_chart) return lastMarketData.sp500_chart;
+        if (asset === "USDJPY" && tf === "1d" && lastMarketData.usdjpy_chart) return lastMarketData.usdjpy_chart;
+      }
+      return null;
+    };
+
+    const preSyncedCd = extractFromStateChart();
+    if (preSyncedCd && preSyncedCd.closes.length >= 450) {
+      bars = preSyncedCd.closes.map((c, i) => ({ o: preSyncedCd.opens[i], h: preSyncedCd.highs[i], l: preSyncedCd.lows[i], c }));
+      btTimesArr = Array.isArray(preSyncedCd.times) ? preSyncedCd.times : new Array();
+    } else {
+      try {
+        if (USER_GSHEET_URL) {
+          const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+          const rG = await fetch(USER_GSHEET_URL + sep + "chart_asset=" + asset + "&chart_tf=" + tf, { redirect: "follow" });
+          if (rG && rG.ok) {
+            const jG = await rG.json();
+            const cd = jG.chart_data || jG.chart;
+            if (cd && Array.isArray(cd.closes) && cd.closes.length >= 55) {
+              bars = cd.closes.map((c, i) => ({ o: cd.opens[i], h: cd.highs[i], l: cd.lows[i], c }));
+              btTimesArr = Array.isArray(cd.times) ? cd.times : new Array();
+            }
           }
         }
+      } catch (e) {}
+      if (bars.length < 55 && preSyncedCd && preSyncedCd.closes.length >= 55) {
+        bars = preSyncedCd.closes.map((c, i) => ({ o: preSyncedCd.opens[i], h: preSyncedCd.highs[i], l: preSyncedCd.lows[i], c }));
+        btTimesArr = Array.isArray(preSyncedCd.times) ? preSyncedCd.times : new Array();
       }
       if (bars.length < 55) {
         const cached = (liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart) || null;
@@ -4240,7 +4265,7 @@
           btTimesArr = Array.isArray(cached.times) ? cached.times : new Array();
         }
       }
-    } catch (e) {}
+    }
 
     const minBarsNeeded = Math.max(Math.min(emaPeriod, 100) + 15, 55);
     if (bars.length < minBarsNeeded) {
@@ -4410,9 +4435,8 @@
       const psT = bars.slice(i - tLen, i);
       const tPrev = (Math.max.apply(null, psT.map(x => x.h)) + Math.min.apply(null, psT.map(x => x.l))) / 2;
 
-      const minBodyReq = tf === "15m" ? 0.20 : 0.25;
-      if (adx[i] < spec.minAdx || bodyRatio[i] < minBodyReq) continue;
-      if (Math.abs(b.c - ema[i]) / atr[i] > 2.4) continue;
+      if (adx[i] < spec.minAdx || bodyRatio[i] < spec.minBody) continue;
+      if (Math.abs(b.c - ema[i]) / atr[i] > spec.maxStretch) continue;
 
       const isBaseStrategy = (asset === "BTC" && tf === "4h") || (asset !== "BTC" && tf === "1d");
       const htfBull = b.c >= ema200[i];
