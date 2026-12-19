@@ -4244,12 +4244,13 @@
     } catch (e1) { dbg1 = String(e1.message || e1); }
 
     const cKeyNow = asset + "_" + tf;
+    if (window.latestChartsCache) delete window.latestChartsCache[cKeyNow];
     let cdFull = null;
     for (let waitStep = 1; waitStep <= 6; waitStep++) {
       await new Promise(r => setTimeout(r, 2000));
       await syncAll();
       cdFull = (window.latestChartsCache && window.latestChartsCache[cKeyNow]) ? window.latestChartsCache[cKeyNow] : null;
-      if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length >= 200) break;
+      if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length >= 480) break;
       if (waitStep === 2) {
         resBox.innerHTML = "⏳ <b>مرحله 2-2:</b> در حال دریافت بسته دوم (۲۵۰ کندل دوم) از پل گوگل ← کلودفلر هلند...";
       } else if (waitStep >= 3) {
