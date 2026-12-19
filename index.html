@@ -4544,7 +4544,7 @@
     let vAcc = 0;
     let activeWins = 0, activeLosses = 0;
 
-    const rowsHtml = cache.trades.map(tr => {
+    const computedRows = cache.trades.map(tr => {
       const isRisky = (tr.side === "SHORT" && (cache.asset === "BTC" || cache.asset === "USDJPY"));
       const sideColor = tr.side === "LONG" ? "#4ade80" : "#f87171";
       const riskyBtMark = isRisky ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
@@ -4552,7 +4552,7 @@
 
       if (isRisky && !btIncludeRiskyDirections) {
         return "<tr style='" + mutedStyle + "'>" +
-          "<td style='color:#94a3b8; font-weight:bold;'>" + tr.rowNum + "</td>" +
+          "<td style='color:#94a3b8; font-weight:bold;'>__ROW_NUM__</td>" +
           "<td><div style='line-height:1.35;'><div>" + tr.openTime + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + tr.closeTime + "</div></div></td>" +
           "<td>" + formatSymbolTwoLineHtml(tr.symbol, "") + "</td>" +
           "<td style='font-weight:bold; white-space:nowrap; color:" + sideColor + ";'><div style='line-height:1.35; direction:ltr;'><div>" + tr.tf + " | " + tr.lev + "x | " + tr.side + riskyBtMark + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + tr.rr + "</div></div></td>" +
@@ -4596,8 +4596,7 @@
       else activeLosses++;
       const pnlCls = pnlScaled >= 0 ? "pos-green" : "neg-red";
 
-      return "<tr>" +
-        "<td style='color:#94a3b8; font-weight:bold;'>" + tr.rowNum + "</td>" +
+      return "<td style='color:#94a3b8; font-weight:bold;'>__ROW_NUM__</td>" +
         "<td><div style='line-height:1.35;'><div>" + tr.openTime + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + tr.closeTime + "</div></div></td>" +
         "<td>" + formatSymbolTwoLineHtml(tr.symbol, "") + "</td>" +
         "<td style='font-weight:bold; white-space:nowrap; color:" + sideColor + ";'><div style='line-height:1.35; direction:ltr;'><div>" + tr.tf + " | " + tr.lev + "x | " + tr.side + riskyBtMark + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + tr.rr + "</div></div></td>" +
@@ -4610,6 +4609,10 @@
         "<td style='color:#fbbf24; white-space:nowrap;'>🏦 " + vAcc.toFixed(2) + " $</td>" +
         "<td style='font-size:14px;'>" + (pnlScaled >= 0 ? "✅" : "❌") + "</td>" +
       "</tr>";
+    });
+    const rowsHtml = computedRows.slice().reverse().map((rowBody, rIdx) => {
+      const trOpen = rowBody.startsWith("<td") ? "<tr>" : "";
+      return trOpen + rowBody.replace("__ROW_NUM__", String(rIdx + 1));
     }).join("");
 
     const activeCount = activeWins + activeLosses;
