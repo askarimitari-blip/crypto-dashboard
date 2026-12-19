@@ -4443,9 +4443,12 @@
       if (Math.abs(b.c - ema[i]) / atr[i] > spec.maxStretch) continue;
 
       const isBaseStrategy = (asset === "BTC" && tf === "4h") || (asset !== "BTC" && tf === "1d");
-      const htfBull = b.c >= ema200[i];
+      const macroTrendMap = lastMarketData ? { BTC: lastMarketData.trend, GOLD: lastMarketData.gold_trend, OIL: lastMarketData.oil_trend, SP500: lastMarketData.sp500_trend, USDJPY: lastMarketData.usdjpy_trend } : new Object();
+      const hasMacroTrend = Boolean(macroTrendMap[asset]);
+      const htfBull = isBaseStrategy ? (b.c >= ema200[i]) : (hasMacroTrend ? (String(macroTrendMap[asset]).toUpperCase() === "BULLISH") : (b.c >= ema200[i]));
       const trendFilterL = isBaseStrategy ? (htfBull && (b.c - kNow) <= 2.5 * atr[i]) : (htfBull && b.c > ema[i] && ema[i] >= ema[i - 1]);
       const trendFilterS = isBaseStrategy ? (!htfBull && (kNow - b.c) <= 2.5 * atr[i]) : (!htfBull && b.c < ema[i] && ema[i] <= ema[i - 1]);
+
 
       const calcEntryMargin = (entP, slP) => {
         let m = 0;
