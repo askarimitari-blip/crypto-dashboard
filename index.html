@@ -4227,19 +4227,14 @@
       return;
     }
 
-    const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-    let chunk1Bars = new Array(), chunk1Times = new Array(), statusLine1 = "";
-    let chunk2Bars = new Array(), chunk2Times = new Array(), statusLine2 = "";
-
     let dbg1 = "";
-    // مرحله 1-2: ارسال دستور آماده‌سازی ۵۰۰ کندل به پل گوگل (ارتباط سرور-به-سرور با کلودفلر هلند)
-    resBox.innerHTML = "⏳ <b>مرحله 1-2:</b> در حال دریافت بسته اول (۲۵۰ کندل) از پل گوگل ← کلودفلر ← بایننس برای <b>" + asset + " (" + tf + ")</b>...";
+    resBox.innerHTML = "⏳ در حال دریافت یکجای <b>500 کندل کامل</b> از پل گوگل ← کلودفلر ← بایننس برای <b>" + asset + " (" + tf + ")</b>...";
     try {
       await fetch(USER_GSHEET_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({ action: "prepare_500_candles", asset, tf })
+        body: JSON.stringify({ action: "prepare_500_candles", asset, tf, force_fresh: true })
       });
     } catch (e1) { dbg1 = String(e1.message || e1); }
 
@@ -4251,26 +4246,18 @@
       await syncAll();
       cdFull = (window.latestChartsCache && window.latestChartsCache[cKeyNow]) ? window.latestChartsCache[cKeyNow] : null;
       if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length >= 480) break;
-      if (waitStep === 2) {
-        resBox.innerHTML = "⏳ <b>مرحله 2-2:</b> در حال دریافت بسته دوم (۲۵۰ کندل دوم) از پل گوگل ← کلودفلر هلند...";
-      } else if (waitStep >= 3) {
-        resBox.innerHTML = "⏳ <b>مرحله 2-2:</b> در حال تکمیل همگام‌سازی ۵۰۰ کندل (تلاش " + waitStep + " از 6)...";
-      }
+      resBox.innerHTML = "⏳ در حال همگام‌سازی یکجای <b>500 کندل</b> از دیتابیس (ثانیه " + (waitStep * 2) + ")...";
     }
 
     if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length > 0) {
       if (cdFull.source_exchange) btSourceExchange = cdFull.source_exchange;
       const totalC = cdFull.closes.length;
-      const c1Len = Math.min(250, totalC);
-      const c2Len = Math.max(0, totalC - 250);
-      statusLine1 = "✅ <b>مرحله 1-2:</b> تعداد <b style='color:#4ade80;'>" + c1Len + " از 250 کندل</b> دریافت شد (" + btSourceExchange + ")";
-      statusLine2 = "✅ <b>مرحله 2-2:</b> تعداد <b style='color:#4ade80;'>" + c2Len + " از 250 کندل</b> دریافت شد | مجموع کل: <b style='color:#38bdf8;'>" + totalC + " کندل</b>";
-      resBox.innerHTML = statusLine1 + "<br>" + statusLine2 + "<br>⚙️ در حال محاسبه استراتژی روی " + totalC + " کندل...";
-      await new Promise(r => setTimeout(r, 400));
+      resBox.innerHTML = "✅ تعداد <b style='color:#4ade80;'>" + totalC + " کندل</b> دریافت شد (" + btSourceExchange + ") — در حال محاسبه...";
+      await new Promise(r => setTimeout(r, 250));
       bars = cdFull.closes.map((c, i) => ({ o: cdFull.opens[i], h: cdFull.highs[i], l: cdFull.lows[i], c }));
       btTimesArr = Array.isArray(cdFull.times) ? cdFull.times : new Array();
     } else {
-      resBox.innerHTML = "⚠️ <b>مرحله 1-2:</b> 0 از 250 کندل (" + (dbg1 || "در حال انتظار برای انتشار New Version در Code.gs") + ")<br>لطفاً مطمئن شوید در Google Apps Script گزینه <b>New version</b> را Deploy کرده‌اید.";
+      resBox.innerHTML = "⚠️ دریافت ۵۰۰ کندل ناموفق بود (" + (dbg1 || "لطفاً اتصال اینترنت و دپلوی Code.gs را بررسی کنید") + ")";
       return;
     }
 
@@ -4440,7 +4427,9 @@
       if (Math.abs(b.c - ema[i]) / atr[i] > spec.maxStretch) continue;
 
       const isBaseStrategy = (asset === "BTC" && tf === "4h") || (asset !== "BTC" && tf === "1d");
-      const htfBull = b.c >= ema200[i];
+      const macroTrendMap = lastMarketData ? { BTC: lastMarketData.trend, GOLD: lastMarketData.gold_trend, OIL: lastMarketData.oil_trend, SP500: lastMarketData.sp500_trend, USDJPY: lastMarketData.usdjpy_trend } : new Object();
+      const hasMacroTr = Boolean(macroTrendMap[asset]);
+      const htfBull = isBaseStrategy ? (b.c >= ema200[i]) : (hasMacroTr ? (String(macroTrendMap[asset]).toUpperCase() === "BULLISH") : (b.c >= ema200[i]));
       const trendFilterL = isBaseStrategy ? (htfBull && (b.c - kNow) <= 2.5 * atr[i]) : (htfBull && b.c > ema[i] && ema[i] >= ema[i - 1]);
       const trendFilterS = isBaseStrategy ? (!htfBull && (kNow - b.c) <= 2.5 * atr[i]) : (!htfBull && b.c < ema[i] && ema[i] <= ema[i - 1]);
 
@@ -4888,6 +4877,47 @@
   }
   document.addEventListener("visibilitychange", keepScreenAwake);
   keepScreenAwake();
+
+  // جلوگیری قطعی از خواب عمیق مرورگر اندروید با ثبت سرویس MediaSession و حلقه صوتی نامحسوس
+  let bgSilentAudioCtx = null;
+  let bgMediaAudioEl = null;
+  function enableAndroidBgKeepAlive() {
+    try {
+      if (!bgSilentAudioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        bgSilentAudioCtx = new AC();
+        const osc = bgSilentAudioCtx.createOscillator();
+        const gain = bgSilentAudioCtx.createGain();
+        gain.gain.value = 0.0001;
+        osc.connect(gain);
+        gain.connect(bgSilentAudioCtx.destination);
+        osc.start();
+      }
+      if (bgSilentAudioCtx.state === "suspended") bgSilentAudioCtx.resume();
+
+      if (!bgMediaAudioEl) {
+        // فایل صوتی WAV بی‌صدا (۱ ثانیه‌ای) برای شناسایی برنامه به عنوان سرویس فعال پس‌زمینه در اندروید
+        const silentWav = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+        bgMediaAudioEl = new Audio(silentWav);
+        bgMediaAudioEl.loop = true;
+        bgMediaAudioEl.volume = 0.01;
+        bgMediaAudioEl.play().catch(() => {});
+        if ("mediaSession" in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: "پایش زنده ۵ بازار مالی (بدون فیلترشکن)",
+            artist: "دستیار هوشمند ترید ۵ بازاری",
+            album: "هشدار صوتی و لحظه‌ای فعال"
+          });
+          navigator.mediaSession.playbackState = "playing";
+        }
+      }
+    } catch (e) {}
+  }
+  document.addEventListener("touchstart", enableAndroidBgKeepAlive);
+  document.addEventListener("click", enableAndroidBgKeepAlive);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") enableAndroidBgKeepAlive();
+  });
 
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").then(async (reg) => {
