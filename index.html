@@ -3186,10 +3186,6 @@
           ctx.fillStyle = "#ffffff";
           ctx.font = "bold 10px Tahoma";
           ctx.fillText(pl.label, padL + 11, yPin - 5);
-          ctx.fillStyle = pl.bg;
-          ctx.fillRect(W - padR + 2, yPin - 9, padR - 4, 18);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillText(pl.val.toFixed(dec), W - padR + 6, yPin + 4);
           ctx.restore();
         }
       });
@@ -3197,16 +3193,18 @@
 
     if (document.getElementById("chk-live").checked && livePrice >= minP && livePrice <= maxP) {
       const yLive = toY(livePrice);
-      ctx.setLineDash(new Array(3, 3));
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.4;
+      ctx.save();
+      ctx.setLineDash(new Array(2, 3));
+      ctx.strokeStyle = "#e879f9";
+      ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(padL, yLive); ctx.lineTo(W - padR, yLive); ctx.stroke();
       ctx.setLineDash(new Array());
-      ctx.fillStyle = "#0284c7";
+      ctx.fillStyle = "#7e22ce";
       ctx.fillRect(W - padR + 2, yLive - 9, padR - 4, 18);
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 10px Tahoma";
       ctx.fillText(livePrice.toFixed(dec), W - padR + 6, yLive + 4);
+      ctx.restore();
     }
 
     const rsiDiv = document.getElementById("rsi-container");
@@ -4000,16 +3998,21 @@
     }
   }
 
+  let syncFailStreak = 0;
   async function syncAll() {
     if (!USER_GSHEET_URL) return false;
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
       const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1");
       if (!r.ok) {
-        updateDbBadge(false, "🔴 خطا در پاسخ دیتابیس");
-        showTempBanner5s("⚠️ خطا در ارتباط با دیتابیس", "پاسخ معتبری از دیتابیس دریافت نشد؛ لطفاً اتصال اینترنت یا تنظیمات را بررسی کنید.");
+        syncFailStreak++;
+        if (syncFailStreak >= 2) {
+          updateDbBadge(false, "🔴 خطا در پاسخ دیتابیس");
+          showTempBanner5s("⚠️ خطا در ارتباط با دیتابیس", "پاسخ معتبری از دیتابیس دریافت نشد؛ لطفاً اتصال اینترنت یا تنظیمات را بررسی کنید.");
+        }
         return false;
       }
+      syncFailStreak = 0;
       const all = await r.json();
       window.latestAllStateSnapshot = all;
       updateDbBadge(true);
@@ -4033,8 +4036,11 @@
       updateExtraTabs(all);
       return true;
     } catch (e) {
-      updateDbBadge(false, "🔴 خطا: " + (e.message || "نامشخص"));
-      showTempBanner5s("⚠️ قطع ارتباط موقت با دیتابیس", "امکان برقراری ارتباط با دیتابیس وجود ندارد؛ لطفاً اینترنت خود را بررسی نمایید.");
+      syncFailStreak++;
+      if (syncFailStreak >= 2) {
+        updateDbBadge(false, "🔴 خطا: " + (e.message || "نامشخص"));
+        showTempBanner5s("⚠️ قطع ارتباط موقت با دیتابیس", "امکان برقراری ارتباط با دیتابیس وجود ندارد؛ لطفاً اینترنت خود را بررسی نمایید.");
+      }
       return false;
     }
   }
@@ -4785,13 +4791,15 @@
     const winRate = activeCount > 0 ? ((activeWins / activeCount) * 100).toFixed(1) : "0.0";
     const netTotalPct = (((eq + vAcc - cache.initCapBt) / cache.initCapBt) * 100).toFixed(1);
 
-    const summaryStrip = "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:11px;'>" +
-      "<span>📊 کل معاملات ارائه‌شده: <b style='color:#38bdf8;'>" + totalPresented + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
-      "<span>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
-      "<span>💰 موجودی فعال نهایی: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
-      "<span>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
-      "<span>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
-      "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; padding:0; font-size:12px; font-weight:bold; cursor:pointer; margin-right:auto; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
+    const summaryStrip = "<div style='display:flex; align-items:center; justify-content:space-between; gap:10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 12px; margin-bottom:9px; font-size:11px;'>" +
+      "<div style='display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; flex:1; line-height:1.7;'>" +
+        "<span style='white-space:nowrap;'>📊 کل معاملات: <b style='color:#38bdf8;'>" + totalPresented + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
+        "<span style='white-space:nowrap;'>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
+        "<span style='white-space:nowrap;'>💰 موجودی فعال: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
+        "<span style='white-space:nowrap;'>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
+        "<span style='white-space:nowrap;'>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
+      "</div>" +
+      "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; flex-shrink:0; padding:0; font-size:12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
     "</div>";
 
     const tableHtml = "<div style='max-height:360px; overflow-y:auto; overflow-x:auto; border:1px solid #334155; border-radius:8px;'>" +
@@ -5101,13 +5109,31 @@
     navigator.serviceWorker.register("./sw.js").then(async (reg) => {
       try {
         if ("periodicSync" in reg) {
-          await reg.periodicSync.register("trade-5m-bg-check", { minInterval: 180000 });
+          await reg.periodicSync.register("trade-5m-bg-check", { minInterval: 60000 });
         }
       } catch (e) {}
-      if (reg.active && USER_GSHEET_URL) {
-        reg.active.postMessage({ type: "SET_DB_URL", url: USER_GSHEET_URL, sound: document.getElementById("sound_enabled").value === "true" });
-      }
+      const pushCfgToSw = (swTarget) => {
+        if (swTarget && USER_GSHEET_URL) {
+          swTarget.postMessage({
+            type: "SET_DB_URL",
+            url: USER_GSHEET_URL,
+            sound: document.getElementById("sound_enabled").value === "true",
+            db_notif: Boolean(dbConnNotifEnabled)
+          });
+        }
+      };
+      pushCfgToSw(reg.active || reg.waiting || reg.installing);
+      setInterval(() => {
+        if (navigator.serviceWorker.controller) pushCfgToSw(navigator.serviceWorker.controller);
+      }, 15000);
     }).catch(() => {});
+
+    navigator.serviceWorker.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "WAKE_AND_PLAY_ALARM") {
+        enableAndroidBgKeepAlive();
+        playSelectedRingtone();
+      }
+    });
   }
 
   checkAccessGateOnBoot();
