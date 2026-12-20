@@ -2102,6 +2102,7 @@
         }
       });
     }
+  }
 
   function toggleParamTouchLock() {
     if (isExploreMode) {
@@ -4477,6 +4478,7 @@
       const emaA = calcEmaArr(closes, emaP);
       const ema21A = calcEmaArr(closes, 21);
       const ema50A = calcEmaArr(closes, 50);
+      const ema100A = calcEmaArr(closes, 100);
       const ema200A = calcEmaArr(closes, 200);
       const hma55A = tAsset === "OIL" ? calcHmaArr(closes, 55) : new Array(nLen).fill(null);
 
@@ -4657,7 +4659,7 @@
             const ema200S10 = i >= 10 ? (ema200A[i] - ema200A[i - 10]) : 0;
             const bullMacro = b.c > ema21A[i] && ema21A[i] > ema50A[i] && b.c > ema200A[i];
 
-            if (bullMacro && ema50A[i] > ema200A[i] && ema50S6 > 0 && b.c > cTop44 && mfiA[i] >= 54.0) {
+            if (bullMacro && b.c > ema100A[i] && ema50A[i] > ema100A[i] && ema100A[i] > ema200A[i] && ema50S6 > 0 && b.c > cTop44 && mfiA[i] >= 54.0) {
               const trig1 = (tPrev <= kPrev && tNow > kNow && rsiA[i] >= 45.0 && rsiA[i] <= 70.0);
               const trig2 = (b.c > dcHi20 && b.c > b.o && adxA[i] >= 21.0 && adxA[i] > adxA[i - 1] && rsiA[i] >= 48.0 && rsiA[i] <= 70.0);
               if ((trig1 || trig2) && (b.c - kNow) <= 2.4 * atrNow && adxA[i] >= 19.0) {
