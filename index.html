@@ -3028,8 +3028,14 @@
     const rightLow = Math.min(lows[lastIdx], livePrice);
     const rightMid = (rightHigh + rightLow) / 2;
 
-    const rawMax = Math.max(Math.max.apply(null, highs), livePrice);
-    const rawMin = Math.min(Math.min.apply(null, lows), livePrice);
+    let extraHi = livePrice, extraLo = livePrice;
+    if (window.chartPinnedPosition && getTargetAssetFromMode(window.chartPinnedPosition.symbol) === activeChartAsset) {
+      const pPin = window.chartPinnedPosition;
+      extraHi = Math.max(extraHi, Number(pPin.entry_price || 0), Number(pPin.sl || 0), Number(pPin.tp || 0));
+      extraLo = Math.min(extraLo, Number(pPin.entry_price || livePrice), Number(pPin.sl || livePrice), Number(pPin.tp || livePrice));
+    }
+    const rawMax = Math.max(Math.max.apply(null, highs), extraHi);
+    const rawMin = Math.min(Math.min.apply(null, lows), extraLo);
     const baseHalf = ((rawMax - rawMin) / 2 || 1);
     const halfSpan = Math.max(baseHalf * priceZoom, (rightHigh - rightLow) * 0.65);
 
@@ -3141,30 +3147,49 @@
       }
     }
 
-    // رسم خطوط پوزیشن باز انتخاب‌شده (فقط در صورتی که بازار نمودار با بازار پوزیشن تیک‌خورده یکی باشد)
+    // رسم متمایز خطوط پوزیشن باز انتخاب‌شده (خط پُر فیروزه‌ای ورود + خط‌تیره بلند SL/TP + سایه منطقه سود و ضرر)
     if (window.chartPinnedPosition && getTargetAssetFromMode(window.chartPinnedPosition.symbol) === activeChartAsset) {
       const pin = window.chartPinnedPosition;
+      const entV = Number(pin.entry_price), slV = Number(pin.sl), tpV = Number(pin.tp);
+      if (entV >= minP && entV <= maxP) {
+        const yEnt = toY(entV);
+        if (tpV >= minP && tpV <= maxP) {
+          const yTp = toY(tpV);
+          ctx.fillStyle = "rgba(0, 230, 118, 0.08)";
+          ctx.fillRect(padL, Math.min(yEnt, yTp), plotW, Math.abs(yTp - yEnt));
+        }
+        if (slV >= minP && slV <= maxP) {
+          const ySl = toY(slV);
+          ctx.fillStyle = "rgba(255, 61, 0, 0.08)";
+          ctx.fillRect(padL, Math.min(yEnt, ySl), plotW, Math.abs(ySl - yEnt));
+        }
+      }
       const pinLines = [
-        { val: Number(pin.entry_price), color: "#38bdf8", bg: "#0369a1", label: "🎯 ورود: " + Number(pin.entry_price).toFixed(dec) },
-        { val: Number(pin.sl),          color: "#f87171", bg: "#b91c1c", label: "🛑 SL: " + Number(pin.sl).toFixed(dec) },
-        { val: Number(pin.tp),          color: "#4ade80", bg: "#15803d", label: "✅ TP: " + Number(pin.tp).toFixed(dec) }
+        { val: entV, color: "#00e5ff", bg: "#0284c7", dash: new Array(),      label: "🎯 ورود: " + entV.toFixed(dec) },
+        { val: slV,  color: "#ff3d00", bg: "#dc2626", dash: new Array(12, 5), label: "🛑 SL: " + slV.toFixed(dec) },
+        { val: tpV,  color: "#00e676", bg: "#16a34a", dash: new Array(12, 5), label: "✅ TP: " + tpV.toFixed(dec) }
       ];
       pinLines.forEach(pl => {
         if (pl.val >= minP && pl.val <= maxP) {
           const yPin = toY(pl.val);
           ctx.save();
-          ctx.setLineDash(new Array(6, 3));
+          ctx.setLineDash(pl.dash);
           ctx.strokeStyle = pl.color;
-          ctx.lineWidth = 2.0;
+          ctx.lineWidth = 2.6;
           ctx.beginPath(); ctx.moveTo(padL, yPin); ctx.lineTo(W - padR, yPin); ctx.stroke();
           ctx.setLineDash(new Array());
           ctx.fillStyle = pl.bg;
-          ctx.fillRect(padL + 6, yPin - 16, 118, 15);
+          ctx.fillRect(padL + 6, yPin - 17, 124, 16);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 0.8;
+          ctx.strokeRect(padL + 6, yPin - 17, 124, 16);
           ctx.fillStyle = "#ffffff";
           ctx.font = "bold 10px Tahoma";
-          ctx.fillText(pl.label, padL + 10, yPin - 5);
-          ctx.fillRect(W - padR + 2, yPin - 8, padR - 4, 16);
-          ctx.fillText(pl.val.toFixed(dec), W - padR + 6, yPin + 3);
+          ctx.fillText(pl.label, padL + 11, yPin - 5);
+          ctx.fillStyle = pl.bg;
+          ctx.fillRect(W - padR + 2, yPin - 9, padR - 4, 18);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(pl.val.toFixed(dec), W - padR + 6, yPin + 4);
           ctx.restore();
         }
       });
@@ -3561,8 +3586,14 @@
             if (!isExploreMode) toggleExploreMode();
             const targetA = getTargetAssetFromMode(pos.symbol);
             const targetTf = pos.tf_used || (targetA === "BTC" ? "4h" : "1d");
+            const symMapPin = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
+            const symSelEl = document.getElementById("symbol");
+            const tfSelEl = document.getElementById("timeframe");
+            if (symSelEl && symMapPin[targetA]) symSelEl.value = symMapPin[targetA];
+            if (tfSelEl) tfSelEl.value = targetTf;
             activeChartAsset = targetA;
             activeChartTf = targetTf;
+            enforceAllRules();
             switchTab(1);
             setTimeout(() => {
               setChartAsset(targetA, true, false);
@@ -4646,6 +4677,15 @@
 
   let btIncludeRiskyDirections = true;
 
+  function clearBacktestResults() {
+    window.latestBacktestCache = null;
+    const resBox = document.getElementById("backtest-result-box");
+    if (resBox) {
+      resBox.innerHTML = "";
+      resBox.style.display = "none";
+    }
+  }
+
   function toggleBtRiskyDirections() {
     btIncludeRiskyDirections = !btIncludeRiskyDirections;
     const btn = document.getElementById("btn-bt-risky-toggle");
@@ -4751,6 +4791,7 @@
       "<span>💰 موجودی فعال نهایی: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
       "<span>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
       "<span>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
+      "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; padding:0; font-size:12px; font-weight:bold; cursor:pointer; margin-right:auto; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
     "</div>";
 
     const tableHtml = "<div style='max-height:360px; overflow-y:auto; overflow-x:auto; border:1px solid #334155; border-radius:8px;'>" +
