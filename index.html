@@ -3864,7 +3864,9 @@
     const isInitialLoad = !settingsLoaded;
     lastAppliedSettingsSig = sig;
 
-    const activeId = document.activeElement ? document.activeElement.id : "";
+    const activeEl = document.activeElement;
+    const isTextTyping = activeEl && (activeEl.tagName === "INPUT" && (activeEl.type === "text" || activeEl.type === "password"));
+    const activeId = isTextTyping ? activeEl.id : "";
     const setIfIdle = (id, val) => {
       const el = document.getElementById(id);
       if (el && activeId !== id && val !== undefined && String(el.value) !== String(val)) {
@@ -4031,7 +4033,10 @@
     if (!USER_GSHEET_URL) return false;
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1");
+      const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1&_t=" + Date.now(), {
+        cache: "no-store",
+        redirect: "follow"
+      });
       if (!r.ok) {
         syncFailStreak++;
         if (syncFailStreak >= 2) {
