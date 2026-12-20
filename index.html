@@ -937,7 +937,13 @@
     if (!isSilentBg) setGateStatusMsg("⏳ در حال بررسی مجوز دسترسی از سرور مدیر...", "#38bdf8");
     try {
       const sep = MASTER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(MASTER_GSHEET_URL + sep + "user_id=" + encodeURIComponent(uid));
+      const ctrlGate = new AbortController();
+      const tidGate = setTimeout(() => ctrlGate.abort(), 12000);
+      const r = await fetch(MASTER_GSHEET_URL + sep + "user_id=" + encodeURIComponent(uid), {
+        redirect: "follow",
+        signal: ctrlGate.signal
+      });
+      clearTimeout(tidGate);
       const j = await r.json();
       if (j && j.found) {
         const st = String(j.status || "PENDING").toUpperCase();
@@ -978,6 +984,7 @@
         }
         await fetch(MASTER_GSHEET_URL, {
           method: "POST",
+          mode: "no-cors",
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({ action: "request_access", user_id: uid, full_name: fullName })
         });

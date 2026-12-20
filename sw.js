@@ -34,7 +34,7 @@ async function wakeAndNotifyClients(title, body, tagKey) {
 
   await self.registration.showNotification(title, {
     body: body,
-    vibrate:,
+    vibrate: new Array(500, 180, 500, 180, 800),
     tag: tagKey,
     renotify: true,
     requireInteraction: true,
