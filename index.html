@@ -4220,7 +4220,7 @@
 
     let bars = new Array();
     let btTimesArr = new Array();
-    let btSourceExchange = "Binance";
+    let btSourceExchange = "BingX";
 
     if (!USER_GSHEET_URL) {
       resBox.innerHTML = "⚠️ ابتدا آدرس دیتابیس اختصاصی (پل گوگل) را متصل کنید.";
@@ -4228,7 +4228,7 @@
     }
 
     let dbg1 = "";
-    resBox.innerHTML = "⏳ در حال دریافت یکجای <b>500 کندل کامل</b> از پل گوگل ← کلودفلر ← بایننس برای <b>" + asset + " (" + tf + ")</b>...";
+    resBox.innerHTML = "⏳ در حال دریافت یکجای <b>500 کندل کامل</b> از صرافی <b>BingX</b> (با رفرنس بایننس) برای <b>" + asset + " (" + tf + ")</b>...";
     try {
       await fetch(USER_GSHEET_URL, {
         method: "POST",
@@ -4261,6 +4261,7 @@
       return;
     }
 
+    // محاسبه اندیکاتورها دقیقاً با همان فرمول‌های موتور اصلی (worker.js) برای تطابق ۱۰۰٪
     const k = 2 / (emaPeriod + 1);
     const ema = new Array(bars.length).fill(0);
     const atr = new Array(bars.length).fill(0);
@@ -4279,23 +4280,33 @@
       bodyRatio[i] = rng > 0 ? (Math.abs(bars[i].c - bars[i].o) / rng) : 0;
       const tr = i === 0 ? rng : Math.max(rng, Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c));
       trArr[i] = tr;
-      atr[i] = i === 0 ? tr : ((atr[i - 1] * 13 + tr) / 14);
+      if (i >= 13) {
+        let sTr = 0, sP = 0, sM = 0;
+        for (let j = i - 13; j <= i; j++) { sTr += trArr[j]; sP += plusDm[j]; sM += minusDm[j]; }
+        atr[i] = sTr / 14;
+        const pDi = sTr > 0 ? (100 * sP / sTr) : 0;
+        const mDi = sTr > 0 ? (100 * sM / sTr) : 0;
+        dxArr[i] = (pDi + mDi) > 0 ? (100 * Math.abs(pDi - mDi) / (pDi + mDi)) : 0;
+      } else {
+        atr[i] = tr;
+      }
       if (i > 0) {
         const upM = bars[i].h - bars[i - 1].h;
         const dnM = bars[i - 1].l - bars[i].l;
         plusDm[i] = (upM > dnM && upM > 0) ? upM : 0;
         minusDm[i] = (dnM > upM && dnM > 0) ? dnM : 0;
         const d = bars[i].c - bars[i - 1].c;
-        ag = (ag * (rsiPeriod - 1) + (d > 0 ? d : 0)) / rsiPeriod;
-        al = (al * (rsiPeriod - 1) + (d < 0 ? -d : 0)) / rsiPeriod;
-        rsi[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
-      }
-      if (i >= 13) {
-        let sTr = 0, sP = 0, sM = 0;
-        for (let j = i - 13; j <= i; j++) { sTr += trArr[j]; sP += plusDm[j]; sM += minusDm[j]; }
-        const pDi = sTr > 0 ? (100 * sP / sTr) : 0;
-        const mDi = sTr > 0 ? (100 * sM / sTr) : 0;
-        dxArr[i] = (pDi + mDi) > 0 ? (100 * Math.abs(pDi - mDi) / (pDi + mDi)) : 0;
+        const g = d > 0 ? d : 0;
+        const l = d < 0 ? -d : 0;
+        if (i <= rsiPeriod) {
+          ag += g / rsiPeriod;
+          al += l / rsiPeriod;
+          if (i === rsiPeriod) rsi[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
+        } else {
+          ag = (ag * (rsiPeriod - 1) + g) / rsiPeriod;
+          al = (al * (rsiPeriod - 1) + l) / rsiPeriod;
+          rsi[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
+        }
       }
       if (i >= 27) {
         let sDx = 0;
@@ -4636,11 +4647,12 @@
       "</tr>" +
       "</thead><tbody>" + rowsHtml + "</tbody></table></div>";
 
-    const srcName = cache.sourceExchange || "Binance";
-    const isFallbackSrc = (srcName !== "Binance" && (cache.asset === "BTC" || cache.asset === "GOLD"));
+    const srcName = cache.sourceExchange || "BingX";
+    const isPrimaryBingx = srcName.startsWith("BingX");
+    const isFallbackSrc = (!isPrimaryBingx && (cache.asset === "BTC" || cache.asset === "GOLD"));
     const sourceBannerHtml = isFallbackSrc
-      ? ("<div style='margin-top:8px; background:#451a03; border:1px solid #f59e0b; border-radius:7px; padding:6px 10px; font-size:11px; color:#fde68a; text-align:center;'>⚠️ صرافی مرجع <b>Binance</b> پاسخ کامل نداد؛ اطلاعات <b>" + (cache.candleCount || 500) + " کندل</b> از اولویت بعدی (<b>" + srcName + "</b>) دریافت و محاسبه شد.</div>")
-      : ("<div style='margin-top:8px; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:6px 10px; font-size:11px; color:#94a3b8; text-align:center;'>📡 منبع داده کندل‌ها: <b style='color:#4ade80;'>" + srcName + "</b> (" + (cache.candleCount || 500) + " کندل کامل — هم‌تراز با BingX)</div>");
+      ? ("<div style='margin-top:8px; background:#451a03; border:1px solid #f59e0b; border-radius:7px; padding:6px 10px; font-size:11px; color:#fde68a; text-align:center;'>⚠️ صرافی اولویت اول <b>BingX</b> پاسخ کامل نداد؛ اطلاعات <b>" + (cache.candleCount || 500) + " کندل</b> از اولویت بعدی (<b>" + srcName + "</b>) دریافت و محاسبه شد.</div>")
+      : ("<div style='margin-top:8px; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:6px 10px; font-size:11px; color:#94a3b8; text-align:center;'>📡 منبع داده کندل‌ها: <b style='color:#4ade80;'>صرافی BingX (با رفرنس بایننس)</b> — " + (cache.candleCount || 500) + " کندل کامل</div>");
 
     resBox.innerHTML = summaryStrip + tableHtml + sourceBannerHtml;
   }
