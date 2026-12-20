@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0284c7">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="data:,">
-  <title>دستیار هوشمند ترید ۵ بازاری (بیت‌کوین، طلا، بورس آمریکا، دلار/ین و نفت)</title>
+  <title>دستیار هوشمند ۵ بازاری</title>
   <style>
     body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; padding: 12px; margin: 0; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; -webkit-touch-callout: none; }
     input[type="text"], input[type="password"], textarea { user-select: text !important; -webkit-user-select: text !important; }
@@ -152,7 +152,7 @@
 <!-- پنجره ۱: هشدار ریسک و قوانین استفاده (فقط پس از تایید دسترسی باز می‌شود) -->
 <div id="terms-modal" class="modal-overlay" style="display:none;">
   <div class="modal-box">
-    <h3 style="margin:0 0 10px 0; color:#fbbf24; text-align:center;">⚠️ هشدار مهم ریسک و قوانین استفاده از دستیار ترید ۵ بازاری</h3>
+    <h3 style="margin:0 0 10px 0; color:#fbbf24; text-align:center;">⚠️ هشدار مهم ریسک و قوانین استفاده از دستیار هوشمند ۵ بازاری</h3>
     <div style="background:#0f172a; border:1px solid #334155; border-radius:10px; padding:12px; font-size:12px; line-height:1.85; color:#e2e8f0;">
       <p style="margin-top:0;">لطفاً پیش از ورود به برنامه، موارد زیر را به دقت مطالعه و تایید نمایید:</p>
       <ul style="margin:0; padding-right:18px;">
@@ -937,7 +937,13 @@
     if (!isSilentBg) setGateStatusMsg("⏳ در حال بررسی مجوز دسترسی از سرور مدیر...", "#38bdf8");
     try {
       const sep = MASTER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(MASTER_GSHEET_URL + sep + "user_id=" + encodeURIComponent(uid));
+      const ctrlGate = new AbortController();
+      const tidGate = setTimeout(() => ctrlGate.abort(), 12000);
+      const r = await fetch(MASTER_GSHEET_URL + sep + "action=check_access&user_id=" + encodeURIComponent(uid), {
+        redirect: "follow",
+        signal: ctrlGate.signal
+      });
+      clearTimeout(tidGate);
       const j = await r.json();
       if (j && j.found) {
         const st = String(j.status || "PENDING").toUpperCase();
@@ -978,6 +984,7 @@
         }
         await fetch(MASTER_GSHEET_URL, {
           method: "POST",
+          mode: "no-cors",
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({ action: "request_access", user_id: uid, full_name: fullName })
         });
@@ -3186,10 +3193,6 @@
           ctx.fillStyle = "#ffffff";
           ctx.font = "bold 10px Tahoma";
           ctx.fillText(pl.label, padL + 11, yPin - 5);
-          ctx.fillStyle = pl.bg;
-          ctx.fillRect(W - padR + 2, yPin - 9, padR - 4, 18);
-          ctx.fillStyle = "#ffffff";
-          ctx.fillText(pl.val.toFixed(dec), W - padR + 6, yPin + 4);
           ctx.restore();
         }
       });
@@ -3197,16 +3200,18 @@
 
     if (document.getElementById("chk-live").checked && livePrice >= minP && livePrice <= maxP) {
       const yLive = toY(livePrice);
-      ctx.setLineDash(new Array(3, 3));
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 1.4;
+      ctx.save();
+      ctx.setLineDash(new Array(2, 3));
+      ctx.strokeStyle = "#e879f9";
+      ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.moveTo(padL, yLive); ctx.lineTo(W - padR, yLive); ctx.stroke();
       ctx.setLineDash(new Array());
-      ctx.fillStyle = "#0284c7";
+      ctx.fillStyle = "#7e22ce";
       ctx.fillRect(W - padR + 2, yLive - 9, padR - 4, 18);
       ctx.fillStyle = "#ffffff";
       ctx.font = "bold 10px Tahoma";
       ctx.fillText(livePrice.toFixed(dec), W - padR + 6, yLive + 4);
+      ctx.restore();
     }
 
     const rsiDiv = document.getElementById("rsi-container");
@@ -3586,11 +3591,32 @@
             if (!isExploreMode) toggleExploreMode();
             const targetA = getTargetAssetFromMode(pos.symbol);
             const targetTf = pos.tf_used || (targetA === "BTC" ? "4h" : "1d");
+            const srcUp = String(pos.source_type || "").toUpperCase();
+            const stratUp = String(pos.source_strategy || "").toUpperCase();
+            const hasStarBadge = (getSourceBadgeIcon(pos) === "🌟");
+            const isFromAuto5 = (srcUp === "AUTO_5" || stratUp === "AUTO_5" || hasStarBadge);
+            const isAutoOrigin = (isFromAuto5 || srcUp.startsWith("AUTO_SINGLE") || String(pos.exec_mode || "").toUpperCase() === "AUTO");
+
             const symMapPin = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
             const symSelEl = document.getElementById("symbol");
+            const autoSelEl = document.getElementById("auto");
             const tfSelEl = document.getElementById("timeframe");
-            if (symSelEl && symMapPin[targetA]) symSelEl.value = symMapPin[targetA];
+            const levSelEl = document.getElementById("leverage");
+            const emaSelEl = document.getElementById("ema_period");
+            const rsiSelEl = document.getElementById("rsi_period");
+            const rkSelEl = document.getElementById("risk");
+
+            if (symSelEl) symSelEl.value = isFromAuto5 ? "AUTO_5" : (symMapPin[targetA] || "BTC/USDT");
+            if (autoSelEl) autoSelEl.value = isAutoOrigin ? "true" : "false";
             if (tfSelEl) tfSelEl.value = targetTf;
+
+            if (!isAutoOrigin) {
+              if (levSelEl && pos.leverage) levSelEl.value = pos.leverage;
+              if (emaSelEl && pos.ema_period) emaSelEl.value = pos.ema_period;
+              if (rsiSelEl && pos.rsi_period) rsiSelEl.value = pos.rsi_period;
+              if (rkSelEl && pos.atr_mult) rkSelEl.value = pos.atr_mult;
+            }
+
             activeChartAsset = targetA;
             activeChartTf = targetTf;
             enforceAllRules();
@@ -3600,7 +3626,7 @@
               setChartTimeframe(targetTf);
               redrawChart();
             }, 60);
-            showSaveToast("🎯 خطوط پوزیشن " + pos.symbol + " روی نمودار فعال شد (حالت کاوش)");
+            showSaveToast("🎯 خطوط پوزیشن " + pos.symbol + " (" + (isAutoOrigin ? "خودکار" : "دستی") + ") روی نمودار فعال شد");
           } else {
             window.chartPinnedPosition = null;
             redrawChart();
@@ -3838,7 +3864,9 @@
     const isInitialLoad = !settingsLoaded;
     lastAppliedSettingsSig = sig;
 
-    const activeId = document.activeElement ? document.activeElement.id : "";
+    const activeEl = document.activeElement;
+    const isTextTyping = activeEl && (activeEl.tagName === "INPUT" && (activeEl.type === "text" || activeEl.type === "password"));
+    const activeId = isTextTyping ? activeEl.id : "";
     const setIfIdle = (id, val) => {
       const el = document.getElementById(id);
       if (el && activeId !== id && val !== undefined && String(el.value) !== String(val)) {
@@ -4000,16 +4028,24 @@
     }
   }
 
+  let syncFailStreak = 0;
   async function syncAll() {
     if (!USER_GSHEET_URL) return false;
     try {
       const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-      const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1");
+      const r = await fetch(USER_GSHEET_URL + sep + "mask_secrets=1&_t=" + Date.now(), {
+        cache: "no-store",
+        redirect: "follow"
+      });
       if (!r.ok) {
-        updateDbBadge(false, "🔴 خطا در پاسخ دیتابیس");
-        showTempBanner5s("⚠️ خطا در ارتباط با دیتابیس", "پاسخ معتبری از دیتابیس دریافت نشد؛ لطفاً اتصال اینترنت یا تنظیمات را بررسی کنید.");
+        syncFailStreak++;
+        if (syncFailStreak >= 2) {
+          updateDbBadge(false, "🔴 خطا در پاسخ دیتابیس");
+          showTempBanner5s("⚠️ خطا در ارتباط با دیتابیس", "پاسخ معتبری از دیتابیس دریافت نشد؛ لطفاً اتصال اینترنت یا تنظیمات را بررسی کنید.");
+        }
         return false;
       }
+      syncFailStreak = 0;
       const all = await r.json();
       window.latestAllStateSnapshot = all;
       updateDbBadge(true);
@@ -4033,8 +4069,11 @@
       updateExtraTabs(all);
       return true;
     } catch (e) {
-      updateDbBadge(false, "🔴 خطا: " + (e.message || "نامشخص"));
-      showTempBanner5s("⚠️ قطع ارتباط موقت با دیتابیس", "امکان برقراری ارتباط با دیتابیس وجود ندارد؛ لطفاً اینترنت خود را بررسی نمایید.");
+      syncFailStreak++;
+      if (syncFailStreak >= 2) {
+        updateDbBadge(false, "🔴 خطا: " + (e.message || "نامشخص"));
+        showTempBanner5s("⚠️ قطع ارتباط موقت با دیتابیس", "امکان برقراری ارتباط با دیتابیس وجود ندارد؛ لطفاً اینترنت خود را بررسی نمایید.");
+      }
       return false;
     }
   }
@@ -4309,362 +4348,334 @@
     try {
     const modeNow = document.getElementById("symbol").value;
     const isMultiNow = modeNow.startsWith("AUTO_5") || modeNow.startsWith("PAPER_5");
-    if (isMultiNow) {
-      activeChartAsset = "BTC";
-      activeChartTf = "4h";
-    } else {
-      activeChartAsset = getTargetAssetFromMode(modeNow);
-      activeChartTf = document.getElementById("timeframe").value;
+    const isAutoModeBt = isMultiNow || (document.getElementById("auto").value === "true");
+
+    // تنظیم پیش‌فرض کلید جهت⚠️بسته در حالت خودکار و جهت⚠️باز در حالت دستی
+    btIncludeRiskyDirections = !isAutoModeBt;
+    const btnRisky = document.getElementById("btn-bt-risky-toggle");
+    if (btnRisky) {
+      btnRisky.innerHTML = btIncludeRiskyDirections ? "جهت⚠️باز" : "جهت⚠️بسته";
+      btnRisky.style.background = btIncludeRiskyDirections ? "#14532d" : "#450a0a";
+      btnRisky.style.borderColor = btIncludeRiskyDirections ? "#22c55e" : "#ef4444";
+      btnRisky.style.color = btIncludeRiskyDirections ? "#4ade80" : "#fca5a5";
     }
-    const asset = isMultiNow ? "BTC" : (activeChartAsset || "BTC");
-    const tf = isMultiNow ? "4h" : (activeChartTf || "4h");
-    const emaPeriod = parseInt(document.getElementById("ema_period").value) || 100;
-    const rsiPeriod = parseInt(document.getElementById("rsi_period").value) || 14;
-    const lev = parseInt(document.getElementById("leverage").value) || 4;
-    const riskMult = parseFloat(document.getElementById("risk").value) || 2.0;
-
-    const lblA = document.getElementById("bt-asset-lbl");
-    const lblT = document.getElementById("bt-tf-lbl");
-    if (lblA) lblA.innerText = asset;
-    if (lblT) lblT.innerText = tf;
-
-    resBox.style.display = "block";
-    resBox.innerHTML = "⏳ در حال دریافت کندل‌های تاریخی و شبیه‌سازی معاملات روی <b>" + asset + " (" + tf + ")</b>...";
-
-    const optTip = (TF_OPTIMAL_MATRIX[asset] && TF_OPTIMAL_MATRIX[asset][tf]) ? TF_OPTIMAL_MATRIX[asset][tf] : null;
-    const bestHint = optTip ? (" | ترکیب بهینه کشف‌شده برای " + asset + " در " + tf + ": EMA=" + optTip.ema + " و RSI=" + optTip.rsi) : "";
-    const tfSpecs = {
-      "15m": { minAdx: 18.0, rsiL: new Array(47, 72), rsiS: new Array(28, 53), tpMult: 2.40, minBody: 0.20, maxStretch: 2.4, note: "حالت پرفرکانس برای پایش و کنترل پارامترها (سیو سود پله‌ای در 0.9R)" + bestHint },
-      "1h":  { minAdx: 19.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.00, minBody: 0.28, maxStretch: 2.0, note: "تایم‌فریم میان‌روز با فیلتر تایم‌فریم بالاتر (4h)" + bestHint },
-      "4h":  { minAdx: 18.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.60, minBody: 0.25, maxStretch: 2.0, note: "تایم‌فریم استاندارد کریپتو و معاملات سوئینگ میان‌مدت" + bestHint },
-      "1d":  { minAdx: 17.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 4.00, minBody: 0.25, maxStretch: 2.0, note: "تایم‌فریم پایه طلا، نفت، S&P500 و دلار/ین" + bestHint }
-    };
-    const spec = tfSpecs[tf] || tfSpecs["4h"];
-
-    const fetchTimed = async (u, ms = 8500) => {
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), ms);
-      try {
-        return await fetch(u, { signal: ctrl.signal });
-      } finally {
-        clearTimeout(tid);
-      }
-    };
-
-    let bars = new Array();
-    let btTimesArr = new Array();
-    let btSourceExchange = "BingX";
 
     if (!USER_GSHEET_URL) {
+      resBox.style.display = "block";
       resBox.innerHTML = "⚠️ ابتدا آدرس دیتابیس اختصاصی (پل گوگل) را متصل کنید.";
       return;
-    }
-
-    let dbg1 = "";
-    resBox.innerHTML = "⏳ در حال دریافت یکجای <b>500 کندل کامل</b> از صرافی <b>BingX</b> (با رفرنس بایننس) برای <b>" + asset + " (" + tf + ")</b>...";
-    try {
-      await fetch(USER_GSHEET_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain" },
-        body: JSON.stringify({ action: "prepare_500_candles", asset, tf, force_fresh: true })
-      });
-    } catch (e1) { dbg1 = String(e1.message || e1); }
-
-    const cKeyNow = asset + "_" + tf;
-    if (window.latestChartsCache) delete window.latestChartsCache[cKeyNow];
-    let cdFull = null;
-    for (let waitStep = 1; waitStep <= 6; waitStep++) {
-      await new Promise(r => setTimeout(r, 2000));
-      await syncAll();
-      cdFull = (window.latestChartsCache && window.latestChartsCache[cKeyNow]) ? window.latestChartsCache[cKeyNow] : null;
-      if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length >= 480) break;
-      resBox.innerHTML = "⏳ در حال همگام‌سازی یکجای <b>500 کندل</b> از دیتابیس (ثانیه " + (waitStep * 2) + ")...";
-    }
-
-    if (cdFull && Array.isArray(cdFull.closes) && cdFull.closes.length > 0) {
-      if (cdFull.source_exchange) btSourceExchange = cdFull.source_exchange;
-      const totalC = cdFull.closes.length;
-      resBox.innerHTML = "✅ تعداد <b style='color:#4ade80;'>" + totalC + " کندل</b> دریافت شد (" + btSourceExchange + ") — در حال محاسبه...";
-      await new Promise(r => setTimeout(r, 250));
-      bars = cdFull.closes.map((c, i) => ({ o: cdFull.opens[i], h: cdFull.highs[i], l: cdFull.lows[i], c }));
-      btTimesArr = Array.isArray(cdFull.times) ? cdFull.times : new Array();
-    } else {
-      resBox.innerHTML = "⚠️ دریافت ۵۰۰ کندل ناموفق بود (" + (dbg1 || "لطفاً اتصال اینترنت و دپلوی Code.gs را بررسی کنید") + ")";
-      return;
-    }
-
-    // محاسبه اندیکاتورها دقیقاً با همان فرمول‌های موتور اصلی (worker.js) برای تطابق ۱۰۰٪
-    const k = 2 / (emaPeriod + 1);
-    const ema = new Array(bars.length).fill(0);
-    const atr = new Array(bars.length).fill(0);
-    const rsi = new Array(bars.length).fill(50);
-    const trArr = new Array(bars.length).fill(0);
-    const plusDm = new Array(bars.length).fill(0);
-    const minusDm = new Array(bars.length).fill(0);
-    const dxArr = new Array(bars.length).fill(0);
-    const adx = new Array(bars.length).fill(0);
-    const bodyRatio = new Array(bars.length).fill(0);
-    let ag = 0, al = 0;
-
-    for (let i = 0; i < bars.length; i++) {
-      ema[i] = i === 0 ? bars[i].c : (bars[i].c * k + ema[i - 1] * (1 - k));
-      const rng = bars[i].h - bars[i].l;
-      bodyRatio[i] = rng > 0 ? (Math.abs(bars[i].c - bars[i].o) / rng) : 0;
-      const tr = i === 0 ? rng : Math.max(rng, Math.abs(bars[i].h - bars[i - 1].c), Math.abs(bars[i].l - bars[i - 1].c));
-      trArr[i] = tr;
-      if (i >= 13) {
-        let sTr = 0, sP = 0, sM = 0;
-        for (let j = i - 13; j <= i; j++) { sTr += trArr[j]; sP += plusDm[j]; sM += minusDm[j]; }
-        atr[i] = sTr / 14;
-        const pDi = sTr > 0 ? (100 * sP / sTr) : 0;
-        const mDi = sTr > 0 ? (100 * sM / sTr) : 0;
-        dxArr[i] = (pDi + mDi) > 0 ? (100 * Math.abs(pDi - mDi) / (pDi + mDi)) : 0;
-      } else {
-        atr[i] = tr;
-      }
-      if (i > 0) {
-        const upM = bars[i].h - bars[i - 1].h;
-        const dnM = bars[i - 1].l - bars[i].l;
-        plusDm[i] = (upM > dnM && upM > 0) ? upM : 0;
-        minusDm[i] = (dnM > upM && dnM > 0) ? dnM : 0;
-        const d = bars[i].c - bars[i - 1].c;
-        const g = d > 0 ? d : 0;
-        const l = d < 0 ? -d : 0;
-        if (i <= rsiPeriod) {
-          ag += g / rsiPeriod;
-          al += l / rsiPeriod;
-          if (i === rsiPeriod) rsi[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
-        } else {
-          ag = (ag * (rsiPeriod - 1) + g) / rsiPeriod;
-          al = (al * (rsiPeriod - 1) + l) / rsiPeriod;
-          rsi[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
-        }
-      }
-      if (i >= 27) {
-        let sDx = 0;
-        for (let j = i - 13; j <= i; j++) sDx += dxArr[j];
-        adx[i] = sDx / 14;
-      }
     }
 
     const btInitInp = document.getElementById("bt_init_capital");
     const initCapBt = Math.max(100, parseFloat(btInitInp ? btInitInp.value : 100) || 100);
     if (btInitInp) btInitInp.value = initCapBt;
-
     const allocModeBt = document.getElementById("alloc_mode").value;
     const allocValBt = parseFloat(document.getElementById("alloc_value").value) || 20;
     const vaultOnBt = document.getElementById("vault_enabled").value === "true";
     const baseCapBt = parseFloat(document.getElementById("base_capital").value) || initCapBt;
     const vaultPctBt = Math.min(Math.max(parseFloat(document.getElementById("vault_percent").value) || 10, 0), 100) / 100;
-    const decBt = asset === "USDJPY" ? 3 : 2;
-    const symMapBt = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
-    const symDispBt = symMapBt[asset] || (asset + "/USDT");
 
-    let wins = 0, losses = 0, equity = initCapBt, vaultAcc = 0, peak = initCapBt, maxDd = 0;
-    let inTrade = null; // قفل جلوگیری از صدور پیشنهاد جدید تا زمان مشخص شدن نتیجه معامله فعال
-    const simTradesList = new Array();
-    const isAutoBtNow = (document.getElementById("auto").value === "true");
-    const allowShort = (!isAutoBtNow) || (asset !== "BTC" && asset !== "USDJPY");
-    const ema200 = new Array(bars.length).fill(0);
-    const k200 = 2 / 201;
-    for (let i = 0; i < bars.length; i++) ema200[i] = i === 0 ? bars[i].c : (bars[i].c * k200 + ema200[i - 1] * (1 - k200));
+    // تابع دریافت ۵۰۰ کندل برای یک بازار و تایم‌فریم از پل گوگل
+    const fetch500ForAssetTf = async (tAsset, tTf) => {
+      const kCache = tAsset + "_" + tTf;
+      let pack = (window.latestChartsCache && window.latestChartsCache[kCache]) ? window.latestChartsCache[kCache] : null;
+      if (!pack || !Array.isArray(pack.closes) || pack.closes.length < 480) {
+        try {
+          await fetch(USER_GSHEET_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "prepare_500_candles", asset: tAsset, tf: tTf, force_fresh: true })
+          });
+        } catch (e) {}
+        for (let st = 1; st <= 5; st++) {
+          await new Promise(r => setTimeout(r, 1800));
+          await syncAll();
+          pack = (window.latestChartsCache && window.latestChartsCache[kCache]) ? window.latestChartsCache[kCache] : null;
+          if (pack && Array.isArray(pack.closes) && pack.closes.length >= 480) break;
+        }
+      }
+      return pack;
+    };
 
-    const cachedTimes = btTimesArr.length ? btTimesArr : ((liveChartCache[asset + "_" + tf] && liveChartCache[asset + "_" + tf].chart && liveChartCache[asset + "_" + tf].chart.times) || new Array());
-    const getBarTimeLabel = (idx) => cachedTimes[idx] ? cachedTimes[idx] : ("کندل #" + (idx + 1));
+    // تابع شبیه‌سازی یک بازار (پشتیبانی کامل از استراتژی خودکار و استراتژی دستی با حفظ هر دو جهت)
+    const simulateAssetHistory = (tAsset, tTf, cdPack, useAutoRules) => {
+      const rawBars = cdPack.closes.map((c, i) => ({ o: cdPack.opens[i], h: cdPack.highs[i], l: cdPack.lows[i], c }));
+      const tArr = Array.isArray(cdPack.times) ? cdPack.times : new Array();
+      const getLbl = (idx) => tArr[idx] ? tArr[idx] : ("کندل #" + (idx + 1));
+      const stdCfg = SINGLE_MARKET_STANDARDS[tAsset] || SINGLE_MARKET_STANDARDS.BTC;
+      const emaP = useAutoRules ? stdCfg.ema : (parseInt(document.getElementById("ema_period").value) || 100);
+      const rsiP = useAutoRules ? stdCfg.rsi : (parseInt(document.getElementById("rsi_period").value) || 14);
+      const levUse = useAutoRules ? stdCfg.lev : (parseInt(document.getElementById("leverage").value) || 4);
+      const rkMult = useAutoRules ? stdCfg.risk : (parseFloat(document.getElementById("risk").value) || 2.0);
+      const decM = tAsset === "USDJPY" ? 3 : 2;
+      const symMap = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
+      const symLabel = symMap[tAsset] || (tAsset + "/USDT");
 
-    for (let i = Math.max(emaPeriod, rsiPeriod + 22, 45); i < bars.length - 1; i++) {
-      const b = bars[i];
-      if (inTrade) {
-        if (!inTrade.pDone) {
-          if (inTrade.side === "LONG" && b.h >= inTrade.entry + 0.95 * inTrade.rDist) {
-            const pm = inTrade.margin * 0.5;
-            const pf1 = pm * lev * 0.002;
-            inTrade.pNet += pm * lev * (0.95 * inTrade.rDist / inTrade.entry) - pf1;
-            inTrade.feePaid += pf1;
-            inTrade.margin -= pm;
-            inTrade.pDone = true;
-            inTrade.sl = Math.max(inTrade.sl, inTrade.entry * 1.002);
-            inTrade.optNote = "سیو سود ۵۰٪ در 0.95R + انتقال SL به سربه‌سر";
-          } else if (inTrade.side === "SHORT" && b.l <= inTrade.entry - 0.95 * inTrade.rDist) {
-            const pm = inTrade.margin * 0.5;
-            const pf1 = pm * lev * 0.002;
-            inTrade.pNet += pm * lev * (0.95 * inTrade.rDist / inTrade.entry) - pf1;
-            inTrade.feePaid += pf1;
-            inTrade.margin -= pm;
-            inTrade.pDone = true;
-            inTrade.sl = Math.min(inTrade.sl, inTrade.entry * 0.9985);
-            inTrade.optNote = "سیو سود ۵۰٪ در 0.95R + انتقال SL به سربه‌سر";
+      const tfSpecsLocal = {
+        "15m": { minAdx: 18.0, rsiL: new Array(47, 72), rsiS: new Array(28, 53), tpMult: 2.40, minBody: 0.20, maxStretch: 2.4 },
+        "1h":  { minAdx: 19.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.00, minBody: 0.28, maxStretch: 2.0 },
+        "4h":  { minAdx: 18.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.60, minBody: 0.25, maxStretch: 2.0 },
+        "1d":  { minAdx: 17.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 4.00, minBody: 0.25, maxStretch: 2.0 }
+      };
+      const sp = tfSpecsLocal[tTf] || tfSpecsLocal["4h"];
+
+      const kE = 2 / (emaP + 1);
+      const emaA = new Array(rawBars.length).fill(0);
+      const ema200A = new Array(rawBars.length).fill(0);
+      const k200 = 2 / 201;
+      const atrA = new Array(rawBars.length).fill(0);
+      const rsiA = new Array(rawBars.length).fill(50);
+      const trA = new Array(rawBars.length).fill(0);
+      const pDm = new Array(rawBars.length).fill(0);
+      const mDm = new Array(rawBars.length).fill(0);
+      const dxA = new Array(rawBars.length).fill(0);
+      const adxA = new Array(rawBars.length).fill(0);
+      const bRatio = new Array(rawBars.length).fill(0);
+      let ag = 0, al = 0;
+
+      for (let i = 0; i < rawBars.length; i++) {
+        emaA[i] = i === 0 ? rawBars[i].c : (rawBars[i].c * kE + emaA[i - 1] * (1 - kE));
+        ema200A[i] = i === 0 ? rawBars[i].c : (rawBars[i].c * k200 + ema200A[i - 1] * (1 - k200));
+        const rng = rawBars[i].h - rawBars[i].l;
+        bRatio[i] = rng > 0 ? (Math.abs(rawBars[i].c - rawBars[i].o) / rng) : 0;
+        const tr = i === 0 ? rng : Math.max(rng, Math.abs(rawBars[i].h - rawBars[i - 1].c), Math.abs(rawBars[i].l - rawBars[i - 1].c));
+        trA[i] = tr;
+        if (i >= 13) {
+          let sTr = 0, sP = 0, sM = 0;
+          for (let j = i - 13; j <= i; j++) { sTr += trA[j]; sP += pDm[j]; sM += mDm[j]; }
+          atrA[i] = sTr / 14;
+          const pDi = sTr > 0 ? (100 * sP / sTr) : 0;
+          const mDi = sTr > 0 ? (100 * sM / sTr) : 0;
+          dxA[i] = (pDi + mDi) > 0 ? (100 * Math.abs(pDi - mDi) / (pDi + mDi)) : 0;
+        } else atrA[i] = tr;
+        if (i > 0) {
+          const upM = rawBars[i].h - rawBars[i - 1].h;
+          const dnM = rawBars[i - 1].l - rawBars[i].l;
+          pDm[i] = (upM > dnM && upM > 0) ? upM : 0;
+          mDm[i] = (dnM > upM && dnM > 0) ? dnM : 0;
+          const d = rawBars[i].c - rawBars[i - 1].c;
+          const g = d > 0 ? d : 0, l = d < 0 ? -d : 0;
+          if (i <= rsiP) {
+            ag += g / rsiP; al += l / rsiP;
+            if (i === rsiP) rsiA[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
+          } else {
+            ag = (ag * (rsiP - 1) + g) / rsiP;
+            al = (al * (rsiP - 1) + l) / rsiP;
+            rsiA[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
           }
         }
-        let exitP = null, exitReason = "";
-        if (inTrade.side === "LONG") {
-          if (b.l <= inTrade.sl) { exitP = inTrade.sl; exitReason = inTrade.beDone ? "خروج در نقطه سربه‌سر بهینه‌شده (بدون ضرر)" : "برخورد به حد ضرر (SL)"; }
-          else if (b.h >= inTrade.tp) { exitP = inTrade.tp; exitReason = inTrade.tpUpgraded ? "برخورد به حد سود ارتقایافته (TP+)" : "برخورد به حد سود (TP)"; }
-          else {
-            if (!inTrade.beDone && b.h >= inTrade.entry + 0.85 * inTrade.rDist) {
-              inTrade.sl = Math.max(inTrade.sl, inTrade.entry * 1.0015);
-              inTrade.beDone = true;
+        if (i >= 27) {
+          let sDx = 0;
+          for (let j = i - 13; j <= i; j++) sDx += dxA[j];
+          adxA[i] = sDx / 14;
+        }
+      }
+
+      const tradesOut = new Array();
+      let activePos = null;
+      const startLoop = Math.min(Math.max(emaP, rsiP + 22, 45), Math.max(30, rawBars.length - 10));
+
+      for (let i = startLoop; i < rawBars.length - 1; i++) {
+        const b = rawBars[i];
+        if (activePos) {
+          if (!activePos.pDone) {
+            if (activePos.side === "LONG" && b.h >= activePos.entry + 0.95 * activePos.rDist) {
+              const pm = activePos.margin * 0.5;
+              const pf1 = pm * levUse * 0.002;
+              activePos.pNet += pm * levUse * (0.95 * activePos.rDist / activePos.entry) - pf1;
+              activePos.feePaid += pf1;
+              activePos.margin -= pm;
+              activePos.pDone = true;
+              activePos.sl = Math.max(activePos.sl, activePos.entry * 1.002);
+              activePos.optNote = "سیو سود ۵۰٪ در 0.95R";
+            } else if (activePos.side === "SHORT" && b.l <= activePos.entry - 0.95 * activePos.rDist) {
+              const pm = activePos.margin * 0.5;
+              const pf1 = pm * levUse * 0.002;
+              activePos.pNet += pm * levUse * (0.95 * activePos.rDist / activePos.entry) - pf1;
+              activePos.feePaid += pf1;
+              activePos.margin -= pm;
+              activePos.pDone = true;
+              activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985);
+              activePos.optNote = "سیو سود ۵۰٪ در 0.95R";
             }
-            if (!inTrade.tpUpgraded && rsi[i] >= 56 && b.h >= inTrade.entry + 0.90 * inTrade.rDist) {
-              inTrade.tp = inTrade.tp + 0.65 * inTrade.rDist;
-              inTrade.tpUpgraded = true;
+          }
+          let exitP = null, exitRsn = "";
+          if (activePos.side === "LONG") {
+            if (b.l <= activePos.sl) { exitP = activePos.sl; exitRsn = activePos.beDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
+            else if (b.h >= activePos.tp) { exitP = activePos.tp; exitRsn = activePos.tpUp ? "حد سود ارتقایافته (TP+)" : "حد سود (TP)"; }
+            else {
+              if (!activePos.beDone && b.h >= activePos.entry + 0.85 * activePos.rDist) { activePos.sl = Math.max(activePos.sl, activePos.entry * 1.0015); activePos.beDone = true; }
+              if (!activePos.tpUp && rsiA[i] >= 56 && b.h >= activePos.entry + 0.90 * activePos.rDist) { activePos.tp += 0.65 * activePos.rDist; activePos.tpUp = true; }
             }
+          } else {
+            if (b.h >= activePos.sl) { exitP = activePos.sl; exitRsn = activePos.beDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
+            else if (b.l <= activePos.tp) { exitP = activePos.tp; exitRsn = activePos.tpUp ? "حد سود ارتقایافته (TP+)" : "حد سود (TP)"; }
+            else {
+              if (!activePos.beDone && b.l <= activePos.entry - 0.85 * activePos.rDist) { activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985); activePos.beDone = true; }
+              if (!activePos.tpUp && rsiA[i] <= 44 && b.l <= activePos.entry - 0.90 * activePos.rDist) { activePos.tp -= 0.65 * activePos.rDist; activePos.tpUp = true; }
+            }
+          }
+          if (exitP !== null) {
+            const pct = activePos.side === "LONG" ? ((exitP - activePos.entry) / activePos.entry) : ((activePos.entry - exitP) / activePos.entry);
+            const remFee = activePos.margin * levUse * 0.002;
+            const totFee = Math.round((activePos.feePaid + remFee) * 100) / 100;
+            const net = Math.round((activePos.pNet + (activePos.margin * levUse * pct - remFee)) * 100) / 100;
+            tradesOut.push({
+              asset: tAsset,
+              openTime: activePos.openTime,
+              closeTime: getLbl(i),
+              symbol: symLabel,
+              side: activePos.side,
+              lev: levUse,
+              tf: tTf,
+              rr: calcRrString(activePos.entry, activePos.initSl, activePos.initTp),
+              entry: activePos.entry.toFixed(decM),
+              sl: activePos.initSl.toFixed(decM),
+              tp: activePos.initTp.toFixed(decM),
+              baseMargin: activePos.initMargin,
+              baseFee: totFee,
+              basePnl: net,
+              isWin: net >= 0,
+              exitReason: (activePos.optNote ? (activePos.optNote + " | ") : "") + exitRsn
+            });
+            activePos = null;
+          }
+          continue;
+        }
+
+        const prev = rawBars[i - 1];
+        const rDist = rkMult * atrA[i];
+        if (rDist <= 0) continue;
+
+        const kLen = (tAsset === "BTC" && tTf === "4h") ? 22 : ((tAsset === "GOLD" || tAsset === "USDJPY") ? 26 : 18);
+        const tLen = (tAsset === "BTC" && tTf === "4h") ? 7 : ((tAsset === "GOLD" || tAsset === "USDJPY") ? 9 : 6);
+        const sK = rawBars.slice(Math.max(0, i - kLen + 1), i + 1);
+        const kNow = (Math.max.apply(null, sK.map(x => x.h)) + Math.min.apply(null, sK.map(x => x.l))) / 2;
+        const sT = rawBars.slice(Math.max(0, i - tLen + 1), i + 1);
+        const tNow = (Math.max.apply(null, sT.map(x => x.h)) + Math.min.apply(null, sT.map(x => x.l))) / 2;
+        const psK = rawBars.slice(Math.max(0, i - kLen), i);
+        const kPrev = (Math.max.apply(null, psK.map(x => x.h)) + Math.min.apply(null, psK.map(x => x.l))) / 2;
+        const psT = rawBars.slice(Math.max(0, i - tLen), i);
+        const tPrev = (Math.max.apply(null, psT.map(x => x.h)) + Math.min.apply(null, psT.map(x => x.l))) / 2;
+
+        const htfBull = b.c >= ema200A[i];
+        const tpM = useAutoRules ? (tAsset === "BTC" ? 4.2 : 2.2) : sp.tpMult;
+
+        if (useAutoRules) {
+          if (htfBull && b.c > emaA[i] && (b.c - kNow) <= 2.6 * atrA[i] && adxA[i] >= 17.5 && tPrev <= kPrev && tNow > kNow) {
+            const entP = rawBars[i + 1].o;
+            activePos = { side: "LONG", openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + tpM * rDist, sl: entP - rDist, tp: entP + tpM * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+          } else if (!htfBull && b.c < emaA[i] && (kNow - b.c) <= 2.6 * atrA[i] && adxA[i] >= 17.5 && tPrev >= kPrev && tNow < kNow) {
+            if (tAsset === "OIL" && b.c <= 64.0 + Math.max(1.25 * atrA[i], b.c * 0.045)) continue;
+            const entP = rawBars[i + 1].o;
+            activePos = { side: "SHORT", openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - tpM * rDist, sl: entP + rDist, tp: entP - tpM * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
           }
         } else {
-          if (b.h >= inTrade.sl) { exitP = inTrade.sl; exitReason = inTrade.beDone ? "خروج در نقطه سربه‌سر بهینه‌شده (بدون ضرر)" : "برخورد به حد ضرر (SL)"; }
-          else if (b.l <= inTrade.tp) { exitP = inTrade.tp; exitReason = inTrade.tpUpgraded ? "برخورد به حد سود ارتقایافته (TP+)" : "برخورد به حد سود (TP)"; }
-          else {
-            if (!inTrade.beDone && b.l <= inTrade.entry - 0.85 * inTrade.rDist) {
-              inTrade.sl = Math.min(inTrade.sl, inTrade.entry * 0.9985);
-              inTrade.beDone = true;
+          if (adxA[i] < sp.minAdx || bRatio[i] < sp.minBody) continue;
+          if (Math.abs(b.c - emaA[i]) / atrA[i] > sp.maxStretch) continue;
+          if (htfBull && b.c > emaA[i] && emaA[i] >= emaA[i - 1] && rsiA[i] >= sp.rsiL[0] && rsiA[i] <= sp.rsiL[1]) {
+            if ((prev.c <= emaA[i - 1] && b.c > emaA[i]) || (rsiA[i - 1] < 51 && rsiA[i] >= 51 && b.c > b.o)) {
+              const entP = rawBars[i + 1].o;
+              activePos = { side: "LONG", openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + tpM * rDist, sl: entP - rDist, tp: entP + tpM * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             }
-            if (!inTrade.tpUpgraded && rsi[i] <= 44 && b.l <= inTrade.entry - 0.90 * inTrade.rDist) {
-              inTrade.tp = inTrade.tp - 0.65 * inTrade.rDist;
-              inTrade.tpUpgraded = true;
+          } else if (!htfBull && b.c < emaA[i] && emaA[i] <= emaA[i - 1] && rsiA[i] >= sp.rsiS[0] && rsiA[i] <= sp.rsiS[1]) {
+            if (tAsset === "OIL" && b.c <= 64.0 + Math.max(1.25 * atrA[i], b.c * 0.045)) continue;
+            if ((prev.c >= emaA[i - 1] && b.c < emaA[i]) || (rsiA[i - 1] > 49 && rsiA[i] <= 49 && b.c < b.o)) {
+              const entP = rawBars[i + 1].o;
+              activePos = { side: "SHORT", openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - tpM * rDist, sl: entP + rDist, tp: entP - tpM * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             }
           }
         }
-        if (exitP !== null) {
-          const pct = inTrade.side === "LONG" ? ((exitP - inTrade.entry) / inTrade.entry) : ((inTrade.entry - exitP) / inTrade.entry);
-          const remFee = inTrade.margin * lev * 0.002;
-          const totFee = Math.round((inTrade.feePaid + remFee) * 100) / 100;
-          const net = Math.round((inTrade.pNet + (inTrade.margin * lev * pct - remFee)) * 100) / 100;
-          equity = Math.round(Math.max(0, equity + net) * 100) / 100;
-
-          let savedV = 0;
-          if (vaultOnBt && net > 0 && equity > baseCapBt) {
-            savedV = Math.round(Math.min(net, equity - baseCapBt) * vaultPctBt * 100) / 100;
-            if (equity >= savedV) {
-              equity = Math.round((equity - savedV) * 100) / 100;
-              vaultAcc = Math.round((vaultAcc + savedV) * 100) / 100;
-            }
-          }
-          if (equity + vaultAcc > peak) peak = equity + vaultAcc;
-          const dd = peak > 0 ? (((peak - (equity + vaultAcc)) / peak) * 100) : 0;
-          if (dd > maxDd) maxDd = dd;
-
-          const isWin = net >= 0;
-          if (isWin) wins++;
-          else losses++;
-
-          simTradesList.push({
-            rowNum: simTradesList.length + 1,
-            openTime: inTrade.openTime,
-            closeTime: getBarTimeLabel(i),
-            symbol: symDispBt,
-            side: inTrade.side,
-            lev: lev,
-            tf: tf,
-            rr: calcRrString(inTrade.entry, inTrade.initSl, inTrade.initTp),
-            entry: inTrade.entry.toFixed(decBt),
-            sl: inTrade.initSl.toFixed(decBt),
-            tp: inTrade.initTp.toFixed(decBt),
-            invested: inTrade.initMargin,
-            fee: totFee,
-            pnl: net,
-            returnedToPool: Math.max(0, inTrade.initMargin + net),
-            activeBal: equity,
-            vaultBal: vaultAcc,
-            isWin: isWin,
-            exitReason: (inTrade.optNote ? (inTrade.optNote + " | ") : "") + exitReason
-          });
-          inTrade = null;
-        }
-        continue;
       }
 
-      if (equity <= 2) break;
-      const prev = bars[i - 1];
-      const rDist = riskMult * atr[i];
-      if (rDist <= 0) continue;
+      if (activePos && rawBars.length > 0) {
+        const lastB = rawBars[rawBars.length - 1];
+        const pctOpen = activePos.side === "LONG" ? ((lastB.c - activePos.entry) / activePos.entry) : ((activePos.entry - lastB.c) / activePos.entry);
+        const remFeeOpen = activePos.margin * levUse * 0.002;
+        const totFeeOpen = Math.round((activePos.feePaid + remFeeOpen) * 100) / 100;
+        const netOpen = Math.round((activePos.pNet + (activePos.margin * levUse * pctOpen - remFeeOpen)) * 100) / 100;
+        tradesOut.push({
+          asset: tAsset,
+          openTime: activePos.openTime,
+          closeTime: "⏳ باز (جریان)",
+          symbol: symLabel,
+          side: activePos.side,
+          lev: levUse,
+          tf: tTf,
+          rr: calcRrString(activePos.entry, activePos.initSl, activePos.initTp),
+          entry: activePos.entry.toFixed(decM),
+          sl: activePos.initSl.toFixed(decM),
+          tp: activePos.initTp.toFixed(decM),
+          baseMargin: activePos.initMargin,
+          baseFee: totFeeOpen,
+          basePnl: netOpen,
+          isWin: netOpen >= 0,
+          exitReason: "پوزیشن هم‌اکنون در جریان است (هنوز به SL یا TP نرسیده)"
+        });
+      }
 
-      const kLen = (asset === "BTC" && tf === "4h") ? 22 : ((asset === "GOLD" || asset === "USDJPY") ? 26 : 18);
-      const tLen = (asset === "BTC" && tf === "4h") ? 7 : ((asset === "GOLD" || asset === "USDJPY") ? 9 : 6);
-      const sK = bars.slice(i - kLen + 1, i + 1);
-      const kNow = (Math.max.apply(null, sK.map(x => x.h)) + Math.min.apply(null, sK.map(x => x.l))) / 2;
-      const sT = bars.slice(i - tLen + 1, i + 1);
-      const tNow = (Math.max.apply(null, sT.map(x => x.h)) + Math.min.apply(null, sT.map(x => x.l))) / 2;
-      const psK = bars.slice(i - kLen, i);
-      const kPrev = (Math.max.apply(null, psK.map(x => x.h)) + Math.min.apply(null, psK.map(x => x.l))) / 2;
-      const psT = bars.slice(i - tLen, i);
-      const tPrev = (Math.max.apply(null, psT.map(x => x.h)) + Math.min.apply(null, psT.map(x => x.l))) / 2;
+      return { trades: tradesOut, sourceExchange: cdPack.source_exchange || "BingX", candleCount: rawBars.length };
+    };
 
-      if (adx[i] < spec.minAdx || bodyRatio[i] < spec.minBody) continue;
-      if (Math.abs(b.c - ema[i]) / atr[i] > spec.maxStretch) continue;
-
-      const isBaseStrategy = (asset === "BTC" && tf === "4h") || (asset !== "BTC" && tf === "1d");
-      const macroTrendMap = lastMarketData ? { BTC: lastMarketData.trend, GOLD: lastMarketData.gold_trend, OIL: lastMarketData.oil_trend, SP500: lastMarketData.sp500_trend, USDJPY: lastMarketData.usdjpy_trend } : new Object();
-      const hasMacroTr = Boolean(macroTrendMap[asset]);
-      const htfBull = isBaseStrategy ? (b.c >= ema200[i]) : (hasMacroTr ? (String(macroTrendMap[asset]).toUpperCase() === "BULLISH") : (b.c >= ema200[i]));
-      const trendFilterL = isBaseStrategy ? (htfBull && (b.c - kNow) <= 2.5 * atr[i]) : (htfBull && b.c > ema[i] && ema[i] >= ema[i - 1]);
-      const trendFilterS = isBaseStrategy ? (!htfBull && (kNow - b.c) <= 2.5 * atr[i]) : (!htfBull && b.c < ema[i] && ema[i] <= ema[i - 1]);
-
-
-      const calcEntryMargin = (entP, slP) => {
-        let m = 0;
-        if (allocModeBt === "fixed") m = Math.min(equity, allocValBt);
-        else if (allocModeBt === "all") m = equity;
-        else if (allocModeBt === "percent") m = equity * (allocValBt / 100);
-        else {
-          const slPct = (Math.abs(entP - slP) / Math.max(entP, 1e-8)) + 0.001;
-          const riskCap = (equity * 0.036) / Math.max(lev * slPct, 1e-6);
-          m = Math.min(equity * 0.38, Math.max(equity * 0.08, riskCap), equity);
+    resBox.style.display = "block";
+    if (isMultiNow) {
+      const mList5 = new Array(
+        { a: "BTC", tf: "4h", title: "₿ بیت‌کوین (BTC — 4h)" },
+        { a: "GOLD", tf: "1d", title: "🪙 طلا (GOLD — 1d)" },
+        { a: "OIL", tf: "1d", title: "🛢️ نفت خام (OIL — 1d)" },
+        { a: "SP500", tf: "1d", title: "📈 شاخص بورس آمریکا (S&P 500 — 1d)" },
+        { a: "USDJPY", tf: "1d", title: "💱 دلار / ین ژاپن (USD/JPY — 1d)" }
+      );
+      const allGroups = new Array();
+      for (let mIdx = 0; mIdx < mList5.length; mIdx++) {
+        const itemM = mList5[mIdx];
+        resBox.innerHTML = "⏳ در حال دریافت ۵۰۰ کندل و شبیه‌سازی سبد ۵ بازاری — بازار <b>" + (mIdx + 1) + " از 5</b>: <b>" + itemM.title + "</b>...";
+        const packM = await fetch500ForAssetTf(itemM.a, itemM.tf);
+        if (packM && Array.isArray(packM.closes) && packM.closes.length >= 40) {
+          const simRes = simulateAssetHistory(itemM.a, itemM.tf, packM, true);
+          allGroups.push({ asset: itemM.a, title: itemM.title, trades: simRes.trades, sourceExchange: simRes.sourceExchange, candleCount: simRes.candleCount });
         }
-        return Math.round(Math.max(0, m) * 100) / 100;
+      }
+      window.latestBacktestCache = {
+        isMulti5: true,
+        isAutoMode: true,
+        groups: allGroups,
+        initCapBt,
+        allocModeBt,
+        allocValBt,
+        vaultOnBt,
+        baseCapBt,
+        vaultPctBt
       };
-
-      if (trendFilterL && rsi[i] >= spec.rsiL[0] && rsi[i] <= spec.rsiL[1]) {
-        const trig = isBaseStrategy
-          ? (tPrev <= kPrev && tNow > kNow)
-          : ((prev.c <= ema[i - 1] && b.c > ema[i]) || (rsi[i - 1] < 51 && rsi[i] >= 51 && b.c > b.o));
-        if (trig) {
-          const entP = bars[i + 1].o;
-          const slP = entP - rDist;
-          const tpP = entP + spec.tpMult * rDist;
-          const mrg = calcEntryMargin(entP, slP);
-          if (mrg >= 1.5) {
-            inTrade = { side: "LONG", openTime: getBarTimeLabel(i + 1), entry: entP, initSl: slP, initTp: tpP, sl: slP, tp: tpP, rDist, initMargin: mrg, margin: mrg, feePaid: 0, pDone: false, pNet: 0 };
-          }
-        }
-      } else if (allowShort && trendFilterS && rsi[i] >= spec.rsiS[0] && rsi[i] <= spec.rsiS[1]) {
-        if (asset === "OIL" && b.c <= 64.0 + Math.max(1.25 * atr[i], b.c * 0.045)) continue;
-        const trigS = isBaseStrategy
-          ? (tPrev >= kPrev && tNow < kNow)
-          : ((prev.c >= ema[i - 1] && b.c < ema[i]) || (rsi[i - 1] > 49 && rsi[i] <= 49 && b.c < b.o));
-        if (trigS) {
-          const entP = bars[i + 1].o;
-          const slP = entP + rDist;
-          const tpP = entP - spec.tpMult * rDist;
-          const mrg = calcEntryMargin(entP, slP);
-          if (mrg >= 1.5) {
-            inTrade = { side: "SHORT", openTime: getBarTimeLabel(i + 1), entry: entP, initSl: slP, initTp: tpP, sl: slP, tp: tpP, rDist, initMargin: mrg, margin: mrg, feePaid: 0, pDone: false, pNet: 0 };
-          }
-        }
-      }
-    }
-
-    const cCountSpan = document.getElementById("bt-candle-count-lbl");
-    if (cCountSpan) cCountSpan.innerText = String(bars.length);
-
-    if (simTradesList.length === 0) {
-      window.latestBacktestCache = null;
-      resBox.innerHTML = "<div style='color:#94a3b8; text-align:center; padding:10px;'>ℹ️ در ۵۰۰ کندل گذشته، هیچ معامله‌ای با پارامترهای فعلی شکل نگرفت.</div>";
+      renderBacktestTableFromCache();
       return;
     }
 
+    const asset = getTargetAssetFromMode(modeNow);
+    const tf = document.getElementById("timeframe").value;
+    activeChartAsset = asset;
+    activeChartTf = tf;
+    resBox.innerHTML = "⏳ در حال دریافت ۵۰۰ کندل کامل برای <b>" + asset + " (" + tf + ")</b>...";
+    const packSingle = await fetch500ForAssetTf(asset, tf);
+    if (!packSingle || !Array.isArray(packSingle.closes) || packSingle.closes.length < 40) {
+      resBox.innerHTML = "⚠️ دریافت کندل‌ها ناموفق بود؛ لطفاً اتصال دیتابیس گوگل را بررسی کنید.";
+      return;
+    }
+    const simSingle = simulateAssetHistory(asset, tf, packSingle, isAutoModeBt);
+    const cCountSpan = document.getElementById("bt-candle-count-lbl");
+    if (cCountSpan) cCountSpan.innerText = String(simSingle.candleCount);
+
     window.latestBacktestCache = {
-      trades: simTradesList,
-      asset,
+      isMulti5: false,
+      isAutoMode: isAutoModeBt,
+      groups: new Array({ asset, title: asset + " (" + tf + ")", trades: simSingle.trades, sourceExchange: simSingle.sourceExchange, candleCount: simSingle.candleCount }),
       initCapBt,
       allocModeBt,
       allocValBt,
       vaultOnBt,
       baseCapBt,
-      vaultPctBt,
-      lev,
-      sourceExchange: (asset === "BTC" || asset === "GOLD") ? btSourceExchange : "Yahoo Finance",
-      candleCount: bars.length
+      vaultPctBt
     };
     renderBacktestTableFromCache();
     } catch (btErr) {
@@ -4705,96 +4716,99 @@
     const resBox = document.getElementById("backtest-result-box");
     if (!cache || !resBox) return;
 
-    const totalPresented = cache.trades.length;
     let eq = cache.initCapBt;
     let vAcc = 0;
     let activeWins = 0, activeLosses = 0;
+    let allGroupsHtml = "";
+    const srcSummarySet = new Set();
 
-    const computedRows = cache.trades.map(tr => {
-      const isRisky = (tr.side === "SHORT" && (cache.asset === "BTC" || cache.asset === "USDJPY"));
-      const sideColor = tr.side === "LONG" ? "#4ade80" : "#f87171";
-      const riskyBtMark = isRisky ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
-      const mutedStyle = (isRisky && !btIncludeRiskyDirections) ? "opacity:0.55;" : "";
+    (cache.groups || new Array()).forEach(grp => {
+      srcSummarySet.add(grp.sourceExchange + " (" + grp.candleCount + ")");
+      const visibleTrades = grp.trades.filter(tr => {
+        const isRisky = (tr.side === "SHORT" && (tr.asset === "BTC" || tr.asset === "USDJPY"));
+        return btIncludeRiskyDirections || !isRisky;
+      });
 
-      if (isRisky && !btIncludeRiskyDirections) {
-        return "<tr style='" + mutedStyle + "'>" +
-          "<td style='color:#94a3b8; font-weight:bold;'>__ROW_NUM__</td>" +
+      const computedRows = visibleTrades.map(tr => {
+        const isRisky = (tr.side === "SHORT" && (tr.asset === "BTC" || tr.asset === "USDJPY"));
+        const sideColor = tr.side === "LONG" ? "#4ade80" : "#f87171";
+        const riskyBtMark = isRisky ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
+
+        let mrg = 0;
+        const entP = Number(tr.entry), slP = Number(tr.sl);
+        if (cache.allocModeBt === "fixed") mrg = Math.min(eq, cache.allocValBt);
+        else if (cache.allocModeBt === "all") mrg = eq;
+        else if (cache.allocModeBt === "percent") mrg = eq * (cache.allocValBt / 100);
+        else {
+          const slPct = (Math.abs(entP - slP) / Math.max(entP, 1e-8)) + 0.001;
+          const riskCap = (eq * 0.036) / Math.max(tr.lev * slPct, 1e-6);
+          mrg = Math.min(eq * 0.38, Math.max(eq * 0.08, riskCap), eq);
+        }
+        mrg = Math.round(Math.max(0, mrg) * 100) / 100;
+        const scaleRatio = tr.baseMargin > 0 ? (mrg / tr.baseMargin) : 1;
+        const feeScaled = Math.round(tr.baseFee * scaleRatio * 100) / 100;
+        const pnlScaled = Math.round(tr.basePnl * scaleRatio * 100) / 100;
+        const retScaled = Math.max(0, mrg + pnlScaled);
+
+        eq = Math.round(Math.max(0, eq + pnlScaled) * 100) / 100;
+        if (cache.vaultOnBt && pnlScaled > 0 && eq > cache.baseCapBt) {
+          const savedV = Math.round(Math.min(pnlScaled, eq - cache.baseCapBt) * cache.vaultPctBt * 100) / 100;
+          if (eq >= savedV) {
+            eq = Math.round((eq - savedV) * 100) / 100;
+            vAcc = Math.round((vAcc + savedV) * 100) / 100;
+          }
+        }
+
+        if (pnlScaled >= 0) activeWins++;
+        else activeLosses++;
+        const pnlCls = pnlScaled >= 0 ? "pos-green" : "neg-red";
+
+        return "<td style='color:#94a3b8; font-weight:bold;'>__ROW_NUM__</td>" +
           "<td><div style='line-height:1.35;'><div>" + tr.openTime + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + tr.closeTime + "</div></div></td>" +
           "<td>" + formatSymbolTwoLineHtml(tr.symbol, "") + "</td>" +
           "<td style='font-weight:bold; white-space:nowrap; color:" + sideColor + ";'><div style='line-height:1.35; direction:ltr;'><div>" + tr.tf + " | " + tr.lev + "x | " + tr.side + riskyBtMark + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + tr.rr + "</div></div></td>" +
           "<td>" + formatEntrySlTpHtml(tr.entry, tr.sl, tr.tp) + "</td>" +
-          "<td style='color:#64748b;'>---</td>" +
-          "<td style='color:#64748b;'>---</td>" +
-          "<td style='color:#64748b;'>---</td>" +
-          "<td style='color:#64748b;'>---</td>" +
+          "<td style='font-weight:bold;'>" + mrg.toFixed(2) + " $</td>" +
+          "<td style='color:#94a3b8;'>" + feeScaled.toFixed(2) + " $</td>" +
+          "<td class='" + pnlCls + "'>" + (pnlScaled >= 0 ? "+" : "") + pnlScaled.toFixed(2) + " $</td>" +
+          "<td style='color:#fbbf24;'>" + retScaled.toFixed(2) + " $</td>" +
           "<td style='color:#38bdf8; font-weight:bold; white-space:nowrap;'>" + eq.toFixed(2) + " $</td>" +
           "<td style='color:#fbbf24; white-space:nowrap;'>🏦 " + vAcc.toFixed(2) + " $</td>" +
-          "<td style='font-size:13px;' title='جهت هشداردار غیرفعال شده است'>⏸️</td>" +
+          "<td style='font-size:14px; cursor:help;' title='" + (tr.exitReason || "") + "'>" + (pnlScaled >= 0 ? "✅" : "❌") + "</td>" +
         "</tr>";
+      });
+
+      const grpRowsHtml = computedRows.slice().reverse().map((rowBody, rIdx) => "<tr>" + rowBody.replace("__ROW_NUM__", String(rIdx + 1))).join("");
+      if (cache.isMulti5) {
+        allGroupsHtml += "<tr><td colspan='12' style='background:#1e293b; color:#38bdf8; font-weight:bold; text-align:right; padding:7px 10px; border-top:2px solid #38bdf8;'>📂 " + grp.title + " — تعداد معاملات نمایش‌داده‌شده: " + visibleTrades.length + "</td></tr>";
       }
-
-      let mrg = 0;
-      const entP = Number(tr.entry), slP = Number(tr.sl);
-      if (cache.allocModeBt === "fixed") mrg = Math.min(eq, cache.allocValBt);
-      else if (cache.allocModeBt === "all") mrg = eq;
-      else if (cache.allocModeBt === "percent") mrg = eq * (cache.allocValBt / 100);
-      else {
-        const slPct = (Math.abs(entP - slP) / Math.max(entP, 1e-8)) + 0.001;
-        const riskCap = (eq * 0.036) / Math.max(cache.lev * slPct, 1e-6);
-        mrg = Math.min(eq * 0.38, riskCap, eq);
+      if (grpRowsHtml) {
+        allGroupsHtml += grpRowsHtml;
+      } else {
+        allGroupsHtml += "<tr><td colspan='12' style='color:#94a3b8; padding:10px;'>در این بازه معامله‌ای برای نمایش وجود ندارد.</td></tr>";
       }
-      mrg = Math.round(Math.max(0, mrg) * 100) / 100;
-      const scaleRatio = tr.invested > 0 ? (mrg / tr.invested) : 1;
-      const feeScaled = Math.round(tr.fee * scaleRatio * 100) / 100;
-      const pnlScaled = Math.round(tr.pnl * scaleRatio * 100) / 100;
-      const retScaled = Math.max(0, mrg + pnlScaled);
-
-      eq = Math.round(Math.max(0, eq + pnlScaled) * 100) / 100;
-      if (cache.vaultOnBt && pnlScaled > 0 && eq > cache.baseCapBt) {
-        const savedV = Math.round(Math.min(pnlScaled, eq - cache.baseCapBt) * cache.vaultPctBt * 100) / 100;
-        if (eq >= savedV) {
-          eq = Math.round((eq - savedV) * 100) / 100;
-          vAcc = Math.round((vAcc + savedV) * 100) / 100;
-        }
-      }
-
-      if (pnlScaled >= 0) activeWins++;
-      else activeLosses++;
-      const pnlCls = pnlScaled >= 0 ? "pos-green" : "neg-red";
-
-      return "<td style='color:#94a3b8; font-weight:bold;'>__ROW_NUM__</td>" +
-        "<td><div style='line-height:1.35;'><div>" + tr.openTime + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + tr.closeTime + "</div></div></td>" +
-        "<td>" + formatSymbolTwoLineHtml(tr.symbol, "") + "</td>" +
-        "<td style='font-weight:bold; white-space:nowrap; color:" + sideColor + ";'><div style='line-height:1.35; direction:ltr;'><div>" + tr.tf + " | " + tr.lev + "x | " + tr.side + riskyBtMark + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + tr.rr + "</div></div></td>" +
-        "<td>" + formatEntrySlTpHtml(tr.entry, tr.sl, tr.tp) + "</td>" +
-        "<td style='font-weight:bold;'>" + mrg.toFixed(2) + " $</td>" +
-        "<td style='color:#94a3b8;'>" + feeScaled.toFixed(2) + " $</td>" +
-        "<td class='" + pnlCls + "'>" + (pnlScaled >= 0 ? "+" : "") + pnlScaled.toFixed(2) + " $</td>" +
-        "<td style='color:#fbbf24;'>" + retScaled.toFixed(2) + " $</td>" +
-        "<td style='color:#38bdf8; font-weight:bold; white-space:nowrap;'>" + eq.toFixed(2) + " $</td>" +
-        "<td style='color:#fbbf24; white-space:nowrap;'>🏦 " + vAcc.toFixed(2) + " $</td>" +
-        "<td style='font-size:14px; cursor:help;' title='" + (tr.exitReason || "") + "'>" + (pnlScaled >= 0 ? "✅" : "❌") + "</td>" +
-      "</tr>";
     });
-    const rowsHtml = computedRows.slice().reverse().map((rowBody, rIdx) => {
-      const trOpen = rowBody.startsWith("<td") ? "<tr>" : "";
-      return trOpen + rowBody.replace("__ROW_NUM__", String(rIdx + 1));
-    }).join("");
 
     const activeCount = activeWins + activeLosses;
     const winRate = activeCount > 0 ? ((activeWins / activeCount) * 100).toFixed(1) : "0.0";
     const netTotalPct = (((eq + vAcc - cache.initCapBt) / cache.initCapBt) * 100).toFixed(1);
 
-    const summaryStrip = "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:11px;'>" +
-      "<span>📊 کل معاملات ارائه‌شده: <b style='color:#38bdf8;'>" + totalPresented + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
-      "<span>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
-      "<span>💰 موجودی فعال نهایی: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
-      "<span>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
-      "<span>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
-      "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; padding:0; font-size:12px; font-weight:bold; cursor:pointer; margin-right:auto; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
+    const modeNoticeHtml = cache.isAutoMode
+      ? "<div style='background:#052e16; border:1px solid #22c55e; color:#86efac; border-radius:7px; padding:6px 10px; margin-bottom:8px; font-size:11px;'>🤖 <b>مبنای شبیه‌سازی:</b> استراتژی کامل معاملات خودکار (" + (cache.isMulti5 ? "سبد هوشمند ۵ بازاری" : "تک‌بازار خودکار") + ")</div>"
+      : "<div style='background:#451a03; border:1px solid #f59e0b; color:#fde68a; border-radius:7px; padding:6px 10px; margin-bottom:8px; font-size:11px;'>🖐️ <b>توجه:</b> این بک‌تست بر اساس قوانین و تنظیمات <b>معاملات دستی</b> محاسبه شده است و خروجی آن با نتایج <b>استراتژی معاملات خودکار</b> متفاوت می‌باشد.</div>";
+
+    const summaryStrip = "<div style='display:flex; align-items:center; justify-content:space-between; gap:10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 12px; margin-bottom:9px; font-size:11px;'>" +
+      "<div style='display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; flex:1; line-height:1.7;'>" +
+        "<span style='white-space:nowrap;'>📊 معاملات نمایش‌داده‌شده: <b style='color:#38bdf8;'>" + activeCount + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
+        "<span style='white-space:nowrap;'>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
+        "<span style='white-space:nowrap;'>💰 موجودی فعال: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
+        "<span style='white-space:nowrap;'>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
+        "<span style='white-space:nowrap;'>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
+      "</div>" +
+      "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; flex-shrink:0; padding:0; font-size:12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
     "</div>";
 
-    const tableHtml = "<div style='max-height:360px; overflow-y:auto; overflow-x:auto; border:1px solid #334155; border-radius:8px;'>" +
+    const tableHtml = "<div style='max-height:380px; overflow-y:auto; overflow-x:auto; border:1px solid #334155; border-radius:8px;'>" +
       "<table style='margin-top:0;'>" +
       "<thead style='position:sticky; top:0; z-index:5;'>" +
       "<tr>" +
@@ -4811,16 +4825,11 @@
         "<th>صندوق امن</th>" +
         "<th>نتیجه</th>" +
       "</tr>" +
-      "</thead><tbody>" + rowsHtml + "</tbody></table></div>";
+      "</thead><tbody>" + allGroupsHtml + "</tbody></table></div>";
 
-    const srcName = cache.sourceExchange || "BingX";
-    const isPrimaryBingx = srcName.startsWith("BingX");
-    const isFallbackSrc = (!isPrimaryBingx && (cache.asset === "BTC" || cache.asset === "GOLD"));
-    const sourceBannerHtml = isFallbackSrc
-      ? ("<div style='margin-top:8px; background:#451a03; border:1px solid #f59e0b; border-radius:7px; padding:6px 10px; font-size:11px; color:#fde68a; text-align:center;'>⚠️ صرافی اولویت اول <b>BingX</b> پاسخ کامل نداد؛ اطلاعات <b>" + (cache.candleCount || 500) + " کندل</b> از اولویت بعدی (<b>" + srcName + "</b>) دریافت و محاسبه شد.</div>")
-      : ("<div style='margin-top:8px; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:6px 10px; font-size:11px; color:#94a3b8; text-align:center;'>📡 منبع داده کندل‌ها: <b style='color:#4ade80;'>صرافی BingX (با رفرنس بایننس)</b> — " + (cache.candleCount || 500) + " کندل کامل</div>");
+    const sourceBannerHtml = "<div style='margin-top:8px; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:6px 10px; font-size:11px; color:#94a3b8; text-align:center;'>📡 منابع داده کندل‌ها: <b style='color:#4ade80;'>" + Array.from(srcSummarySet).join(" | ") + "</b></div>";
 
-    resBox.innerHTML = summaryStrip + tableHtml + sourceBannerHtml;
+    resBox.innerHTML = modeNoticeHtml + summaryStrip + tableHtml + sourceBannerHtml;
   }
 
   let deferredPwaPrompt = null;
@@ -5101,13 +5110,31 @@
     navigator.serviceWorker.register("./sw.js").then(async (reg) => {
       try {
         if ("periodicSync" in reg) {
-          await reg.periodicSync.register("trade-5m-bg-check", { minInterval: 180000 });
+          await reg.periodicSync.register("trade-5m-bg-check", { minInterval: 60000 });
         }
       } catch (e) {}
-      if (reg.active && USER_GSHEET_URL) {
-        reg.active.postMessage({ type: "SET_DB_URL", url: USER_GSHEET_URL, sound: document.getElementById("sound_enabled").value === "true" });
-      }
+      const pushCfgToSw = (swTarget) => {
+        if (swTarget && USER_GSHEET_URL) {
+          swTarget.postMessage({
+            type: "SET_DB_URL",
+            url: USER_GSHEET_URL,
+            sound: document.getElementById("sound_enabled").value === "true",
+            db_notif: Boolean(dbConnNotifEnabled)
+          });
+        }
+      };
+      pushCfgToSw(reg.active || reg.waiting || reg.installing);
+      setInterval(() => {
+        if (navigator.serviceWorker.controller) pushCfgToSw(navigator.serviceWorker.controller);
+      }, 15000);
     }).catch(() => {});
+
+    navigator.serviceWorker.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "WAKE_AND_PLAY_ALARM") {
+        enableAndroidBgKeepAlive();
+        playSelectedRingtone();
+      }
+    });
   }
 
   checkAccessGateOnBoot();
