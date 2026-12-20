@@ -2237,6 +2237,7 @@
       auto5TfBox.style.display = "block";
       document.getElementById("multi-lev-box").style.display = "block";
 
+      if (levEl.type !== "number") { levEl.type = "number"; levEl.value = 4; }
       levEl.disabled = true; levEl.style.opacity = "0.45";
       levLbl.innerText = "اهرم تک‌بازار (قفل در سبد ۵ بازاری)";
       setZoneColor(levEl, "green");
@@ -2266,6 +2267,13 @@
         smartOpt.disabled = false;
       }
       if (isAutoOn) {
+        const levRangeTextMap = {
+          BTC: "هوشمند (2x تا 4x)",
+          GOLD: "هوشمند (3x تا 4x)",
+          OIL: "ثابت استاندارد (3x)",
+          SP500: "هوشمند (3x تا 4x)",
+          USDJPY: "ثابت استاندارد (5x)"
+        };
         tfEl.value = std.tf; tfEl.disabled = lockNow; tfEl.style.opacity = lockNow ? "0.65" : "1"; setZoneColor(tfEl, "green");
         const oldWarn = document.getElementById("tf-scientific-warn");
         const oldBtn = document.getElementById("btn-tf-warn-icon");
@@ -2274,7 +2282,9 @@
         document.getElementById("ema-label").innerText = "دوره EMA (بهینه: " + std.ema + ")";
         document.getElementById("rsi-label").innerText = "دوره RSI (بهینه: " + std.rsi + ")";
         document.getElementById("risk-label").innerText = "ضریب حد ضرر ATR (بهینه: " + std.risk + ")";
-        levEl.value = std.lev; levEl.disabled = true; levEl.style.opacity = "0.65"; levLbl.innerText = "اهرم تک‌بازار (هماهنگ با سبد ۵ بازاری)"; setZoneColor(levEl, "green");
+        levEl.type = "text";
+        levEl.value = levRangeTextMap[targetAsset] || (std.lev + "x");
+        levEl.disabled = true; levEl.style.opacity = "0.85"; levLbl.innerText = "اهرم خودکار (" + targetAsset + ")"; setZoneColor(levEl, "green");
         emaEl.value = std.ema; emaEl.disabled = true; emaEl.style.opacity = "0.65"; setZoneColor(emaEl, "green");
         rsiEl.value = std.rsi; rsiEl.disabled = true; rsiEl.style.opacity = "0.65"; setZoneColor(rsiEl, "green");
         rkEl.value = std.risk; rkEl.disabled = true; rkEl.style.opacity = "0.65"; setZoneColor(rkEl, "green");
@@ -2301,6 +2311,7 @@
           if (tfWarnEl) tfWarnEl.style.display = "none";
         }
 
+        if (levEl.type !== "number") { levEl.type = "number"; levEl.value = std.lev; }
         levEl.disabled = false; levEl.style.opacity = "1";
         let effLev = clampVal(levEl, 1, targetAsset === "OIL" ? 5 : (targetAsset === "GOLD" ? 6 : (targetAsset === "BTC" ? 10 : 8)));
         levLbl.innerText = "اهرم تک‌بازار (استاندارد " + targetAsset + ": " + std.lev + "x)";
@@ -3908,7 +3919,7 @@
 
     if (s.exchange) setIfIdle("exchange_select", s.exchange);
     if (s.timeframe) setIfIdle("timeframe", s.timeframe);
-    if (s.leverage) setIfIdle("leverage", s.leverage);
+    if (s.leverage && document.getElementById("leverage").type === "number") setIfIdle("leverage", s.leverage);
     if (s.ema_period !== undefined) setIfIdle("ema_period", s.ema_period);
     if (s.rsi_period !== undefined) setIfIdle("rsi_period", s.rsi_period);
     if (s.alloc_mode) setIfIdle("alloc_mode", s.alloc_mode);
@@ -4378,6 +4389,9 @@
       resBox.innerHTML = "⚠️ ابتدا آدرس دیتابیس اختصاصی (پل گوگل) را متصل کنید.";
       return;
     }
+
+    resBox.style.display = "block";
+    resBox.innerHTML = "⏳ در حال آماده‌سازی و دریافت کندل‌های واقعی...";
 
     const btInitInp = document.getElementById("bt_init_capital");
     const initCapBt = Math.max(100, parseFloat(btInitInp ? btInitInp.value : 100) || 100);
