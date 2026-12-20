@@ -4109,6 +4109,7 @@
         try {
           await fetch(MASTER_GSHEET_URL, {
             method: "POST",
+            mode: "no-cors",
             headers: { "Content-Type": "text/plain" },
             body: JSON.stringify({
               action: "register_user",
