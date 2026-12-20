@@ -4586,6 +4586,52 @@
         if (activePos) {
           const pLev = activePos.lev;
           activePos.peakHi = Math.max(activePos.peakHi || b.h, b.h);
+          if (!useAutoRules) {
+            if (!activePos.pDone) {
+              if (activePos.side === "LONG" && b.h >= activePos.entry + 0.9 * activePos.rDist) {
+                const pm = activePos.margin * 0.5;
+                const pf1 = pm * pLev * 0.001;
+                activePos.pNet += pm * pLev * (0.9 * activePos.rDist / activePos.entry) - pf1;
+                activePos.feePaid += pf1;
+                activePos.margin -= pm;
+                activePos.pDone = true;
+                activePos.sl = Math.max(activePos.sl, activePos.entry * 1.001);
+                activePos.optNote = "سیو سود ۵۰٪ در +0.9R";
+              } else if (activePos.side === "SHORT" && b.l <= activePos.entry - 0.9 * activePos.rDist) {
+                const pm = activePos.margin * 0.5;
+                const pf1 = pm * pLev * 0.001;
+                activePos.pNet += pm * pLev * (0.9 * activePos.rDist / activePos.entry) - pf1;
+                activePos.feePaid += pf1;
+                activePos.margin -= pm;
+                activePos.pDone = true;
+                activePos.sl = Math.min(activePos.sl, activePos.entry * 0.999);
+                activePos.optNote = "سیو سود ۵۰٪ در -0.9R";
+              }
+            }
+            let exitPMan = null, exitRsnMan = "";
+            if (activePos.side === "LONG") {
+              if (b.l <= activePos.sl) { exitPMan = activePos.sl; exitRsnMan = activePos.pDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
+              else if (b.h >= activePos.tp) { exitPMan = activePos.tp; exitRsnMan = "برخورد به حد سود (TP)"; }
+            } else {
+              if (b.h >= activePos.sl) { exitPMan = activePos.sl; exitRsnMan = activePos.pDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
+              else if (b.l <= activePos.tp) { exitPMan = activePos.tp; exitRsnMan = "برخورد به حد سود (TP)"; }
+            }
+            if (exitPMan !== null) {
+              const pctM = activePos.side === "LONG" ? ((exitPMan - activePos.entry) / activePos.entry) : ((activePos.entry - exitPMan) / activePos.entry);
+              const remFeeM = activePos.margin * pLev * 0.001;
+              const totFeeM = Math.round((activePos.feePaid + remFeeM) * 100) / 100;
+              const netM = Math.round((activePos.pNet + (activePos.margin * pLev * pctM - remFeeM)) * 100) / 100;
+              tradesOut.push({
+                asset: tAsset, openTime: activePos.openTime, closeTime: getLbl(i), symbol: symLabel,
+                side: activePos.side, lev: pLev, tf: tTf, rr: calcRrString(activePos.entry, activePos.initSl, activePos.initTp),
+                entry: activePos.entry.toFixed(decM), sl: activePos.initSl.toFixed(decM), tp: activePos.initTp.toFixed(decM),
+                baseMargin: activePos.initMargin, baseFee: totFeeM, basePnl: netM, isWin: netM >= 0,
+                exitReason: (activePos.optNote ? (activePos.optNote + " | ") : "") + exitRsnMan
+              });
+              activePos = null;
+            }
+            continue;
+          }
           if (!activePos.pDone) {
             const pMult = (tAsset === "OIL" && activePos.side === "LONG") ? 1.0 : 0.95;
             if ((tAsset === "BTC" || tAsset === "OIL") && activePos.side === "LONG" && b.h >= activePos.entry + pMult * activePos.rDist) {
@@ -4775,10 +4821,12 @@
             }
           }
         } else {
-          // قوانین استراتژی دستی کاربر (EMA و RSI تنظیمی کاربر + هر دو جهت + کف پویای ۵۰۰ کندلی نفت)
+          // قوانین استراتژی دستی کاربر (EMA و RSI تنظیمی کاربر + هر دو جهت + کف پویای ۵۰۰ کندلی نفت + HTF EMA100)
           const rDist = rkMult * atrNow;
-          const htfBull = (tTf === "4h" || tTf === "1d") ? (b.c >= ema200A[i]) : true;
-          const htfBear = (tTf === "4h" || tTf === "1d") ? (b.c <= ema200A[i]) : true;
+          const htfSpanMap = { "15m": 400, "1h": 400, "4h": 600, "1d": 100 };
+          const htfEmaArr = calcEmaArr(closes, htfSpanMap[tTf] || 100);
+          const htfBull = tTf === "1d" ? true : (rawBars[i - 1].c > htfEmaArr[i - 1]);
+          const htfBear = tTf === "1d" ? true : (rawBars[i - 1].c < htfEmaArr[i - 1]);
           if (adxA[i] < sp.minAdx || bRatio[i] < sp.minBody) continue;
           if (Math.abs(b.c - emaA[i]) / atrNow > sp.maxStretch) continue;
           if (htfBull && b.c > emaA[i] && emaA[i] >= emaA[i - 1] && rsiA[i] >= sp.rsiL.at(0) && rsiA[i] <= sp.rsiL.at(1)) {
