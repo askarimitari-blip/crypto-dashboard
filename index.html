@@ -765,6 +765,29 @@
       </div>
     </div>
 
+    <div style="background:#0f172a; border:1px solid #0284c7; border-radius:10px; padding:12px; margin-bottom:12px;">
+      <h4 style="margin:0 0 8px 0; color:#38bdf8; font-size:12.5px;">🕒 تنظیمات منطقه زمانی و نوع تقویم نمایشی (بدون تغییر در دیتابیس)</h4>
+      <div class="grid-2">
+        <div>
+          <label>منطقه زمانی نمایش ساعت‌ها</label>
+          <select id="display_timezone" onchange="onDisplayTimePrefsChange()" style="direction:rtl; text-align:right;">
+            <option value="UTC" selected>🌐 زمان فعلی سیستم (UTC)</option>
+            <option value="Asia/Tehran">🇮🇷 تهران (ایران — +03:30)</option>
+            <option value="Asia/Dubai">🇦🇪 دبی (امارات — +04:00)</option>
+            <option value="Europe/Istanbul">🇹🇷 استانبول (ترکیه — +03:00)</option>
+            <option value="Europe/London">🇬🇧 لندن (انگلیس — GMT/BST)</option>
+            <option value="Europe/Berlin">🇩🇪 فرانکفورت / آمستردام (اروپا)</option>
+            <option value="America/New_York">🇺🇸 نیویورک (بازار آمریکا — EST)</option>
+            <option value="Asia/Tokyo">🇯🇵 توکیو (ژاپن — +09:00)</option>
+          </select>
+        </div>
+        <div>
+          <label>نوع تقویم تاریخ (نمایش و اکسل)</label>
+          <button type="button" id="btn-toggle-calendar" onclick="toggleDisplayCalendar()" style="width:100%; height:36px; margin-top:0; background:#1e293b; color:#fbbf24; border:2px solid #38bdf8; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">📅 تقویم میلادی (روز-ماه)</button>
+        </div>
+      </div>
+    </div>
+
     <div id="db-slot-modal">
       <div class="card" id="db-conn-card" style="border: 1px solid #fbbf24;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; width:100%;">
@@ -1574,7 +1597,7 @@
       "<div style='flex:1; font-size:11px; line-height:1.75;'>" +
         "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; border-bottom:1px solid #1e293b; padding-bottom:4px; margin-bottom:4px;'>" +
           "<span><b style='color:#38bdf8; font-size:12px;'>" + pos.symbol + " " + getSourceBadgeIcon(pos) + ((pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? " ⚡" : "") + "</b> &nbsp;|&nbsp; <b style='color:" + (sideStr === "LONG" ? "#4ade80" : "#fb7185") + "; direction:ltr;'>" + sideStr + " / " + (pos.leverage || 4) + "x / " + tfStr + "</b></span>" +
-          "<span style='color:#94a3b8; font-size:10.5px;'>🕒 " + (pos.open_time || "---") + "</span>" +
+          "<span style='color:#94a3b8; font-size:10.5px;'>🕒 " + formatCompactTime(pos.open_time) + "</span>" +
         "</div>" +
         "<div style='display:grid; grid-template-columns:repeat(auto-fit, minmax(235px, 1fr)); gap:6px 14px;'>" +
           "<div>سرمایه اولیه: <b style='color:#e2e8f0; direction:ltr;'>" + mrg.toFixed(2) + " $</b> <span style='color:#94a3b8; font-size:10px;'>(کارمزد: " + feeVal.toFixed(2) + " $)</span></div>" +
@@ -3093,7 +3116,10 @@
     for (let i = 0; i < closes.length; i += xStepTick) {
       const xPos = padL + i * step + step / 2;
       ctx.beginPath(); ctx.moveTo(xPos, padT); ctx.lineTo(xPos, H - padB); ctx.stroke();
-      if (times[i]) ctx.fillText(times[i].slice(0, 11), Math.max(4, xPos - 26), H - 10);
+      if (times[i]) {
+        const fmtT = formatCompactTime("2026-" + times[i]).replace(/[\u2066\u2069]/g, "");
+        ctx.fillText(fmtT, Math.max(4, xPos - 32), H - 10);
+      }
     }
 
     renderedSrLines = new Array();
@@ -3498,7 +3524,90 @@
 
   function formatCompactTime(tStr) {
     const s = String(tStr || "---").trim();
-    return s.length >= 16 && s[4] === "-" ? s.slice(5, 16) : s;
+    if (!s || s === "---" || s.includes("⏳")) return s;
+    const tz = localStorage.getItem("t5_display_tz") || "UTC";
+    const cal = localStorage.getItem("t5_display_cal") || "GREG";
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+    if (!m) return s;
+
+    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)));
+    if (isNaN(dt.getTime())) return s;
+
+    try {
+      const locale = cal === "JALALI" ? "fa-IR-u-ca-persian-nu-latn" : "en-GB";
+      const parts = new Intl.DateTimeFormat(locale, {
+        timeZone: tz,
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(dt);
+      const getP = (type) => (parts.find(p => p.type === type) || {}).value || "00";
+      const dd = getP("day").padStart(2, "0");
+      const mm = getP("month").padStart(2, "0");
+      const hh = getP("hour").padStart(2, "0");
+      const min = getP("minute").padStart(2, "0");
+      return m[4] ? `\u2066${dd}-${mm}\u2069 \u2066${hh}:${min}\u2069` : `\u2066${dd}-${mm}\u2069`;
+    } catch (e) {
+      return `${m[3]}-${m[2]}${m[4] ? (" " + m[4] + ":" + m[5]) : ""}`;
+    }
+  }
+
+  function formatFullExcelTime(tStr) {
+    const s = String(tStr || "---").trim();
+    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+    if (!m) return s;
+    const tz = localStorage.getItem("t5_display_tz") || "UTC";
+    const cal = localStorage.getItem("t5_display_cal") || "GREG";
+    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)));
+    if (isNaN(dt.getTime())) return s;
+    try {
+      const locale = cal === "JALALI" ? "fa-IR-u-ca-persian-nu-latn" : "en-GB";
+      const parts = new Intl.DateTimeFormat(locale, {
+        timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(dt);
+      const getP = (type) => (parts.find(p => p.type === type) || {}).value || "00";
+      return `${getP("day")}-${getP("month")}-${getP("year")} ${getP("hour")}:${getP("minute")}`;
+    } catch (e) {
+      return `${m[3]}-${m[2]}-${m[1]} ${m[4] || "00"}:${m[5] || "00"}`;
+    }
+  }
+
+  function initDisplayTimePrefsUI() {
+    const tz = localStorage.getItem("t5_display_tz") || "UTC";
+    const cal = localStorage.getItem("t5_display_cal") || "GREG";
+    const sel = document.getElementById("display_timezone");
+    const btn = document.getElementById("btn-toggle-calendar");
+    if (sel) sel.value = tz;
+    if (btn) {
+      btn.innerText = cal === "JALALI" ? "📅 تقویم هجری شمسی (روز-ماه)" : "📅 تقویم میلادی (روز-ماه)";
+      btn.style.borderColor = cal === "JALALI" ? "#22c55e" : "#38bdf8";
+      btn.style.color = cal === "JALALI" ? "#4ade80" : "#fbbf24";
+    }
+  }
+
+  function refreshAllVisibleTimes() {
+    if (window.latestAllStateSnapshot) updateExtraTabs(window.latestAllStateSnapshot);
+    if (window.latestBacktestCache) renderBacktestTableFromCache();
+    if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
+  }
+
+  function onDisplayTimePrefsChange() {
+    const sel = document.getElementById("display_timezone");
+    if (sel) localStorage.setItem("t5_display_tz", sel.value);
+    initDisplayTimePrefsUI();
+    refreshAllVisibleTimes();
+    showSaveToast("🕒 منطقه زمانی نمایش بروزرسانی شد");
+  }
+
+  function toggleDisplayCalendar() {
+    const cur = localStorage.getItem("t5_display_cal") || "GREG";
+    const next = cur === "JALALI" ? "GREG" : "JALALI";
+    localStorage.setItem("t5_display_cal", next);
+    initDisplayTimePrefsUI();
+    refreshAllVisibleTimes();
+    showSaveToast(next === "JALALI" ? "📅 نمایش تاریخ به هجری شمسی تغییر کرد" : "📅 نمایش تاریخ به میلادی تغییر کرد");
   }
 
   function getSourceBadgeIcon(obj) {
@@ -4337,9 +4446,11 @@
       const isManual = String(t.exec_mode || "").toUpperCase() === "MANUAL" || String(t.symbol || "").includes("تست");
       const execFa = (isManual ? "دستی" : "خودکار") + (t.auto_optimized ? " (بهینه‌شده ⚡)" : "");
       const acctFa = String(t.account_mode || "PAPER").toUpperCase() === "USDT" ? "واقعی (USDT)" : (String(t.account_mode || "").toUpperCase() === "VST" ? "مجازی صرافی (VST)" : "شبیه‌ساز ابری");
-      const tOpen = t.open_time || t.time || "---";
-      const tClose = t.time || "---";
-      const durFa = calcDuration(tOpen, tClose);
+      const rawOpen = t.open_time || t.time || "---";
+      const rawClose = t.time || "---";
+      const tOpen = formatFullExcelTime(rawOpen);
+      const tClose = formatFullExcelTime(rawClose);
+      const durFa = calcDuration(rawOpen, rawClose);
       const inv = Number(t.invested || 0);
       const pnlVal = Number(t.pnl || 0);
       const roiPct = inv > 0 ? ((pnlVal / inv) * 100).toFixed(2) + "%" : "0%";
@@ -4363,10 +4474,33 @@
 
     html += "</tbody></table></body></html>";
     const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
-    link.download = "Gozaresh_Moamelat_5Bazar_" + new Date().toISOString().slice(0, 10) + ".xls";
-    link.click();
+    const tzTag = (localStorage.getItem("t5_display_tz") || "UTC").split("/").pop();
+    const calTag = (localStorage.getItem("t5_display_cal") || "GREG") === "JALALI" ? "Shamsi" : "Miladi";
+    const defaultFileName = `Gozaresh_5Bazar_${calTag}_${tzTag}_${new Date().toISOString().slice(0, 10)}.xls`;
+
+    if (window.showSaveFilePicker) {
+      window.showSaveFilePicker({
+        suggestedName: defaultFileName,
+        types: [{ description: "Excel File (*.xls)", accept: { "application/vnd.ms-excel": [".xls"] } }]
+      }).then(async (handle) => {
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        showSaveToast("✅ فایل اکسل در مسیر انتخابی شما ذخیره شد");
+      }).catch((err) => {
+        if (err && err.name !== "AbortError") {
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = defaultFileName;
+          link.click();
+        }
+      });
+    } else {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = defaultFileName;
+      link.click();
+    }
   }
 
   async function runQuickBacktest() {
@@ -5040,7 +5174,7 @@
         const pnlCls = pnlScaled >= 0 ? "pos-green" : "neg-red";
 
         return "<td style='color:#94a3b8; font-weight:bold;'>__ROW_NUM__</td>" +
-          "<td><div style='line-height:1.35;'><div>" + tr.openTime + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + tr.closeTime + "</div></div></td>" +
+          "<td><div style='line-height:1.35;'><div>" + formatCompactTime(tr.openTime) + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + formatCompactTime(tr.closeTime) + "</div></div></td>" +
           "<td>" + formatSymbolTwoLineHtml(tr.symbol, "") + "</td>" +
           "<td style='font-weight:bold; white-space:nowrap; color:" + sideColor + ";'><div style='line-height:1.35; direction:ltr;'><div>" + tr.tf + " | " + tr.lev + "x | " + tr.side + riskyBtMark + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + tr.rr + "</div></div></td>" +
           "<td>" + formatEntrySlTpHtml(tr.entry, tr.sl, tr.tp) + "</td>" +
@@ -5306,6 +5440,7 @@
 
   initNumberSteppers();
   initDbConnNotifUI();
+  initDisplayTimePrefsUI();
   setTimeout(applyParamTouchLock, 300);
 
   // قفل کردن دکمه Back گوشی و جلوگیری از خروج تصادفی هنگام باز بودن برنامه
