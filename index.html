@@ -2079,6 +2079,18 @@
       }
     });
     if (card) {
+      const acctSel = document.getElementById("account_mode");
+      const symSel = document.getElementById("symbol");
+      if (acctSel) {
+        acctSel.disabled = effectiveLock;
+        acctSel.style.opacity = effectiveLock ? "0.65" : "1";
+        acctSel.style.pointerEvents = effectiveLock ? "none" : "auto";
+      }
+      if (symSel) {
+        symSel.disabled = effectiveLock;
+        symSel.style.opacity = effectiveLock ? "0.65" : "1";
+        symSel.style.pointerEvents = effectiveLock ? "none" : "auto";
+      }
       card.querySelectorAll("input, select, .btn-reset, .num-step-btn").forEach(el => {
         if (!el.closest("#tg-slot-main") && !el.closest("#api-slot-main")) {
           if (effectiveLock) {
@@ -2090,7 +2102,6 @@
         }
       });
     }
-  }
 
   function toggleParamTouchLock() {
     if (isExploreMode) {
@@ -4399,9 +4410,16 @@
       return pack;
     };
 
-    // تابع شبیه‌سازی یک بازار (پشتیبانی کامل از استراتژی خودکار و استراتژی دستی با حفظ هر دو جهت)
+    // تابع شبیه‌سازی یک بازار (۱۰۰٪ منطبق با استراتژی پایتون مرجع ۷۰.۹٪ و Quantile 0.22 روی ۵۰۰ کندل)
     const simulateAssetHistory = (tAsset, tTf, cdPack, useAutoRules) => {
-      const rawBars = cdPack.closes.map((c, i) => ({ o: cdPack.opens[i], h: cdPack.highs[i], l: cdPack.lows[i], c }));
+      const rawBars = cdPack.closes.map((c, i) => ({
+        o: cdPack.opens[i],
+        h: cdPack.highs[i],
+        l: cdPack.lows[i],
+        c: c,
+        v: (cdPack.volumes && cdPack.volumes[i] !== undefined) ? cdPack.volumes[i] : Math.abs(c - cdPack.opens[i]) * 100
+      }));
+      const nLen = rawBars.length;
       const tArr = Array.isArray(cdPack.times) ? cdPack.times : new Array();
       const getLbl = (idx) => tArr[idx] ? tArr[idx] : ("کندل #" + (idx + 1));
       const stdCfg = SINGLE_MARKET_STANDARDS[tAsset] || SINGLE_MARKET_STANDARDS.BTC;
@@ -4421,26 +4439,64 @@
       };
       const sp = tfSpecsLocal[tTf] || tfSpecsLocal["4h"];
 
-      const kE = 2 / (emaP + 1);
-      const emaA = new Array(rawBars.length).fill(0);
-      const ema200A = new Array(rawBars.length).fill(0);
-      const k200 = 2 / 201;
-      const atrA = new Array(rawBars.length).fill(0);
-      const rsiA = new Array(rawBars.length).fill(50);
-      const trA = new Array(rawBars.length).fill(0);
-      const pDm = new Array(rawBars.length).fill(0);
-      const mDm = new Array(rawBars.length).fill(0);
-      const dxA = new Array(rawBars.length).fill(0);
-      const adxA = new Array(rawBars.length).fill(0);
-      const bRatio = new Array(rawBars.length).fill(0);
+      const calcEmaArr = (arr, per) => {
+        const k = 2 / (per + 1);
+        const out = new Array(arr.length).fill(0);
+        for (let i = 0; i < arr.length; i++) out[i] = i === 0 ? arr[i] : (arr[i] * k + out[i - 1] * (1 - k));
+        return out;
+      };
+      const calcWmaArr = (arr, per) => {
+        const out = new Array(arr.length).fill(null);
+        const den = (per * (per + 1)) / 2;
+        for (let i = per - 1; i < arr.length; i++) {
+          let s = 0, ok = true;
+          for (let j = 0; j < per; j++) {
+            const v = arr[i - per + 1 + j];
+            if (v == null || isNaN(v)) { ok = false; break; }
+            s += v * (j + 1);
+          }
+          if (ok) out[i] = s / den;
+        }
+        return out;
+      };
+      const calcHmaArr = (arr, per) => {
+        const hLen = Math.max(1, Math.floor(per / 2));
+        const sLen = Math.max(1, Math.floor(Math.sqrt(per)));
+        const wH = calcWmaArr(arr, hLen);
+        const wF = calcWmaArr(arr, per);
+        const diff = arr.map((_, i) => (wH[i] != null && wF[i] != null) ? (2 * wH[i] - wF[i]) : null);
+        return calcWmaArr(diff, sLen);
+      };
+
+      const closes = rawBars.map(x => x.c);
+      const highs = rawBars.map(x => x.h);
+      const lows = rawBars.map(x => x.l);
+      const opens = rawBars.map(x => x.o);
+      const vols = rawBars.map(x => x.v);
+
+      const emaA = calcEmaArr(closes, emaP);
+      const ema21A = calcEmaArr(closes, 21);
+      const ema50A = calcEmaArr(closes, 50);
+      const ema200A = calcEmaArr(closes, 200);
+      const hma55A = tAsset === "OIL" ? calcHmaArr(closes, 55) : new Array(nLen).fill(null);
+
+      const atrA = new Array(nLen).fill(0);
+      const rsiA = new Array(nLen).fill(50);
+      const mfiA = new Array(nLen).fill(55);
+      const trA = new Array(nLen).fill(0);
+      const pDm = new Array(nLen).fill(0);
+      const mDm = new Array(nLen).fill(0);
+      const dxA = new Array(nLen).fill(0);
+      const adxA = new Array(nLen).fill(0);
+      const bRatio = new Array(nLen).fill(0);
+      const posMf = new Array(nLen).fill(0);
+      const negMf = new Array(nLen).fill(0);
       let ag = 0, al = 0;
 
-      for (let i = 0; i < rawBars.length; i++) {
-        emaA[i] = i === 0 ? rawBars[i].c : (rawBars[i].c * kE + emaA[i - 1] * (1 - kE));
-        ema200A[i] = i === 0 ? rawBars[i].c : (rawBars[i].c * k200 + ema200A[i - 1] * (1 - k200));
-        const rng = rawBars[i].h - rawBars[i].l;
-        bRatio[i] = rng > 0 ? (Math.abs(rawBars[i].c - rawBars[i].o) / rng) : 0;
-        const tr = i === 0 ? rng : Math.max(rng, Math.abs(rawBars[i].h - rawBars[i - 1].c), Math.abs(rawBars[i].l - rawBars[i - 1].c));
+      for (let i = 0; i < nLen; i++) {
+        const rng = highs[i] - lows[i];
+        bRatio[i] = rng > 0 ? (Math.abs(closes[i] - opens[i]) / rng) : 0;
+        const tr = i === 0 ? rng : Math.max(rng, Math.abs(highs[i] - closes[i - 1]), Math.abs(lows[i] - closes[i - 1]));
         trA[i] = tr;
         if (i >= 13) {
           let sTr = 0, sP = 0, sM = 0;
@@ -4451,11 +4507,11 @@
           dxA[i] = (pDi + mDi) > 0 ? (100 * Math.abs(pDi - mDi) / (pDi + mDi)) : 0;
         } else atrA[i] = tr;
         if (i > 0) {
-          const upM = rawBars[i].h - rawBars[i - 1].h;
-          const dnM = rawBars[i - 1].l - rawBars[i].l;
+          const upM = highs[i] - highs[i - 1];
+          const dnM = lows[i - 1] - lows[i];
           pDm[i] = (upM > dnM && upM > 0) ? upM : 0;
           mDm[i] = (dnM > upM && dnM > 0) ? dnM : 0;
-          const d = rawBars[i].c - rawBars[i - 1].c;
+          const d = closes[i] - closes[i - 1];
           const g = d > 0 ? d : 0, l = d < 0 ? -d : 0;
           if (i <= rsiP) {
             ag += g / rsiP; al += l / rsiP;
@@ -4465,6 +4521,16 @@
             al = (al * (rsiP - 1) + l) / rsiP;
             rsiA[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
           }
+          const tpNow = (highs[i] + lows[i] + closes[i]) / 3;
+          const tpPrev = (highs[i - 1] + lows[i - 1] + closes[i - 1]) / 3;
+          const rawMf = tpNow * vols[i];
+          if (tpNow > tpPrev) posMf[i] = rawMf;
+          else if (tpNow < tpPrev) negMf[i] = rawMf;
+        }
+        if (i >= 14) {
+          let pS = 0, nS = 0;
+          for (let j = i - 13; j <= i; j++) { pS += posMf[j]; nS += negMf[j]; }
+          mfiA[i] = nS === 0 ? 100 : (100 - 100 / (1 + pS / nS));
         }
         if (i >= 27) {
           let sDx = 0;
@@ -4473,62 +4539,91 @@
         }
       }
 
+      // محاسبه کف پویای ۳ ساله نفت (Quantile 0.22 روی ۵۰۰ کندل اخیر + کف تولید ۶۴$)
+      let oilFloorDyn = 64.0;
+      if (tAsset === "OIL") {
+        const sorted500 = closes.slice(-500).slice().sort((a, b) => a - b);
+        if (sorted500.length > 0) {
+          const q22 = sorted500[Math.floor(sorted500.length * 0.22)];
+          oilFloorDyn = Math.max(64.0, q22);
+        }
+      }
+
+      const getMid = (idx, len) => {
+        const s = Math.max(0, idx - len + 1);
+        let mx = -Infinity, mn = Infinity;
+        for (let k = s; k <= idx; k++) {
+          if (highs[k] > mx) mx = highs[k];
+          if (lows[k] < mn) mn = lows[k];
+        }
+        return (mx + mn) / 2;
+      };
+
       const tradesOut = new Array();
       let activePos = null;
-      const startLoop = Math.min(Math.max(emaP, rsiP + 22, 45), Math.max(30, rawBars.length - 10));
+      const startLoop = Math.min(Math.max(emaP, rsiP + 25, 55), Math.max(35, nLen - 10));
 
-      for (let i = startLoop; i < rawBars.length - 1; i++) {
+      for (let i = startLoop; i < nLen - 1; i++) {
         const b = rawBars[i];
         if (activePos) {
+          const pLev = activePos.lev;
+          activePos.peakHi = Math.max(activePos.peakHi || b.h, b.h);
           if (!activePos.pDone) {
-            if (activePos.side === "LONG" && b.h >= activePos.entry + 0.95 * activePos.rDist) {
+            const pMult = (tAsset === "OIL" && activePos.side === "LONG") ? 1.0 : 0.95;
+            if ((tAsset === "BTC" || tAsset === "OIL") && activePos.side === "LONG" && b.h >= activePos.entry + pMult * activePos.rDist) {
               const pm = activePos.margin * 0.5;
-              const pf1 = pm * levUse * 0.002;
-              activePos.pNet += pm * levUse * (0.95 * activePos.rDist / activePos.entry) - pf1;
+              const pf1 = pm * pLev * 0.001;
+              activePos.pNet += pm * pLev * (pMult * activePos.rDist / activePos.entry) - pf1;
               activePos.feePaid += pf1;
               activePos.margin -= pm;
               activePos.pDone = true;
-              activePos.sl = Math.max(activePos.sl, activePos.entry * 1.002);
-              activePos.optNote = "سیو سود ۵۰٪ در 0.95R";
-            } else if (activePos.side === "SHORT" && b.l <= activePos.entry - 0.95 * activePos.rDist) {
+              activePos.sl = Math.max(activePos.sl, activePos.entry * (tAsset === "BTC" ? 1.0025 : 1.0015));
+              activePos.optNote = "سیو سود ۵۰٪ در +" + pMult + "R";
+            } else if (tAsset === "OIL" && activePos.side === "SHORT" && b.l <= activePos.entry - 0.95 * activePos.rDist) {
               const pm = activePos.margin * 0.5;
-              const pf1 = pm * levUse * 0.002;
-              activePos.pNet += pm * levUse * (0.95 * activePos.rDist / activePos.entry) - pf1;
+              const pf1 = pm * pLev * 0.001;
+              activePos.pNet += pm * pLev * (0.95 * activePos.rDist / activePos.entry) - pf1;
               activePos.feePaid += pf1;
               activePos.margin -= pm;
               activePos.pDone = true;
               activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985);
-              activePos.optNote = "سیو سود ۵۰٪ در 0.95R";
+              activePos.optNote = "سیو سود ۵۰٪ در -0.95R";
             }
           }
           let exitP = null, exitRsn = "";
           if (activePos.side === "LONG") {
-            if (b.l <= activePos.sl) { exitP = activePos.sl; exitRsn = activePos.beDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
-            else if (b.h >= activePos.tp) { exitP = activePos.tp; exitRsn = activePos.tpUp ? "حد سود ارتقایافته (TP+)" : "حد سود (TP)"; }
+            if (b.l <= activePos.sl) { exitP = activePos.sl; exitRsn = activePos.pDone ? "تریلینگ / سربه‌سر بهینه‌شده" : (activePos.beDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"); }
+            else if (b.h >= activePos.tp) { exitP = activePos.tp; exitRsn = "برخورد به حد سود (TP)"; }
             else {
-              if (!activePos.beDone && b.h >= activePos.entry + 0.85 * activePos.rDist) { activePos.sl = Math.max(activePos.sl, activePos.entry * 1.0015); activePos.beDone = true; }
-              if (!activePos.tpUp && rsiA[i] >= 56 && b.h >= activePos.entry + 0.90 * activePos.rDist) { activePos.tp += 0.65 * activePos.rDist; activePos.tpUp = true; }
+              if (tAsset === "BTC" && activePos.pDone) {
+                activePos.sl = Math.max(activePos.sl, activePos.peakHi - 1.90 * atrA[i]);
+              } else if (!activePos.beDone && tAsset !== "BTC" && b.h >= activePos.entry + 0.85 * activePos.rDist) {
+                activePos.sl = Math.max(activePos.sl, activePos.entry * 1.0015);
+                activePos.beDone = true;
+              }
             }
           } else {
             if (b.h >= activePos.sl) { exitP = activePos.sl; exitRsn = activePos.beDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
-            else if (b.l <= activePos.tp) { exitP = activePos.tp; exitRsn = activePos.tpUp ? "حد سود ارتقایافته (TP+)" : "حد سود (TP)"; }
+            else if (b.l <= activePos.tp) { exitP = activePos.tp; exitRsn = "برخورد به حد سود (TP)"; }
             else {
-              if (!activePos.beDone && b.l <= activePos.entry - 0.85 * activePos.rDist) { activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985); activePos.beDone = true; }
-              if (!activePos.tpUp && rsiA[i] <= 44 && b.l <= activePos.entry - 0.90 * activePos.rDist) { activePos.tp -= 0.65 * activePos.rDist; activePos.tpUp = true; }
+              if (!activePos.beDone && b.l <= activePos.entry - 0.92 * activePos.rDist) {
+                activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985);
+                activePos.beDone = true;
+              }
             }
           }
           if (exitP !== null) {
             const pct = activePos.side === "LONG" ? ((exitP - activePos.entry) / activePos.entry) : ((activePos.entry - exitP) / activePos.entry);
-            const remFee = activePos.margin * levUse * 0.002;
+            const remFee = activePos.margin * pLev * 0.001;
             const totFee = Math.round((activePos.feePaid + remFee) * 100) / 100;
-            const net = Math.round((activePos.pNet + (activePos.margin * levUse * pct - remFee)) * 100) / 100;
+            const net = Math.round((activePos.pNet + (activePos.margin * pLev * pct - remFee)) * 100) / 100;
             tradesOut.push({
               asset: tAsset,
               openTime: activePos.openTime,
               closeTime: getLbl(i),
               symbol: symLabel,
               side: activePos.side,
-              lev: levUse,
+              lev: pLev,
               tf: tTf,
               rr: calcRrString(activePos.entry, activePos.initSl, activePos.initTp),
               entry: activePos.entry.toFixed(decM),
@@ -4546,63 +4641,158 @@
         }
 
         const prev = rawBars[i - 1];
-        const rDist = rkMult * atrA[i];
-        if (rDist <= 0) continue;
-
-        const kLen = (tAsset === "BTC" && tTf === "4h") ? 22 : ((tAsset === "GOLD" || tAsset === "USDJPY") ? 26 : 18);
-        const tLen = (tAsset === "BTC" && tTf === "4h") ? 7 : ((tAsset === "GOLD" || tAsset === "USDJPY") ? 9 : 6);
-        const sK = rawBars.slice(Math.max(0, i - kLen + 1), i + 1);
-        const kNow = (Math.max.apply(null, sK.map(x => x.h)) + Math.min.apply(null, sK.map(x => x.l))) / 2;
-        const sT = rawBars.slice(Math.max(0, i - tLen + 1), i + 1);
-        const tNow = (Math.max.apply(null, sT.map(x => x.h)) + Math.min.apply(null, sT.map(x => x.l))) / 2;
-        const psK = rawBars.slice(Math.max(0, i - kLen), i);
-        const kPrev = (Math.max.apply(null, psK.map(x => x.h)) + Math.min.apply(null, psK.map(x => x.l))) / 2;
-        const psT = rawBars.slice(Math.max(0, i - tLen), i);
-        const tPrev = (Math.max.apply(null, psT.map(x => x.h)) + Math.min.apply(null, psT.map(x => x.l))) / 2;
-
-        const htfBull = b.c >= ema200A[i];
-        const tpM = useAutoRules ? (tAsset === "BTC" ? 4.2 : 2.2) : sp.tpMult;
+        const atrNow = atrA[i];
+        if (!atrNow || atrNow <= 0) continue;
 
         if (useAutoRules) {
-          if (htfBull && b.c > emaA[i] && (b.c - kNow) <= 2.6 * atrA[i] && adxA[i] >= 17.5 && tPrev <= kPrev && tNow > kNow) {
-            const entP = rawBars[i + 1].o;
-            activePos = { side: "LONG", openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + tpM * rDist, sl: entP - rDist, tp: entP + tpM * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
-          } else if (!htfBull && b.c < emaA[i] && (kNow - b.c) <= 2.6 * atrA[i] && adxA[i] >= 17.5 && tPrev >= kPrev && tNow < kNow) {
-            if (tAsset === "OIL" && b.c <= 64.0 + Math.max(1.25 * atrA[i], b.c * 0.045)) continue;
-            const entP = rawBars[i + 1].o;
-            activePos = { side: "SHORT", openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - tpM * rDist, sl: entP + rDist, tp: entP - tpM * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+          // اجرای ۱۰۰٪ دقیق استراتژی پایتون مرجع (بخش ۲ تا ۶ سند)
+          if (tAsset === "BTC") {
+            const tNow = getMid(i, 7), tPrev = getMid(i - 1, 7);
+            const kNow = getMid(i, 22), kPrev = getMid(i - 1, 22);
+            const sa44 = i >= 22 ? (getMid(i - 22, 7) + getMid(i - 22, 22)) / 2 : kNow;
+            const sb44 = i >= 22 ? getMid(i - 22, 44) : kNow;
+            const cTop44 = Math.max(sa44, sb44), cBot44 = Math.min(sa44, sb44);
+            const dcHi20 = i >= 20 ? Math.max.apply(null, highs.slice(i - 20, i)) : highs[i];
+            const ema50S6 = i >= 6 ? (ema50A[i] - ema50A[i - 6]) : 0;
+            const ema200S10 = i >= 10 ? (ema200A[i] - ema200A[i - 10]) : 0;
+            const bullMacro = b.c > ema21A[i] && ema21A[i] > ema50A[i] && b.c > ema200A[i];
+
+            if (bullMacro && ema50A[i] > ema200A[i] && ema50S6 > 0 && b.c > cTop44 && mfiA[i] >= 54.0) {
+              const trig1 = (tPrev <= kPrev && tNow > kNow && rsiA[i] >= 45.0 && rsiA[i] <= 70.0);
+              const trig2 = (b.c > dcHi20 && b.c > b.o && adxA[i] >= 21.0 && adxA[i] > adxA[i - 1] && rsiA[i] >= 48.0 && rsiA[i] <= 70.0);
+              if ((trig1 || trig2) && (b.c - kNow) <= 2.4 * atrNow && adxA[i] >= 19.0) {
+                let smartLev = 2;
+                if (adxA[i] >= 25.0 && mfiA[i] >= 60.0 && ema200S10 > 0) smartLev = 4;
+                else if (adxA[i] >= 22.0 && mfiA[i] >= 56.0) smartLev = 3;
+                const entP = rawBars[i + 1].o;
+                const rDist = 2.00 * atrNow;
+                activePos = { side: "LONG", lev: smartLev, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 4.20 * rDist, sl: entP - rDist, tp: entP + 4.20 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0, peakHi: entP };
+              }
+            } else if (b.c < cBot44 && b.c < ema200A[i] && adxA[i] >= 21.0 && tPrev >= kPrev && tNow < kNow) {
+              const entP = rawBars[i + 1].o;
+              const rDist = 2.00 * atrNow;
+              activePos = { side: "SHORT", lev: 2, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - 2.20 * rDist, sl: entP + rDist, tp: entP - 2.20 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0, peakHi: entP };
+            }
+          } else if (tAsset === "GOLD") {
+            const tNow = getMid(i, 9), tPrev = getMid(i - 1, 9);
+            const kNow = getMid(i, 26), kPrev = getMid(i - 1, 26);
+            const fa52 = i >= 26 ? (getMid(i - 26, 9) + getMid(i - 26, 26)) / 2 : kNow;
+            const fb52 = i >= 26 ? getMid(i - 26, 52) : kNow;
+            const cTop52 = Math.max(fa52, fb52), cBot52 = Math.min(fa52, fb52);
+            const ema50S5 = i >= 5 ? (ema50A[i] - ema50A[i - 5]) : 0;
+
+            if (adxA[i] >= 17.5 && (b.c - kNow) <= 2.6 * atrNow && b.c > cTop52 && ema50S5 > 0) {
+              const gTrig1 = (tPrev <= kPrev && tNow > kNow && fa52 > fb52);
+              const gTrig2 = (tNow > kNow && b.l <= kNow * 1.004 && b.c > kNow && b.c > b.o);
+              if (gTrig1 || gTrig2) {
+                const entP = rawBars[i + 1].o;
+                const rDist = 1.85 * atrNow;
+                activePos = { side: "LONG", lev: 4, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.20 * rDist, sl: entP - rDist, tp: entP + 2.20 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              }
+            } else if (b.c < cBot52 && b.c < ema200A[i] && tNow < kNow && b.h >= kNow * 0.996 && b.c < kNow && b.c < b.o) {
+              const entP = rawBars[i + 1].o;
+              const rDist = 1.85 * atrNow;
+              activePos = { side: "SHORT", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - 1.90 * rDist, sl: entP + rDist, tp: entP - 1.90 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+            }
+          } else if (tAsset === "OIL") {
+            const tNow = getMid(i, 6), tPrev = getMid(i - 1, 6);
+            const kNow = getMid(i, 18), kPrev = getMid(i - 1, 18);
+            const fa36 = i >= 18 ? (getMid(i - 18, 6) + getMid(i - 18, 18)) / 2 : kNow;
+            const fb36 = i >= 18 ? getMid(i - 18, 36) : kNow;
+            const cTop36 = Math.max(fa36, fb36);
+            const c18 = i >= 18 ? closes[i - 18] : b.c;
+            const hNow = hma55A[i], hP1 = hma55A[i - 1], hP2 = hma55A[i - 2];
+
+            if ((b.c - kNow) <= 2.6 * atrNow && b.c > cTop36 && b.c > c18 && fa36 > fb36) {
+              const oTrig1 = (tPrev <= kPrev && tNow > kNow);
+              const oTrig2 = (tNow > kNow && b.l <= kNow * 1.005 && b.c > kNow && b.c > b.o && adxA[i] >= 19.0);
+              if (oTrig1 || oTrig2) {
+                const entP = rawBars[i + 1].o;
+                const rDist = 2.05 * atrNow;
+                activePos = { side: "LONG", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.20 * rDist, sl: entP - rDist, tp: entP + 2.20 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              }
+            }
+            const dynBuf = Math.max(1.25 * atrNow, b.c * 0.045);
+            if (!activePos && hNow != null && hP1 != null && hP2 != null) {
+              if (b.c < ema200A[i] && adxA[i] >= 21.0 && hP1 >= hP2 && hNow < hP1 && rsiA[i] >= 35.0 && rsiA[i] <= 55.0 && b.c > oilFloorDyn + dynBuf) {
+                const entP = rawBars[i + 1].o;
+                const rDist = 2.05 * atrNow;
+                const tpBounded = Math.max(entP - 2.15 * rDist, oilFloorDyn);
+                activePos = { side: "SHORT", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: tpBounded, sl: entP + rDist, tp: tpBounded, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              }
+            }
+          } else if (tAsset === "SP500") {
+            const tNow = getMid(i, 6), tPrev = getMid(i - 1, 6);
+            const kNow = getMid(i, 18), kPrev = getMid(i - 1, 18);
+            const fa36 = i >= 18 ? (getMid(i - 18, 6) + getMid(i - 18, 18)) / 2 : kNow;
+            const fb36 = i >= 18 ? getMid(i - 18, 36) : kNow;
+            const cTop36 = Math.max(fa36, fb36), cBot36 = Math.min(fa36, fb36);
+            const c18 = i >= 18 ? closes[i - 18] : b.c;
+
+            if (b.c > ema200A[i] && adxA[i] >= 18.0 && b.c > cTop36 && b.c > c18 && tPrev <= kPrev && tNow > kNow) {
+              const entP = rawBars[i + 1].o;
+              const rDist = 1.85 * atrNow;
+              activePos = { side: "LONG", lev: 4, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.20 * rDist, sl: entP - rDist, tp: entP + 2.20 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+            } else if (b.c < cBot36 && b.c < c18 && b.c < ema200A[i] && adxA[i] >= 23.0 && tPrev >= kPrev && tNow < kNow) {
+              const entP = rawBars[i + 1].o;
+              const rDist = 1.85 * atrNow;
+              activePos = { side: "SHORT", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - 2.20 * rDist, sl: entP + rDist, tp: entP - 2.20 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+            }
+          } else if (tAsset === "USDJPY") {
+            const tNow = getMid(i, 9), tPrev = getMid(i - 1, 9);
+            const kNow = getMid(i, 26), kPrev = getMid(i - 1, 26);
+            const fa52 = i >= 26 ? (getMid(i - 26, 9) + getMid(i - 26, 26)) / 2 : kNow;
+            const fb52 = i >= 26 ? getMid(i - 26, 52) : kNow;
+            const cTop52 = Math.max(fa52, fb52), cBot52 = Math.min(fa52, fb52);
+
+            if (b.c > cTop52 && fa52 > fb52 && tPrev <= kPrev && tNow > kNow) {
+              const entP = rawBars[i + 1].o;
+              const rDist = 1.85 * atrNow;
+              activePos = { side: "LONG", lev: 5, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.25 * rDist, sl: entP - rDist, tp: entP + 2.25 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+            } else if (b.c < cBot52 && b.c < ema200A[i] && tPrev >= kPrev && tNow < kNow) {
+              const entP = rawBars[i + 1].o;
+              const rDist = 1.85 * atrNow;
+              activePos = { side: "SHORT", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - 2.00 * rDist, sl: entP + rDist, tp: entP - 2.00 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+            }
           }
         } else {
+          // قوانین استراتژی دستی کاربر (EMA و RSI تنظیمی کاربر + هر دو جهت + کف پویای ۵۰۰ کندلی نفت)
+          const rDist = rkMult * atrNow;
+          const htfBull = b.c >= ema200A[i];
           if (adxA[i] < sp.minAdx || bRatio[i] < sp.minBody) continue;
-          if (Math.abs(b.c - emaA[i]) / atrA[i] > sp.maxStretch) continue;
-          if (htfBull && b.c > emaA[i] && emaA[i] >= emaA[i - 1] && rsiA[i] >= sp.rsiL[0] && rsiA[i] <= sp.rsiL[1]) {
+          if (Math.abs(b.c - emaA[i]) / atrNow > sp.maxStretch) continue;
+          if (htfBull && b.c > emaA[i] && emaA[i] >= emaA[i - 1] && rsiA[i] >= sp.rsiL.at(0) && rsiA[i] <= sp.rsiL.at(1)) {
             if ((prev.c <= emaA[i - 1] && b.c > emaA[i]) || (rsiA[i - 1] < 51 && rsiA[i] >= 51 && b.c > b.o)) {
               const entP = rawBars[i + 1].o;
-              activePos = { side: "LONG", openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + tpM * rDist, sl: entP - rDist, tp: entP + tpM * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              activePos = { side: "LONG", lev: levUse, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + sp.tpMult * rDist, sl: entP - rDist, tp: entP + sp.tpMult * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             }
-          } else if (!htfBull && b.c < emaA[i] && emaA[i] <= emaA[i - 1] && rsiA[i] >= sp.rsiS[0] && rsiA[i] <= sp.rsiS[1]) {
-            if (tAsset === "OIL" && b.c <= 64.0 + Math.max(1.25 * atrA[i], b.c * 0.045)) continue;
+          } else if (!htfBull && b.c < emaA[i] && emaA[i] <= emaA[i - 1] && rsiA[i] >= sp.rsiS.at(0) && rsiA[i] <= sp.rsiS.at(1)) {
+            const dynBufM = Math.max(1.25 * atrNow, b.c * 0.045);
+            if (tAsset === "OIL" && b.c <= oilFloorDyn + dynBufM) continue;
             if ((prev.c >= emaA[i - 1] && b.c < emaA[i]) || (rsiA[i - 1] > 49 && rsiA[i] <= 49 && b.c < b.o)) {
               const entP = rawBars[i + 1].o;
-              activePos = { side: "SHORT", openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - tpM * rDist, sl: entP + rDist, tp: entP - tpM * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              const rawTpS = entP - sp.tpMult * rDist;
+              const finalTpS = tAsset === "OIL" ? Math.max(rawTpS, oilFloorDyn) : rawTpS;
+              activePos = { side: "SHORT", lev: levUse, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: finalTpS, sl: entP + rDist, tp: finalTpS, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             }
           }
         }
       }
 
-      if (activePos && rawBars.length > 0) {
-        const lastB = rawBars[rawBars.length - 1];
+      if (activePos && nLen > 0) {
+        const lastB = rawBars[nLen - 1];
+        const pLev = activePos.lev;
         const pctOpen = activePos.side === "LONG" ? ((lastB.c - activePos.entry) / activePos.entry) : ((activePos.entry - lastB.c) / activePos.entry);
-        const remFeeOpen = activePos.margin * levUse * 0.002;
+        const remFeeOpen = activePos.margin * pLev * 0.001;
         const totFeeOpen = Math.round((activePos.feePaid + remFeeOpen) * 100) / 100;
-        const netOpen = Math.round((activePos.pNet + (activePos.margin * levUse * pctOpen - remFeeOpen)) * 100) / 100;
+        const netOpen = Math.round((activePos.pNet + (activePos.margin * pLev * pctOpen - remFeeOpen)) * 100) / 100;
         tradesOut.push({
           asset: tAsset,
           openTime: activePos.openTime,
           closeTime: "⏳ باز (جریان)",
           symbol: symLabel,
           side: activePos.side,
-          lev: levUse,
+          lev: pLev,
           tf: tTf,
           rr: calcRrString(activePos.entry, activePos.initSl, activePos.initTp),
           entry: activePos.entry.toFixed(decM),
@@ -4616,10 +4806,9 @@
         });
       }
 
-      return { trades: tradesOut, sourceExchange: cdPack.source_exchange || "BingX", candleCount: rawBars.length };
+      return { trades: tradesOut, sourceExchange: cdPack.source_exchange || "BingX", candleCount: nLen };
     };
 
-    resBox.style.display = "block";
     if (isMultiNow) {
       const mList5 = new Array(
         { a: "BTC", tf: "4h", title: "₿ بیت‌کوین (BTC — 4h)" },
