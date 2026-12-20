@@ -4376,6 +4376,14 @@
     const isMultiNow = modeNow.startsWith("AUTO_5") || modeNow.startsWith("PAPER_5");
     const isAutoModeBt = isMultiNow || (document.getElementById("auto").value === "true");
 
+    if (!isMultiNow && isAutoModeBt) {
+      const targetAInit = getTargetAssetFromMode(modeNow);
+      const stdInit = SINGLE_MARKET_STANDARDS[targetAInit] || SINGLE_MARKET_STANDARDS.BTC;
+      document.getElementById("timeframe").value = stdInit.tf;
+      applyOptimalParamsForTf(targetAInit, stdInit.tf);
+      enforceAllRules();
+    }
+
     // تنظیم پیش‌فرض کلید جهت⚠️بسته در حالت خودکار و جهت⚠️باز در حالت دستی
     btIncludeRiskyDirections = !isAutoModeBt;
     const btnRisky = document.getElementById("btn-bt-risky-toggle");
@@ -4665,6 +4673,11 @@
                 activePos.sl = Math.max(activePos.sl, activePos.entry * 1.0015);
                 activePos.beDone = true;
               }
+              if (!activePos.autoOptTp && b.c >= ema100A[i] && rsiA[i] >= 56 && b.h >= activePos.entry + 0.9 * activePos.rDist) {
+                activePos.tp = activePos.tp + 0.65 * activePos.rDist;
+                activePos.autoOptTp = true;
+                activePos.optNote = (activePos.optNote ? (activePos.optNote + " + ") : "") + "افزایش TP (+0.65R)";
+              }
             }
           } else {
             if (b.h >= activePos.sl) { exitP = activePos.sl; exitRsn = activePos.beDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
@@ -4674,6 +4687,11 @@
               if (!activePos.beDone && b.l <= activePos.entry - beTrigS * activePos.rDist) {
                 activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985);
                 activePos.beDone = true;
+              }
+              if (!activePos.autoOptTp && b.c < ema100A[i] && rsiA[i] <= 44 && b.l <= activePos.entry - 0.9 * activePos.rDist) {
+                activePos.tp = activePos.tp - 0.65 * activePos.rDist;
+                activePos.autoOptTp = true;
+                activePos.optNote = (activePos.optNote ? (activePos.optNote + " + ") : "") + "افزایش TP (+0.65R)";
               }
             }
           }
@@ -4722,7 +4740,7 @@
             const ema200S10 = i >= 10 ? (ema200A[i] - ema200A[i - 10]) : 0;
             const bullMacro = b.c > ema21A[i] && ema21A[i] > ema50A[i] && b.c > ema200A[i];
 
-            if (bullMacro && b.c > ema100A[i] && ema50A[i] > ema100A[i] && ema100A[i] > ema200A[i] && ema50S6 > 0 && b.c > cTop44 && mfiA[i] >= 54.0) {
+            if (bullMacro && b.c > ema50A[i] && ema50A[i] > ema200A[i] && ema50S6 > 0 && b.c > cTop44 && mfiA[i] >= 54.0) {
               const trig1 = (tPrev <= kPrev && tNow > kNow && rsiA[i] >= 45.0 && rsiA[i] <= 70.0);
               const trig2 = (b.c > dcHi20 && b.c > b.o && adxA[i] >= 21.0 && adxA[i] > adxA[i - 1] && rsiA[i] >= 48.0 && rsiA[i] <= 70.0);
               if ((trig1 || trig2) && (b.c - kNow) <= 2.4 * atrNow && adxA[i] >= 19.0) {
