@@ -939,7 +939,7 @@
       const sep = MASTER_GSHEET_URL.includes("?") ? "&" : "?";
       const ctrlGate = new AbortController();
       const tidGate = setTimeout(() => ctrlGate.abort(), 12000);
-      const r = await fetch(MASTER_GSHEET_URL + sep + "user_id=" + encodeURIComponent(uid), {
+      const r = await fetch(MASTER_GSHEET_URL + sep + "action=check_access&user_id=" + encodeURIComponent(uid), {
         redirect: "follow",
         signal: ctrlGate.signal
       });
