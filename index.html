@@ -2530,7 +2530,7 @@
     const valEl = document.getElementById("alloc_value");
     const lastSetChk = window.latestFullSettings || new Object();
     const hasOpenA5 = Array.isArray(lastOpenPositions) && lastOpenPositions.some(p => p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type));
-    if (!isMulti && isAuto && (lastSetChk.auto_5_active === true || hasOpenA5)) {
+    if (!isExploreMode && !isMulti && isAuto && (lastSetChk.auto_5_active === true || hasOpenA5)) {
       document.getElementById("auto").value = "false";
       enforceAllRules();
       alert("⚠️ این بازار هم‌اکنون به صورت اتوماتیک جزئی از سبد هوشمند ۵ بازاری است که فعال می‌باشد؛ نیازی به روشن کردن معامله خودکار تک‌بازار نیست.");
