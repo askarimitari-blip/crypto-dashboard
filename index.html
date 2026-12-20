@@ -3593,7 +3593,9 @@
             const targetTf = pos.tf_used || (targetA === "BTC" ? "4h" : "1d");
             const srcUp = String(pos.source_type || "").toUpperCase();
             const stratUp = String(pos.source_strategy || "").toUpperCase();
-            const isAutoOrigin = (srcUp === "AUTO_5" || stratUp === "AUTO_5" || srcUp.startsWith("AUTO_SINGLE") || String(pos.exec_mode || "").toUpperCase() === "AUTO");
+            const hasStarBadge = (getSourceBadgeIcon(pos) === "🌟");
+            const isFromAuto5 = (srcUp === "AUTO_5" || stratUp === "AUTO_5" || hasStarBadge);
+            const isAutoOrigin = (isFromAuto5 || srcUp.startsWith("AUTO_SINGLE") || String(pos.exec_mode || "").toUpperCase() === "AUTO");
 
             const symMapPin = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
             const symSelEl = document.getElementById("symbol");
@@ -3604,7 +3606,7 @@
             const rsiSelEl = document.getElementById("rsi_period");
             const rkSelEl = document.getElementById("risk");
 
-            if (symSelEl) symSelEl.value = (srcUp === "AUTO_5" || stratUp === "AUTO_5") ? "AUTO_5" : (symMapPin[targetA] || "BTC/USDT");
+            if (symSelEl) symSelEl.value = isFromAuto5 ? "AUTO_5" : (symMapPin[targetA] || "BTC/USDT");
             if (autoSelEl) autoSelEl.value = isAutoOrigin ? "true" : "false";
             if (tfSelEl) tfSelEl.value = targetTf;
 
