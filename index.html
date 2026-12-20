@@ -1512,8 +1512,8 @@
             tp: it.adjTp || it.raw.tp,
             leverage: Number(it.raw.leverage || 4),
             tf_used: it.raw.tf_used || "1d",
-            ema_period: 100,
-            rsi_period: 14,
+            ema_period: Number(it.raw.ema_period || 100),
+            rsi_period: Number(it.raw.rsi_period || 14),
             atr_mult: 2.0,
             alloc_mode: "smart_8_38",
             alloc_value: 20
@@ -2237,7 +2237,7 @@
       auto5TfBox.style.display = "block";
       document.getElementById("multi-lev-box").style.display = "block";
 
-      if (levEl.type !== "number") { levEl.type = "number"; levEl.value = 4; }
+      if (levEl.type !== "number") { levEl.type = "number"; levEl.style.direction = "ltr"; levEl.value = 4; }
       levEl.disabled = true; levEl.style.opacity = "0.45";
       levLbl.innerText = "اهرم تک‌بازار (قفل در سبد ۵ بازاری)";
       setZoneColor(levEl, "green");
@@ -2268,11 +2268,11 @@
       }
       if (isAutoOn) {
         const levRangeTextMap = {
-          BTC: "هوشمند (2x تا 4x)",
-          GOLD: "هوشمند (3x تا 4x)",
-          OIL: "ثابت استاندارد (3x)",
-          SP500: "هوشمند (3x تا 4x)",
-          USDJPY: "ثابت استاندارد (5x)"
+          BTC: "هوشمند \u20662x-4x\u2069",
+          GOLD: "هوشمند \u20663x-4x\u2069",
+          OIL: "ثابت استاندارد \u20663x\u2069",
+          SP500: "هوشمند \u20663x-4x\u2069",
+          USDJPY: "ثابت استاندارد \u20665x\u2069"
         };
         tfEl.value = std.tf; tfEl.disabled = lockNow; tfEl.style.opacity = lockNow ? "0.65" : "1"; setZoneColor(tfEl, "green");
         const oldWarn = document.getElementById("tf-scientific-warn");
@@ -2283,7 +2283,9 @@
         document.getElementById("rsi-label").innerText = "دوره RSI (بهینه: " + std.rsi + ")";
         document.getElementById("risk-label").innerText = "ضریب حد ضرر ATR (بهینه: " + std.risk + ")";
         levEl.type = "text";
-        levEl.value = levRangeTextMap[targetAsset] || (std.lev + "x");
+        levEl.style.direction = "rtl";
+        levEl.style.textAlign = "center";
+        levEl.value = levRangeTextMap[targetAsset] || ("ثابت استاندارد \u2066" + std.lev + "x\u2069");
         levEl.disabled = true; levEl.style.opacity = "0.85"; levLbl.innerText = "اهرم خودکار (" + targetAsset + ")"; setZoneColor(levEl, "green");
         emaEl.value = std.ema; emaEl.disabled = true; emaEl.style.opacity = "0.65"; setZoneColor(emaEl, "green");
         rsiEl.value = std.rsi; rsiEl.disabled = true; rsiEl.style.opacity = "0.65"; setZoneColor(rsiEl, "green");
@@ -2311,7 +2313,7 @@
           if (tfWarnEl) tfWarnEl.style.display = "none";
         }
 
-        if (levEl.type !== "number") { levEl.type = "number"; levEl.value = std.lev; }
+        if (levEl.type !== "number") { levEl.type = "number"; levEl.style.direction = "ltr"; levEl.value = std.lev; }
         levEl.disabled = false; levEl.style.opacity = "1";
         let effLev = clampVal(levEl, 1, targetAsset === "OIL" ? 5 : (targetAsset === "GOLD" ? 6 : (targetAsset === "BTC" ? 10 : 8)));
         levLbl.innerText = "اهرم تک‌بازار (استاندارد " + targetAsset + ": " + std.lev + "x)";
@@ -4613,7 +4615,7 @@
             else {
               if (tAsset === "BTC" && activePos.pDone) {
                 activePos.sl = Math.max(activePos.sl, activePos.peakHi - 1.90 * atrA[i]);
-              } else if (!activePos.beDone && tAsset !== "BTC" && b.h >= activePos.entry + 0.85 * activePos.rDist) {
+              } else if (!activePos.beDone && b.h >= activePos.entry + 0.85 * activePos.rDist) {
                 activePos.sl = Math.max(activePos.sl, activePos.entry * 1.0015);
                 activePos.beDone = true;
               }
@@ -4622,7 +4624,8 @@
             if (b.h >= activePos.sl) { exitP = activePos.sl; exitRsn = activePos.beDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
             else if (b.l <= activePos.tp) { exitP = activePos.tp; exitRsn = "برخورد به حد سود (TP)"; }
             else {
-              if (!activePos.beDone && b.l <= activePos.entry - 0.92 * activePos.rDist) {
+              const beTrigS = tAsset === "OIL" ? 0.85 : 0.92;
+              if (!activePos.beDone && b.l <= activePos.entry - beTrigS * activePos.rDist) {
                 activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985);
                 activePos.beDone = true;
               }
@@ -4774,7 +4777,8 @@
         } else {
           // قوانین استراتژی دستی کاربر (EMA و RSI تنظیمی کاربر + هر دو جهت + کف پویای ۵۰۰ کندلی نفت)
           const rDist = rkMult * atrNow;
-          const htfBull = b.c >= ema200A[i];
+          const htfBull = (tTf === "4h" || tTf === "1d") ? (b.c >= ema200A[i]) : true;
+          const htfBear = (tTf === "4h" || tTf === "1d") ? (b.c <= ema200A[i]) : true;
           if (adxA[i] < sp.minAdx || bRatio[i] < sp.minBody) continue;
           if (Math.abs(b.c - emaA[i]) / atrNow > sp.maxStretch) continue;
           if (htfBull && b.c > emaA[i] && emaA[i] >= emaA[i - 1] && rsiA[i] >= sp.rsiL.at(0) && rsiA[i] <= sp.rsiL.at(1)) {
@@ -4782,7 +4786,7 @@
               const entP = rawBars[i + 1].o;
               activePos = { side: "LONG", lev: levUse, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + sp.tpMult * rDist, sl: entP - rDist, tp: entP + sp.tpMult * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             }
-          } else if (!htfBull && b.c < emaA[i] && emaA[i] <= emaA[i - 1] && rsiA[i] >= sp.rsiS.at(0) && rsiA[i] <= sp.rsiS.at(1)) {
+          } else if (htfBear && b.c < emaA[i] && emaA[i] <= emaA[i - 1] && rsiA[i] >= sp.rsiS.at(0) && rsiA[i] <= sp.rsiS.at(1)) {
             const dynBufM = Math.max(1.25 * atrNow, b.c * 0.045);
             if (tAsset === "OIL" && b.c <= oilFloorDyn + dynBufM) continue;
             if ((prev.c >= emaA[i - 1] && b.c < emaA[i]) || (rsiA[i - 1] > 49 && rsiA[i] <= 49 && b.c < b.o)) {
