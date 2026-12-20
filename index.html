@@ -369,10 +369,10 @@
       </div>
       <table>
         <thead>
-          <tr><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>کارمزد</th><th>ورود / &rlm;SL / &rlm;TP</th><th>سود و زیان</th></tr>
+          <tr><th style="width:30px;" title="نمایش خطوط ورود، حد ضرر و حد سود روی نمودار">🎯</th><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>کارمزد</th><th>ورود / &rlm;SL / &rlm;TP</th><th>سود و زیان</th></tr>
         </thead>
         <tbody id="open-pos-body">
-          <tr><td colspan="7" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
+          <tr><td colspan="8" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
         </tbody>
       </table>
     </div>
@@ -619,7 +619,17 @@
     <div class="card" style="overflow-x:auto;">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; width:100%;">
         <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و وضعیت صندوق امن</h4>
-        <button type="button" onclick="deleteSelectedMissed()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px; margin-right:auto;">🗑️ حذف موارد انتخاب‌شده</button>
+        <div style="display:flex; align-items:center; gap:6px; margin-right:auto;">
+          <select id="filter-missed-market" onchange="onMarketFilterChange()" style="width:auto; min-width:125px; margin:0; padding:5px 8px; font-size:11px; direction:rtl;">
+            <option value="ALL" selected>🌐 همه بازارها</option>
+            <option value="BTC">₿ بیت‌کوین (BTC)</option>
+            <option value="GOLD">🪙 طلا (GOLD)</option>
+            <option value="OIL">🛢️ نفت خام (OIL)</option>
+            <option value="SP500">📈 S&amp;P 500</option>
+            <option value="USDJPY">💱 دلار/ین (USD/JPY)</option>
+          </select>
+          <button type="button" onclick="deleteSelectedMissed()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🗑️ حذف موارد انتخاب‌شده</button>
+        </div>
       </div>
       <table>
         <thead>
@@ -651,9 +661,19 @@
       </div>
     </div>
     <div class="card" style="overflow-x:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; width:100%;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; width:100%;">
         <h4 style="margin:0; color:#38bdf8; font-size:13px;">📜 گزارش کامل معاملات و صندوق امن</h4>
-        <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap; margin-right:auto;" onclick="exportExcel()">📥 اکسل</button>
+        <div style="display:flex; align-items:center; gap:6px; margin-right:auto;">
+          <select id="filter-trades-market" onchange="onMarketFilterChange()" style="width:auto; min-width:125px; margin:0; padding:4px 8px; font-size:11px; direction:rtl;">
+            <option value="ALL" selected>🌐 همه بازارها</option>
+            <option value="BTC">₿ بیت‌کوین (BTC)</option>
+            <option value="GOLD">🪙 طلا (GOLD)</option>
+            <option value="OIL">🛢️ نفت خام (OIL)</option>
+            <option value="SP500">📈 S&amp;P 500</option>
+            <option value="USDJPY">💱 دلار/ین (USD/JPY)</option>
+          </select>
+          <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap;" onclick="exportExcel()">📥 اکسل</button>
+        </div>
       </div>
       <table>
         <thead><tr><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
@@ -2456,6 +2476,10 @@
     }
     const mode = symEl.value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
+    if (window.chartPinnedPosition && getTargetAssetFromMode(window.chartPinnedPosition.symbol) !== asset) {
+      window.chartPinnedPosition = null;
+      document.querySelectorAll(".chk-pin-pos-chart").forEach(cb => { cb.checked = false; });
+    }
     activeChartAsset = asset;
     if (manual) userPickedChart = true;
     selectedCandleIdx = null;
@@ -3117,6 +3141,35 @@
       }
     }
 
+    // رسم خطوط پوزیشن باز انتخاب‌شده (فقط در صورتی که بازار نمودار با بازار پوزیشن تیک‌خورده یکی باشد)
+    if (window.chartPinnedPosition && getTargetAssetFromMode(window.chartPinnedPosition.symbol) === activeChartAsset) {
+      const pin = window.chartPinnedPosition;
+      const pinLines = [
+        { val: Number(pin.entry_price), color: "#38bdf8", bg: "#0369a1", label: "🎯 ورود: " + Number(pin.entry_price).toFixed(dec) },
+        { val: Number(pin.sl),          color: "#f87171", bg: "#b91c1c", label: "🛑 SL: " + Number(pin.sl).toFixed(dec) },
+        { val: Number(pin.tp),          color: "#4ade80", bg: "#15803d", label: "✅ TP: " + Number(pin.tp).toFixed(dec) }
+      ];
+      pinLines.forEach(pl => {
+        if (pl.val >= minP && pl.val <= maxP) {
+          const yPin = toY(pl.val);
+          ctx.save();
+          ctx.setLineDash(new Array(6, 3));
+          ctx.strokeStyle = pl.color;
+          ctx.lineWidth = 2.0;
+          ctx.beginPath(); ctx.moveTo(padL, yPin); ctx.lineTo(W - padR, yPin); ctx.stroke();
+          ctx.setLineDash(new Array());
+          ctx.fillStyle = pl.bg;
+          ctx.fillRect(padL + 6, yPin - 16, 118, 15);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "bold 10px Tahoma";
+          ctx.fillText(pl.label, padL + 10, yPin - 5);
+          ctx.fillRect(W - padR + 2, yPin - 8, padR - 4, 16);
+          ctx.fillText(pl.val.toFixed(dec), W - padR + 6, yPin + 3);
+          ctx.restore();
+        }
+      });
+    }
+
     if (document.getElementById("chk-live").checked && livePrice >= minP && livePrice <= maxP) {
       const yLive = toY(livePrice);
       ctx.setLineDash(new Array(3, 3));
@@ -3488,8 +3541,43 @@
     const posBody = document.getElementById("open-pos-body");
     posBody.innerHTML = "";
     if (posList.length) {
-      posList.forEach(pos => {
+      posList.forEach((pos, pIdx) => {
         const tr = document.createElement("tr");
+        const posUid = String(pos.open_time || "") + "_" + String(pos.symbol || "") + "_" + pIdx;
+        const isPinned = window.chartPinnedPosition && window.chartPinnedPosition._uid === posUid;
+        if (isPinned) window.chartPinnedPosition = Object.assign({ _uid: posUid }, pos);
+
+        const pinTd = document.createElement("td");
+        const pinChk = document.createElement("input");
+        pinChk.type = "checkbox";
+        pinChk.className = "chk-pin-pos-chart";
+        pinChk.checked = Boolean(isPinned);
+        pinChk.title = "نمایش خطوط ورود، حد ضرر و حد سود این پوزیشن روی نمودار";
+        pinChk.style.cssText = "width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;";
+        pinChk.onchange = function() {
+          document.querySelectorAll(".chk-pin-pos-chart").forEach(other => { if (other !== pinChk) other.checked = false; });
+          if (pinChk.checked) {
+            window.chartPinnedPosition = Object.assign({ _uid: posUid }, pos);
+            if (!isExploreMode) toggleExploreMode();
+            const targetA = getTargetAssetFromMode(pos.symbol);
+            const targetTf = pos.tf_used || (targetA === "BTC" ? "4h" : "1d");
+            activeChartAsset = targetA;
+            activeChartTf = targetTf;
+            switchTab(1);
+            setTimeout(() => {
+              setChartAsset(targetA, true, false);
+              setChartTimeframe(targetTf);
+              redrawChart();
+            }, 60);
+            showSaveToast("🎯 خطوط پوزیشن " + pos.symbol + " روی نمودار فعال شد (حالت کاوش)");
+          } else {
+            window.chartPinnedPosition = null;
+            redrawChart();
+          }
+        };
+        pinTd.appendChild(pinChk);
+        tr.appendChild(pinTd);
+
         const livePnl = calcLivePositionPnl(pos);
         const cls = livePnl >= 0 ? "pos-green" : "neg-red";
         const pTf = pos.tf_used || (getTargetAssetFromMode(pos.symbol) === "BTC" ? "4h" : "1d");
@@ -3519,9 +3607,10 @@
         posBody.appendChild(tr);
       });
     } else {
+      window.chartPinnedPosition = null;
       const emptyTr = document.createElement("tr");
       const emptyTd = document.createElement("td");
-      emptyTd.colSpan = 7;
+      emptyTd.colSpan = 8;
       emptyTd.style.color = "#94a3b8";
       emptyTd.textContent = "در حال حاضر معامله بازی وجود ندارد.";
       emptyTr.appendChild(emptyTd);
@@ -3530,9 +3619,12 @@
 
     const mList = all.missed_signals ? Object.values(all.missed_signals).reverse() : new Array();
     lastMissedSignals = mList;
+    const tradeFilterVal = (document.getElementById("filter-trades-market") && document.getElementById("filter-trades-market").value) || "ALL";
+    const missedFilterVal = (document.getElementById("filter-missed-market") && document.getElementById("filter-missed-market").value) || "ALL";
 
     if (all.trade_history) {
-      globalTrades = Object.values(all.trade_history).reverse();
+      const rawTradesRev = Object.values(all.trade_history).reverse();
+      globalTrades = tradeFilterVal === "ALL" ? rawTradesRev : rawTradesRev.filter(t => getTargetAssetFromMode(t.symbol) === tradeFilterVal);
       const tBody = document.getElementById("trades-body");
       tBody.innerHTML = "";
       if (globalTrades.length) {
@@ -3600,12 +3692,13 @@
     }
 
     if (all.missed_signals) {
+      const filteredMissed = missedFilterVal === "ALL" ? mList : mList.filter(m => getTargetAssetFromMode(m.symbol) === missedFilterVal);
       const mBody = document.getElementById("missed-body");
       const chkAll = document.getElementById("chk-missed-all");
       if (chkAll) chkAll.checked = false;
       mBody.innerHTML = "";
-      if (mList.length) {
-        mList.forEach(m => {
+      if (filteredMissed.length) {
+        filteredMissed.forEach(m => {
           const rowId = String(m.id || m.time);
           const tr = document.createElement("tr");
 
@@ -3688,10 +3781,18 @@
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
         emptyTd.colSpan = 9;
-        emptyTd.textContent = "اعلان از دست رفته‌ای ثبت نشده است.";
+        emptyTd.textContent = "اعلان از دست رفته‌ای با این فیلتر ثبت نشده است.";
         emptyTr.appendChild(emptyTd);
         mBody.appendChild(emptyTr);
       }
+    }
+  }
+
+  function onMarketFilterChange() {
+    if (window.latestAllStateSnapshot) {
+      updateExtraTabs(window.latestAllStateSnapshot);
+    } else {
+      syncAll();
     }
   }
 
@@ -3879,6 +3980,7 @@
         return false;
       }
       const all = await r.json();
+      window.latestAllStateSnapshot = all;
       updateDbBadge(true);
       if (all.news_shield) {
         window.latestNewsShield = all.news_shield;
@@ -4352,6 +4454,7 @@
             inTrade.margin -= pm;
             inTrade.pDone = true;
             inTrade.sl = Math.max(inTrade.sl, inTrade.entry * 1.002);
+            inTrade.optNote = "سیو سود ۵۰٪ در 0.95R + انتقال SL به سربه‌سر";
           } else if (inTrade.side === "SHORT" && b.l <= inTrade.entry - 0.95 * inTrade.rDist) {
             const pm = inTrade.margin * 0.5;
             const pf1 = pm * lev * 0.002;
@@ -4360,15 +4463,36 @@
             inTrade.margin -= pm;
             inTrade.pDone = true;
             inTrade.sl = Math.min(inTrade.sl, inTrade.entry * 0.9985);
+            inTrade.optNote = "سیو سود ۵۰٪ در 0.95R + انتقال SL به سربه‌سر";
           }
         }
-        let exitP = null;
+        let exitP = null, exitReason = "";
         if (inTrade.side === "LONG") {
-          if (b.l <= inTrade.sl) exitP = inTrade.sl;
-          else if (b.h >= inTrade.tp) exitP = inTrade.tp;
+          if (b.l <= inTrade.sl) { exitP = inTrade.sl; exitReason = inTrade.beDone ? "خروج در نقطه سربه‌سر بهینه‌شده (بدون ضرر)" : "برخورد به حد ضرر (SL)"; }
+          else if (b.h >= inTrade.tp) { exitP = inTrade.tp; exitReason = inTrade.tpUpgraded ? "برخورد به حد سود ارتقایافته (TP+)" : "برخورد به حد سود (TP)"; }
+          else {
+            if (!inTrade.beDone && b.h >= inTrade.entry + 0.85 * inTrade.rDist) {
+              inTrade.sl = Math.max(inTrade.sl, inTrade.entry * 1.0015);
+              inTrade.beDone = true;
+            }
+            if (!inTrade.tpUpgraded && rsi[i] >= 56 && b.h >= inTrade.entry + 0.90 * inTrade.rDist) {
+              inTrade.tp = inTrade.tp + 0.65 * inTrade.rDist;
+              inTrade.tpUpgraded = true;
+            }
+          }
         } else {
-          if (b.h >= inTrade.sl) exitP = inTrade.sl;
-          else if (b.l <= inTrade.tp) exitP = inTrade.tp;
+          if (b.h >= inTrade.sl) { exitP = inTrade.sl; exitReason = inTrade.beDone ? "خروج در نقطه سربه‌سر بهینه‌شده (بدون ضرر)" : "برخورد به حد ضرر (SL)"; }
+          else if (b.l <= inTrade.tp) { exitP = inTrade.tp; exitReason = inTrade.tpUpgraded ? "برخورد به حد سود ارتقایافته (TP+)" : "برخورد به حد سود (TP)"; }
+          else {
+            if (!inTrade.beDone && b.l <= inTrade.entry - 0.85 * inTrade.rDist) {
+              inTrade.sl = Math.min(inTrade.sl, inTrade.entry * 0.9985);
+              inTrade.beDone = true;
+            }
+            if (!inTrade.tpUpgraded && rsi[i] <= 44 && b.l <= inTrade.entry - 0.90 * inTrade.rDist) {
+              inTrade.tp = inTrade.tp - 0.65 * inTrade.rDist;
+              inTrade.tpUpgraded = true;
+            }
+          }
         }
         if (exitP !== null) {
           const pct = inTrade.side === "LONG" ? ((exitP - inTrade.entry) / inTrade.entry) : ((inTrade.entry - exitP) / inTrade.entry);
@@ -4411,7 +4535,8 @@
             returnedToPool: Math.max(0, inTrade.initMargin + net),
             activeBal: equity,
             vaultBal: vaultAcc,
-            isWin: isWin
+            isWin: isWin,
+            exitReason: (inTrade.optNote ? (inTrade.optNote + " | ") : "") + exitReason
           });
           inTrade = null;
         }
@@ -4608,7 +4733,7 @@
         "<td style='color:#fbbf24;'>" + retScaled.toFixed(2) + " $</td>" +
         "<td style='color:#38bdf8; font-weight:bold; white-space:nowrap;'>" + eq.toFixed(2) + " $</td>" +
         "<td style='color:#fbbf24; white-space:nowrap;'>🏦 " + vAcc.toFixed(2) + " $</td>" +
-        "<td style='font-size:14px;'>" + (pnlScaled >= 0 ? "✅" : "❌") + "</td>" +
+        "<td style='font-size:14px; cursor:help;' title='" + (tr.exitReason || "") + "'>" + (pnlScaled >= 0 ? "✅" : "❌") + "</td>" +
       "</tr>";
     });
     const rowsHtml = computedRows.slice().reverse().map((rowBody, rIdx) => {
