@@ -5248,7 +5248,10 @@
         "<span style='white-space:nowrap;'>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
         "<span style='white-space:nowrap;'>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
       "</div>" +
-      "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; flex-shrink:0; padding:0; font-size:12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
+      "<div style='display:flex; align-items:center; gap:6px; flex-shrink:0;'>" +
+        "<button type='button' class='btn-excel' onclick='exportBacktestExcel()' title='خروجی اکسل مهندسی‌شده از نتایج نمایش‌داده‌شده' style='padding:4px 9px; font-size:10.5px; white-space:nowrap; height:24px;'>📥 اکسل</button>" +
+        "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; padding:0; font-size:12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
+      "</div>" +
     "</div>";
 
     const tableHtml = "<div style='max-height:380px; overflow-y:auto; overflow-x:auto; border:1px solid #334155; border-radius:8px;'>" +
@@ -5273,6 +5276,188 @@
     const sourceBannerHtml = "<div style='margin-top:8px; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:6px 10px; font-size:11px; color:#94a3b8; text-align:center;'>📡 منابع داده کندل‌ها: <b style='color:#4ade80;'>" + Array.from(srcSummarySet).join(" | ") + "</b></div>";
 
     resBox.innerHTML = modeNoticeHtml + summaryStrip + tableHtml + sourceBannerHtml;
+  }
+
+  function exportBacktestExcel() {
+    const cache = window.latestBacktestCache;
+    if (!cache || !Array.isArray(cache.groups) || !cache.groups.length) {
+      alert("⚠️ ابتدا بک‌تست را اجرا کنید تا داده‌ای برای خروجی اکسل وجود داشته باشد.");
+      return;
+    }
+
+    let eq = cache.initCapBt;
+    let peakEqBt = cache.initCapBt;
+    let vAcc = 0;
+    let totWins = 0, totLosses = 0;
+    const exportGroups = new Array();
+
+    cache.groups.forEach(grp => {
+      const visibleTrades = grp.trades.filter(tr => {
+        const isRisky = (tr.side === "SHORT" && (tr.asset === "BTC" || tr.asset === "USDJPY"));
+        return btIncludeRiskyDirections || !isRisky;
+      });
+
+      const rowsData = visibleTrades.map(tr => {
+        const isRisky = (tr.side === "SHORT" && (tr.asset === "BTC" || tr.asset === "USDJPY"));
+        const inDdBt = (eq < peakEqBt * 0.94);
+        const effLevBt = inDdBt ? Math.max(1, tr.lev - 1) : tr.lev;
+        let mrg = 0;
+        const entP = Number(tr.entry), slP = Number(tr.sl);
+        if (cache.allocModeBt === "fixed") mrg = Math.min(eq, cache.allocValBt);
+        else if (cache.allocModeBt === "all") mrg = eq;
+        else if (cache.allocModeBt === "percent") mrg = eq * (cache.allocValBt / 100);
+        else {
+          const slPct = (Math.abs(entP - slP) / Math.max(entP, 1e-8)) + 0.001;
+          const maxPosBt = eq * 0.44 * (inDdBt ? 0.85 : 1.0);
+          const minPosBt = Math.max(1.5, eq * 0.08);
+          const riskCap = (eq * 0.042) / Math.max(effLevBt * slPct, 1e-6);
+          mrg = Math.min(maxPosBt, riskCap, eq);
+          if (mrg < minPosBt) mrg = Math.min(minPosBt, eq);
+        }
+        mrg = Math.round(Math.max(0, mrg) * 100) / 100;
+        const levScale = tr.lev > 0 ? (effLevBt / tr.lev) : 1;
+        const scaleRatio = (tr.baseMargin > 0 ? (mrg / tr.baseMargin) : 1) * levScale;
+        const feeScaled = Math.round(tr.baseFee * scaleRatio * 100) / 100;
+        const pnlScaled = Math.round(tr.basePnl * scaleRatio * 100) / 100;
+        const retScaled = Math.max(0, mrg + pnlScaled);
+
+        eq = Math.round(Math.max(0, eq + pnlScaled) * 100) / 100;
+        if (eq > peakEqBt) peakEqBt = eq;
+        if (cache.vaultOnBt && pnlScaled > 0 && eq > cache.baseCapBt) {
+          const savedV = Math.round(Math.min(pnlScaled, eq - cache.baseCapBt) * cache.vaultPctBt * 100) / 100;
+          if (eq >= savedV) {
+            eq = Math.round((eq - savedV) * 100) / 100;
+            vAcc = Math.round((vAcc + savedV) * 100) / 100;
+          }
+        }
+        if (pnlScaled >= 0) totWins++;
+        else totLosses++;
+
+        return {
+          tr, isRisky, effLevBt, mrg, feeScaled, pnlScaled, retScaled,
+          eqAfter: eq, vaultAfter: vAcc, isWin: pnlScaled >= 0
+        };
+      });
+
+      exportGroups.push({ title: grp.title, sourceExchange: grp.sourceExchange, candleCount: grp.candleCount, rows: rowsData.slice().reverse() });
+    });
+
+    const totalShown = totWins + totLosses;
+    if (totalShown === 0) {
+      alert("⚠️ هیچ معامله‌ای در لیست فعلی برای خروجی اکسل وجود ندارد.");
+      return;
+    }
+
+    const winRate = ((totWins / totalShown) * 100).toFixed(1);
+    const netPct = (((eq + vAcc - cache.initCapBt) / cache.initCapBt) * 100).toFixed(1);
+    const modeLabel = cache.isAutoMode
+      ? (cache.isMulti5 ? "استراتژی خودکار سبد هوشمند ۵ بازاری" : "استراتژی خودکار تک‌بازار")
+      : "استراتژی دستی با پارامترهای تنظیمی کاربر";
+    const riskyLabel = btIncludeRiskyDirections ? "جهت⚠️باز (شامل تمام جهت‌ها)" : "جهت⚠️بسته (فیلتر جهت‌های پرریسک)";
+    const emaValEx = document.getElementById("ema_period").value || 100;
+    const rsiValEx = document.getElementById("rsi_period").value || 14;
+    const atrValEx = document.getElementById("risk").value || 2.0;
+
+    const headers = [
+      "ردیف", "زمان باز شدن", "زمان بسته شدن", "نماد بازار", "نوع استراتژی",
+      "تایم‌فریم", "جهت", "اهرم", "نسبت R:R", "دوره EMA", "دوره RSI", "ضریب ATR",
+      "قیمت ورود", "حد ضرر (SL)", "حد سود (TP)", "مبلغ ورودی ($)", "کارمزد ($)",
+      "سود / زیان ($)", "بازده معامله (%)", "بازگشتی به سبد ($)", "موجودی فعال ($)", "صندوق امن ($)", "وضعیت و علت خروج"
+    ];
+
+    const w3Ns = ["http://", "www.", "w3.", "org/TR/REC-html40"].join("");
+    let html = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:x='urn:schemas-microsoft-com:office:excel' xmlns='" + w3Ns + "'>" +
+      "<head><meta charset='UTF-8'><style>" +
+      "body { font-family: Tahoma, Arial, sans-serif; direction: rtl; }" +
+      "table { border-collapse: collapse; width: 100%; text-align: center; font-size: 10.5pt; }" +
+      "th { background-color: #0f172a; color: #ffffff; font-weight: bold; border: 1px solid #334155; padding: 10px 7px; white-space: nowrap; }" +
+      "td { border: 1px solid #cbd5e1; padding: 7px 6px; white-space: nowrap; }" +
+      ".win { background-color: #dcfce7; color: #166534; font-weight: bold; }" +
+      ".loss { background-color: #fee2e2; color: #991b1b; font-weight: bold; }" +
+      ".long-cell { background-color: #ecfdf5; color: #15803d; font-weight: bold; }" +
+      ".short-cell { background-color: #fef2f2; color: #b91c1c; font-weight: bold; }" +
+      ".vault-cell { background-color: #fefce8; color: #854d0e; font-weight: bold; }" +
+      ".eq-cell { background-color: #eff6ff; color: #1d4ed8; font-weight: bold; }" +
+      ".grp-hdr { background-color: #1e3a8a; color: #ffffff; font-weight: bold; text-align: right; padding: 8px 10px; font-size: 11pt; }" +
+      ".sum-box { background-color: #f1f5f9; border: 1px solid #94a3b8; font-weight: bold; color: #0f172a; }" +
+      ".alt { background-color: #f8fafc; }" +
+      "</style></head><body>" +
+      "<h3 style='text-align:right; color:#7c3aed; margin-bottom:6px;'>🧪 گزارش مهندسی‌شده آزمایشگاه بک‌تست جامع (۵۰۰ کندل)</h3>" +
+      "<table style='margin-bottom:12px;'><tr>" +
+        "<td class='sum-box'>مبنای اجرا: " + modeLabel + "</td>" +
+        "<td class='sum-box'>فیلتر جهت: " + riskyLabel + "</td>" +
+        "<td class='sum-box'>سرمایه اولیه: " + cache.initCapBt.toFixed(2) + " $</td>" +
+        "<td class='sum-box'>معاملات نمایش‌داده‌شده: " + totalShown + " (" + totWins + " سود / " + totLosses + " زیان)</td>" +
+        "<td class='sum-box'>نرخ برد: " + winRate + "%</td>" +
+        "<td class='sum-box'>موجودی نهایی: " + eq.toFixed(2) + " $</td>" +
+        "<td class='sum-box'>صندوق امن: " + vAcc.toFixed(2) + " $</td>" +
+        "<td class='sum-box'>بازده کل: " + (Number(netPct) >= 0 ? "+" : "") + netPct + "%</td>" +
+      "</tr></table>" +
+      "<table><thead><tr>" + headers.map(h => "<th>" + h + "</th>").join("") + "</tr></thead><tbody>";
+
+    exportGroups.forEach(grp => {
+      if (cache.isMulti5) {
+        html += "<tr><td colspan='" + headers.length + "' class='grp-hdr'>📂 " + grp.title + " | منبع کندل: " + grp.sourceExchange + " (" + grp.candleCount + " کندل) | تعداد معاملات: " + grp.rows.length + "</td></tr>";
+      }
+      grp.rows.forEach((item, idx) => {
+        const tr = item.tr;
+        const isLong = tr.side === "LONG";
+        const roiPct = item.mrg > 0 ? ((item.pnlScaled / item.mrg) * 100).toFixed(2) + "%" : "0%";
+        const tOpen = formatFullExcelTime(tr.openTime);
+        const tClose = tr.closeTime.includes("⏳") ? tr.closeTime : formatFullExcelTime(tr.closeTime);
+        const sideTxt = tr.side + (item.isRisky ? " ⚠️" : "");
+
+        const rowVals = [
+          idx + 1, tOpen, tClose, tr.symbol, cache.isAutoMode ? "خودکار" : "دستی",
+          tr.tf, sideTxt, item.effLevBt + "x", tr.rr,
+          cache.isAutoMode ? 100 : emaValEx, cache.isAutoMode ? 14 : rsiValEx, cache.isAutoMode ? 2.0 : atrValEx,
+          tr.entry, tr.sl, tr.tp, item.mrg.toFixed(2), item.feeScaled.toFixed(2),
+          (item.isWin ? "+" : "") + item.pnlScaled.toFixed(2), roiPct,
+          item.retScaled.toFixed(2), item.eqAfter.toFixed(2), item.vaultAfter.toFixed(2),
+          (item.isWin ? "✅ " : "❌ ") + (tr.exitReason || "")
+        ];
+
+        html += "<tr class='" + (idx % 2 === 1 ? "alt" : "") + "'>" + rowVals.map((val, cIdx) => {
+          let cls = "";
+          if (cIdx === 6) cls = isLong ? " class='long-cell'" : " class='short-cell'";
+          else if (cIdx === 17 || cIdx === 18) cls = item.isWin ? " class='win'" : " class='loss'";
+          else if (cIdx === 20) cls = " class='eq-cell'";
+          else if (cIdx === 21) cls = " class='vault-cell'";
+          return "<td" + cls + ">" + val + "</td>";
+        }).join("") + "</tr>";
+      });
+    });
+
+    html += "</tbody></table></body></html>";
+    const blob = new Blob(["\ufeff" + html], { type: "application/vnd.ms-excel;charset=utf-8;" });
+    const tzTag = (localStorage.getItem("t5_display_tz") || "UTC").split("/").pop();
+    const calTag = (localStorage.getItem("t5_display_cal") || "GREG") === "JALALI" ? "Shamsi" : "Miladi";
+    const assetTag = cache.isMulti5 ? "5Markets" : ((cache.groups[0] && cache.groups[0].asset) || "Single");
+    const defaultFileName = `Backtest_${assetTag}_${calTag}_${tzTag}_${new Date().toISOString().slice(0, 10)}.xls`;
+
+    if (window.showSaveFilePicker) {
+      window.showSaveFilePicker({
+        suggestedName: defaultFileName,
+        types: [{ description: "Excel File (*.xls)", accept: { "application/vnd.ms-excel": [".xls"] } }]
+      }).then(async (handle) => {
+        const writable = await handle.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        showSaveToast("✅ فایل اکسل بک‌تست در مسیر انتخابی شما ذخیره شد");
+      }).catch((err) => {
+        if (err && err.name !== "AbortError") {
+          const link = document.createElement("a");
+          link.href = URL.createObjectURL(blob);
+          link.download = defaultFileName;
+          link.click();
+        }
+      });
+    } else {
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = defaultFileName;
+      link.click();
+    }
   }
 
   let deferredPwaPrompt = null;
