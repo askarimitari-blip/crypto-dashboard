@@ -874,33 +874,33 @@
   const TF_OPTIMAL_MATRIX = {
     BTC: {
       "4h":  { zone: "green",  ema: 100, rsi: 14, atr: 2.0, warn: "" },
-      "1d":  { zone: "green",  ema: 100, rsi: 9,  atr: 2.1, warn: "" },
-      "1h":  { zone: "orange", ema: 100, rsi: 14, atr: 1.8, warn: "⚠️ تایم‌فریم 1h بیت‌کوین در وضعیت مرزی است (نرخ برد ۶۱٪)؛ مدیریت حد ضرر را رعایت کنید." },
-      "15m": { zone: "red",    ema: 100, rsi: 21, atr: 1.5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m بیت‌کوین پرفرکانس (~۱.۵ معامله/روز) اما در بلندمدت زیان‌ده (-۱۰.۴٪) است و بیشتر برای تست پارامترها مناسب است." }
+      "1h":  { zone: "green",  ema: 200, rsi: 14, atr: 1.9, warn: "" },
+      "1d":  { zone: "green",  ema: 150, rsi: 14, atr: 2.1, warn: "" },
+      "15m": { zone: "red",    ema: 150, rsi: 14, atr: 1.7, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m بیت‌کوین پرفرکانس و پرنویز است و بیشتر برای تست پارامترها مناسب است." }
     },
     GOLD: {
-      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 1.9, warn: "" },
+      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.1, warn: "" },
       "4h":  { zone: "green",  ema: 100, rsi: 9,  atr: 2.0, warn: "" },
-      "1h":  { zone: "orange", ema: 150, rsi: 9,  atr: 1.8, warn: "⚠️ تایم‌فریم 1h طلا در وضعیت مرزی است (نرخ برد ۵۹.۷٪)؛ با احتیاط معامله کنید." },
-      "15m": { zone: "red",    ema: 200, rsi: 21, atr: 1.5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m طلا به دلیل نویز و کارمزد در بلندمدت زیان‌ده (-۹٪) است." }
+      "1h":  { zone: "orange", ema: 100, rsi: 9,  atr: 1.9, warn: "⚠️ تایم‌فریم 1h طلا در وضعیت مرزی است (نرخ برد ۵۹.۱٪)؛ مدیریت دقیق حد ضرر را رعایت کنید." },
+      "15m": { zone: "red",    ema: 100, rsi: 21, atr: 1.7, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m طلا پرریسک در بلندمدت است (نویز بالا)." }
     },
     OIL: {
-      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.0, warn: "" },
-      "1h":  { zone: "green",  ema: 200, rsi: 9,  atr: 1.8, warn: "" },
-      "4h":  { zone: "green",  ema: 100, rsi: 14, atr: 2.0, warn: "" },
-      "15m": { zone: "orange", ema: 150, rsi: 14, atr: 1.5, warn: "⚠️ تایم‌فریم 15m نفت بهترین عملکرد کوتاه‌مدت را بین بازارها دارد (نرخ برد ۶۵.۶٪) اما به دلیل کارمزد کمی منفی (-۲.۹٪) است." }
+      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.1, warn: "" },
+      "1h":  { zone: "green",  ema: 100, rsi: 9,  atr: 1.9, warn: "" },
+      "4h":  { zone: "orange", ema: 100, rsi: 14, atr: 2.0, warn: "⚠️ تایم‌فریم 4h نفت در وضعیت مرزی نوسان میان‌مدت قرار دارد." },
+      "15m": { zone: "orange", ema: 100, rsi: 14, atr: 1.7, warn: "⚠️ تایم‌فریم 15m نفت در وضعیت مرزی نوسان کوتاه‌مدت قرار دارد." }
     },
     SP500: {
-      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 1.9, warn: "" },
-      "4h":  { zone: "green",  ema: 20,  rsi: 9,  atr: 2.0, warn: "" },
-      "15m": { zone: "green",  ema: 100, rsi: 14, atr: 1.5, warn: "" },
-      "1h":  { zone: "orange", ema: 50,  rsi: 21, atr: 1.8, warn: "⚠️ تایم‌فریم 1h شاخص S&P500 در وضعیت مرزی است (نرخ برد ۵۹.۱٪)." }
+      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.1, warn: "" },
+      "4h":  { zone: "green",  ema: 50,  rsi: 14, atr: 2.0, warn: "" },
+      "15m": { zone: "orange", ema: 50,  rsi: 14, atr: 1.7, warn: "⚠️ تایم‌فریم 15m شاخص S&P500 در وضعیت مرزی است (نرخ برد ۷۱.۴٪)." },
+      "1h":  { zone: "red",    ema: 20,  rsi: 9,  atr: 1.9, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h شاخص S&P500 پرریسک است (نویز ساعتی)." }
     },
     USDJPY: {
-      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 1.9, warn: "" },
-      "4h":  { zone: "orange", ema: 200, rsi: 21, atr: 2.0, warn: "⚠️ تایم‌فریم 4h دلار/ین کم‌بازده و مرزی است (نرخ برد ۵۰٪)." },
-      "1h":  { zone: "red",    ema: 200, rsi: 21, atr: 1.8, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h دلار/ین به شدت زیان‌ده (-۱۴٪) است." },
-      "15m": { zone: "red",    ema: 200, rsi: 9,  atr: 1.5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m دلار/ین بسیار پرریسک و زیان‌ده (-۱۱.۸٪) است و فقط جهت پایش لحظه‌ای توصیه می‌شود." }
+      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.1, warn: "" },
+      "1h":  { zone: "green",  ema: 150, rsi: 9,  atr: 1.9, warn: "" },
+      "15m": { zone: "green",  ema: 50,  rsi: 9,  atr: 1.7, warn: "" },
+      "4h":  { zone: "red",    ema: 100, rsi: 9,  atr: 2.0, warn: "🚨 هشدار بک‌تست: تایم‌فریم 4h دلار/ین کم‌بازده و پرریسک است." }
     }
   };
 
@@ -2346,17 +2346,17 @@
         document.getElementById("ema-label").innerText = "دوره EMA (بهینه: " + refOpt.ema + ")";
         document.getElementById("rsi-label").innerText = "دوره RSI (بهینه: " + refOpt.rsi + ")";
 
-        // محدوده آماری EMA: سبز تا ±10% نقطه بهینه، نارنجی 10% تا 35%، قرمز محدود 35% تا 55% (فراتر از ±55% مسدود برای جلوگیری از ضرر سنگین)
+        // محدوده آماری EMA: سبز تا ±10% نقطه بهینه، نارنجی 10% تا 30%، قرمز بیش از ±30%
         emaEl.disabled = false; emaEl.style.opacity = "1";
-        const minSafeEma = Math.max(10, Math.round(refOpt.ema * 0.45));
-        const maxSafeEma = Math.min(300, Math.round(refOpt.ema * 1.55));
+        const minSafeEma = Math.max(10, Math.round(refOpt.ema * 0.50));
+        const maxSafeEma = Math.min(300, Math.round(refOpt.ema * 1.50));
         emaEl.min = minSafeEma;
         emaEl.max = maxSafeEma;
         const ema = clampVal(emaEl, minSafeEma, maxSafeEma);
         const emaRatio = Math.abs(ema - refOpt.ema) / Math.max(refOpt.ema, 10);
-        setZoneColor(emaEl, emaRatio <= 0.10 ? "green" : (emaRatio <= 0.35 ? "orange" : "red"));
+        setZoneColor(emaEl, emaRatio <= 0.10 ? "green" : (emaRatio <= 0.30 ? "orange" : "red"));
 
-        // محدوده آماری RSI: سبز تا ±1 واحد از نقطه بهینه، نارنجی 2 تا 3 واحد، قرمز محدود 4 تا 6 واحد (فراتر از ±6 واحد مسدود)
+        // محدوده آماری RSI: سبز تا ±1 واحد از نقطه بهینه، نارنجی 2 تا 4 واحد، قرمز بیش از ±4 واحد
         rsiEl.disabled = false; rsiEl.style.opacity = "1";
         const minSafeRsi = Math.max(5, refOpt.rsi - 6);
         const maxSafeRsi = Math.min(35, refOpt.rsi + 6);
@@ -2364,19 +2364,19 @@
         rsiEl.max = maxSafeRsi;
         const rsi = clampVal(rsiEl, minSafeRsi, maxSafeRsi);
         const rsiDiff = Math.abs(rsi - refOpt.rsi);
-        setZoneColor(rsiEl, rsiDiff <= 1 ? "green" : (rsiDiff <= 3 ? "orange" : "red"));
+        setZoneColor(rsiEl, rsiDiff <= 1 ? "green" : (rsiDiff <= 4 ? "orange" : "red"));
 
-        // محدوده آماری ضریب حد ضرر ATR: سبز تا ±12% نقطه بهینه، نارنجی 12% تا 35%، قرمز محدود 35% تا 55% (فراتر از آن مسدود برای جلوگیری از استاپ‌های فاحش)
+        // محدوده آماری ضریب حد ضرر ATR: سبز تا ±12% نقطه بهینه، نارنجی 12% تا 25%، قرمز بیش از ±25%
         const optAtr = refOpt.atr || 2.0;
-        const minSafeAtr = Math.max(0.8, Math.round(optAtr * 0.45 * 10) / 10);
-        const maxSafeAtr = Math.min(4.0, Math.round(optAtr * 1.55 * 10) / 10);
+        const minSafeAtr = Math.max(0.8, Math.round(optAtr * 0.50 * 10) / 10);
+        const maxSafeAtr = Math.min(4.0, Math.round(optAtr * 1.50 * 10) / 10);
         rkEl.disabled = false; rkEl.style.opacity = "1";
         rkEl.min = minSafeAtr;
         rkEl.max = maxSafeAtr;
         document.getElementById("risk-label").innerText = "ضریب حد ضرر ATR (بهینه: " + optAtr + ")";
         const rk = clampVal(rkEl, minSafeAtr, maxSafeAtr);
         const atrRatio = Math.abs(rk - optAtr) / Math.max(optAtr, 0.5);
-        setZoneColor(rkEl, atrRatio <= 0.12 ? "green" : (atrRatio <= 0.35 ? "orange" : "red"));
+        setZoneColor(rkEl, atrRatio <= 0.12 ? "green" : (atrRatio <= 0.25 ? "orange" : "red"));
 
         allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
       }
@@ -4591,10 +4591,10 @@
       const symLabel = symMap[tAsset] || (tAsset + "/USDT");
 
       const tfSpecsLocal = {
-        "15m": { minAdx: 18.0, rsiL: new Array(47, 72), rsiS: new Array(28, 53), tpMult: 2.40, minBody: 0.20, maxStretch: 2.4 },
-        "1h":  { minAdx: 19.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.00, minBody: 0.28, maxStretch: 2.0 },
-        "4h":  { minAdx: 18.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 3.60, minBody: 0.25, maxStretch: 2.0 },
-        "1d":  { minAdx: 17.5, rsiL: new Array(49, 70), rsiS: new Array(30, 51), tpMult: 4.00, minBody: 0.25, maxStretch: 2.0 }
+        "15m": { minAdx: 21.5, rsiL: new Array(48, 70), rsiS: new Array(30, 52), tpMult: 2.80, minBody: 0.25, maxStretch: 2.2 },
+        "1h":  { minAdx: 21.0, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 3.20, minBody: 0.28, maxStretch: 2.0 },
+        "4h":  { minAdx: 18.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 3.60, minBody: 0.25, maxStretch: 2.0 },
+        "1d":  { minAdx: 17.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 4.00, minBody: 0.25, maxStretch: 2.0 }
       };
       const sp = tfSpecsLocal[tTf] || tfSpecsLocal["4h"];
 
@@ -4741,34 +4741,56 @@
         if (activePos) {
           const pLev = activePos.lev;
           activePos.peakHi = Math.max(activePos.peakHi || b.h, b.h);
+          activePos.troughLo = Math.min(activePos.troughLo || b.l, b.l);
           if (!useAutoRules) {
+            const tfStepHrs = tTf === "15m" ? 0.25 : (tTf === "1h" ? 1 : (tTf === "4h" ? 4 : 24));
+            const heldHrsBt = Math.max(0, (i - activePos.openIdx) * tfStepHrs);
+            const beCovBt = 0.0028 + (0.0001 * Math.floor(heldHrsBt / 8));
+            const isHtfTrBt = (tTf === "4h" || tTf === "1d");
+
+            if (!activePos.beDone) {
+              if (activePos.side === "LONG" && b.h >= activePos.entry + 0.85 * activePos.rDist) {
+                activePos.sl = Math.max(activePos.sl, activePos.entry * (1.0 + beCovBt));
+                activePos.beDone = true;
+              } else if (activePos.side === "SHORT" && b.l <= activePos.entry - 0.85 * activePos.rDist) {
+                activePos.sl = Math.min(activePos.sl, activePos.entry * (1.0 - beCovBt));
+                activePos.beDone = true;
+              }
+            }
             if (!activePos.pDone) {
-              if (activePos.side === "LONG" && b.h >= activePos.entry + 0.9 * activePos.rDist) {
+              if (activePos.side === "LONG" && b.h >= activePos.entry + 1.35 * activePos.rDist) {
                 const pm = activePos.margin * 0.5;
                 const pf1 = pm * pLev * 0.001;
-                activePos.pNet += pm * pLev * (0.9 * activePos.rDist / activePos.entry) - pf1;
+                activePos.pNet += pm * pLev * (1.35 * activePos.rDist / activePos.entry) - pf1;
                 activePos.feePaid += pf1;
                 activePos.margin -= pm;
                 activePos.pDone = true;
-                activePos.sl = Math.max(activePos.sl, activePos.entry * 1.001);
-                activePos.optNote = "سیو سود ۵۰٪ در +0.9R";
-              } else if (activePos.side === "SHORT" && b.l <= activePos.entry - 0.9 * activePos.rDist) {
+                activePos.sl = Math.max(activePos.sl, activePos.entry * (1.0 + beCovBt));
+                activePos.optNote = "سیو سود ۵۰٪ در +1.35R";
+              } else if (activePos.side === "SHORT" && b.l <= activePos.entry - 1.35 * activePos.rDist) {
                 const pm = activePos.margin * 0.5;
                 const pf1 = pm * pLev * 0.001;
-                activePos.pNet += pm * pLev * (0.9 * activePos.rDist / activePos.entry) - pf1;
+                activePos.pNet += pm * pLev * (1.35 * activePos.rDist / activePos.entry) - pf1;
                 activePos.feePaid += pf1;
                 activePos.margin -= pm;
                 activePos.pDone = true;
-                activePos.sl = Math.min(activePos.sl, activePos.entry * 0.999);
-                activePos.optNote = "سیو سود ۵۰٪ در -0.9R";
+                activePos.sl = Math.min(activePos.sl, activePos.entry * (1.0 - beCovBt));
+                activePos.optNote = "سیو سود ۵۰٪ در -1.35R";
+              }
+            }
+            if (isHtfTrBt && atrA[i] > 0) {
+              if (activePos.side === "LONG" && b.h >= activePos.entry + 1.8 * activePos.rDist) {
+                activePos.sl = Math.max(activePos.sl, activePos.peakHi - 2.5 * atrA[i]);
+              } else if (activePos.side === "SHORT" && b.l <= activePos.entry - 1.8 * activePos.rDist) {
+                activePos.sl = Math.min(activePos.sl, activePos.troughLo + 2.5 * atrA[i]);
               }
             }
             let exitPMan = null, exitRsnMan = "";
             if (activePos.side === "LONG") {
-              if (b.l <= activePos.sl) { exitPMan = activePos.sl; exitRsnMan = activePos.pDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
+              if (b.l <= activePos.sl) { exitPMan = activePos.sl; exitRsnMan = (activePos.pDone || activePos.beDone) ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
               else if (b.h >= activePos.tp) { exitPMan = activePos.tp; exitRsnMan = "برخورد به حد سود (TP)"; }
             } else {
-              if (b.h >= activePos.sl) { exitPMan = activePos.sl; exitRsnMan = activePos.pDone ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
+              if (b.h >= activePos.sl) { exitPMan = activePos.sl; exitRsnMan = (activePos.pDone || activePos.beDone) ? "سربه‌سر بهینه‌شده" : "حد ضرر (SL)"; }
               else if (b.l <= activePos.tp) { exitPMan = activePos.tp; exitRsnMan = "برخورد به حد سود (TP)"; }
             }
             if (exitPMan !== null) {
@@ -4787,6 +4809,9 @@
             }
             continue;
           }
+          const heldDaysAutoBt = Math.max(1, i - (activePos.openIdx || i));
+          const beCoverLongBt = 0.0028 + (0.00018 * heldDaysAutoBt);
+          const beCoverShortBt = 0.0015 + (0.00016 * heldDaysAutoBt);
           if (!activePos.pDone) {
             const pMult = (tAsset === "OIL" && activePos.side === "LONG") ? 1.0 : 0.95;
             if ((tAsset === "BTC" || tAsset === "OIL") && activePos.side === "LONG" && b.h >= activePos.entry + pMult * activePos.rDist) {
@@ -4796,7 +4821,7 @@
               activePos.feePaid += pf1;
               activePos.margin -= pm;
               activePos.pDone = true;
-              activePos.sl = Math.max(activePos.sl, activePos.entry * (tAsset === "BTC" ? 1.0025 : 1.0028));
+              activePos.sl = Math.max(activePos.sl, activePos.entry * (tAsset === "BTC" ? 1.0025 : (1.0 + beCoverLongBt)));
               activePos.optNote = "سیو سود ۵۰٪ در +" + pMult + "R";
             } else if (tAsset === "OIL" && activePos.side === "SHORT" && b.l <= activePos.entry - 0.95 * activePos.rDist) {
               const pm = activePos.margin * 0.5;
@@ -4805,7 +4830,7 @@
               activePos.feePaid += pf1;
               activePos.margin -= pm;
               activePos.pDone = true;
-              activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985);
+              activePos.sl = Math.min(activePos.sl, activePos.entry * (1.0 - beCoverShortBt));
               activePos.optNote = "سیو سود ۵۰٪ در -0.95R";
             }
           }
@@ -4817,7 +4842,7 @@
               if (tAsset === "BTC" && activePos.pDone) {
                 activePos.sl = Math.max(activePos.sl, activePos.peakHi - 1.90 * atrA[i]);
               } else if (!activePos.beDone && b.h >= activePos.entry + 0.90 * activePos.rDist) {
-                activePos.sl = Math.max(activePos.sl, activePos.entry * 1.0028);
+                activePos.sl = Math.max(activePos.sl, activePos.entry * (tAsset === "BTC" ? 1.0028 : (1.0 + beCoverLongBt)));
                 activePos.beDone = true;
               }
               if (!activePos.autoOptTp && b.c >= ema100A[i] && rsiA[i] >= 56 && b.h >= activePos.entry + 0.9 * activePos.rDist) {
@@ -4832,7 +4857,7 @@
             else {
               const beTrigS = tAsset === "OIL" ? 0.85 : 0.92;
               if (!activePos.beDone && b.l <= activePos.entry - beTrigS * activePos.rDist) {
-                activePos.sl = Math.min(activePos.sl, activePos.entry * 0.9985);
+                activePos.sl = Math.min(activePos.sl, activePos.entry * (1.0 - beCoverShortBt));
                 activePos.beDone = true;
               }
               if (!activePos.autoOptTp && b.c < ema100A[i] && rsiA[i] <= 44 && b.l <= activePos.entry - 0.9 * activePos.rDist) {
@@ -4844,7 +4869,10 @@
           }
           if (exitP !== null) {
             const pct = activePos.side === "LONG" ? ((exitP - activePos.entry) / activePos.entry) : ((activePos.entry - exitP) / activePos.entry);
-            const remFee = activePos.margin * pLev * 0.001;
+            const fundFeeBt = tAsset === "BTC"
+              ? (activePos.initMargin * pLev * 0.0001 * Math.floor(Math.max(0, (i - (activePos.openIdx || i)) * 4) / 8))
+              : (activePos.initMargin * pLev * 0.00015 * heldDaysAutoBt);
+            const remFee = activePos.margin * pLev * 0.001 + fundFeeBt;
             const totFee = Math.round((activePos.feePaid + remFee) * 100) / 100;
             const net = Math.round((activePos.pNet + (activePos.margin * pLev * pct - remFee)) * 100) / 100;
             tradesOut.push({
@@ -4885,7 +4913,8 @@
             const dcHi20 = i >= 20 ? Math.max.apply(null, highs.slice(i - 20, i)) : highs[i];
             const ema50S6 = i >= 6 ? (ema50A[i] - ema50A[i - 6]) : 0;
             const ema200S10 = i >= 10 ? (ema200A[i] - ema200A[i - 10]) : 0;
-            const bullMacro = b.c > ema21A[i] && ema21A[i] > ema50A[i] && b.c > ema200A[i];
+            const ema21S3 = i >= 3 ? (ema21A[i] - ema21A[i - 3]) : 0;
+            const bullMacro = b.c > ema21A[i] && ema21A[i] > ema50A[i] && b.c > ema200A[i] && ema21S3 > 0 && ema200S10 >= -(b.c * 0.0005);
             const e12Now = calcEmaArr(closes.slice(Math.max(0, i - 50), i + 1), 12).at(-1);
             const e26Now = calcEmaArr(closes.slice(Math.max(0, i - 50), i + 1), 26).at(-1);
             const e12Prev = calcEmaArr(closes.slice(Math.max(0, i - 51), i), 12).at(-1);
@@ -4904,7 +4933,7 @@
                 else if (adxA[i] >= 22.0 && mfiA[i] >= 56.0) smartLev = 3;
                 const entP = rawBars[i + 1].o;
                 const rDist = 2.00 * atrNow;
-                activePos = { side: "LONG", lev: smartLev, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 4.20 * rDist, sl: entP - rDist, tp: entP + 4.20 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0, peakHi: entP };
+                activePos = { side: "LONG", lev: smartLev, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 4.20 * rDist, sl: entP - rDist, tp: entP + 4.20 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0, peakHi: entP };
               }
             } else if (b.c < cBot44 && b.c < ema200A[i] && adxA[i] >= 21.0 && tPrev >= kPrev && tNow < kNow) {
               const entP = rawBars[i + 1].o;
@@ -4926,12 +4955,12 @@
               if (gTrig1 || gTrig2) {
                 const entP = rawBars[i + 1].o;
                 const rDist = 1.85 * atrNow;
-                activePos = { side: "LONG", lev: 4, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.35 * rDist, sl: entP - rDist, tp: entP + 2.35 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+                activePos = { side: "LONG", lev: 4, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.35 * rDist, sl: entP - rDist, tp: entP + 2.35 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
               }
             } else if (b.c < cBot52 && b.c < ema200A[i] && ema200S5 <= 0 && tNow < kNow && b.h >= kNow * 0.996 && b.c < kNow && b.c < b.o) {
               const entP = rawBars[i + 1].o;
               const rDist = 1.85 * atrNow;
-              activePos = { side: "SHORT", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - 2.00 * rDist, sl: entP + rDist, tp: entP - 2.00 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              activePos = { side: "SHORT", lev: 3, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - 2.00 * rDist, sl: entP + rDist, tp: entP - 2.00 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             }
           } else if (tAsset === "OIL") {
             const tNow = getMid(i, 6), tPrev = getMid(i - 1, 6);
@@ -4948,7 +4977,7 @@
               if (oTrig1 || oTrig2) {
                 const entP = rawBars[i + 1].o;
                 const rDist = 2.05 * atrNow;
-                activePos = { side: "LONG", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.30 * rDist, sl: entP - rDist, tp: entP + 2.30 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+                activePos = { side: "LONG", lev: 3, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.30 * rDist, sl: entP - rDist, tp: entP + 2.30 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
               }
             }
             const dynBuf = Math.max(1.25 * atrNow, b.c * 0.045);
@@ -4957,7 +4986,7 @@
                 const entP = rawBars[i + 1].o;
                 const rDist = 2.05 * atrNow;
                 const tpBounded = Math.max(entP - 2.15 * rDist, oilFloorDyn);
-                activePos = { side: "SHORT", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: tpBounded, sl: entP + rDist, tp: tpBounded, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+                activePos = { side: "SHORT", lev: 3, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: tpBounded, sl: entP + rDist, tp: tpBounded, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
               }
             }
           } else if (tAsset === "SP500") {
@@ -4974,11 +5003,11 @@
             if (b.c > ema200A[i] && ema50S5 > 0 && adxA[i] >= 18.0 && b.c > cTop36 && b.c > c18 && ((tPrev <= kPrev && tNow > kNow) || (b.c > dcSp20 && b.c > b.o && adxA[i] >= 21.0))) {
               const entP = rawBars[i + 1].o;
               const rDist = 1.85 * atrNow;
-              activePos = { side: "LONG", lev: 4, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.35 * rDist, sl: entP - rDist, tp: entP + 2.35 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              activePos = { side: "LONG", lev: 4, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.35 * rDist, sl: entP - rDist, tp: entP + 2.35 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             } else if (b.c < cBot36 && b.c < c18 && b.c < ema200A[i] && ema200S5 <= 0 && adxA[i] >= 23.0 && tPrev >= kPrev && tNow < kNow) {
               const entP = rawBars[i + 1].o;
               const rDist = 1.85 * atrNow;
-              activePos = { side: "SHORT", lev: 3, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - 2.25 * rDist, sl: entP + rDist, tp: entP - 2.25 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              activePos = { side: "SHORT", lev: 3, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: entP - 2.25 * rDist, sl: entP + rDist, tp: entP - 2.25 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             }
           } else if (tAsset === "USDJPY") {
             const tNow = getMid(i, 9), tPrev = getMid(i - 1, 9);
@@ -4990,7 +5019,7 @@
             if (b.c > cTop52 && fa52 > fb52 && tPrev <= kPrev && tNow > kNow) {
               const entP = rawBars[i + 1].o;
               const rDist = 1.85 * atrNow;
-              activePos = { side: "LONG", lev: 5, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.35 * rDist, sl: entP - rDist, tp: entP + 2.35 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              activePos = { side: "LONG", lev: 5, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + 2.35 * rDist, sl: entP - rDist, tp: entP + 2.35 * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
             } else if (b.c < cBot52 && b.c < ema200A[i] && tPrev >= kPrev && tNow < kNow) {
               const entP = rawBars[i + 1].o;
               const rDist = 1.85 * atrNow;
@@ -4998,27 +5027,32 @@
             }
           }
         } else {
-          // قوانین استراتژی دستی کاربر (EMA و RSI تنظیمی کاربر + هر دو جهت + کف پویای ۵۰۰ کندلی نفت + HTF EMA100)
+          // قوانین استراتژی دستی کاربر (EMA و RSI تنظیمی کاربر + هر دو جهت + کف پویای نفت + HTF EMA100)
           const rDist = rkMult * atrNow;
           const htfSpanMap = { "15m": 400, "1h": 400, "4h": 600, "1d": 100 };
           const htfEmaArr = calcEmaArr(closes, htfSpanMap[tTf] || 100);
           const htfBull = tTf === "1d" ? true : (rawBars[i - 1].c > htfEmaArr[i - 1]);
           const htfBear = tTf === "1d" ? true : (rawBars[i - 1].c < htfEmaArr[i - 1]);
-          if (adxA[i] < sp.minAdx || bRatio[i] < sp.minBody) continue;
+          const effAdxBt = tAsset === "USDJPY" ? 22.0 : sp.minAdx;
+          const isFastBt = (tTf === "15m" || tTf === "1h");
+          if (adxA[i] < effAdxBt || bRatio[i] < sp.minBody) continue;
+          if (isFastBt && adxA[i] < adxA[i - 1]) continue;
           if (Math.abs(b.c - emaA[i]) / atrNow > sp.maxStretch) continue;
-          if (htfBull && b.c > emaA[i] && emaA[i] >= emaA[i - 1] && rsiA[i] >= sp.rsiL.at(0) && rsiA[i] <= sp.rsiL.at(1)) {
-            if ((prev.c <= emaA[i - 1] && b.c > emaA[i]) || (rsiA[i - 1] < 51 && rsiA[i] >= 51 && b.c > b.o)) {
+          const macroBullBt = isFastBt ? (b.c > ema200A[i]) : true;
+          const macroBearBt = isFastBt ? (b.c < ema200A[i]) : true;
+          if (htfBull && macroBullBt && b.c > emaA[i] && emaA[i] > emaA[i - 1] && rsiA[i] >= sp.rsiL.at(0) && rsiA[i] <= sp.rsiL.at(1)) {
+            if ((prev.c <= emaA[i - 1] && b.c > emaA[i]) || (rsiA[i - 1] < 52 && rsiA[i] >= 52 && b.c > b.o)) {
               const entP = rawBars[i + 1].o;
-              activePos = { side: "LONG", lev: levUse, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + sp.tpMult * rDist, sl: entP - rDist, tp: entP + sp.tpMult * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              activePos = { side: "LONG", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + sp.tpMult * rDist, sl: entP - rDist, tp: entP + sp.tpMult * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
             }
-          } else if (htfBear && b.c < emaA[i] && emaA[i] <= emaA[i - 1] && rsiA[i] >= sp.rsiS.at(0) && rsiA[i] <= sp.rsiS.at(1)) {
+          } else if (htfBear && macroBearBt && b.c < emaA[i] && emaA[i] < emaA[i - 1] && rsiA[i] >= sp.rsiS.at(0) && rsiA[i] <= sp.rsiS.at(1)) {
             const dynBufM = Math.max(1.25 * atrNow, b.c * 0.045);
             if (tAsset === "OIL" && b.c <= oilFloorDyn + dynBufM) continue;
-            if ((prev.c >= emaA[i - 1] && b.c < emaA[i]) || (rsiA[i - 1] > 49 && rsiA[i] <= 49 && b.c < b.o)) {
+            if ((prev.c >= emaA[i - 1] && b.c < emaA[i]) || (rsiA[i - 1] > 48 && rsiA[i] <= 48 && b.c < b.o)) {
               const entP = rawBars[i + 1].o;
               const rawTpS = entP - sp.tpMult * rDist;
               const finalTpS = tAsset === "OIL" ? Math.max(rawTpS, oilFloorDyn) : rawTpS;
-              activePos = { side: "SHORT", lev: levUse, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: finalTpS, sl: entP + rDist, tp: finalTpS, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, pNet: 0 };
+              activePos = { side: "SHORT", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: finalTpS, sl: entP + rDist, tp: finalTpS, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
             }
           }
         }
@@ -5152,6 +5186,7 @@
     if (!cache || !resBox) return;
 
     let eq = cache.initCapBt;
+    let peakEqBt = cache.initCapBt;
     let vAcc = 0;
     let activeWins = 0, activeLosses = 0;
     let allGroupsHtml = "";
@@ -5169,6 +5204,8 @@
         const sideColor = tr.side === "LONG" ? "#4ade80" : "#f87171";
         const riskyBtMark = isRisky ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
 
+        const inDdBt = (eq < peakEqBt * 0.94);
+        const effLevBt = inDdBt ? Math.max(1, tr.lev - 1) : tr.lev;
         let mrg = 0;
         const entP = Number(tr.entry), slP = Number(tr.sl);
         if (cache.allocModeBt === "fixed") mrg = Math.min(eq, cache.allocValBt);
@@ -5176,16 +5213,21 @@
         else if (cache.allocModeBt === "percent") mrg = eq * (cache.allocValBt / 100);
         else {
           const slPct = (Math.abs(entP - slP) / Math.max(entP, 1e-8)) + 0.001;
-          const riskCap = (eq * 0.042) / Math.max(tr.lev * slPct, 1e-6);
-          mrg = Math.min(eq * 0.44, Math.max(eq * 0.08, riskCap), eq);
+          const maxPosBt = eq * 0.44 * (inDdBt ? 0.85 : 1.0);
+          const minPosBt = Math.max(1.5, eq * 0.08);
+          const riskCap = (eq * 0.042) / Math.max(effLevBt * slPct, 1e-6);
+          mrg = Math.min(maxPosBt, riskCap, eq);
+          if (mrg < minPosBt) mrg = Math.min(minPosBt, eq);
         }
         mrg = Math.round(Math.max(0, mrg) * 100) / 100;
-        const scaleRatio = tr.baseMargin > 0 ? (mrg / tr.baseMargin) : 1;
+        const levScale = tr.lev > 0 ? (effLevBt / tr.lev) : 1;
+        const scaleRatio = (tr.baseMargin > 0 ? (mrg / tr.baseMargin) : 1) * levScale;
         const feeScaled = Math.round(tr.baseFee * scaleRatio * 100) / 100;
         const pnlScaled = Math.round(tr.basePnl * scaleRatio * 100) / 100;
         const retScaled = Math.max(0, mrg + pnlScaled);
 
         eq = Math.round(Math.max(0, eq + pnlScaled) * 100) / 100;
+        if (eq > peakEqBt) peakEqBt = eq;
         if (cache.vaultOnBt && pnlScaled > 0 && eq > cache.baseCapBt) {
           const savedV = Math.round(Math.min(pnlScaled, eq - cache.baseCapBt) * cache.vaultPctBt * 100) / 100;
           if (eq >= savedV) {
