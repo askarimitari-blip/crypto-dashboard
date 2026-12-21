@@ -2729,42 +2729,8 @@
   }
 
   async function translateNewsInBrowser(enText, targetEl) {
-    const saveAndApplyFa = (rawFa) => {
-      const polished = refineFinancialPersian(rawFa);
-      if (targetEl) targetEl.textContent = polished;
-      try {
-        const cache = JSON.parse(localStorage.getItem("newsFaCache_v2") || "{}");
-        cache[enText] = polished;
-        const keys = Object.keys(cache);
-        if (keys.length > 200) delete cache[keys[0]];
-        localStorage.setItem("newsFaCache_v2", JSON.stringify(cache));
-      } catch (e) {}
-    };
-
-    try {
-      const gUrl = new Array("https://", "translate.googleapis.", "com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=", encodeURIComponent(enText)).join("");
-      const r = await fetch(gUrl);
-      if (r.ok) {
-        const j = await r.json();
-        const fa = (j && j[0] ? j[0].map(x => x[0]).join("") : "").trim();
-        if (fa && /[\u0600-\u06FF]/.test(fa)) {
-          saveAndApplyFa(fa);
-          return;
-        }
-      }
-    } catch (e) {}
-
-    // سرویس ترجمه پشتیبان در صورت محدود شدن درخواست‌ها در مرورگر کامپیوتر
-    try {
-      const mUrl = ["https://", "api.", "mymemory.", "translated.", "net/get?q=", encodeURIComponent(enText.slice(0, 480)), "&langpair=en|fa"].join("");
-      const rm = await fetch(mUrl);
-      if (rm.ok) {
-
-        const jm = await rm.json();
-        const fa2 = (jm && jm.responseData && jm.responseData.translatedText) ? String(jm.responseData.translatedText).trim() : "";
-        if (fa2 && /[\u0600-\u06FF]/.test(fa2)) saveAndApplyFa(fa2);
-      }
-    } catch (e) {}
+    // ترجمه اخبار به‌صورت متمرکز در سرور گوگل (code.gs) انجام می‌شود و مرورگر کاربر هیچ درخواست مستقیمی به سرویس‌های خارجی نمی‌زند
+    return;
   }
 
   function renderNewsBox() {
