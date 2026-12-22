@@ -5191,19 +5191,22 @@
     let allGroupsHtml = "";
     const srcSummarySet = new Set();
 
-    const parseBtSortTs = (tStr) => {
-      const m = String(tStr || "").match(/^(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
-      if (!m) return Number.MAX_SAFE_INTEGER;
-      return (Number(m[1]) * 31 + Number(m[2])) * 1440 + Number(m[3]) * 60 + Number(m[4]);
+    const parseBtOpenTs = (tStr, seqIdx) => {
+      const s = String(tStr || "").trim();
+      const mFull = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+      if (mFull) {
+        return Date.UTC(Number(mFull[1]), Number(mFull[2]) - 1, Number(mFull[3]), Number(mFull[4] || 0), Number(mFull[5] || 0));
+      }
+      return seqIdx * 60000;
     };
 
     const chronoAllTrades = new Array();
     (cache.groups || new Array()).forEach((grp, gIdx) => {
       srcSummarySet.add(grp.sourceExchange + " (" + grp.candleCount + ")");
-      grp.trades.forEach(tr => {
+      grp.trades.forEach((tr, tIdx) => {
         const isRisky = (tr.side === "SHORT" && (tr.asset === "BTC" || tr.asset === "USDJPY"));
         if (btIncludeRiskyDirections || !isRisky) {
-          chronoAllTrades.push({ tr, gIdx, isRisky, sortTs: parseBtSortTs(tr.closeTime) });
+          chronoAllTrades.push({ tr, gIdx, isRisky, sortTs: parseBtOpenTs(tr.openTime, tIdx) });
         }
       });
     });
@@ -5340,18 +5343,21 @@
     let peakEqBt = cache.initCapBt;
     let vAcc = 0;
     let totWins = 0, totLosses = 0;
-    const parseExSortTs = (tStr) => {
-      const m = String(tStr || "").match(/^(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/);
-      if (!m) return Number.MAX_SAFE_INTEGER;
-      return (Number(m[1]) * 31 + Number(m[2])) * 1440 + Number(m[3]) * 60 + Number(m[4]);
+    const parseExOpenTs = (tStr, seqIdx) => {
+      const s = String(tStr || "").trim();
+      const mFull = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+      if (mFull) {
+        return Date.UTC(Number(mFull[1]), Number(mFull[2]) - 1, Number(mFull[3]), Number(mFull[4] || 0), Number(mFull[5] || 0));
+      }
+      return seqIdx * 60000;
     };
 
     const chronoExList = new Array();
     cache.groups.forEach((grp, gIdx) => {
-      grp.trades.forEach(tr => {
+      grp.trades.forEach((tr, tIdx) => {
         const isRisky = (tr.side === "SHORT" && (tr.asset === "BTC" || tr.asset === "USDJPY"));
         if (btIncludeRiskyDirections || !isRisky) {
-          chronoExList.push({ tr, gIdx, isRisky, sortTs: parseExSortTs(tr.closeTime) });
+          chronoExList.push({ tr, gIdx, isRisky, sortTs: parseExOpenTs(tr.openTime, tIdx) });
         }
       });
     });
