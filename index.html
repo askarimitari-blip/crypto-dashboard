@@ -112,9 +112,9 @@
       #assets-cards-grid { grid-template-columns: 1fr 1fr !important; gap: 7px !important; }
       #card-asset-oil { grid-column: 1 / -1; width: 52%; justify-self: center; }
       #btn-toggle-calendar { height: 36px !important; font-size: 10px !important; padding: 0 4px !important; gap: 3px !important; }
-      .bt-summary-strip { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; padding: 7px 9px !important; }
-      .bt-summary-stats-row { flex: none !important; width: 100% !important; gap: 4px 10px !important; line-height: 1.55 !important; }
-      .bt-summary-actions { width: 100%; justify-content: flex-end !important; border-top: 1px dashed #334155; padding-top: 5px; margin-top: 1px; }
+      .bt-summary-strip { flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 6px 8px !important; padding: 7px 9px !important; }
+      .bt-summary-stats-row { display: contents !important; }
+      .bt-summary-actions { display: inline-flex !important; align-items: center !important; gap: 6px !important; margin-right: auto !important; }
       .sr-sub-brk { display: block; font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
       .grid-3 { gap: 6px !important; align-items: stretch !important; }
       .grid-2 { align-items: end !important; }
@@ -2590,6 +2590,7 @@
   }
 
   function onAutoTradeChange() {
+    clearBacktestResults();
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
     const isAuto = document.getElementById("auto").value === "true";
@@ -2755,20 +2756,34 @@
         targetEl.textContent = refineFinancialPersian(cache[enText]);
         return;
       }
-      const gUrl = ["https://", "translate.googleapis.", "com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=", encodeURIComponent(enText)].join("");
-      const r = await fetch(gUrl);
-      if (r.ok) {
+      const saveFaHit = (rawFa) => {
+        const polished = refineFinancialPersian(rawFa);
+        targetEl.textContent = polished;
+        cache[enText] = polished;
+        const keys = Object.keys(cache);
+        if (keys.length > 250) delete cache[keys[0]];
+        localStorage.setItem("newsFaCache_v2", JSON.stringify(cache));
+      };
+      const tryGoogleTr = async () => {
+        const gUrl = ["https://", "translate.googleapis.", "com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=", encodeURIComponent(enText)].join("");
+        const r = await fetch(gUrl);
+        if (!r.ok) throw new Error("g_fail");
         const j = await r.json();
         const fa = (j && j[0] ? j[0].map(x => x[0]).join("") : "").trim();
-        if (fa && /[\u0600-\u06FF]/.test(fa)) {
-          const polished = refineFinancialPersian(fa);
-          targetEl.textContent = polished;
-          cache[enText] = polished;
-          const keys = Object.keys(cache);
-          if (keys.length > 250) delete cache[keys[0]];
-          localStorage.setItem("newsFaCache_v2", JSON.stringify(cache));
-        }
-      }
+        if (!fa || !/[\u0600-\u06FF]/.test(fa)) throw new Error("g_empty");
+        return fa;
+      };
+      const tryMyMemoryTr = async () => {
+        const mUrl = ["https://", "api.", "mymemory.", "translated.", "net/get?q=", encodeURIComponent(enText.slice(0, 480)), "&langpair=en|fa"].join("");
+        const r = await fetch(mUrl);
+        if (!r.ok) throw new Error("m_fail");
+        const j = await r.json();
+        const fa = (j && j.responseData && j.responseData.translatedText) ? String(j.responseData.translatedText).trim() : "";
+        if (!fa || !/[\u0600-\u06FF]/.test(fa)) throw new Error("m_empty");
+        return fa;
+      };
+      const fastFa = await Promise.any([tryGoogleTr(), tryMyMemoryTr()]);
+      if (fastFa) saveFaHit(fastFa);
     } catch (e) {}
   }
 
@@ -5396,25 +5411,27 @@
 
     const basisBadge = document.getElementById("bt-basis-badge");
     if (basisBadge) {
-      basisBadge.style.display = "inline-block";
+      basisBadge.style.display = "inline-flex";
+      basisBadge.style.alignItems = "center";
+      basisBadge.style.gap = "4px";
+      basisBadge.style.background = "#1e293b";
+      basisBadge.style.border = "1px solid #475569";
+      basisBadge.style.padding = "3px 8px";
+      basisBadge.style.borderRadius = "8px";
       if (cache.isAutoMode) {
         basisBadge.innerText = cache.isMulti5 ? "🤖 مبنای خودکار (۵ بازاری)" : "🤖 مبنای خودکار (تکی)";
-        basisBadge.style.background = "#052e16";
-        basisBadge.style.border = "1px solid #22c55e";
-        basisBadge.style.color = "#86efac";
+        basisBadge.style.color = "#4ade80";
         basisBadge.title = "شبیه‌سازی بر اساس قوانین کامل معاملات خودکار انجام شده است.";
       } else {
         basisBadge.innerText = "🖐️ مبنای دستی (متفاوت با خودکار)";
-        basisBadge.style.background = "#451a03";
-        basisBadge.style.border = "1px solid #f59e0b";
-        basisBadge.style.color = "#fde68a";
+        basisBadge.style.color = "#fbbf24";
         basisBadge.title = "این بک‌تست بر اساس قوانین و تنظیمات معاملات دستی محاسبه شده و با استراتژی خودکار متفاوت است.";
       }
     }
     const modeNoticeHtml = "";
 
-    const summaryStrip = "<div class='bt-summary-strip' style='display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:11px;'>" +
-      "<div class='bt-summary-stats-row' style='display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; flex:1; line-height:1.55;'>" +
+    const summaryStrip = "<div class='bt-summary-strip' style='display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 12px; margin-bottom:8px; font-size:11px;'>" +
+      "<div class='bt-summary-stats-row' style='display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 22px; flex:1; line-height:1.65;'>" +
         "<span style='white-space:nowrap;'>📊 معاملات: <b style='color:#38bdf8;'>" + activeCount + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
         "<span style='white-space:nowrap;'>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
         "<span style='white-space:nowrap;'>💰 موجودی فعال: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
