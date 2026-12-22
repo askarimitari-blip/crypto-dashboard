@@ -1244,7 +1244,7 @@
     '    if (!symStr.startsWith("AUTO_5") && !symStr.startsWith("PAPER_5") && !newSet.auto_trade) {',
     '      try { UrlFetchApp.fetch(["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join(""), { muteHttpExceptions: true }); } catch (err) {}',
     '    }',
-    '    return ContentService.createTextOutput(\'{"ok":true}\').setMimeType(ContentService.MimeType.JSON);',
+    '    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);',
     '  } else if (incoming.action === "check_exchange_rules") {',
     '    const comp = checkExchangeComplianceAndNews(incoming.exchange);',
     '    return ContentService.createTextOutput(JSON.stringify({ ok: true, compliance: comp })).setMimeType(ContentService.MimeType.JSON);',
@@ -1306,7 +1306,7 @@
     '    if (incoming.last_notif) current.last_notif = incoming.last_notif;',
     '  }',
     '  sh.getRange("A1").setValue(JSON.stringify(current));',
-    '  return ContentService.createTextOutput(\'{"ok":true}\').setMimeType(ContentService.MimeType.JSON);',
+    '  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);',
     '}'
   ].join("\n");
 
