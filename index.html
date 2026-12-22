@@ -106,11 +106,14 @@
     .num-step-btn:active { background: #0284c7; color: #ffffff; transform: none; }
 
 
+    #btn-toggle-calendar { height: 42px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; padding: 3px 8px !important; }
     @media (max-width: 600px) {
       #news-shield-bar > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 6px 8px !important; font-size: 11px !important; }
       #assets-cards-grid { grid-template-columns: 1fr 1fr !important; gap: 7px !important; }
       #card-asset-oil { grid-column: 1 / -1; width: 52%; justify-self: center; }
-      #btn-toggle-calendar { height: auto !important; min-height: 36px; white-space: normal !important; line-height: 1.35; padding: 5px 6px !important; font-size: 11px !important; }
+      #btn-toggle-calendar { height: 38px !important; font-size: 10.5px !important; padding: 2px 4px !important; }
+      .bt-summary-strip { flex-direction: column !important; align-items: stretch !important; }
+      .bt-summary-actions { width: 100%; justify-content: flex-end !important; border-top: 1px dashed #334155; padding-top: 6px; margin-top: 2px; }
       .sr-sub-brk { display: block; font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
       .grid-3 { gap: 6px !important; align-items: stretch !important; }
       .grid-2 { align-items: end !important; }
@@ -573,21 +576,22 @@
           <button type="button" id="btn-chart-oil" class="tab-btn" style="padding:6px 10px; min-width:65px;" onclick="setChartAsset('OIL', true)">🛢️ OIL</button>
         </div>
       </div>
-      <div class="chart-toggles">
+      <div class="chart-toggles" style="align-items:center;">
         <label><input type="checkbox" id="chk-live" checked onchange="redrawChart()"> قیمت لحظه‌ای</label>
         <label><input type="checkbox" id="chk-ema" checked onchange="redrawChart()"> <span id="ema-chk-label">خط EMA(100)</span></label>
         <label><input type="checkbox" id="chk-sup" checked onchange="redrawChart()"> حمایت‌ها</label>
         <label><input type="checkbox" id="chk-res" checked onchange="redrawChart()"> مقاومت‌ها</label>
         <label><input type="checkbox" id="chk-rsi" checked onchange="redrawChart()"> <span id="rsi-chk-label">پنجره RSI(14)</span></label>
         <span id="chart-loading-badge" class="chart-loading-pill"><span class="spin-mini"></span><span>در حال آپدیت</span></span>
+        <button type="button" id="btn-chart-lock" onclick="toggleChartLock()" style="margin-right:auto; background:#0f172a; border:1.5px solid #ef4444; color:#fca5a5; border-radius:6px; padding:4px 8px; font-size:10.5px; font-weight:bold; cursor:pointer; white-space:nowrap; display:inline-flex; align-items:center; gap:4px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>نمودار قفل</span></button>
       </div>
       <div style="position:relative; width:100%;">
         <canvas id="priceChart"></canvas>
-        <button type="button" onclick="changePriceZoom(0.82)" title="زوم بیشتر قیمت" style="position:absolute; top:8px; right:8px; width:18px; height:18px; padding:0; font-size:11px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">+</button>
-        <button type="button" onclick="changePriceZoom(1.22)" title="زوم کمتر قیمت" style="position:absolute; bottom:32px; right:8px; width:18px; height:18px; padding:0; font-size:11px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">−</button>
-        <button type="button" onclick="changeZoom(12)" title="نمایش زمان بیشتر" style="position:absolute; bottom:6px; left:10px; width:18px; height:18px; padding:0; font-size:10px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">◀</button>
-        <button type="button" onclick="changeZoom(-12)" title="زوم روی زمان کمتر" style="position:absolute; bottom:6px; right:76px; width:18px; height:18px; padding:0; font-size:10px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">▶</button>
-        <button type="button" onclick="resetZoom()" title="بازگشت به پیش‌فرض" style="position:absolute; top:8px; left:10px; padding:1px 6px; font-size:10px; background:rgba(30,41,59,0.85); color:#38bdf8; border:1px solid #334155; border-radius:4px; box-shadow:none;">⟲ پیش‌فرض</button>
+        <button type="button" class="chart-zoom-ctrl" onclick="changePriceZoom(0.82)" title="زوم بیشتر قیمت" style="position:absolute; top:8px; right:8px; width:18px; height:18px; padding:0; font-size:11px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">+</button>
+        <button type="button" class="chart-zoom-ctrl" onclick="changePriceZoom(1.22)" title="زوم کمتر قیمت" style="position:absolute; bottom:32px; right:8px; width:18px; height:18px; padding:0; font-size:11px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">−</button>
+        <button type="button" class="chart-zoom-ctrl" onclick="changeZoom(12)" title="نمایش زمان بیشتر" style="position:absolute; bottom:6px; left:10px; width:18px; height:18px; padding:0; font-size:10px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">◀</button>
+        <button type="button" class="chart-zoom-ctrl" onclick="changeZoom(-12)" title="زوم روی زمان کمتر" style="position:absolute; bottom:6px; right:76px; width:18px; height:18px; padding:0; font-size:10px; line-height:1; background:rgba(30,41,59,0.85); color:#94a3b8; border:1px solid #475569; border-radius:4px; box-shadow:none;">▶</button>
+        <button type="button" class="chart-zoom-ctrl" onclick="resetZoom()" title="بازگشت به پیش‌فرض" style="position:absolute; top:8px; left:10px; padding:1px 6px; font-size:10px; background:rgba(30,41,59,0.85); color:#38bdf8; border:1px solid #334155; border-radius:4px; box-shadow:none;">⟲ پیش‌فرض</button>
       </div>
       <div id="chart-inspector" style="margin-top:8px; background:#0f172a; border:1px solid #38bdf8; border-radius:8px; padding:10px; font-size:12px; text-align:center; color:#e2e8f0;">
         👆 برای مشاهده جزئیات کامل، روی هر <b>کندل</b> یا <b>خط حمایت/مقاومت</b> کلیک یا لمس کنید (یا با دو انگشت / درگ موس زوم و جابجا شوید).
@@ -618,10 +622,10 @@
   </div>
 
   <div class="tab-content" id="tab-2">
-    <div class="card" style="overflow-x:auto;">
+    <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; width:100%;">
         <h4 style="margin:0; color:#38bdf8;">🔔 اعلان‌های از دست رفته و وضعیت صندوق امن</h4>
-        <div style="display:flex; align-items:center; gap:6px; margin-right:auto;">
+        <div style="display:flex; align-items:center; gap:6px; margin-right:auto; flex-wrap:wrap;">
           <select id="filter-missed-market" onchange="onMarketFilterChange()" style="width:auto; min-width:125px; margin:0; padding:5px 8px; font-size:11px; direction:rtl;">
             <option value="ALL" selected>🌐 همه بازارها</option>
             <option value="BTC">₿ بیت‌کوین (BTC)</option>
@@ -633,22 +637,24 @@
           <button type="button" onclick="deleteSelectedMissed()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🗑️ حذف موارد انتخاب‌شده</button>
         </div>
       </div>
-      <table>
-        <thead>
-          <tr>
-            <th style="width:32px;"><input type="checkbox" id="chk-missed-all" onchange="toggleAllMissedCheckboxes(this.checked)" title="انتخاب / لغو انتخاب همه" style="width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;"></th>
-            <th>زمان</th>
-            <th>نماد</th>
-            <th>جهت / اهرم / تایم‌فریم</th>
-            <th>مبلغ پیشنهادی</th>
-            <th>کارمزد</th>
-            <th>ورود / &rlm;SL / &rlm;TP</th>
-            <th>صندوق (اولیه / نهایی)</th>
-            <th style="width:54px;">🎯 نتیجه</th>
-          </tr>
-        </thead>
-        <tbody id="missed-body"><tr><td colspan="9">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
-      </table>
+      <div style="max-height:62vh; overflow-x:auto; overflow-y:auto; border:1px solid #334155; border-radius:8px;">
+        <table style="margin-top:0;">
+          <thead style="position:sticky; top:0; z-index:4;">
+            <tr>
+              <th style="width:32px;"><input type="checkbox" id="chk-missed-all" onchange="toggleAllMissedCheckboxes(this.checked)" title="انتخاب / لغو انتخاب همه" style="width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;"></th>
+              <th>زمان</th>
+              <th>نماد</th>
+              <th>جهت / اهرم / تایم‌فریم</th>
+              <th>مبلغ پیشنهادی</th>
+              <th>کارمزد</th>
+              <th>ورود / &rlm;SL / &rlm;TP</th>
+              <th>صندوق (اولیه / نهایی)</th>
+              <th style="width:54px;">🎯 نتیجه</th>
+            </tr>
+          </thead>
+          <tbody id="missed-body"><tr><td colspan="9">اعلان از دست رفته‌ای ثبت نشده است.</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -662,10 +668,10 @@
         آمار پایه مرجع استراتژی ۵ بازاری (۲۰۲۰ تا کنون): <b>۱۶۱ معامله (۱۱۳ سود / ۴۸ زیان | نرخ برد پایه: ۷۰.۲٪)</b>. این شاخص به‌صورت کاملاً مستقل در پس‌زمینه پایش می‌شود و معاملات دستی یا تنظیمات کاربر هیچ تاثیری بر آن ندارند.
       </div>
     </div>
-    <div class="card" style="overflow-x:auto;">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; width:100%;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; width:100%;">
         <h4 style="margin:0; color:#38bdf8; font-size:13px;">📜 گزارش کامل معاملات و صندوق امن</h4>
-        <div style="display:flex; align-items:center; gap:6px; margin-right:auto;">
+        <div style="display:flex; align-items:center; gap:6px; margin-right:auto; flex-wrap:wrap;">
           <select id="filter-trades-market" onchange="onMarketFilterChange()" style="width:auto; min-width:125px; margin:0; padding:4px 8px; font-size:11px; direction:rtl;">
             <option value="ALL" selected>🌐 همه بازارها</option>
             <option value="BTC">₿ بیت‌کوین (BTC)</option>
@@ -677,10 +683,12 @@
           <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap;" onclick="exportExcel()">📥 اکسل</button>
         </div>
       </div>
-      <table>
-        <thead><tr><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
-        <tbody id="trades-body"><tr><td colspan="11">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
-      </table>
+      <div style="max-height:60vh; overflow-x:auto; overflow-y:auto; border:1px solid #334155; border-radius:8px;">
+        <table style="margin-top:0;">
+          <thead style="position:sticky; top:0; z-index:4;"><tr><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
+          <tbody id="trades-body"><tr><td colspan="11">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
@@ -2434,6 +2442,7 @@
   }
 
   function onAnySettingChange() {
+    clearBacktestResults();
     enforceAllRules();
     renderPrimaryStats();
     if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
@@ -2508,6 +2517,7 @@
   }
 
   function setChartTimeframe(tf) {
+    clearBacktestResults();
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
     activeChartTf = tf;
@@ -2524,6 +2534,7 @@
   }
 
   function setChartAsset(asset, manual, fromTopCard) {
+    if (manual || fromTopCard) clearBacktestResults();
     const symEl = document.getElementById("symbol");
     const assetToSymMap = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
     if (fromTopCard && assetToSymMap[asset] && symEl.value !== assetToSymMap[asset]) {
@@ -2767,7 +2778,7 @@
 
     const rawItems = (ns.by_market && Array.isArray(ns.by_market[scope])) ? ns.by_market[scope].slice() : new Array();
     const sevWeight = { HIGH: 1, RED: 1, MEDIUM: 2, YELLOW: 2, LOW: 3, GREEN: 3 };
-    const items = rawItems.sort((a, b) => (sevWeight[a.severity || a.level || "LOW"] || 3) - (sevWeight[b.severity || b.level || "LOW"] || 3));
+    const items = rawItems.sort((a, b) => ((sevWeight[a.severity] || sevWeight[a.level] || 3) - (sevWeight[b.severity] || sevWeight[b.level] || 3)) || ((b.impact_score || 0) - (a.impact_score || 0)));
     const shEl = document.getElementById("shield-status");
     const etaEl = document.getElementById("turbulence-eta");
 
@@ -2799,8 +2810,11 @@
     const listDiv = document.getElementById("news-items-container");
     const btnAll = document.getElementById("btn-all-news");
     const cntAll = document.getElementById("all-news-count");
+    const scopeChanged = (lastRenderedNewsScope !== scope);
+    lastRenderedNewsScope = scope;
     listDiv.innerHTML = "";
     listDiv.style.display = "block";
+    if (scopeChanged) listDiv.scrollTop = 0;
 
     if (!items.length) {
       listDiv.style.overflowY = "hidden";
@@ -2829,12 +2843,13 @@
       row.className = "news-item-row news-sev-" + sev;
 
       const tSpan = document.createElement("span");
-      tSpan.style.cssText = "color:#f8fafc; flex:1; min-width:210px;";
+      tSpan.style.cssText = "color:#f8fafc; flex:1; min-width:210px; transition:opacity 0.2s ease;";
       const enText = it.title_en || it.title_fa || "";
       const cachedFa = getCachedFaTranslation(enText, it.title_fa);
       tSpan.textContent = cachedFa;
-      if (cachedFa === enText && /[a-zA-Z]{4,}/.test(enText) && idx < 6) {
-        setTimeout(() => translateNewsInBrowser(enText, tSpan), idx * 450);
+      if (cachedFa === enText && /[a-zA-Z]{4,}/.test(enText)) {
+        tSpan.style.opacity = "0.75";
+        translateNewsInBrowser(enText, tSpan).finally(() => { tSpan.style.opacity = "1"; });
       }
       row.appendChild(tSpan);
 
@@ -3315,6 +3330,7 @@
     };
 
     canvas.addEventListener("mousedown", function(ev) {
+      if (isChartInteractionLocked) return;
       if (ev.button !== 0 || !isInsidePlot(ev.clientX, ev.clientY)) return;
       chartDragState.active = true;
       chartDragState.moved = false;
@@ -3348,13 +3364,14 @@
     });
 
     canvas.addEventListener("wheel", function(ev) {
-      if (!isInsidePlot(ev.clientX, ev.clientY)) return;
+      if (isChartInteractionLocked || !isInsidePlot(ev.clientX, ev.clientY)) return;
       ev.preventDefault();
       if (ev.shiftKey) changePriceZoom(ev.deltaY > 0 ? 1.12 : 0.88);
       else changeZoom(ev.deltaY > 0 ? 5 : -5);
     }, { passive: false });
 
     canvas.addEventListener("touchstart", function(ev) {
+      if (isChartInteractionLocked) return;
       if (ev.touches.length === 2) {
         if (!isInsidePlot(ev.touches[0].clientX, ev.touches[0].clientY)) return;
         hideHand();
@@ -3441,9 +3458,31 @@
     });
   }
 
-  function changeZoom(d) { zoomCount = Math.min(150, Math.max(15, zoomCount + d)); redrawChart(); }
-  function changePriceZoom(f) { priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * f)); redrawChart(); }
-  function resetZoom() { zoomCount = 50; panOffset = 0; priceZoom = 1.0; pricePanOffset = 0; selectedSrLine = null; redrawChart(); }
+  let isChartInteractionLocked = true;
+  function applyChartLockUI() {
+    const btn = document.getElementById("btn-chart-lock");
+    if (btn) {
+      const svgOpen = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='3' y='11' width='13' height='10' rx='2'/><path d='M13 11V7a4 4 0 0 1 8 0v4'/></svg>";
+      const svgClosed = "<svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><rect x='5' y='11' width='14' height='10' rx='2'/><path d='M8 11V7a4 4 0 0 1 8 0v4'/></svg>";
+      btn.innerHTML = isChartInteractionLocked ? (svgClosed + "<span>نمودار قفل</span>") : (svgOpen + "<span>نمودار آزاد</span>");
+      btn.style.borderColor = isChartInteractionLocked ? "#ef4444" : "#f59e0b";
+      btn.style.color = isChartInteractionLocked ? "#fca5a5" : "#fbbf24";
+    }
+    document.querySelectorAll(".chart-zoom-ctrl").forEach(b => {
+      b.style.opacity = isChartInteractionLocked ? "0.35" : "1";
+      b.style.pointerEvents = isChartInteractionLocked ? "none" : "auto";
+    });
+  }
+  function toggleChartLock() {
+    isChartInteractionLocked = !isChartInteractionLocked;
+    applyChartLockUI();
+    showSaveToast(isChartInteractionLocked ? "🔒 جابجایی و زوم نمودار قفل شد" : "🔑 جابجایی و زوم نمودار آزاد شد");
+  }
+  setTimeout(applyChartLockUI, 150);
+
+  function changeZoom(d) { if (isChartInteractionLocked) return; zoomCount = Math.min(150, Math.max(15, zoomCount + d)); redrawChart(); }
+  function changePriceZoom(f) { if (isChartInteractionLocked) return; priceZoom = Math.min(3.0, Math.max(0.25, priceZoom * f)); redrawChart(); }
+  function resetZoom() { if (isChartInteractionLocked) return; zoomCount = 50; panOffset = 0; priceZoom = 1.0; pricePanOffset = 0; selectedSrLine = null; redrawChart(); }
 
   async function evaluateIncrementalStrategyAudit() {
     const sumBox = document.getElementById("strategy-audit-summary");
@@ -3572,7 +3611,9 @@
     const btn = document.getElementById("btn-toggle-calendar");
     if (sel) sel.value = tz;
     if (btn) {
-      btn.innerText = cal === "JALALI" ? "📅 تقویم هجری شمسی (روز-ماه)" : "📅 تقویم میلادی (روز-ماه)";
+      btn.innerHTML = cal === "JALALI"
+        ? "<span>تقویم هجری شمسی</span><span style='font-size:12px;'>📅</span>"
+        : "<span>تقویم میلادی</span><span style='font-size:12px;'>📅</span>";
       btn.style.borderColor = cal === "JALALI" ? "#22c55e" : "#38bdf8";
       btn.style.color = cal === "JALALI" ? "#4ade80" : "#fbbf24";
     }
@@ -3581,7 +3622,10 @@
   function refreshAllVisibleTimes() {
     if (window.latestAllStateSnapshot) updateExtraTabs(window.latestAllStateSnapshot);
     if (window.latestBacktestCache) renderBacktestTableFromCache();
-    if (document.getElementById("tab-1").classList.contains("active")) redrawChart();
+    if (document.getElementById("close-pos-modal").style.display === "flex") openClosePositionsModal();
+    if (document.getElementById("start-trade-modal").style.display === "flex") openStartTradeModal();
+    renderNewsBox();
+    redrawChart();
   }
 
   function onDisplayTimePrefsChange() {
@@ -5329,15 +5373,15 @@
       ? "<div style='background:#052e16; border:1px solid #22c55e; color:#86efac; border-radius:7px; padding:6px 10px; margin-bottom:8px; font-size:11px;'>🤖 <b>مبنای شبیه‌سازی:</b> استراتژی کامل معاملات خودکار (" + (cache.isMulti5 ? "سبد هوشمند ۵ بازاری" : "تک‌بازار خودکار") + ")</div>"
       : "<div style='background:#451a03; border:1px solid #f59e0b; color:#fde68a; border-radius:7px; padding:6px 10px; margin-bottom:8px; font-size:11px;'>🖐️ <b>توجه:</b> این بک‌تست بر اساس قوانین و تنظیمات <b>معاملات دستی</b> محاسبه شده است و خروجی آن با نتایج <b>استراتژی معاملات خودکار</b> متفاوت می‌باشد.</div>";
 
-    const summaryStrip = "<div style='display:flex; align-items:center; justify-content:space-between; gap:10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 12px; margin-bottom:9px; font-size:11px;'>" +
-      "<div style='display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; flex:1; line-height:1.7;'>" +
+    const summaryStrip = "<div class='bt-summary-strip' style='display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 10px; margin-bottom:9px; font-size:11px;'>" +
+      "<div style='display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; flex:1 1 220px; line-height:1.7;'>" +
         "<span style='white-space:nowrap;'>📊 معاملات نمایش‌داده‌شده: <b style='color:#38bdf8;'>" + activeCount + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
         "<span style='white-space:nowrap;'>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
         "<span style='white-space:nowrap;'>💰 موجودی فعال: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
         "<span style='white-space:nowrap;'>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
         "<span style='white-space:nowrap;'>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
       "</div>" +
-      "<div style='display:flex; align-items:center; gap:6px; flex-shrink:0;'>" +
+      "<div class='bt-summary-actions' style='display:flex; align-items:center; gap:6px; margin-right:auto;'>" +
         "<button type='button' class='btn-excel' onclick='exportBacktestExcel()' title='خروجی اکسل مهندسی‌شده از نتایج نمایش‌داده‌شده' style='padding:4px 9px; font-size:10.5px; white-space:nowrap; height:24px;'>📥 اکسل</button>" +
         "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; padding:0; font-size:12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
       "</div>" +
