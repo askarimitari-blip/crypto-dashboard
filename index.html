@@ -5862,8 +5862,10 @@
           });
           navigator.mediaSession.playbackState = "playing";
           try {
-            navigator.mediaSession.setActionHandler("play", () => { bgMediaAudioEl.play().catch(() => {}); });
-            navigator.mediaSession.setActionHandler("pause", () => { bgMediaAudioEl.play().catch(() => {}); });
+            if (typeof navigator.mediaSession.setActionHandler === "function") {
+              navigator.mediaSession.setActionHandler("play", function() { if (bgMediaAudioEl) bgMediaAudioEl.play().catch(function() {}); });
+              navigator.mediaSession.setActionHandler("pause", function() { if (bgMediaAudioEl) bgMediaAudioEl.play().catch(function() {}); });
+            }
           } catch (msErr) {}
         }
       }
