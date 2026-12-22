@@ -108,11 +108,9 @@
 
     @media (max-width: 600px) {
       #news-shield-bar > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 6px 8px !important; font-size: 11px !important; }
-      #assets-cards-grid { grid-template-columns: 1fr 1fr !important; gap: 7px !important; }
+      #assets-cards-grid { grid-template-columns: 1fr 1fr !important; }
       #card-asset-oil { grid-column: 1 / -1; width: 52%; justify-self: center; }
-      #btn-toggle-calendar { height: auto !important; min-height: 36px; white-space: normal !important; line-height: 1.35; padding: 5px 6px !important; font-size: 11px !important; }
-      .sr-sub-brk { display: block; font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
-      .grid-3 { gap: 6px !important; align-items: stretch !important; }
+      .grid-3 { gap: 6px !important; align-items: end !important; }
       .grid-2 { align-items: end !important; }
       .grid-3 label, .grid-2 label { font-size: 10px !important; line-height: 1.35 !important; margin-top: 6px !important; margin-bottom: 4px !important; }
       .grid-3 input, .grid-3 select, .grid-2 input, .grid-2 select { padding: 7px 5px !important; font-size: 11px !important; height: 36px !important; margin-top: 0 !important; touch-action: manipulation; }
@@ -349,14 +347,14 @@
         </div>
       </div>
 
-      <div class="grid-3" style="margin: 10px 0; align-items: stretch;">
-        <div class="box" style="display:flex; flex-direction:column; justify-content:space-between; min-height:54px;"><div>وضعیت روند اصلی</div><b id="trend-box" style="font-size:13px;">---</b></div>
-        <div class="box" style="display:flex; flex-direction:column; justify-content:space-between; min-height:54px;"><div id="ema-title-lbl">اندیکاتور EMA(100)</div><b id="ema-box" style="color:#38bdf8; direction:ltr;">---</b></div>
-        <div class="box" style="display:flex; flex-direction:column; justify-content:space-between; min-height:54px;"><div id="rsi-title-lbl">اندیکاتور RSI(14)</div><b id="rsi-box" style="color:#fbbf24; direction:ltr;">---</b></div>
+      <div class="grid-3" style="margin: 10px 0;">
+        <div class="box"><div>وضعیت روند اصلی</div><b id="trend-box" style="font-size:13px;">---</b></div>
+        <div class="box"><div id="ema-title-lbl">اندیکاتور EMA(100)</div><b id="ema-box" style="color:#38bdf8; direction:ltr;">---</b></div>
+        <div class="box"><div id="rsi-title-lbl">اندیکاتور RSI(14)</div><b id="rsi-box" style="color:#fbbf24; direction:ltr;">---</b></div>
       </div>
-      <div class="grid-2" style="align-items: stretch;">
-        <div class="box" style="display:flex; flex-direction:column; justify-content:space-between; min-height:58px;"><div>🟢 حمایت‌های کلیدی <span class="sr-sub-brk">(زیر قیمت)</span></div><div id="sup" style="color:#4ade80; direction:ltr; margin-top:4px;">---</div></div>
-        <div class="box" style="display:flex; flex-direction:column; justify-content:space-between; min-height:58px;"><div>🔴 مقاومت‌های کلیدی <span class="sr-sub-brk">(بالای قیمت)</span></div><div id="res" style="color:#f87171; direction:ltr; margin-top:4px;">---</div></div>
+      <div class="grid-2">
+        <div class="box"><div>🟢 حمایت‌های کلیدی (زیر قیمت)</div><div id="sup" style="color:#4ade80; direction:ltr; margin-top:4px;">---</div></div>
+        <div class="box"><div>🔴 مقاومت‌های کلیدی (بالای قیمت)</div><div id="res" style="color:#f87171; direction:ltr; margin-top:4px;">---</div></div>
       </div>
     </div>
 
@@ -1022,7 +1020,6 @@
         setGateStatusMsg("ℹ️ شناسه شما هنوز در لیست کاربران ثبت نشده است؛ نام خود را وارد کرده و دکمه «بررسی مجوز / ثبت درخواست» را بزنید.", "#38bdf8");
       }
     } catch (e) {
-      if (isSilentBg) return;
       setGateStatusMsg("🔴 خطا در ارتباط با سرور بررسی مجوز. لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.", "#ef4444");
     } finally {
       btn.disabled = false;
@@ -1244,7 +1241,7 @@
     '    if (!symStr.startsWith("AUTO_5") && !symStr.startsWith("PAPER_5") && !newSet.auto_trade) {',
     '      try { UrlFetchApp.fetch(["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join(""), { muteHttpExceptions: true }); } catch (err) {}',
     '    }',
-    '    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);',
+    '    return ContentService.createTextOutput(\'{"ok":true}\').setMimeType(ContentService.MimeType.JSON);',
     '  } else if (incoming.action === "check_exchange_rules") {',
     '    const comp = checkExchangeComplianceAndNews(incoming.exchange);',
     '    return ContentService.createTextOutput(JSON.stringify({ ok: true, compliance: comp })).setMimeType(ContentService.MimeType.JSON);',
@@ -1306,7 +1303,7 @@
     '    if (incoming.last_notif) current.last_notif = incoming.last_notif;',
     '  }',
     '  sh.getRange("A1").setValue(JSON.stringify(current));',
-    '  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);',
+    '  return ContentService.createTextOutput(\'{"ok":true}\').setMimeType(ContentService.MimeType.JSON);',
     '}'
   ].join("\n");
 
@@ -2732,31 +2729,10 @@
   }
 
   async function translateNewsInBrowser(enText, targetEl) {
-    if (!enText || !targetEl) return;
-    try {
-      const cache = JSON.parse(localStorage.getItem("newsFaCache_v2") || "{}");
-      if (cache[enText]) {
-        targetEl.textContent = refineFinancialPersian(cache[enText]);
-        return;
-      }
-      const gUrl = ["https://", "translate.googleapis.", "com/translate_a/single?client=gtx&sl=en&tl=fa&dt=t&q=", encodeURIComponent(enText)].join("");
-      const r = await fetch(gUrl);
-      if (r.ok) {
-        const j = await r.json();
-        const fa = (j && j[0] ? j[0].map(x => x[0]).join("") : "").trim();
-        if (fa && /[\u0600-\u06FF]/.test(fa)) {
-          const polished = refineFinancialPersian(fa);
-          targetEl.textContent = polished;
-          cache[enText] = polished;
-          const keys = Object.keys(cache);
-          if (keys.length > 250) delete cache[keys[0]];
-          localStorage.setItem("newsFaCache_v2", JSON.stringify(cache));
-        }
-      }
-    } catch (e) {}
+    // ترجمه اخبار به‌صورت متمرکز در سرور گوگل (code.gs) انجام می‌شود و مرورگر کاربر هیچ درخواست مستقیمی به سرویس‌های خارجی نمی‌زند
+    return;
   }
 
-  let lastRenderedNewsScope = "";
   function renderNewsBox() {
     const scope = String(activeChartAsset || "BTC").toUpperCase();
     const labelMap = { "BTC": "₿ بیت‌کوین", "GOLD": "🪙 طلا", "OIL": "🛢️ نفت خام", "SP500": "📈 S&P 500", "USDJPY": "💱 دلار/ین" };
@@ -2766,9 +2742,7 @@
     const vixNum = ns.vix !== null && ns.vix !== undefined ? Number(ns.vix) : 0;
     document.getElementById("vix-val").innerText = vixNum > 0 ? vixNum.toFixed(2) : "---";
 
-    const rawItems = (ns.by_market && Array.isArray(ns.by_market[scope])) ? ns.by_market[scope].slice() : new Array();
-    const sevWeight = { HIGH: 1, RED: 1, MEDIUM: 2, YELLOW: 2, LOW: 3, GREEN: 3 };
-    const items = rawItems.sort((a, b) => (sevWeight[a.severity || a.level || "LOW"] || 3) - (sevWeight[b.severity || b.level || "LOW"] || 3));
+    const items = (ns.by_market && Array.isArray(ns.by_market[scope])) ? ns.by_market[scope] : new Array();
     const shEl = document.getElementById("shield-status");
     const etaEl = document.getElementById("turbulence-eta");
 
@@ -2800,11 +2774,8 @@
     const listDiv = document.getElementById("news-items-container");
     const btnAll = document.getElementById("btn-all-news");
     const cntAll = document.getElementById("all-news-count");
-    const scopeChanged = (lastRenderedNewsScope !== scope);
-    lastRenderedNewsScope = scope;
     listDiv.innerHTML = "";
     listDiv.style.display = "block";
-    if (scopeChanged) listDiv.scrollTop = 0;
 
     if (!items.length) {
       listDiv.style.overflowY = "hidden";
@@ -3593,8 +3564,7 @@
     if (sel) localStorage.setItem("t5_display_tz", sel.value);
     initDisplayTimePrefsUI();
     refreshAllVisibleTimes();
-    triggerAutoSave(true);
-    showSaveToast("🕒 منطقه زمانی نمایش ذخیره و بروزرسانی شد");
+    showSaveToast("🕒 منطقه زمانی نمایش بروزرسانی شد");
   }
 
   function toggleDisplayCalendar() {
@@ -3603,8 +3573,7 @@
     localStorage.setItem("t5_display_cal", next);
     initDisplayTimePrefsUI();
     refreshAllVisibleTimes();
-    triggerAutoSave(true);
-    showSaveToast(next === "JALALI" ? "📅 تقویم هجری شمسی ذخیره شد" : "📅 تقویم میلادی ذخیره شد");
+    showSaveToast(next === "JALALI" ? "📅 نمایش تاریخ به هجری شمسی تغییر کرد" : "📅 نمایش تاریخ به میلادی تغییر کرد");
   }
 
   function getSourceBadgeIcon(obj) {
@@ -4047,12 +4016,6 @@
       localStorage.setItem("t5_db_conn_notif", dbConnNotifEnabled ? "1" : "0");
       initDbConnNotifUI();
     }
-    if (s.display_timezone || s.display_cal) {
-      if (s.display_timezone) localStorage.setItem("t5_display_tz", String(s.display_timezone));
-      if (s.display_cal) localStorage.setItem("t5_display_cal", String(s.display_cal));
-      initDisplayTimePrefsUI();
-      refreshAllVisibleTimes();
-    }
     setIfIdle("tg_enabled", String(s.tg_enabled || false));
     if (s.tg_token) setIfIdle("tg_token", s.tg_token);
     if (s.tg_chat_id) setIfIdle("tg_chat_id", s.tg_chat_id);
@@ -4141,8 +4104,6 @@
       auto_trade: document.getElementById("auto").value === "true",
       param_touch_locked: Boolean(isParamTouchLocked),
       db_conn_notif: Boolean(dbConnNotifEnabled),
-      display_timezone: localStorage.getItem("t5_display_tz") || "UTC",
-      display_cal: localStorage.getItem("t5_display_cal") || "GREG",
       ringtone_type: (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic",
       tg_enabled: document.getElementById("tg_enabled").value === "true",
       tg_token: document.getElementById("tg_token").value.trim(),
@@ -5333,17 +5294,17 @@
       ? "<div style='background:#052e16; border:1px solid #22c55e; color:#86efac; border-radius:7px; padding:6px 10px; margin-bottom:8px; font-size:11px;'>🤖 <b>مبنای شبیه‌سازی:</b> استراتژی کامل معاملات خودکار (" + (cache.isMulti5 ? "سبد هوشمند ۵ بازاری" : "تک‌بازار خودکار") + ")</div>"
       : "<div style='background:#451a03; border:1px solid #f59e0b; color:#fde68a; border-radius:7px; padding:6px 10px; margin-bottom:8px; font-size:11px;'>🖐️ <b>توجه:</b> این بک‌تست بر اساس قوانین و تنظیمات <b>معاملات دستی</b> محاسبه شده است و خروجی آن با نتایج <b>استراتژی معاملات خودکار</b> متفاوت می‌باشد.</div>";
 
-    const summaryStrip = "<div style='display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 10px; margin-bottom:9px; font-size:11px;'>" +
-      "<div style='display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; flex:1 1 220px; line-height:1.7;'>" +
+    const summaryStrip = "<div style='display:flex; align-items:center; justify-content:space-between; gap:10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 12px; margin-bottom:9px; font-size:11px;'>" +
+      "<div style='display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; flex:1; line-height:1.7;'>" +
         "<span style='white-space:nowrap;'>📊 معاملات نمایش‌داده‌شده: <b style='color:#38bdf8;'>" + activeCount + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
         "<span style='white-space:nowrap;'>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
         "<span style='white-space:nowrap;'>💰 موجودی فعال: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
         "<span style='white-space:nowrap;'>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
         "<span style='white-space:nowrap;'>📈 بازده کل: <b style='color:" + (Number(netTotalPct) >= 0 ? "#4ade80" : "#f87171") + "; direction:ltr;'>" + (Number(netTotalPct) >= 0 ? "+" : "") + netTotalPct + "%</b></span>" +
       "</div>" +
-      "<div style='display:flex; align-items:center; gap:6px; margin-right:auto;'>" +
+      "<div style='display:flex; align-items:center; gap:6px; flex-shrink:0;'>" +
         "<button type='button' class='btn-excel' onclick='exportBacktestExcel()' title='خروجی اکسل مهندسی‌شده از نتایج نمایش‌داده‌شده' style='padding:4px 9px; font-size:10.5px; white-space:nowrap; height:24px;'>📥 اکسل</button>" +
-        "<button type="button" onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; padding:0; font-size:12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
+        "<button type='button' onclick='clearBacktestResults()' title='بستن و پاک کردن لیست نتایج' style='background:#7f1d1d; color:#fca5a5; border:1px solid #ef4444; border-radius:6px; width:24px; height:24px; padding:0; font-size:12px; font-weight:bold; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; box-shadow:none;'>✖</button>" +
       "</div>" +
     "</div>";
 
@@ -5849,10 +5810,11 @@
       if (bgSilentAudioCtx.state === "suspended") bgSilentAudioCtx.resume();
 
       if (!bgMediaAudioEl) {
+        // فایل صوتی WAV بی‌صدا (۱ ثانیه‌ای) برای شناسایی برنامه به عنوان سرویس فعال پس‌زمینه در اندروید
         const silentWav = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
         bgMediaAudioEl = new Audio(silentWav);
         bgMediaAudioEl.loop = true;
-        bgMediaAudioEl.volume = 0.05;
+        bgMediaAudioEl.volume = 0.01;
         bgMediaAudioEl.play().catch(() => {});
         if ("mediaSession" in navigator) {
           navigator.mediaSession.metadata = new MediaMetadata({
@@ -5861,31 +5823,14 @@
             album: "هشدار صوتی و لحظه‌ای فعال"
           });
           navigator.mediaSession.playbackState = "playing";
-          try {
-            if (typeof navigator.mediaSession.setActionHandler === "function") {
-              navigator.mediaSession.setActionHandler("play", function() { if (bgMediaAudioEl) bgMediaAudioEl.play().catch(function() {}); });
-              navigator.mediaSession.setActionHandler("pause", function() { if (bgMediaAudioEl) bgMediaAudioEl.play().catch(function() {}); });
-            }
-          } catch (msErr) {}
         }
-      }
-      if ("locks" in navigator && !window._t5Android17LockActive) {
-        window._t5Android17LockActive = true;
-        navigator.locks.request("t5_android17_bg_keepalive", () => new Promise(() => {})).catch(() => {});
       }
     } catch (e) {}
   }
   document.addEventListener("touchstart", enableAndroidBgKeepAlive);
   document.addEventListener("click", enableAndroidBgKeepAlive);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden") {
-      enableAndroidBgKeepAlive();
-      if (navigator.serviceWorker && navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({ type: "PING_KEEP_ALIVE" });
-      }
-    } else {
-      syncAll();
-    }
+    if (document.visibilityState === "hidden") enableAndroidBgKeepAlive();
   });
 
   if ("serviceWorker" in navigator) {
@@ -5907,10 +5852,7 @@
       };
       pushCfgToSw(reg.active || reg.waiting || reg.installing);
       setInterval(() => {
-        if (navigator.serviceWorker.controller) {
-          pushCfgToSw(navigator.serviceWorker.controller);
-          navigator.serviceWorker.controller.postMessage({ type: "PING_KEEP_ALIVE" });
-        }
+        if (navigator.serviceWorker.controller) pushCfgToSw(navigator.serviceWorker.controller);
       }, 15000);
     }).catch(() => {});
 
