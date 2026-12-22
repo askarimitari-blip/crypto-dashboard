@@ -112,8 +112,9 @@
       #assets-cards-grid { grid-template-columns: 1fr 1fr !important; gap: 7px !important; }
       #card-asset-oil { grid-column: 1 / -1; width: 52%; justify-self: center; }
       #btn-toggle-calendar { height: 36px !important; font-size: 10px !important; padding: 0 4px !important; gap: 3px !important; }
-      .bt-summary-strip { flex-direction: column !important; align-items: stretch !important; }
-      .bt-summary-actions { width: 100%; justify-content: flex-end !important; border-top: 1px dashed #334155; padding-top: 6px; margin-top: 2px; }
+      .bt-summary-strip { flex-direction: column !important; align-items: stretch !important; gap: 6px !important; padding: 7px 9px !important; }
+      .bt-summary-stats-row { flex: none !important; width: 100% !important; gap: 4px 10px !important; line-height: 1.55 !important; }
+      .bt-summary-actions { width: 100%; justify-content: flex-end !important; border-top: 1px dashed #334155; padding-top: 5px; margin-top: 1px; }
       .sr-sub-brk { display: block; font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
       .grid-3 { gap: 6px !important; align-items: stretch !important; }
       .grid-2 { align-items: end !important; }
@@ -601,7 +602,10 @@
       <!-- ماژول بک‌تست سریع استراتژی روی کندل‌های واقعی بازار و تایم‌فریم انتخابی -->
       <div id="bt-lab-card" style="margin-top:14px; background:#0f172a; border:1px solid #8b5cf6; border-radius:10px; padding:12px;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
-          <b style="color:#c084fc; font-size:13px;">🧪 آزمایشگاه بک‌تست جامع</b>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <b style="color:#c084fc; font-size:13px;">🧪 آزمایشگاه بک‌تست جامع</b>
+            <span id="bt-basis-badge" title="این بک‌تست بر اساس قوانین و تنظیمات معاملات دستی محاسبه می‌شود و خروجی آن با استراتژی معاملات خودکار متفاوت است." style="display:none; font-size:10px; padding:2px 7px; border-radius:5px; font-weight:bold; cursor:help;"></span>
+          </div>
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:5px; background:#1e293b; border:1px solid #475569; border-radius:8px; padding:3px 8px;">
               <span style="font-size:11px; color:#fbbf24; white-space:nowrap;">💰 سرمایه اولیه ($):</span>
@@ -2467,6 +2471,7 @@
   }
 
   function onMarketSelectChange() {
+    clearBacktestResults();
     const m = document.getElementById("symbol").value;
     const isMulti = m.startsWith("AUTO_5") || m.startsWith("PAPER_5");
     if (m === "PAPER_5_USD") {
@@ -2503,6 +2508,7 @@
   }
 
   function onTfChange() {
+    clearBacktestResults();
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
     if (!isMulti && document.getElementById("auto").value === "true") {
@@ -3123,7 +3129,7 @@
       const xPos = padL + i * step + step / 2;
       ctx.beginPath(); ctx.moveTo(xPos, padT); ctx.lineTo(xPos, H - padB); ctx.stroke();
       if (times[i]) {
-        const fmtT = formatCompactTime("2026-" + times[i]).replace(/[\u2066\u2069]/g, "");
+        const fmtT = formatCompactTime(times[i]).replace(/<[^>]*>/g, "").replace(/[\u2066\u2067\u2069]/g, "");
         ctx.fillText(fmtT, Math.max(4, xPos - 32), H - 10);
       }
     }
@@ -3472,6 +3478,10 @@
       b.style.opacity = isChartInteractionLocked ? "0.35" : "1";
       b.style.pointerEvents = isChartInteractionLocked ? "none" : "auto";
     });
+    const pCvs = document.getElementById("priceChart");
+    const rCvs = document.getElementById("rsiChart");
+    if (pCvs) pCvs.style.touchAction = isChartInteractionLocked ? "pan-y" : "none";
+    if (rCvs) rCvs.style.touchAction = isChartInteractionLocked ? "pan-y" : "none";
   }
   function toggleChartLock() {
     isChartInteractionLocked = !isChartInteractionLocked;
@@ -3591,7 +3601,9 @@
       const mm = getP("month").padStart(2, "0");
       const hh = getP("hour").padStart(2, "0");
       const min = getP("minute").padStart(2, "0");
-      return parsed.hasTime ? `\u2066${dd}-${mm}\u2069 \u2066${hh}:${min}\u2069` : `\u2066${dd}-${mm}\u2069`;
+      return parsed.hasTime
+        ? `<span dir="rtl" style="white-space:nowrap; unicode-bidi:isolate;"><bdi dir="ltr">${hh}:${min}</bdi> <bdi dir="ltr">${mm}-${dd}</bdi></span>`
+        : `<bdi dir="ltr">${mm}-${dd}</bdi>`;
     } catch (e) {
       return s;
     }
@@ -3609,7 +3621,7 @@
         timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
       }).formatToParts(parsed.dt);
       const getP = (type) => (parts.find(p => p.type === type) || {}).value || "00";
-      return `${getP("day")}-${getP("month")}-${getP("year")} ${getP("hour")}:${getP("minute")}`;
+      return `\u2067${getP("hour")}:${getP("minute")}  ${getP("year")}/${getP("month")}/${getP("day")}\u2069`;
     } catch (e) {
       return s;
     }
@@ -5248,6 +5260,8 @@
 
   function clearBacktestResults() {
     window.latestBacktestCache = null;
+    const bdg = document.getElementById("bt-basis-badge");
+    if (bdg) bdg.style.display = "none";
     const resBox = document.getElementById("backtest-result-box");
     if (resBox) {
       resBox.innerHTML = "";
@@ -5380,13 +5394,28 @@
     const winRate = activeCount > 0 ? ((activeWins / activeCount) * 100).toFixed(1) : "0.0";
     const netTotalPct = (((eq + vAcc - cache.initCapBt) / cache.initCapBt) * 100).toFixed(1);
 
-    const modeNoticeHtml = cache.isAutoMode
-      ? "<div style='background:#052e16; border:1px solid #22c55e; color:#86efac; border-radius:7px; padding:6px 10px; margin-bottom:8px; font-size:11px;'>🤖 <b>مبنای شبیه‌سازی:</b> استراتژی کامل معاملات خودکار (" + (cache.isMulti5 ? "سبد هوشمند ۵ بازاری" : "تک‌بازار خودکار") + ")</div>"
-      : "<div style='background:#451a03; border:1px solid #f59e0b; color:#fde68a; border-radius:7px; padding:6px 10px; margin-bottom:8px; font-size:11px;'>🖐️ <b>توجه:</b> این بک‌تست بر اساس قوانین و تنظیمات <b>معاملات دستی</b> محاسبه شده است و خروجی آن با نتایج <b>استراتژی معاملات خودکار</b> متفاوت می‌باشد.</div>";
+    const basisBadge = document.getElementById("bt-basis-badge");
+    if (basisBadge) {
+      basisBadge.style.display = "inline-block";
+      if (cache.isAutoMode) {
+        basisBadge.innerText = cache.isMulti5 ? "🤖 مبنای خودکار (۵ بازاری)" : "🤖 مبنای خودکار (تکی)";
+        basisBadge.style.background = "#052e16";
+        basisBadge.style.border = "1px solid #22c55e";
+        basisBadge.style.color = "#86efac";
+        basisBadge.title = "شبیه‌سازی بر اساس قوانین کامل معاملات خودکار انجام شده است.";
+      } else {
+        basisBadge.innerText = "🖐️ مبنای دستی (متفاوت با خودکار)";
+        basisBadge.style.background = "#451a03";
+        basisBadge.style.border = "1px solid #f59e0b";
+        basisBadge.style.color = "#fde68a";
+        basisBadge.title = "این بک‌تست بر اساس قوانین و تنظیمات معاملات دستی محاسبه شده و با استراتژی خودکار متفاوت است.";
+      }
+    }
+    const modeNoticeHtml = "";
 
-    const summaryStrip = "<div class='bt-summary-strip' style='display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:8px 10px; margin-bottom:9px; font-size:11px;'>" +
-      "<div style='display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; flex:1 1 220px; line-height:1.7;'>" +
-        "<span style='white-space:nowrap;'>📊 معاملات نمایش‌داده‌شده: <b style='color:#38bdf8;'>" + activeCount + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
+    const summaryStrip = "<div class='bt-summary-strip' style='display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; background:#0f172a; border:1px solid #334155; border-radius:8px; padding:7px 10px; margin-bottom:8px; font-size:11px;'>" +
+      "<div class='bt-summary-stats-row' style='display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; flex:1; line-height:1.55;'>" +
+        "<span style='white-space:nowrap;'>📊 معاملات: <b style='color:#38bdf8;'>" + activeCount + "</b> (<b style='color:#4ade80;'>" + activeWins + " ✅</b> / <b style='color:#f87171;'>" + activeLosses + " ❌</b>)</span>" +
         "<span style='white-space:nowrap;'>🎯 نرخ برد: <b style='color:" + (Number(winRate) >= 55 ? "#4ade80" : "#fbbf24") + ";'>" + winRate + "%</b></span>" +
         "<span style='white-space:nowrap;'>💰 موجودی فعال: <b style='color:#38bdf8; direction:ltr;'>" + eq.toFixed(2) + " $</b></span>" +
         "<span style='white-space:nowrap;'>🏦 صندوق امن: <b style='color:#fbbf24; direction:ltr;'>" + vAcc.toFixed(2) + " $</b></span>" +
