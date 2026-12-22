@@ -4394,7 +4394,7 @@
     ];
 
     const escXml = (v) => String(v === null || v === undefined ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const colWidths = new Array(45, 118, 118, 115, 95, 105, 125, 65, 65, 58, 75, 68, 68, 68, 82, 82, 82, 82, 92, 78, 92, 88, 92, 98, 92);
+    const colWidths = new Array(42, 112, 112, 115, 92, 105, 145, 60, 62, 55, 72, 62, 62, 62, 80, 80, 80, 80, 88, 74, 88, 82, 88, 94, 88);
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
       '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
       '<Styles>\n' +
@@ -4436,15 +4436,30 @@
         retPool, Number(t.balance_after || 0).toFixed(2), Number(t.vault_total || 0).toFixed(2)
       ];
       const baseSt = idx % 2 === 1 ? "CellAlt" : "Cell";
-      xml += '<Row ss:Height="22">' + rowVals.map((val, cIdx) => {
+      xml += '<Row ss:Height="25">' + rowVals.map((val, cIdx) => {
         const st = (cIdx === 20 || cIdx === 21) ? (isWin ? "Win" : "Loss") : baseSt;
         return `<Cell ss:StyleID="${st}"><Data ss:Type="String">${escXml(val)}</Data></Cell>`;
       }).join("") + '</Row>\n';
     });
 
-    xml += '</Table>\n</Worksheet>\n</Workbook>';
+    xml += '</Table>\n' +
+      '<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">\n' +
+      '<PageSetup>\n' +
+      '<Layout x:Orientation="Landscape"/>\n' +
+      '<Header x:Margin="0.25"/>\n' +
+      '<Footer x:Margin="0.25"/>\n' +
+      '<PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.35"/>\n' +
+      '</PageSetup>\n' +
+      '<FitToPage/>\n' +
+      '<Print>\n' +
+      '<FitWidth>1</FitWidth>\n' +
+      '<FitHeight>0</FitHeight>\n' +
+      '<PaperSizeIndex>9</PaperSizeIndex>\n' +
+      '</Print>\n' +
+      '</WorksheetOptions>\n' +
+      '</Worksheet>\n</Workbook>';
     const blob = new Blob(["\ufeff" + xml], { type: "application/xml;charset=utf-8;" });
-    const tzTag = (localStorage.getItem("t5_display_tz") || "UTC").split("/").pop();
+   const tzTag = (localStorage.getItem("t5_display_tz") || "UTC").split("/").pop();
     const calTag = (localStorage.getItem("t5_display_cal") || "GREG") === "JALALI" ? "Shamsi" : "Miladi";
     const defaultFileName = `Gozaresh_5Bazar_${calTag}_${tzTag}_${new Date().toISOString().slice(0, 10)}.xml`;
 
@@ -5418,7 +5433,7 @@
     ];
 
     const escXmlBt = (v) => String(v === null || v === undefined ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const btColWidths = new Array(45, 115, 115, 95, 78, 62, 75, 55, 72, 65, 65, 65, 80, 80, 80, 88, 72, 88, 85, 95, 92, 88, 230);
+    const btColWidths = new Array(42, 108, 108, 92, 74, 58, 72, 52, 68, 60, 60, 60, 78, 78, 78, 84, 68, 84, 80, 88, 86, 82, 340);
     let xmlBt = '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
       '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
       '<Styles>\n' +
@@ -5475,7 +5490,9 @@
           (item.isWin ? "✅ " : "❌ ") + (tr.exitReason || "")
         ];
         const baseSt = idx % 2 === 1 ? "CellAlt" : "Cell";
-        xmlBt += '<Row ss:Height="22">' + rowVals.map((val, cIdx) => {
+        const descLen = String(rowVals[22] || "").length;
+        const dynRowH = descLen > 52 ? 34 : 24;
+        xmlBt += `<Row ss:Height="${dynRowH}">` + rowVals.map((val, cIdx) => {
           let st = baseSt;
           if (cIdx === 6) st = isLong ? "LongCell" : "ShortCell";
           else if (cIdx === 17 || cIdx === 18) st = item.isWin ? "Win" : "Loss";
@@ -5487,7 +5504,23 @@
       });
     });
 
-    xmlBt += '</Table>\n</Worksheet>\n</Workbook>';
+    xmlBt += '</Table>\n' +
+      '<Names><NamedRange ss:Name="Print_Titles" ss:RefersTo="=BacktestReport!R3:R3"/></Names>\n' +
+      '<WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">\n' +
+      '<PageSetup>\n' +
+      '<Layout x:Orientation="Landscape"/>\n' +
+      '<Header x:Margin="0.25"/>\n' +
+      '<Footer x:Margin="0.25"/>\n' +
+      '<PageMargins x:Bottom="0.35" x:Left="0.25" x:Right="0.25" x:Top="0.35"/>\n' +
+      '</PageSetup>\n' +
+      '<FitToPage/>\n' +
+      '<Print>\n' +
+      '<FitWidth>1</FitWidth>\n' +
+      '<FitHeight>0</FitHeight>\n' +
+      '<PaperSizeIndex>9</PaperSizeIndex>\n' +
+      '</Print>\n' +
+      '</WorksheetOptions>\n' +
+      '</Worksheet>\n</Workbook>';
     const blob = new Blob(["\ufeff" + xmlBt], { type: "application/xml;charset=utf-8;" });
     const tzTag = (localStorage.getItem("t5_display_tz") || "UTC").split("/").pop();
     const calTag = (localStorage.getItem("t5_display_cal") || "GREG") === "JALALI" ? "Shamsi" : "Miladi";
