@@ -131,4 +131,9 @@ self.addEventListener("notificationclick", (e) => {
   );
 });
 
+self.addEventListener("push", (e) => {
+  const data = e.data ? e.data.json() : {};
+  e.waitUntil(wakeAndNotifyClients(data.title || "🚨 هشدار دستیار ترید", data.body || "تغییر جدید ثبت شد", "t5-push-" + Date.now()));
+});
+
 setInterval(checkDbInBackground, 15000);
