@@ -2543,7 +2543,7 @@
     if (manual || fromTopCard) clearBacktestResults();
     const symEl = document.getElementById("symbol");
     const assetToSymMap = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
-    if (fromTopCard && assetToSymMap[asset] && symEl.value !== assetToSymMap[asset]) {
+    if ((fromTopCard || manual) && assetToSymMap[asset] && symEl.value !== assetToSymMap[asset]) {
       symEl.value = assetToSymMap[asset];
       onMarketSelectChange();
       return;
@@ -3831,7 +3831,7 @@
             enforceAllRules();
             switchTab(1);
             setTimeout(() => {
-              setChartAsset(targetA, true, false);
+              setChartAsset(targetA, false, false);
               setChartTimeframe(targetTf);
               redrawChart();
             }, 60);
