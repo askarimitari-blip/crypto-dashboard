@@ -4,6 +4,29 @@ let swDbNotifOn = true;
 let lastSwMissedId = "";
 let lastSwNotifId = "";
 let prevSwDbConnected = null;
+const SW_CFG_CACHE = "t5-sw-cfg-v1";
+
+async function saveSwConfig(cfg) {
+  try {
+    const c = await caches.open(SW_CFG_CACHE);
+    await c.put("/sw-cfg", new Response(JSON.stringify(cfg)));
+  } catch (e) {}
+}
+
+async function loadSwConfig() {
+  try {
+    const c = await caches.open(SW_CFG_CACHE);
+    const r = await c.match("/sw-cfg");
+    if (r) {
+      const cfg = await r.json();
+      if (cfg.url) swDbUrl = cfg.url;
+      if (cfg.sound !== undefined) swSoundOn = Boolean(cfg.sound);
+      if (cfg.db_notif !== undefined) swDbNotifOn = Boolean(cfg.db_notif);
+      if (cfg.lastMissedId) lastSwMissedId = String(cfg.lastMissedId);
+      if (cfg.lastNotifId) lastSwNotifId = String(cfg.lastNotifId);
+    }
+  } catch (e) {}
+}
 
 self.addEventListener("install", (e) => {
   self.skipWaiting();
@@ -11,17 +34,39 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys()
+      .then(keys => Promise.all(keys.filter(k => k !== SW_CFG_CACHE).map(k => caches.delete(k))))
+      .then(() => loadSwConfig())
+      .then(() => self.clients.claim())
   );
 });
 
 self.addEventListener("message", (e) => {
-  if (e.data && e.data.type === "SET_DB_URL") {
+  if (!e.data) return;
+  if (e.data.type === "SET_DB_URL") {
     swDbUrl = e.data.url || "";
     swSoundOn = e.data.sound !== false;
     swDbNotifOn = e.data.db_notif !== false;
+    saveSwConfig({ url: swDbUrl, sound: swSoundOn, db_notif: swDbNotifOn, lastMissedId: lastSwMissedId, lastNotifId: lastSwNotifId });
+    checkDbInBackground();
+  } else if (e.data.type === "PING_KEEP_ALIVE") {
     checkDbInBackground();
   }
+});
+
+self.addEventListener("push", (e) => {
+  let payload = {};
+  try { payload = e.data ? e.data.json() : {}; } catch (err) {
+    try { payload = { body: e.data ? e.data.text() : "" }; } catch (e2) {}
+  }
+  const title = payload.title || "🚨 هشدار فوری دستیار ترید ۵ بازاری";
+  const body = payload.body || "تغییر جدید در پوزیشن‌ها یا پیشنهاد معامله ثبت شد.";
+  e.waitUntil(
+    loadSwConfig().then(async () => {
+      await wakeAndNotifyClients(title, body, "t5-push-" + Date.now());
+      await checkDbInBackground();
+    })
+  );
 });
 
 async function wakeAndNotifyClients(title, body, tagKey) {
@@ -43,6 +88,7 @@ async function wakeAndNotifyClients(title, body, tagKey) {
 }
 
 async function checkDbInBackground() {
+  if (!swDbUrl) await loadSwConfig();
   if (!swDbUrl) return;
   try {
     const sep = swDbUrl.includes("?") ? "&" : "?";
@@ -72,6 +118,7 @@ async function checkDbInBackground() {
     if (all.last_notif && all.last_notif.id && String(all.last_notif.id) !== lastSwNotifId) {
       const firstRun = !lastSwNotifId;
       lastSwNotifId = String(all.last_notif.id);
+      saveSwConfig({ url: swDbUrl, sound: swSoundOn, db_notif: swDbNotifOn, lastMissedId: lastSwMissedId, lastNotifId: lastSwNotifId });
       if (!firstRun) {
         await wakeAndNotifyClients(
           all.last_notif.title || "نتیجه معامله",
