@@ -106,12 +106,12 @@
     .num-step-btn:active { background: #0284c7; color: #ffffff; transform: none; }
 
 
-    #btn-toggle-calendar { height: 42px !important; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; padding: 3px 8px !important; }
+    #btn-toggle-calendar { height: 38px !important; display: inline-flex; flex-direction: row; align-items: center; justify-content: center; gap: 5px; white-space: nowrap !important; padding: 0 8px !important; }
     @media (max-width: 600px) {
       #news-shield-bar > div:first-child { grid-template-columns: 1fr 1fr !important; gap: 6px 8px !important; font-size: 11px !important; }
       #assets-cards-grid { grid-template-columns: 1fr 1fr !important; gap: 7px !important; }
       #card-asset-oil { grid-column: 1 / -1; width: 52%; justify-self: center; }
-      #btn-toggle-calendar { height: 38px !important; font-size: 10.5px !important; padding: 2px 4px !important; }
+      #btn-toggle-calendar { height: 36px !important; font-size: 10px !important; padding: 0 4px !important; gap: 3px !important; }
       .bt-summary-strip { flex-direction: column !important; align-items: stretch !important; }
       .bt-summary-actions { width: 100%; justify-content: flex-end !important; border-top: 1px dashed #334155; padding-top: 6px; margin-top: 2px; }
       .sr-sub-brk { display: block; font-size: 10.5px; color: #94a3b8; margin-top: 2px; }
@@ -3552,16 +3552,29 @@
     "</span>";
   }
 
+  function parseFlexibleUtcDate(tStr) {
+    const s = String(tStr || "").trim();
+    const mFull = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+    if (mFull) {
+      return { dt: new Date(Date.UTC(Number(mFull[1]), Number(mFull[2]) - 1, Number(mFull[3]), Number(mFull[4] || 0), Number(mFull[5] || 0))), hasTime: Boolean(mFull[4]) };
+    }
+    const mShort = s.match(/^(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
+    if (mShort) {
+      const nowYr = new Date().getUTCFullYear();
+      const cand = new Date(Date.UTC(nowYr, Number(mShort[1]) - 1, Number(mShort[2]), Number(mShort[3] || 0), Number(mShort[4] || 0)));
+      if (cand.getTime() > Date.now() + 7 * 86400000) cand.setUTCFullYear(nowYr - 1);
+      return { dt: cand, hasTime: Boolean(mShort[3]) };
+    }
+    return null;
+  }
+
   function formatCompactTime(tStr) {
     const s = String(tStr || "---").trim();
     if (!s || s === "---" || s.includes("⏳")) return s;
     const tz = localStorage.getItem("t5_display_tz") || "UTC";
     const cal = localStorage.getItem("t5_display_cal") || "GREG";
-    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
-    if (!m) return s;
-
-    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)));
-    if (isNaN(dt.getTime())) return s;
+    const parsed = parseFlexibleUtcDate(s);
+    if (!parsed || isNaN(parsed.dt.getTime())) return s;
 
     try {
       const locale = cal === "JALALI" ? "fa-IR-u-ca-persian-nu-latn" : "en-GB";
@@ -3572,35 +3585,33 @@
         hour: "2-digit",
         minute: "2-digit",
         hour12: false
-      }).formatToParts(dt);
+      }).formatToParts(parsed.dt);
       const getP = (type) => (parts.find(p => p.type === type) || {}).value || "00";
       const dd = getP("day").padStart(2, "0");
       const mm = getP("month").padStart(2, "0");
       const hh = getP("hour").padStart(2, "0");
       const min = getP("minute").padStart(2, "0");
-      return m[4] ? `\u2066${dd}-${mm}\u2069 \u2066${hh}:${min}\u2069` : `\u2066${dd}-${mm}\u2069`;
+      return parsed.hasTime ? `\u2066${dd}-${mm}\u2069 \u2066${hh}:${min}\u2069` : `\u2066${dd}-${mm}\u2069`;
     } catch (e) {
-      return `${m[3]}-${m[2]}${m[4] ? (" " + m[4] + ":" + m[5]) : ""}`;
+      return s;
     }
   }
 
   function formatFullExcelTime(tStr) {
     const s = String(tStr || "---").trim();
-    const m = s.match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/);
-    if (!m) return s;
+    const parsed = parseFlexibleUtcDate(s);
+    if (!parsed || isNaN(parsed.dt.getTime())) return s;
     const tz = localStorage.getItem("t5_display_tz") || "UTC";
     const cal = localStorage.getItem("t5_display_cal") || "GREG";
-    const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4] || 0), Number(m[5] || 0)));
-    if (isNaN(dt.getTime())) return s;
     try {
       const locale = cal === "JALALI" ? "fa-IR-u-ca-persian-nu-latn" : "en-GB";
       const parts = new Intl.DateTimeFormat(locale, {
         timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
-      }).formatToParts(dt);
+      }).formatToParts(parsed.dt);
       const getP = (type) => (parts.find(p => p.type === type) || {}).value || "00";
       return `${getP("day")}-${getP("month")}-${getP("year")} ${getP("hour")}:${getP("minute")}`;
     } catch (e) {
-      return `${m[3]}-${m[2]}-${m[1]} ${m[4] || "00"}:${m[5] || "00"}`;
+      return s;
     }
   }
 
@@ -3612,8 +3623,8 @@
     if (sel) sel.value = tz;
     if (btn) {
       btn.innerHTML = cal === "JALALI"
-        ? "<span>تقویم هجری شمسی</span><span style='font-size:12px;'>📅</span>"
-        : "<span>تقویم میلادی</span><span style='font-size:12px;'>📅</span>";
+        ? "<span>📅 تقویم هجری شمسی</span>"
+        : "<span>📅 تقویم میلادی</span>";
       btn.style.borderColor = cal === "JALALI" ? "#22c55e" : "#38bdf8";
       btn.style.color = cal === "JALALI" ? "#4ade80" : "#fbbf24";
     }
