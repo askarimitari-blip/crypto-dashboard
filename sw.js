@@ -136,4 +136,8 @@ self.addEventListener("push", (e) => {
   e.waitUntil(wakeAndNotifyClients(data.title || "🚨 هشدار دستیار ترید", data.body || "تغییر جدید ثبت شد", "t5-push-" + Date.now()));
 });
 
+self.addEventListener("fetch", (e) => {
+  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+});
+
 setInterval(checkDbInBackground, 15000);
