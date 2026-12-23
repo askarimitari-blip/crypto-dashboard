@@ -1631,11 +1631,27 @@
     showSaveToast("✅ ترید خودکار فعال شد و مطابق استراتژی پایش می‌شود!");
   }
 
+  function calcCompoundFeeClient(akey, initMrg, remMrg, lev, heldHours) {
+    const exEl = document.getElementById("exchange_select");
+    const ex = String((exEl && exEl.value) || "BINGX").toUpperCase();
+    const rateMap = { BINGX: 0.0005, COINEX: 0.0005, MEXC: 0.0002, PAPER: 0.0005 };
+    const rSide = rateMap[ex] || 0.0005;
+    const tradeFee = Math.round(((initMrg * lev * rSide) + (remMrg * lev * rSide)) * 100) / 100;
+    const hSafe = Math.max(0, Number(heldHours || 0));
+    const periods = akey === "BTC" ? Math.floor(hSafe / 8) : Math.floor(hSafe / 24);
+    const holdRate = akey === "BTC" ? 0.0001 : 0.00015;
+    const fundingFee = Math.round((initMrg * lev * holdRate * periods) * 100) / 100;
+    return { tradeFee, fundingFee, totalFee: Math.round((tradeFee + fundingFee) * 100) / 100 };
+  }
+
   function calcPosRoundTripFee(pos) {
     const initMrg = Number(pos.initial_margin || pos.margin || 0);
+    const remMrg = Number(pos.margin || initMrg);
     const lev = Number(pos.leverage || 4);
-    if (pos.fee_est !== undefined && Number(pos.fee_est) > 0) return Number(pos.fee_est);
-    return Math.round(initMrg * lev * 0.002 * 100) / 100;
+    const ak = getTargetAssetFromMode(pos.symbol);
+    const openMs = pos.open_time ? new Date(String(pos.open_time).replace(" ", "T") + "Z").getTime() : Date.now();
+    const heldHrs = Math.max(0, (Date.now() - (isNaN(openMs) ? Date.now() : openMs)) / 3600000);
+    return calcCompoundFeeClient(ak, initMrg, remMrg, lev, heldHrs).totalFee;
   }
 
   function calcLivePositionPnl(pos) {
@@ -1643,12 +1659,12 @@
     const margin = Number(pos.margin || pos.initial_margin || 0);
     const lev = Number(pos.leverage || 4);
     const realized = Number(pos.realized_partial || 0);
-    const remFeeEst = Math.round(margin * lev * 0.002 * 100) / 100;
+    const totFeeLive = calcPosRoundTripFee(pos);
     const liveP = getLivePriceForSymbol(pos.symbol) || Number(pos.current_price || 0);
     if (entry > 0 && liveP > 0 && margin > 0) {
       const isLong = String(pos.side || "LONG").toUpperCase() === "LONG";
       const pct = isLong ? ((liveP - entry) / entry) : ((entry - liveP) / entry);
-      return Math.round((realized + margin * lev * pct - remFeeEst) * 100) / 100;
+      return Math.round((realized + margin * lev * pct - totFeeLive) * 100) / 100;
     }
     return Number(pos.unrealized_pnl || 0);
   }
@@ -4128,7 +4144,11 @@
 
           const optMarkM = ((m.auto_opt_sl || m.auto_opt_tp) ? "⚡ " : "") + getSourceBadgeIcon(m);
           const symTwoLineM = formatSymbolTwoLineHtml(m.symbol, optMarkM);
-          const feeMissed = Math.round(vInit * Number(m.leverage || 2) * 0.002 * 100) / 100;
+          const mOpenMsUi = m.time ? new Date(String(m.time).replace(" ", "T") + "Z").getTime() : Date.now();
+          const mHeldHrsUi = Math.max(0, (Date.now() - (isNaN(mOpenMsUi) ? Date.now() : mOpenMsUi)) / 3600000);
+          const feeMissed = (m.fee_total !== undefined && Number(m.fee_total) > 0)
+            ? Number(m.fee_total)
+            : calcCompoundFeeClient(akMissed, vInit, vInit, Number(m.leverage || 2), mHeldHrsUi).totalFee;
           const vals = new Array(
             timeAgeHtml,
             symTwoLineM,
@@ -4655,12 +4675,12 @@
       "ردیف", "زمان باز شدن", "زمان بسته شدن", "مدت ماندگاری", "نماد بازار", "نوع حساب",
       "نوع اجرا و بهینه‌سازی", "تایم‌فریم", "جهت", "اهرم", "نسبت R:R",
       "دوره EMA", "دوره RSI", "ضریب ATR", "قیمت ورود", "حد ضرر (SL)", "حد سود (TP)",
-      "قیمت خروج", "مبلغ ورودی ($)", "کارمزد ($)", "سود / زیان ($)", "بازده معامله (%)",
-      "به صندوق ($)", "موجودی فعال ($)", "صندوق امن ($)"
+      "قیمت خروج", "مبلغ ورودی ($)", "کارمزد معامله ($)", "کارمزد نگهداری ($)", "کارمزد کل ($)", "سود / زیان ($)", "بازده معامله (%)",
+      "به صندوق ($)", "موجودی فعال ($)", "صندوق امن ($)", "وضعیت تسویه"
     ];
 
     const escXml = (v) => String(v === null || v === undefined ? "" : v).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    const colWidths = new Array(42, 112, 112, 115, 92, 105, 145, 60, 62, 55, 72, 62, 62, 62, 80, 80, 80, 80, 88, 74, 88, 82, 88, 94, 88);
+    const colWidths = new Array(42, 112, 112, 115, 92, 105, 145, 60, 62, 55, 72, 62, 62, 62, 80, 80, 80, 80, 88, 74, 74, 74, 88, 82, 88, 94, 88, 125);
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n' +
       '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n' +
       '<Styles>\n' +
@@ -4693,17 +4713,22 @@
       const retPool = Math.max(0, inv + pnlVal).toFixed(2);
       const rrText = t.rr_ratio || calcRrString(t.entry_price, t.sl, t.tp);
 
+      const totFeeEx = Number(t.fee || 0);
+      const trdFeeEx = t.trade_fee !== undefined ? Number(t.trade_fee) : totFeeEx;
+      const fndFeeEx = t.funding_fee !== undefined ? Number(t.funding_fee) : 0;
+      const verifyTagEx = t.verified_exchange ? "✅ منطبق با API صرافی" : (String(t.account_mode || "PAPER").toUpperCase() === "PAPER" ? "☁️ شبیه‌ساز ابری" : "🧪 محاسبه استاندارد");
+
       const rowVals = [
         idx + 1, tOpen, tClose, durFa, t.symbol || "---", acctFa,
         execFa, t.tf_used || "4h", t.side || "LONG", (t.leverage || 2) + "x", rrText,
         t.ema_period || 100, t.rsi_period || 14, t.atr_mult || 2.0,
         t.entry_price || "---", t.sl || "---", t.tp || "---", t.exit_price || "---",
-        inv.toFixed(2), Number(t.fee || 0).toFixed(2), (isWin ? "+" : "") + pnlVal.toFixed(2), roiPct,
-        retPool, Number(t.balance_after || 0).toFixed(2), Number(t.vault_total || 0).toFixed(2)
+        inv.toFixed(2), trdFeeEx.toFixed(2), fndFeeEx.toFixed(2), totFeeEx.toFixed(2), (isWin ? "+" : "") + pnlVal.toFixed(2), roiPct,
+        retPool, Number(t.balance_after || 0).toFixed(2), Number(t.vault_total || 0).toFixed(2), verifyTagEx
       ];
       const baseSt = idx % 2 === 1 ? "CellAlt" : "Cell";
       xml += '<Row ss:Height="25">' + rowVals.map((val, cIdx) => {
-        const st = (cIdx === 20 || cIdx === 21) ? (isWin ? "Win" : "Loss") : baseSt;
+        const st = (cIdx === 22 || cIdx === 23) ? (isWin ? "Win" : "Loss") : baseSt;
         return `<Cell ss:StyleID="${st}"><Data ss:Type="String">${escXml(val)}</Data></Cell>`;
       }).join("") + '</Row>\n';
     });
@@ -5064,8 +5089,9 @@
             }
             if (exitPMan !== null) {
               const pctM = activePos.side === "LONG" ? ((exitPMan - activePos.entry) / activePos.entry) : ((activePos.entry - exitPMan) / activePos.entry);
-              const remFeeM = activePos.margin * pLev * 0.001;
-              const totFeeM = Math.round((activePos.feePaid + remFeeM) * 100) / 100;
+              const btFeePack = calcCompoundFeeClient(tAsset, activePos.initMargin, activePos.margin, pLev, heldHrsBt);
+              const remFeeM = Math.max(0, btFeePack.totalFee - activePos.feePaid);
+              const totFeeM = btFeePack.totalFee;
               const netM = Math.round((activePos.pNet + (activePos.margin * pLev * pctM - remFeeM)) * 100) / 100;
               tradesOut.push({
                 asset: tAsset, openTime: activePos.openTime, closeTime: getLbl(i), symbol: symLabel,
@@ -5361,9 +5387,12 @@
       if (activePos && nLen > 0) {
         const lastB = rawBars[nLen - 1];
         const pLev = activePos.lev;
+        const tfStepHrsOpen = tTf === "15m" ? 0.25 : (tTf === "1h" ? 1 : (tTf === "4h" ? 4 : 24));
+        const heldHrsOpen = Math.max(0, ((nLen - 1) - activePos.openIdx) * tfStepHrsOpen);
+        const openFeePack = calcCompoundFeeClient(tAsset, activePos.initMargin, activePos.margin, pLev, heldHrsOpen);
         const pctOpen = activePos.side === "LONG" ? ((lastB.c - activePos.entry) / activePos.entry) : ((activePos.entry - lastB.c) / activePos.entry);
-        const remFeeOpen = activePos.margin * pLev * 0.001;
-        const totFeeOpen = Math.round((activePos.feePaid + remFeeOpen) * 100) / 100;
+        const remFeeOpen = Math.max(0, openFeePack.totalFee - activePos.feePaid);
+        const totFeeOpen = openFeePack.totalFee;
         const netOpen = Math.round((activePos.pNet + (activePos.margin * pLev * pctOpen - remFeeOpen)) * 100) / 100;
         tradesOut.push({
           asset: tAsset,
