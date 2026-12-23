@@ -128,6 +128,14 @@
       .grid-3 label, .grid-2 label { font-size: 10.5px !important; line-height: 1.45 !important; margin-bottom: 4px !important; }
       .grid-3 input, .grid-3 select, .grid-2 input, .grid-2 select { padding: 7px 6px !important; font-size: 11px !important; }
     }
+    @media print {
+      body { background: #ffffff !important; color: #0f172a !important; padding: 4px !important; }
+      .container { max-width: 100% !important; width: 100% !important; }
+      .card { break-inside: avoid; page-break-inside: avoid; padding: 8px !important; overflow: visible !important; }
+      table { width: 100% !important; font-size: 8.5px !important; table-layout: auto !important; }
+      th, td { padding: 4px 2px !important; font-size: 8.5px !important; white-space: normal !important; }
+      .print-scroll-preserve { overflow: hidden !important; max-height: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -435,9 +443,9 @@
       </div>
 
       <div class="grid-3">
-        <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="4" min="1" max="10" oninput="onManualParamEdited()"></div>
-        <div><label id="ema-label">دوره EMA (بهینه: 100)</label><input id="ema_period" class="ltr" type="number" value="100" min="10" max="300" step="5" oninput="onManualParamEdited()"></div>
-        <div><label id="rsi-label">دوره RSI (بهینه: 14)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="35" oninput="onManualParamEdited()"></div>
+        <div><label id="lev-label">اهرم تک‌بازار</label><input id="leverage" class="ltr" type="number" value="4" min="1" max="10" oninput="onManualParamEdited('leverage')"></div>
+        <div><label id="ema-label">دوره EMA (بهینه: 100)</label><input id="ema_period" class="ltr" type="number" value="100" min="10" max="300" step="5" oninput="onManualParamEdited('ema')"></div>
+        <div><label id="rsi-label">دوره RSI (بهینه: 14)</label><input id="rsi_period" class="ltr" type="number" value="14" min="5" max="35" oninput="onManualParamEdited('rsi')"></div>
       </div>
 
       <div class="grid-2">
@@ -469,7 +477,13 @@
       </div>
 
       <div class="grid-2">
-        <div><label id="risk-label">ضریب حد ضرر ATR (استاندارد: 2.0)</label><input id="risk" class="ltr" type="number" value="2" min="0.8" max="4.0" step="0.1" oninput="onManualParamEdited()"></div>
+        <div>
+          <label style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px;">
+            <span id="risk-label">ضریب حد ضرر ATR (استاندارد: 2.0)</span>
+            <span id="atr-test-mode-badge" style="display:none; background:#78350f; border:1px solid #f59e0b; color:#fde68a; border-radius:5px; padding:1px 6px; font-size:9.5px; font-weight:bold;">🚨 هشدار: این قسمت برای تست است</span>
+          </label>
+          <input id="risk" class="ltr" type="number" value="2" min="0.8" max="4.0" step="0.1" oninput="onManualParamEdited('risk')">
+        </div>
         <div>
           <label>معامله خودکار</label>
           <select id="auto" onchange="onAutoTradeChange()">
@@ -687,10 +701,10 @@
           <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap;" onclick="exportExcel()">📥 اکسل</button>
         </div>
       </div>
-      <div style="max-height:60vh; overflow-x:auto; overflow-y:auto; border:1px solid #334155; border-radius:8px;">
+      <div class="scrollable-report-box" style="max-height:60vh; overflow-x:auto; overflow-y:auto; border:1px solid #334155; border-radius:8px;">
         <table style="margin-top:0;">
-          <thead style="position:sticky; top:0; z-index:4;"><tr><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th></tr></thead>
-          <tbody id="trades-body"><tr><td colspan="11">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+          <thead style="position:sticky; top:0; z-index:4;"><tr><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th><th>نتیجه</th></tr></thead>
+          <tbody id="trades-body"><tr><td colspan="12">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -2447,7 +2461,19 @@
     if (typeof applyParamTouchLock === "function") applyParamTouchLock();
   }
 
-  function onAnySettingChange() {
+  let isHighFreqTestActive = false;
+  function setHighFreqTestState(active) {
+    const nextState = Boolean(active);
+    if (isHighFreqTestActive !== nextState) {
+      isHighFreqTestActive = nextState;
+      clearBacktestResults();
+    }
+    const badge = document.getElementById("atr-test-mode-badge");
+    if (badge) badge.style.display = isHighFreqTestActive ? "inline-flex" : "none";
+  }
+
+  function onAnySettingChange(keepTestFlag) {
+    if (!keepTestFlag && isHighFreqTestActive) setHighFreqTestState(false);
     clearBacktestResults();
     enforceAllRules();
     renderPrimaryStats();
@@ -2455,7 +2481,7 @@
     triggerAutoSave(false);
   }
 
-  function onManualParamEdited() {
+  function onManualParamEdited(fieldTag) {
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
     if (!isMulti && document.getElementById("auto").value === "true") {
@@ -2464,7 +2490,19 @@
     if (document.getElementById("alloc_mode").value === "fixed") {
       document.getElementById("alloc_value").dataset.userFixed = "1";
     }
-    onAnySettingChange();
+
+    const curTf = document.getElementById("timeframe").value;
+    const curEma = parseInt(document.getElementById("ema_period").value) || 0;
+    const curRsi = parseInt(document.getElementById("rsi_period").value) || 0;
+    const curAtr = parseFloat(document.getElementById("risk").value) || 0;
+
+    if (fieldTag === "risk") {
+      const canActivateTest = (!isMulti && getTargetAssetFromMode(mode) === "BTC" && curTf === "15m" && curRsi === 7 && curEma === 60 && Math.abs(curAtr - 1.1) < 0.01);
+      setHighFreqTestState(canActivateTest);
+    } else if (fieldTag === "ema" || fieldTag === "rsi" || fieldTag === "leverage") {
+      if (isHighFreqTestActive) setHighFreqTestState(false);
+    }
+    onAnySettingChange(true);
   }
 
   function onBaseCapitalChange() {
@@ -2473,6 +2511,7 @@
   }
 
   function onMarketSelectChange() {
+    if (isHighFreqTestActive) setHighFreqTestState(false);
     clearBacktestResults();
     const m = document.getElementById("symbol").value;
     const isMulti = m.startsWith("AUTO_5") || m.startsWith("PAPER_5");
@@ -2525,6 +2564,7 @@
   }
 
   function onTfChange() {
+    if (isHighFreqTestActive) setHighFreqTestState(false);
     clearBacktestResults();
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
@@ -2607,6 +2647,7 @@
   }
 
   function onAutoTradeChange() {
+    if (isHighFreqTestActive) setHighFreqTestState(false);
     clearBacktestResults();
     const mode = document.getElementById("symbol").value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
@@ -3886,7 +3927,7 @@
         );
         vals.forEach((v, idx) => {
           const td = document.createElement("td");
-          if (idx === 1 || idx === 5) {
+          if (idx === 0 || idx === 1 || idx === 5) {
             td.innerHTML = v;
           } else {
             td.textContent = v;
@@ -3953,7 +3994,8 @@
             (w ? "+" : "") + t.pnl + " $",
             returnedToPool + " $",
             modeIcon + " " + activeBalAfter + " $",
-            "🏦 " + vaultTotalAfter + " $"
+            "🏦 " + vaultTotalAfter + " $",
+            w ? "✅" : "❌"
           );
           cells.forEach((val, idx) => {
             const c = document.createElement("td");
@@ -3968,6 +4010,7 @@
             if (idx === 7) c.className = w ? "pos-green" : "neg-red";
             if (idx === 8 || idx === 10) c.style.color = "#fbbf24";
             if (idx === 9) c.style.cssText = "color:#38bdf8; font-weight:bold; white-space:nowrap;";
+            if (idx === 11) c.style.fontSize = "13.5px";
             tr.appendChild(c);
           });
           tBody.appendChild(tr);
@@ -3975,7 +4018,7 @@
       } else {
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
-        emptyTd.colSpan = 11;
+        emptyTd.colSpan = 12;
         emptyTd.textContent = "هنوز معامله‌ای ثبت نشده است.";
         emptyTr.appendChild(emptyTd);
         tBody.appendChild(emptyTr);
@@ -4156,6 +4199,9 @@
       initDisplayTimePrefsUI();
       refreshAllVisibleTimes();
     }
+    if (s.test_high_freq_mode !== undefined) {
+      setHighFreqTestState(Boolean(s.test_high_freq_mode));
+    }
     setIfIdle("tg_enabled", String(s.tg_enabled || false));
     if (s.tg_token) setIfIdle("tg_token", s.tg_token);
     if (s.tg_chat_id) setIfIdle("tg_chat_id", s.tg_chat_id);
@@ -4246,6 +4292,7 @@
       db_conn_notif: Boolean(dbConnNotifEnabled),
       display_timezone: localStorage.getItem("t5_display_tz") || "UTC",
       display_cal: localStorage.getItem("t5_display_cal") || "GREG",
+      test_high_freq_mode: Boolean(isHighFreqTestActive),
       ringtone_type: (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic",
       tg_enabled: document.getElementById("tg_enabled").value === "true",
       tg_token: document.getElementById("tg_token").value.trim(),
@@ -5180,7 +5227,7 @@
           const htfEmaArr = calcEmaArr(closes, htfSpanMap[tTf] || 100);
           const htfBull = tTf === "1d" ? true : (rawBars[i - 1].c > htfEmaArr[i - 1]);
           const htfBear = tTf === "1d" ? true : (rawBars[i - 1].c < htfEmaArr[i - 1]);
-          const isHighFreqBt = (tAsset === "BTC" && tTf === "15m" && emaP <= 70 && rsiP <= 8);
+          const isHighFreqBt = Boolean(isHighFreqTestActive && tAsset === "BTC" && tTf === "15m" && emaP === 60 && rsiP === 7);
           const effAdxBt = isHighFreqBt ? 14.0 : ((tAsset === "USDJPY" && tTf === "4h") ? 21.5 : (tAsset === "USDJPY" ? 22.0 : spM.minAdx));
           const effBodyBt = isHighFreqBt ? 0.12 : spM.minBody;
           const isFastBt = (tTf === "15m" || tTf === "1h");
@@ -5257,6 +5304,7 @@
           baseFee: totFeeOpen,
           basePnl: netOpen,
           isWin: netOpen >= 0,
+          isOpenNow: true,
           exitReason: "پوزیشن هم‌اکنون در جریان است (هنوز به SL یا TP نرسیده)"
         });
       }
@@ -5432,9 +5480,13 @@
         }
       }
 
-      if (pnlScaled >= 0) activeWins++;
-      else activeLosses++;
+      const isPendingRow = Boolean(tr.isOpenNow) || String(tr.closeTime || "").includes("⏳");
+      if (!isPendingRow) {
+        if (pnlScaled >= 0) activeWins++;
+        else activeLosses++;
+      }
       const pnlCls = pnlScaled >= 0 ? "pos-green" : "neg-red";
+      const outcomeCellHtml = isPendingRow ? "<span class='outcome-icon outcome-wait'>⏳</span>" : (pnlScaled >= 0 ? "✅" : "❌");
 
       const rowHtml = "<td style='color:#94a3b8; font-weight:bold;'>__ROW_NUM__</td>" +
         "<td><div style='line-height:1.35;'><div>" + formatCompactTime(tr.openTime) + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + formatCompactTime(tr.closeTime) + "</div></div></td>" +
@@ -5447,9 +5499,8 @@
         "<td style='color:#fbbf24;'>" + retScaled.toFixed(2) + " $</td>" +
         "<td style='color:#38bdf8; font-weight:bold; white-space:nowrap;'>" + eq.toFixed(2) + " $</td>" +
         "<td style='color:#fbbf24; white-space:nowrap;'>🏦 " + vAcc.toFixed(2) + " $</td>" +
-        "<td style='font-size:14px; cursor:help;' title='" + (tr.exitReason || "") + "'>" + (pnlScaled >= 0 ? "✅" : "❌") + "</td>" +
+        "<td style='font-size:14px; cursor:help;' title='" + (tr.exitReason || "") + "'>" + outcomeCellHtml + "</td>" +
       "</tr>";
-
       groupedRowsMap[item.gIdx] = groupedRowsMap[item.gIdx] || new Array();
       groupedRowsMap[item.gIdx].push(rowHtml);
     });
@@ -5596,8 +5647,11 @@
           vAcc = Math.round((vAcc + savedV) * 100) / 100;
         }
       }
-      if (pnlScaled >= 0) totWins++;
-      else totLosses++;
+      const isPendingEx = Boolean(tr.isOpenNow) || String(tr.closeTime || "").includes("⏳");
+      if (!isPendingEx) {
+        if (pnlScaled >= 0) totWins++;
+        else totLosses++;
+      }
 
       exGroupedMap[item.gIdx] = exGroupedMap[item.gIdx] || new Array();
       exGroupedMap[item.gIdx].push({
@@ -5691,7 +5745,7 @@
           tr.entry, tr.sl, tr.tp, item.mrg.toFixed(2), item.feeScaled.toFixed(2),
           (item.isWin ? "+" : "") + item.pnlScaled.toFixed(2), roiPct,
           item.retScaled.toFixed(2), item.eqAfter.toFixed(2), item.vaultAfter.toFixed(2),
-          (item.isWin ? "✅ " : "❌ ") + (tr.exitReason || "")
+          ((Boolean(tr.isOpenNow) || String(tr.closeTime || "").includes("⏳")) ? "⏳ " : (item.isWin ? "✅ " : "❌ ")) + (tr.exitReason || "")
         ];
         const baseSt = idx % 2 === 1 ? "CellAlt" : "Cell";
         const descLen = String(rowVals[22] || "").length;
@@ -5969,6 +6023,27 @@
       lockBrowserBackButton();
       showSaveToast("🔒 دکمه بازگشت (Back) برای جلوگیری از خروج تصادفی قفل است");
     }
+  });
+
+  window.addEventListener("beforeprint", () => {
+    document.querySelectorAll(".scrollable-report-box, #backtest-result-box > div").forEach(box => {
+      if (box.scrollTop > 0) {
+        const tbl = box.querySelector("table");
+        if (tbl) {
+          box.dataset.savedScrollTop = String(box.scrollTop);
+          tbl.style.transform = `translateY(-${box.scrollTop}px)`;
+          box.classList.add("print-scroll-preserve");
+        }
+      }
+    });
+  });
+
+  window.addEventListener("afterprint", () => {
+    document.querySelectorAll(".scrollable-report-box, #backtest-result-box > div").forEach(box => {
+      const tbl = box.querySelector("table");
+      if (tbl) tbl.style.transform = "";
+      box.classList.remove("print-scroll-preserve");
+    });
   });
 
   window.addEventListener("beforeunload", (e) => {
