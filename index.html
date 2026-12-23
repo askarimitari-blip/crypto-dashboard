@@ -130,12 +130,14 @@
     }
     @media print {
       @page { margin: 7mm; }
-      body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { padding: 0 !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .container { max-width: 100% !important; width: 100% !important; }
       .card { break-inside: auto !important; page-break-inside: auto !important; padding: 8px 10px !important; margin-bottom: 8px !important; overflow: visible !important; }
-      table { width: 100% !important; font-size: 8.5px !important; table-layout: auto !important; }
+      #backtest-result-box, #backtest-result-box > div, .scrollable-report-box { max-height: none !important; height: auto !important; overflow: visible !important; }
+      table { width: 100% !important; font-size: 8.5px !important; table-layout: auto !important; border-collapse: collapse !important; }
+      thead { display: table-header-group !important; position: static !important; }
+      tr { break-inside: avoid !important; page-break-inside: avoid !important; }
       th, td { padding: 4px 2px !important; font-size: 8.5px !important; white-space: normal !important; }
-      .print-scroll-preserve { overflow: hidden !important; max-height: none !important; }
     }
   </style>
 </head>
@@ -6102,22 +6104,13 @@
 
   window.addEventListener("beforeprint", () => {
     document.querySelectorAll(".scrollable-report-box, #backtest-result-box > div").forEach(box => {
-      if (box.scrollTop > 0) {
-        const tbl = box.querySelector("table");
-        if (tbl) {
-          box.dataset.savedScrollTop = String(box.scrollTop);
-          tbl.style.transform = `translateY(-${box.scrollTop}px)`;
-          box.classList.add("print-scroll-preserve");
-        }
-      }
+      box.dataset.savedScrollTop = String(box.scrollTop || 0);
     });
   });
 
   window.addEventListener("afterprint", () => {
     document.querySelectorAll(".scrollable-report-box, #backtest-result-box > div").forEach(box => {
-      const tbl = box.querySelector("table");
-      if (tbl) tbl.style.transform = "";
-      box.classList.remove("print-scroll-preserve");
+      if (box.dataset.savedScrollTop) box.scrollTop = Number(box.dataset.savedScrollTop);
     });
   });
 
