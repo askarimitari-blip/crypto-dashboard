@@ -129,9 +129,10 @@
       .grid-3 input, .grid-3 select, .grid-2 input, .grid-2 select { padding: 7px 6px !important; font-size: 11px !important; }
     }
     @media print {
-      body { background: #ffffff !important; color: #0f172a !important; padding: 4px !important; }
+      @page { margin: 7mm; }
+      body { background: #ffffff !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .container { max-width: 100% !important; width: 100% !important; }
-      .card { break-inside: avoid; page-break-inside: avoid; padding: 8px !important; overflow: visible !important; }
+      .card { break-inside: auto !important; page-break-inside: auto !important; padding: 8px 10px !important; margin-bottom: 8px !important; overflow: visible !important; }
       table { width: 100% !important; font-size: 8.5px !important; table-layout: auto !important; }
       th, td { padding: 4px 2px !important; font-size: 8.5px !important; white-space: normal !important; }
       .print-scroll-preserve { overflow: hidden !important; max-height: none !important; }
@@ -1512,7 +1513,6 @@
         return;
       }
       document.getElementById("start-trade-modal").style.display = "none";
-      await save(true);
       if (USER_GSHEET_URL && checkedBoxes.length > 0) {
         const selectedOrders = checkedBoxes.map(cb => {
           const it = picks[Number(cb.dataset.idx)];
@@ -1533,6 +1533,35 @@
             alloc_value: parseFloat(document.getElementById("alloc_value").value) || 20
           };
         });
+        const nowIsoShort = new Date().toISOString().slice(0, 16).replace("T", " ");
+        const openedIdsSet = new Set(selectedOrders.map(o => String(o.missed_id || "")));
+        lastMissedSignals = (lastMissedSignals || new Array()).filter(m => !openedIdsSet.has(String(m.id || m.time || "")));
+
+        const optimisticNewPos = selectedOrders.map(ord => {
+          const estMrg = ord.alloc_mode === "fixed" ? ord.alloc_value : 20;
+          return {
+            status: "OPEN", open_time: nowIsoShort, symbol: ord.symbol, side: ord.side,
+            leverage: ord.leverage, tf_used: ord.tf_used, ema_period: ord.ema_period, rsi_period: ord.rsi_period,
+            atr_mult: ord.atr_mult, source_type: "MANUAL", exec_mode: "MANUAL",
+            entry_price: ord.entry_price, initial_sl: ord.sl, sl: ord.sl, tp: ord.tp,
+            initial_margin: estMrg, margin: estMrg, unrealized_pnl: 0
+          };
+        });
+        lastOpenPositions = (lastOpenPositions || new Array()).concat(optimisticNewPos);
+        if (window.latestAllStateSnapshot) {
+          window.latestAllStateSnapshot.open_positions = lastOpenPositions;
+          if (window.latestAllStateSnapshot.missed_signals) {
+            const filteredSnap = new Object();
+            Object.entries(window.latestAllStateSnapshot.missed_signals).forEach(([k, v]) => {
+              if (v && !openedIdsSet.has(String(v.id || v.time || k))) filteredSnap[k] = v;
+            });
+            window.latestAllStateSnapshot.missed_signals = filteredSnap;
+          }
+          updateExtraTabs(window.latestAllStateSnapshot);
+        }
+        showSaveToast("⚡ پوزیشن بلافاصله باز شد و در حال ثبت نهایی است...");
+
+        await save(true);
         try {
           await fetch(USER_GSHEET_URL, {
             method: "POST",
@@ -1540,8 +1569,9 @@
             body: JSON.stringify({ action: "execute_manual_orders", orders: selectedOrders })
           });
         } catch (e) {}
+        const workerFastUrlOpen = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
+        fetch(workerFastUrlOpen).then(() => syncAll()).catch(() => syncAll());
       }
-      showSaveToast("✅ دستور باز کردن پوزیشن(های) انتخابی به قیمت لحظه‌ای صادر شد!");
       return;
     }
 
@@ -1570,6 +1600,16 @@
             alloc_value: 20
           };
         });
+        const openedAutoIdsSet = new Set(instantOrders.map(o => String(o.missed_id || "")));
+        lastMissedSignals = (lastMissedSignals || new Array()).filter(m => !openedAutoIdsSet.has(String(m.id || m.time || "")));
+        if (window.latestAllStateSnapshot && window.latestAllStateSnapshot.missed_signals) {
+          const filteredSnapA = new Object();
+          Object.entries(window.latestAllStateSnapshot.missed_signals).forEach(([k, v]) => {
+            if (v && !openedAutoIdsSet.has(String(v.id || v.time || k))) filteredSnapA[k] = v;
+          });
+          window.latestAllStateSnapshot.missed_signals = filteredSnapA;
+          updateExtraTabs(window.latestAllStateSnapshot);
+        }
         try {
           await fetch(USER_GSHEET_URL, {
             method: "POST",
@@ -1795,6 +1835,15 @@
       "آیا از بستن <b>" + itemsToClose.length + " پوزیشن</b> انتخاب‌شده (" + namesStr + ") به قیمت لحظه‌ای بازار و ثبت سود/زیان آن‌ها اطمینان دارید؟",
       async () => {
         if (!USER_GSHEET_URL) return;
+        document.getElementById("close-pos-modal").style.display = "none";
+        const closeKeysSet = new Set(itemsToClose.map(p => String(p.symbol) + "_" + String(p.open_time || "")));
+        lastOpenPositions = (lastOpenPositions || new Array()).filter(p => !closeKeysSet.has(String(p.symbol) + "_" + String(p.open_time || "")));
+        if (window.latestAllStateSnapshot) {
+          window.latestAllStateSnapshot.open_positions = lastOpenPositions;
+          updateExtraTabs(window.latestAllStateSnapshot);
+        }
+        showSaveToast("⚡ دستور تسویه آنی " + itemsToClose.length + " پوزیشن صادر شد...");
+
         await fetch(USER_GSHEET_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain" },
@@ -1803,8 +1852,8 @@
             items: itemsToClose.map(p => ({ symbol: p.symbol, open_time: p.open_time || "" }))
           })
         });
-        document.getElementById("close-pos-modal").style.display = "none";
-        showSaveToast("✅ دستور بستن " + itemsToClose.length + " پوزیشن صادر شد");
+        const workerFastUrlClose = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
+        await fetch(workerFastUrlClose).catch(() => {});
         await syncAll();
       }
     );
@@ -4131,11 +4180,15 @@
   }
 
   let lastAppliedSettingsSig = "";
+  let localSettingsRev = 0;
   function applySettings(s) {
     if (!s) return;
+    const remoteRev = Number(s.settings_rev || s.updated_at || 0);
+    if (localSettingsRev > 0 && remoteRev > 0 && remoteRev < localSettingsRev) return;
     window.latestFullSettings = s;
     const cleanS = Object.assign(new Object(), s);
     delete cleanS.updated_at;
+    delete cleanS.settings_rev;
     const sig = JSON.stringify(cleanS);
     if (sig === lastAppliedSettingsSig) return;
     const isInitialLoad = !settingsLoaded;
@@ -4270,6 +4323,7 @@
     if (!USER_GSHEET_URL) return;
     isSavingSettings = true;
     lastLocalSaveTs = Date.now();
+    localSettingsRev = Math.max(localSettingsRev + 1, Date.now());
     const prevFull = window.latestFullSettings || new Object();
     const payload = {
       auto_5_active: prevFull.auto_5_active !== undefined ? Boolean(prevFull.auto_5_active) : true,
@@ -4299,21 +4353,42 @@
       tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
       api_key: document.getElementById("api_key").value.trim(),
       api_secret: document.getElementById("api_secret").value.trim(),
-      updated_at: Date.now()
+      settings_rev: localSettingsRev,
+      updated_at: localSettingsRev
     };
     const cleanSig = Object.assign(new Object(), payload);
     delete cleanSig.updated_at;
+    delete cleanSig.settings_rev;
     lastAppliedSettingsSig = JSON.stringify(cleanSig);
     try {
       await fetch(USER_GSHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: payload }) });
       lastLocalSaveTs = Date.now();
+      const workerFastUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
+      setTimeout(() => { fetch(workerFastUrl).then(() => syncAll()).catch(() => {}); }, 1400);
     } finally {
-      setTimeout(() => { isSavingSettings = false; }, 900);
+      setTimeout(() => { isSavingSettings = false; }, 2200);
     }
     if (!silent) showSaveToast();
-    const isSingleManual = !payload.symbol.startsWith("AUTO_5") && !payload.symbol.startsWith("PAPER_5") && !payload.auto_trade;
-    if (isSingleManual) {
-      setTimeout(syncAll, 3200);
+  }
+
+  let lastFastCandleSlotKey = "";
+  function checkCandleCloseFastTrigger() {
+    if (!USER_GSHEET_URL) return;
+    const nowUtc = new Date();
+    const m = nowUtc.getUTCMinutes();
+    const s = nowUtc.getUTCSeconds();
+    const tfCur = document.getElementById("timeframe") ? document.getElementById("timeframe").value : "4h";
+    const isMulti = document.getElementById("symbol") && (document.getElementById("symbol").value.startsWith("AUTO_5") || document.getElementById("symbol").value.startsWith("PAPER_5"));
+    const effectiveTf = isMulti ? "4h" : tfCur;
+    const modMins = effectiveTf === "15m" ? 15 : (effectiveTf === "1h" ? 60 : (effectiveTf === "4h" ? 240 : 1440));
+    const totalMinsDay = nowUtc.getUTCHours() * 60 + m;
+    if (totalMinsDay % modMins === 0 && s >= 2 && s <= 14) {
+      const slotKey = nowUtc.toISOString().slice(0, 16);
+      if (slotKey !== lastFastCandleSlotKey) {
+        lastFastCandleSlotKey = slotKey;
+        const workerFastUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
+        fetch(workerFastUrl).then(() => syncAll()).catch(() => {});
+      }
     }
   }
 
@@ -6142,7 +6217,7 @@
   }
 
   checkAccessGateOnBoot();
-  setInterval(syncAll, 4000);
+  setInterval(() => { checkCandleCloseFastTrigger(); syncAll(); }, 4000);
   setInterval(() => fetchCloudNews(false), 180000);
 </script>
 </body>
