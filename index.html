@@ -887,34 +887,34 @@
   // ماتریس جامع بهینه بر اساس اکسل مرجع نهایی (شامل تایم‌فریم برتر، بازه‌های سبز/نارنجی/قرمز و سقف مجاز اهرم)
   const TF_OPTIMAL_MATRIX = {
     BTC: {
-      "4h":  { best: true,  zone: "green",  ema: 200, eG:, eO:, eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 5, lR: 7, warn: "" },
-      "1d":  { best: false, zone: "green",  ema: 150, eG:, eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 6, lR: 8, warn: "" },
-      "1h":  { best: false, zone: "red",    ema: 200, eG:, eO:, eR:,  rsi: 14, rG:, rO:, rR:,  atr: 1.9, aG: [1.8, 2.0], aO: [1.5, 2.3], aR: [1.2, 2.6], lev: 3, lG:, lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h بیت‌کوین در بازه بلندمدت پرریسک است (-9.1٪ بازده)." },
-      "15m": { best: false, zone: "red",    ema: 150, eG:, eO:, eR:,  rsi: 14, rG:, rO:, rR:,  atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m بیت‌کوین پرفرکانس و پرریسک است (-32.3٪ بازده)." }
+      "4h":  { best: true,  zone: "green",  ema: 200, eG: new Array(175, 220), eO: new Array(130, 220), eR: new Array(80, 270),  rsi: 21, rG: new Array(18, 23), rO: new Array(14, 23), rR: new Array(11, 26), atr: 2.0, aG: new Array(1.9, 2.2), aO: new Array(1.6, 2.5), aR: new Array(1.3, 2.8), lev: 4, lG: new Array(2, 4), lO: 5, lR: 7, warn: "" },
+      "1d":  { best: false, zone: "green",  ema: 150, eG: new Array(130, 175), eO: new Array(90, 210),  eR: new Array(40, 260),  rsi: 21, rG: new Array(18, 23), rO: new Array(14, 23), rR: new Array(11, 26), atr: 2.1, aG: new Array(2.0, 2.3), aO: new Array(1.7, 2.6), aR: new Array(1.4, 2.9), lev: 4, lG: new Array(2, 4), lO: 6, lR: 8, warn: "" },
+      "1h":  { best: false, zone: "red",    ema: 200, eG: new Array(180, 210), eO: new Array(140, 210), eR: new Array(90, 260),  rsi: 14, rG: new Array(13, 16), rO: new Array(10, 20), rR: new Array(7, 23),  atr: 1.9, aG: new Array(1.8, 2.0), aO: new Array(1.5, 2.3), aR: new Array(1.2, 2.6), lev: 3, lG: new Array(1, 2), lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h بیت‌کوین در بازه بلندمدت پرریسک است (-9.1٪ بازده)." },
+      "15m": { best: false, zone: "red",    ema: 150, eG: new Array(140, 165), eO: new Array(110, 200), eR: new Array(60, 250),  rsi: 14, rG: new Array(13, 16), rO: new Array(10, 21), rR: new Array(7, 24),  atr: 1.7, aG: new Array(1.6, 1.8), aO: new Array(1.4, 2.1), aR: new Array(1.1, 2.4), lev: 3, lG: new Array(1, 2), lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m بیت‌کوین پرفرکانس و پرریسک است (-32.3٪ بازده)." }
     },
     GOLD: {
-      "1d":  { best: true,  zone: "green",  ema: 50,  eG:,   eO:,  eR:,  rsi: 14, rG:, rO:,  rR:,  atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 7, lR: 9, warn: "" },
-      "4h":  { best: false, zone: "green",  ema: 20,  eG:,   eO:,   eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 5, lR: 7, warn: "" },
-      "1h":  { best: false, zone: "red",    ema: 100, eG:,  eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 1.9, aG: [1.8, 2.0], aO: [1.5, 2.3], aR: [1.2, 2.6], lev: 3, lG:, lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h طلا پرریسک است (-19.8٪ بازده)." },
-      "15m": { best: false, zone: "red",    ema: 150, eG:, eO:, eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m طلا پرریسک است (-17.0٪ بازده)." }
+      "1d":  { best: true,  zone: "green",  ema: 50,  eG: new Array(40, 65),   eO: new Array(25, 100),  eR: new Array(10, 150),  rsi: 14, rG: new Array(12, 16), rO: new Array(9, 20),  rR: new Array(6, 23),  atr: 2.1, aG: new Array(2.0, 2.3), aO: new Array(1.7, 2.6), aR: new Array(1.4, 2.9), lev: 4, lG: new Array(2, 5), lO: 7, lR: 9, warn: "" },
+      "4h":  { best: false, zone: "green",  ema: 20,  eG: new Array(18, 35),   eO: new Array(18, 60),   eR: new Array(10, 110),  rsi: 21, rG: new Array(18, 23), rO: new Array(14, 23), rR: new Array(11, 26), atr: 2.0, aG: new Array(1.9, 2.2), aO: new Array(1.6, 2.5), aR: new Array(1.3, 2.8), lev: 4, lG: new Array(2, 4), lO: 5, lR: 7, warn: "" },
+      "1h":  { best: false, zone: "red",    ema: 100, eG: new Array(90, 115),  eO: new Array(70, 150),  eR: new Array(20, 200),  rsi: 21, rG: new Array(18, 23), rO: new Array(14, 23), rR: new Array(11, 26), atr: 1.9, aG: new Array(1.8, 2.0), aO: new Array(1.5, 2.3), aR: new Array(1.2, 2.6), lev: 3, lG: new Array(1, 2), lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h طلا پرریسک است (-19.8٪ بازده)." },
+      "15m": { best: false, zone: "red",    ema: 150, eG: new Array(135, 165), eO: new Array(100, 200), eR: new Array(50, 250),  rsi: 9,  rG: new Array(8, 11),  rO: new Array(8, 15),  rR: new Array(5, 18),  atr: 1.7, aG: new Array(1.6, 1.8), aO: new Array(1.4, 2.1), aR: new Array(1.1, 2.4), lev: 3, lG: new Array(1, 2), lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m طلا پرریسک است (-17.0٪ بازده)." }
     },
     OIL: {
-      "1d":  { best: true,  zone: "green",  ema: 150, eG:, eO:,  eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 7, lR: 9, warn: "" },
-      "1h":  { best: false, zone: "green",  ema: 50,  eG:,   eO:,  eR:,  rsi: 14, rG:, rO:,  rR:,  atr: 1.9, aG: [1.8, 2.1], aO: [1.5, 2.4], aR: [1.2, 2.7], lev: 3, lG:, lO: 5, lR: 7, warn: "" },
-      "4h":  { best: false, zone: "green",  ema: 100, eG:,  eO:,  eR:,  rsi: 14, rG:, rO:,  rR:,  atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 5, lR: 7, warn: "" },
-      "15m": { best: false, zone: "orange", ema: 100, eG:,  eO:,  eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 3, lR: 5, warn: "⚠️ تایم‌فریم 15m نفت در وضعیت مرزی قرار دارد (-1.8٪ بازده)." }
+      "1d":  { best: true,  zone: "green",  ema: 150, eG: new Array(130, 175), eO: new Array(90, 210),  eR: new Array(40, 260),  rsi: 9,  rG: new Array(8, 11),  rO: new Array(8, 15),  rR: new Array(5, 18),  atr: 2.1, aG: new Array(2.0, 2.3), aO: new Array(1.7, 2.6), aR: new Array(1.4, 2.9), lev: 4, lG: new Array(2, 5), lO: 7, lR: 9, warn: "" },
+      "1h":  { best: false, zone: "green",  ema: 50,  eG: new Array(40, 65),   eO: new Array(25, 100),  eR: new Array(10, 150),  rsi: 14, rG: new Array(12, 16), rO: new Array(9, 20),  rR: new Array(6, 23),  atr: 1.9, aG: new Array(1.8, 2.1), aO: new Array(1.5, 2.4), aR: new Array(1.2, 2.7), lev: 3, lG: new Array(2, 4), lO: 5, lR: 7, warn: "" },
+      "4h":  { best: false, zone: "green",  ema: 100, eG: new Array(85, 120),  eO: new Array(60, 160),  eR: new Array(10, 210),  rsi: 14, rG: new Array(12, 16), rO: new Array(9, 20),  rR: new Array(6, 23),  atr: 2.0, aG: new Array(1.9, 2.2), aO: new Array(1.6, 2.5), aR: new Array(1.3, 2.8), lev: 4, lG: new Array(2, 4), lO: 5, lR: 7, warn: "" },
+      "15m": { best: false, zone: "orange", ema: 100, eG: new Array(85, 115),  eO: new Array(60, 150),  eR: new Array(10, 200),  rsi: 9,  rG: new Array(8, 11),  rO: new Array(8, 15),  rR: new Array(5, 18),  atr: 1.7, aG: new Array(1.6, 1.8), aO: new Array(1.4, 2.1), aR: new Array(1.1, 2.4), lev: 3, lG: new Array(1, 2), lO: 3, lR: 5, warn: "⚠️ تایم‌فریم 15m نفت در وضعیت مرزی قرار دارد (-1.8٪ بازده)." }
     },
     SP500: {
-      "1d":  { best: true,  zone: "green",  ema: 150, eG:, eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 7, lR: 9, warn: "" },
-      "4h":  { best: false, zone: "green",  ema: 50,  eG:,   eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 6, lR: 8, warn: "" },
-      "15m": { best: false, zone: "orange", ema: 50,  eG:,   eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 15m شاخص S&P500 در وضعیت مرزی است (نرخ برد ۶۶.۷٪)." },
-      "1h":  { best: false, zone: "orange", ema: 150, eG:, eO:, eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 1.9, aG: [1.8, 2.0], aO: [1.5, 2.3], aR: [1.2, 2.6], lev: 3, lG:, lO: 3, lR: 5, warn: "⚠️ تایم‌فریم 1h شاخص S&P500 در وضعیت مرزی است (-1.9٪ بازده)." }
+      "1d":  { best: true,  zone: "green",  ema: 150, eG: new Array(130, 175), eO: new Array(90, 210),  eR: new Array(40, 260),  rsi: 21, rG: new Array(18, 23), rO: new Array(14, 23), rR: new Array(11, 26), atr: 2.1, aG: new Array(2.0, 2.3), aO: new Array(1.7, 2.6), aR: new Array(1.4, 2.9), lev: 4, lG: new Array(2, 5), lO: 7, lR: 9, warn: "" },
+      "4h":  { best: false, zone: "green",  ema: 50,  eG: new Array(40, 65),   eO: new Array(25, 100),  eR: new Array(10, 150),  rsi: 21, rG: new Array(18, 23), rO: new Array(14, 23), rR: new Array(11, 26), atr: 2.0, aG: new Array(1.9, 2.2), aO: new Array(1.6, 2.5), aR: new Array(1.3, 2.8), lev: 4, lG: new Array(2, 4), lO: 6, lR: 8, warn: "" },
+      "15m": { best: false, zone: "orange", ema: 50,  eG: new Array(40, 65),   eO: new Array(20, 100),  eR: new Array(10, 150),  rsi: 21, rG: new Array(18, 23), rO: new Array(14, 23), rR: new Array(11, 26), atr: 1.7, aG: new Array(1.6, 1.8), aO: new Array(1.4, 2.1), aR: new Array(1.1, 2.4), lev: 3, lG: new Array(2, 3), lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 15m شاخص S&P500 در وضعیت مرزی است (نرخ برد ۶۶.۷٪)." },
+      "1h":  { best: false, zone: "orange", ema: 150, eG: new Array(130, 170), eO: new Array(100, 200), eR: new Array(50, 250),  rsi: 9,  rG: new Array(8, 11),  rO: new Array(8, 15),  rR: new Array(5, 18),  atr: 1.9, aG: new Array(1.8, 2.0), aO: new Array(1.5, 2.3), aR: new Array(1.2, 2.6), lev: 3, lG: new Array(1, 2), lO: 3, lR: 5, warn: "⚠️ تایم‌فریم 1h شاخص S&P500 در وضعیت مرزی است (-1.9٪ بازده)." }
     },
     USDJPY: {
-      "1d":  { best: true,  zone: "green",  ema: 50,  eG:,   eO:,  eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 7, lR: 9, warn: "" },
-      "15m": { best: false, zone: "orange", ema: 50,  eG:,   eO:,  eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 15m دلار/ین در وضعیت مرزی است (-0.2٪ بازده)." },
-      "1h":  { best: false, zone: "orange", ema: 150, eG:, eO:, eR:,  rsi: 21, rG:, rO:, rR:, atr: 1.9, aG: [1.8, 2.0], aO: [1.5, 2.3], aR: [1.2, 2.6], lev: 3, lG:, lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 1h دلار/ین در وضعیت مرزی است (-0.2٪ بازده)." },
-      "4h":  { best: false, zone: "red",    ema: 100, eG:,  eO:,  eR:,  rsi: 14, rG:, rO:,  rR:,  atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 4, lR: 6, warn: "🚨 هشدار بک‌تست: تایم‌فریم 4h دلار/ین پرریسک است (-3.5٪ بازده)." }
+      "1d":  { best: true,  zone: "green",  ema: 50,  eG: new Array(40, 65),   eO: new Array(25, 100),  eR: new Array(10, 150),  rsi: 9,  rG: new Array(8, 11),  rO: new Array(8, 15),  rR: new Array(5, 18),  atr: 2.1, aG: new Array(2.0, 2.3), aO: new Array(1.7, 2.6), aR: new Array(1.4, 2.9), lev: 4, lG: new Array(2, 5), lO: 7, lR: 9, warn: "" },
+      "15m": { best: false, zone: "orange", ema: 50,  eG: new Array(40, 65),   eO: new Array(25, 100),  eR: new Array(10, 150),  rsi: 9,  rG: new Array(8, 11),  rO: new Array(8, 15),  rR: new Array(5, 18),  atr: 1.7, aG: new Array(1.6, 1.8), aO: new Array(1.4, 2.1), aR: new Array(1.1, 2.4), lev: 3, lG: new Array(2, 3), lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 15m دلار/ین در وضعیت مرزی است (-0.2٪ بازده)." },
+      "1h":  { best: false, zone: "orange", ema: 150, eG: new Array(130, 170), eO: new Array(100, 200), eR: new Array(50, 250),  rsi: 21, rG: new Array(18, 23), rO: new Array(14, 23), rR: new Array(11, 26), atr: 1.9, aG: new Array(1.8, 2.0), aO: new Array(1.5, 2.3), aR: new Array(1.2, 2.6), lev: 3, lG: new Array(2, 3), lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 1h دلار/ین در وضعیت مرزی است (-0.2٪ بازده)." },
+      "4h":  { best: false, zone: "red",    ema: 100, eG: new Array(85, 120),  eO: new Array(60, 160),  eR: new Array(10, 210),  rsi: 14, rG: new Array(12, 16), rO: new Array(9, 20),  rR: new Array(6, 23),  atr: 2.0, aG: new Array(1.9, 2.2), aO: new Array(1.6, 2.5), aR: new Array(1.3, 2.8), lev: 4, lG: new Array(1, 2), lO: 4, lR: 6, warn: "🚨 هشدار بک‌تست: تایم‌فریم 4h دلار/ین پرریسک است (-3.5٪ بازده)." }
     }
   };
 
@@ -2351,10 +2351,10 @@
         }
 
         const refOpt = (TF_OPTIMAL_MATRIX[targetAsset] && TF_OPTIMAL_MATRIX[targetAsset][curTf]) || {
-          ema: 100, eG:, eO:, eR:,
-          rsi: 14,  rG:,  rO:,   rR:,
-          atr: 2.0, aG: [1.9, 2.2],aO: [1.6, 2.5],aR: [1.3, 2.8],
-          lev: 4,   lG:,    lO: 5,         lR: 7
+          ema: 100, eG: new Array(85, 120), eO: new Array(60, 160), eR: new Array(10, 210),
+          rsi: 14,  rG: new Array(12, 16),  rO: new Array(9, 20),   rR: new Array(6, 23),
+          atr: 2.0, aG: new Array(1.9, 2.2),aO: new Array(1.6, 2.5),aR: new Array(1.3, 2.8),
+          lev: 4,   lG: new Array(2, 4),    lO: 5,         lR: 7
         };
 
         if (levEl.type !== "number") { levEl.type = "number"; levEl.style.direction = "ltr"; levEl.value = refOpt.lev || std.lev; }
