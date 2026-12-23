@@ -884,37 +884,37 @@
     USDJPY: { tf: "1d", lev: 5, ema: 100, rsi: 14, risk: 2 }
   };
 
-  // جدول بهینه بر اساس بک‌تست ۲۰۲۰ تا ۲۰۲۶ (تعیین رنگ تایم‌فریم، EMA/RSI/ATR بهینه و هشدار راهنما)
+  // ماتریس جامع بهینه بر اساس اکسل مرجع نهایی (شامل تایم‌فریم برتر، بازه‌های سبز/نارنجی/قرمز و سقف مجاز اهرم)
   const TF_OPTIMAL_MATRIX = {
     BTC: {
-      "4h":  { zone: "green",  ema: 100, rsi: 14, atr: 2.0, warn: "" },
-      "1h":  { zone: "green",  ema: 200, rsi: 14, atr: 1.9, warn: "" },
-      "1d":  { zone: "green",  ema: 150, rsi: 14, atr: 2.1, warn: "" },
-      "15m": { zone: "red",    ema: 150, rsi: 14, atr: 1.7, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m بیت‌کوین پرفرکانس و پرنویز است و بیشتر برای تست پارامترها مناسب است." }
+      "4h":  { best: true,  zone: "green",  ema: 200, eG:, eO:, eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 5, lR: 7, warn: "" },
+      "1d":  { best: false, zone: "green",  ema: 150, eG:, eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 6, lR: 8, warn: "" },
+      "1h":  { best: false, zone: "red",    ema: 200, eG:, eO:, eR:,  rsi: 14, rG:, rO:, rR:,  atr: 1.9, aG: [1.8, 2.0], aO: [1.5, 2.3], aR: [1.2, 2.6], lev: 3, lG:, lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h بیت‌کوین در بازه بلندمدت پرریسک است (-9.1٪ بازده)." },
+      "15m": { best: false, zone: "red",    ema: 150, eG:, eO:, eR:,  rsi: 14, rG:, rO:, rR:,  atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m بیت‌کوین پرفرکانس و پرریسک است (-32.3٪ بازده)." }
     },
     GOLD: {
-      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.1, warn: "" },
-      "4h":  { zone: "green",  ema: 100, rsi: 9,  atr: 2.0, warn: "" },
-      "1h":  { zone: "orange", ema: 100, rsi: 9,  atr: 1.9, warn: "⚠️ تایم‌فریم 1h طلا در وضعیت مرزی است (نرخ برد ۵۹.۱٪)؛ مدیریت دقیق حد ضرر را رعایت کنید." },
-      "15m": { zone: "red",    ema: 100, rsi: 21, atr: 1.7, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m طلا پرریسک در بلندمدت است (نویز بالا)." }
+      "1d":  { best: true,  zone: "green",  ema: 50,  eG:,   eO:,  eR:,  rsi: 14, rG:, rO:,  rR:,  atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 7, lR: 9, warn: "" },
+      "4h":  { best: false, zone: "green",  ema: 20,  eG:,   eO:,   eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 5, lR: 7, warn: "" },
+      "1h":  { best: false, zone: "red",    ema: 100, eG:,  eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 1.9, aG: [1.8, 2.0], aO: [1.5, 2.3], aR: [1.2, 2.6], lev: 3, lG:, lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h طلا پرریسک است (-19.8٪ بازده)." },
+      "15m": { best: false, zone: "red",    ema: 150, eG:, eO:, eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 3, lR: 5, warn: "🚨 هشدار بک‌تست: تایم‌فریم 15m طلا پرریسک است (-17.0٪ بازده)." }
     },
     OIL: {
-      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.1, warn: "" },
-      "1h":  { zone: "green",  ema: 100, rsi: 9,  atr: 1.9, warn: "" },
-      "4h":  { zone: "orange", ema: 100, rsi: 14, atr: 2.0, warn: "⚠️ تایم‌فریم 4h نفت در وضعیت مرزی نوسان میان‌مدت قرار دارد." },
-      "15m": { zone: "orange", ema: 100, rsi: 14, atr: 1.7, warn: "⚠️ تایم‌فریم 15m نفت در وضعیت مرزی نوسان کوتاه‌مدت قرار دارد." }
+      "1d":  { best: true,  zone: "green",  ema: 150, eG:, eO:,  eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 7, lR: 9, warn: "" },
+      "1h":  { best: false, zone: "green",  ema: 50,  eG:,   eO:,  eR:,  rsi: 14, rG:, rO:,  rR:,  atr: 1.9, aG: [1.8, 2.1], aO: [1.5, 2.4], aR: [1.2, 2.7], lev: 3, lG:, lO: 5, lR: 7, warn: "" },
+      "4h":  { best: false, zone: "green",  ema: 100, eG:,  eO:,  eR:,  rsi: 14, rG:, rO:,  rR:,  atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 5, lR: 7, warn: "" },
+      "15m": { best: false, zone: "orange", ema: 100, eG:,  eO:,  eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 3, lR: 5, warn: "⚠️ تایم‌فریم 15m نفت در وضعیت مرزی قرار دارد (-1.8٪ بازده)." }
     },
     SP500: {
-      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.1, warn: "" },
-      "4h":  { zone: "green",  ema: 50,  rsi: 14, atr: 2.0, warn: "" },
-      "15m": { zone: "orange", ema: 50,  rsi: 14, atr: 1.7, warn: "⚠️ تایم‌فریم 15m شاخص S&P500 در وضعیت مرزی است (نرخ برد ۷۱.۴٪)." },
-      "1h":  { zone: "red",    ema: 20,  rsi: 9,  atr: 1.9, warn: "🚨 هشدار بک‌تست: تایم‌فریم 1h شاخص S&P500 پرریسک است (نویز ساعتی)." }
+      "1d":  { best: true,  zone: "green",  ema: 150, eG:, eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 7, lR: 9, warn: "" },
+      "4h":  { best: false, zone: "green",  ema: 50,  eG:,   eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 6, lR: 8, warn: "" },
+      "15m": { best: false, zone: "orange", ema: 50,  eG:,   eO:,  eR:,  rsi: 21, rG:, rO:, rR:, atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 15m شاخص S&P500 در وضعیت مرزی است (نرخ برد ۶۶.۷٪)." },
+      "1h":  { best: false, zone: "orange", ema: 150, eG:, eO:, eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 1.9, aG: [1.8, 2.0], aO: [1.5, 2.3], aR: [1.2, 2.6], lev: 3, lG:, lO: 3, lR: 5, warn: "⚠️ تایم‌فریم 1h شاخص S&P500 در وضعیت مرزی است (-1.9٪ بازده)." }
     },
     USDJPY: {
-      "1d":  { zone: "green",  ema: 100, rsi: 14, atr: 2.1, warn: "" },
-      "1h":  { zone: "green",  ema: 150, rsi: 9,  atr: 1.9, warn: "" },
-      "15m": { zone: "green",  ema: 50,  rsi: 9,  atr: 1.7, warn: "" },
-      "4h":  { zone: "red",    ema: 100, rsi: 9,  atr: 2.0, warn: "🚨 هشدار بک‌تست: تایم‌فریم 4h دلار/ین کم‌بازده و پرریسک است." }
+      "1d":  { best: true,  zone: "green",  ema: 50,  eG:,   eO:,  eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 2.1, aG: [2.0, 2.3], aO: [1.7, 2.6], aR: [1.4, 2.9], lev: 4, lG:, lO: 7, lR: 9, warn: "" },
+      "15m": { best: false, zone: "orange", ema: 50,  eG:,   eO:,  eR:,  rsi: 9,  rG:,  rO:,  rR:,  atr: 1.7, aG: [1.6, 1.8], aO: [1.4, 2.1], aR: [1.1, 2.4], lev: 3, lG:, lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 15m دلار/ین در وضعیت مرزی است (-0.2٪ بازده)." },
+      "1h":  { best: false, zone: "orange", ema: 150, eG:, eO:, eR:,  rsi: 21, rG:, rO:, rR:, atr: 1.9, aG: [1.8, 2.0], aO: [1.5, 2.3], aR: [1.2, 2.6], lev: 3, lG:, lO: 4, lR: 6, warn: "⚠️ تایم‌فریم 1h دلار/ین در وضعیت مرزی است (-0.2٪ بازده)." },
+      "4h":  { best: false, zone: "red",    ema: 100, eG:,  eO:,  eR:,  rsi: 14, rG:, rO:,  rR:,  atr: 2.0, aG: [1.9, 2.2], aO: [1.6, 2.5], aR: [1.3, 2.8], lev: 4, lG:, lO: 4, lR: 6, warn: "🚨 هشدار بک‌تست: تایم‌فریم 4h دلار/ین پرریسک است (-3.5٪ بازده)." }
     }
   };
 
@@ -2350,49 +2350,52 @@
           if (tfWarnEl) tfWarnEl.style.display = "none";
         }
 
-        if (levEl.type !== "number") { levEl.type = "number"; levEl.style.direction = "ltr"; levEl.value = std.lev; }
-        levEl.disabled = false; levEl.style.opacity = "1";
-        let effLev = clampVal(levEl, 1, targetAsset === "OIL" ? 5 : (targetAsset === "GOLD" ? 6 : (targetAsset === "BTC" ? 10 : 8)));
-        levLbl.innerText = "اهرم تک‌بازار (استاندارد " + targetAsset + ": " + std.lev + "x)";
-        setZoneColor(levEl, effLev <= std.lev ? "green" : (effLev <= std.lev + 1 ? "orange" : "red"));
+        const refOpt = (TF_OPTIMAL_MATRIX[targetAsset] && TF_OPTIMAL_MATRIX[targetAsset][curTf]) || {
+          ema: 100, eG:, eO:, eR:,
+          rsi: 14,  rG:,  rO:,   rR:,
+          atr: 2.0, aG: [1.9, 2.2],aO: [1.6, 2.5],aR: [1.3, 2.8],
+          lev: 4,   lG:,    lO: 5,         lR: 7
+        };
 
-        const refOpt = (TF_OPTIMAL_MATRIX[targetAsset] && TF_OPTIMAL_MATRIX[targetAsset][curTf]) || { ema: 100, rsi: 14, atr: 2.0 };
+        if (levEl.type !== "number") { levEl.type = "number"; levEl.style.direction = "ltr"; levEl.value = refOpt.lev || std.lev; }
+        levEl.disabled = lockNow; levEl.style.opacity = lockNow ? "0.65" : "1";
+        levEl.min = 1;
+        levEl.max = refOpt.lR || 7;
+        let effLev = clampVal(levEl, 1, refOpt.lR || 7);
+        levLbl.innerText = "اهرم تک‌بازار (بهینه: " + (refOpt.lev || std.lev) + "x | سقف: " + (refOpt.lR || 7) + "x)";
+        const levZone = (effLev >= refOpt.lG[0] && effLev <= refOpt.lG[1]) ? "green" : (effLev <= refOpt.lO ? "orange" : "red");
+        setZoneColor(levEl, levZone);
+
         document.getElementById("ema-label").innerText = "دوره EMA (بهینه: " + refOpt.ema + ")";
         document.getElementById("rsi-label").innerText = "دوره RSI (بهینه: " + refOpt.rsi + ")";
 
-        // محدوده آماری EMA: سبز تا ±10% نقطه بهینه، نارنجی 10% تا 30%، قرمز بیش از ±30%
-        emaEl.disabled = false; emaEl.style.opacity = "1";
-        const minSafeEma = Math.max(10, Math.round(refOpt.ema * 0.50));
-        const maxSafeEma = Math.min(300, Math.round(refOpt.ema * 1.50));
-        emaEl.min = minSafeEma;
-        emaEl.max = maxSafeEma;
-        const ema = clampVal(emaEl, minSafeEma, maxSafeEma);
-        const emaRatio = Math.abs(ema - refOpt.ema) / Math.max(refOpt.ema, 10);
-        setZoneColor(emaEl, emaRatio <= 0.10 ? "green" : (emaRatio <= 0.30 ? "orange" : "red"));
+        // محدوده دقیق اکسل مرجع برای EMA (سبز / نارنجی / قرمز و مسدودسازی خارج از قرمز)
+        emaEl.disabled = lockNow; emaEl.style.opacity = lockNow ? "0.65" : "1";
+        emaEl.min = refOpt.eR[0];
+        emaEl.max = refOpt.eR[1];
+        const ema = clampVal(emaEl, refOpt.eR[0], refOpt.eR[1]);
+        const emaZone = (ema >= refOpt.eG[0] && ema <= refOpt.eG[1]) ? "green" : ((ema >= refOpt.eO[0] && ema <= refOpt.eO[1]) ? "orange" : "red");
+        setZoneColor(emaEl, emaZone);
 
-        // محدوده آماری RSI: سبز تا ±1 واحد از نقطه بهینه، نارنجی 2 تا 4 واحد، قرمز بیش از ±4 واحد
-        rsiEl.disabled = false; rsiEl.style.opacity = "1";
-        const minSafeRsi = Math.max(5, refOpt.rsi - 6);
-        const maxSafeRsi = Math.min(35, refOpt.rsi + 6);
-        rsiEl.min = minSafeRsi;
-        rsiEl.max = maxSafeRsi;
-        const rsi = clampVal(rsiEl, minSafeRsi, maxSafeRsi);
-        const rsiDiff = Math.abs(rsi - refOpt.rsi);
-        setZoneColor(rsiEl, rsiDiff <= 1 ? "green" : (rsiDiff <= 4 ? "orange" : "red"));
+        // محدوده دقیق اکسل مرجع برای RSI (سبز / نارنجی / قرمز و مسدودسازی خارج از قرمز)
+        rsiEl.disabled = lockNow; rsiEl.style.opacity = lockNow ? "0.65" : "1";
+        rsiEl.min = refOpt.rR[0];
+        rsiEl.max = refOpt.rR[1];
+        const rsi = clampVal(rsiEl, refOpt.rR[0], refOpt.rR[1]);
+        const rsiZone = (rsi >= refOpt.rG[0] && rsi <= refOpt.rG[1]) ? "green" : ((rsi >= refOpt.rO[0] && rsi <= refOpt.rO[1]) ? "orange" : "red");
+        setZoneColor(rsiEl, rsiZone);
 
-        // محدوده آماری ضریب حد ضرر ATR: سبز تا ±12% نقطه بهینه، نارنجی 12% تا 25%، قرمز بیش از ±25%
+        // محدوده دقیق اکسل مرجع برای ضریب ATR (سبز / نارنجی / قرمز و مسدودسازی خارج از قرمز)
         const optAtr = refOpt.atr || 2.0;
-        const minSafeAtr = Math.max(0.8, Math.round(optAtr * 0.50 * 10) / 10);
-        const maxSafeAtr = Math.min(4.0, Math.round(optAtr * 1.50 * 10) / 10);
-        rkEl.disabled = false; rkEl.style.opacity = "1";
-        rkEl.min = minSafeAtr;
-        rkEl.max = maxSafeAtr;
+        rkEl.disabled = lockNow; rkEl.style.opacity = lockNow ? "0.65" : "1";
+        rkEl.min = refOpt.aR[0];
+        rkEl.max = refOpt.aR[1];
         document.getElementById("risk-label").innerText = "ضریب حد ضرر ATR (بهینه: " + optAtr + ")";
-        const rk = clampVal(rkEl, minSafeAtr, maxSafeAtr);
-        const atrRatio = Math.abs(rk - optAtr) / Math.max(optAtr, 0.5);
-        setZoneColor(rkEl, atrRatio <= 0.12 ? "green" : (atrRatio <= 0.25 ? "orange" : "red"));
+        const rk = clampVal(rkEl, refOpt.aR[0], refOpt.aR[1]);
+        const atrZone = (rk >= refOpt.aG[0] && rk <= refOpt.aG[1]) ? "green" : ((rk >= refOpt.aO[0] && rk <= refOpt.aO[1]) ? "orange" : "red");
+        setZoneColor(rkEl, atrZone);
 
-        allocModeEl.disabled = false; allocModeEl.style.opacity = "1";
+        allocModeEl.disabled = lockNow; allocModeEl.style.opacity = lockNow ? "0.65" : "1";
       }
     }
 
@@ -2484,12 +2487,11 @@
       userPickedChart = false;
     } else {
       const target = getTargetAssetFromMode(m);
-      const std = SINGLE_MARKET_STANDARDS[target] || SINGLE_MARKET_STANDARDS.BTC;
+      const bestTf = getBestTfForMarket(target);
       activeChartAsset = target;
-      document.getElementById("timeframe").value = std.tf;
-      activeChartTf = std.tf;
-      document.getElementById("leverage").value = std.lev;
-      applyOptimalParamsForTf(target, std.tf);
+      document.getElementById("timeframe").value = bestTf;
+      activeChartTf = bestTf;
+      applyOptimalParamsForTf(target, bestTf);
     }
     enforceAllRules();
     refreshWalletDisplay();
@@ -2498,9 +2500,25 @@
     triggerAutoSave(true);
   }
 
+  function getBestTfForMarket(targetAsset) {
+    const mObj = TF_OPTIMAL_MATRIX[targetAsset];
+    if (mObj) {
+      for (const k of Object.keys(mObj)) {
+        if (mObj[k] && mObj[k].best) return k;
+      }
+    }
+    const std = SINGLE_MARKET_STANDARDS[targetAsset] || SINGLE_MARKET_STANDARDS.BTC;
+    return std.tf;
+  }
+
   function applyOptimalParamsForTf(targetAsset, tf) {
     const opt = TF_OPTIMAL_MATRIX[targetAsset] && TF_OPTIMAL_MATRIX[targetAsset][tf];
     if (opt) {
+      const levInput = document.getElementById("leverage");
+      if (levInput && opt.lev) {
+        if (levInput.type !== "number") { levInput.type = "number"; levInput.style.direction = "ltr"; }
+        levInput.value = opt.lev;
+      }
       document.getElementById("ema_period").value = opt.ema;
       document.getElementById("rsi_period").value = opt.rsi;
       if (opt.atr) document.getElementById("risk").value = opt.atr;
@@ -2615,6 +2633,14 @@
         activeChartTf = std.tf;
         fetchCloudChart(activeChartAsset, activeChartTf);
       }
+    } else if (!isMulti) {
+      const target = getTargetAssetFromMode(mode);
+      const bestTf = getBestTfForMarket(target);
+      document.getElementById("timeframe").value = bestTf;
+      applyOptimalParamsForTf(target, bestTf);
+      activeChartAsset = target;
+      activeChartTf = bestTf;
+      fetchCloudChart(activeChartAsset, activeChartTf);
     }
     triggerAutoSave(true);
   }
@@ -4693,8 +4719,8 @@
       const symLabel = symMap[tAsset] || (tAsset + "/USDT");
 
       const tfSpecsLocal = {
-        "15m": { minAdx: 21.5, rsiL: new Array(48, 70), rsiS: new Array(30, 52), tpMult: 2.80, minBody: 0.25, maxStretch: 2.2 },
-        "1h":  { minAdx: 21.0, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 3.20, minBody: 0.28, maxStretch: 2.0 },
+        "15m": { minAdx: 23.5, rsiL: new Array(48, 70), rsiS: new Array(30, 52), tpMult: 2.80, minBody: 0.28, maxStretch: 2.2 },
+        "1h":  { minAdx: 22.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 3.20, minBody: 0.28, maxStretch: 2.0 },
         "4h":  { minAdx: 18.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 3.60, minBody: 0.25, maxStretch: 2.0 },
         "1d":  { minAdx: 17.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 4.00, minBody: 0.25, maxStretch: 2.0 }
       };
@@ -4866,12 +4892,13 @@
             const heldHrsBt = Math.max(0, (i - activePos.openIdx) * tfStepHrs);
             const beCovBt = 0.0028 + (0.0001 * Math.floor(heldHrsBt / 8));
             const isHtfTrBt = (tTf === "4h" || tTf === "1d");
+            const beTrigBtMan = isHtfTrBt ? 1.15 : 0.85;
 
             if (!activePos.beDone) {
-              if (activePos.side === "LONG" && b.h >= activePos.entry + 0.85 * activePos.rDist) {
+              if (activePos.side === "LONG" && b.h >= activePos.entry + beTrigBtMan * activePos.rDist) {
                 activePos.sl = Math.max(activePos.sl, activePos.entry * (1.0 + beCovBt));
                 activePos.beDone = true;
-              } else if (activePos.side === "SHORT" && b.l <= activePos.entry - 0.85 * activePos.rDist) {
+              } else if (activePos.side === "SHORT" && b.l <= activePos.entry - beTrigBtMan * activePos.rDist) {
                 activePos.sl = Math.min(activePos.sl, activePos.entry * (1.0 - beCovBt));
                 activePos.beDone = true;
               }
@@ -5141,30 +5168,60 @@
             }
           }
         } else {
-          // قوانین استراتژی دستی کاربر (EMA و RSI تنظیمی کاربر + هر دو جهت + کف پویای نفت + HTF EMA100)
+          // قوانین استراتژی دستی کاربر (۱۰۰٪ منطبق با فایل پایتون مرجع: ADX 26/24.5، رژیم نوسان، Min SL Buffer و شیب EMA)
+          const tfSpecsManual = {
+            "15m": { minAdx: 26.0, rsiL: new Array(48, 70), rsiS: new Array(30, 52), tpMult: 2.20, minBody: 0.30, maxStretch: 2.2 },
+            "1h":  { minAdx: 24.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 2.50, minBody: 0.30, maxStretch: 2.0 },
+            "4h":  { minAdx: 18.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 3.60, minBody: 0.25, maxStretch: 2.0 },
+            "1d":  { minAdx: 17.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 4.00, minBody: 0.25, maxStretch: 2.0 }
+          };
+          const spM = tfSpecsManual[tTf] || tfSpecsManual["4h"];
           const rDist = rkMult * atrNow;
           const htfSpanMap = { "15m": 400, "1h": 400, "4h": 600, "1d": 100 };
           const htfEmaArr = calcEmaArr(closes, htfSpanMap[tTf] || 100);
           const htfBull = tTf === "1d" ? true : (rawBars[i - 1].c > htfEmaArr[i - 1]);
           const htfBear = tTf === "1d" ? true : (rawBars[i - 1].c < htfEmaArr[i - 1]);
-          const effAdxBt = tAsset === "USDJPY" ? 22.0 : sp.minAdx;
+          const effAdxBt = (tAsset === "USDJPY" && tTf === "4h") ? 21.5 : (tAsset === "USDJPY" ? 22.0 : spM.minAdx);
           const isFastBt = (tTf === "15m" || tTf === "1h");
-          if (adxA[i] < effAdxBt || bRatio[i] < sp.minBody) continue;
+          if (adxA[i] < effAdxBt || bRatio[i] < spM.minBody) continue;
           if (isFastBt && adxA[i] < adxA[i - 1]) continue;
-          if (Math.abs(b.c - emaA[i]) / atrNow > sp.maxStretch) continue;
-          const macroBullBt = isFastBt ? (b.c > ema200A[i]) : true;
-          const macroBearBt = isFastBt ? (b.c < ema200A[i]) : true;
-          if (htfBull && macroBullBt && b.c > emaA[i] && emaA[i] > emaA[i - 1] && rsiA[i] >= sp.rsiL.at(0) && rsiA[i] <= sp.rsiL.at(1)) {
+
+          // فیلتر رژیم نوسان در 15m و 1h
+          if (isFastBt && i >= 15) {
+            let sumAp = 0, cntAp = 0;
+            for (let k = Math.max(0, i - 49); k <= i; k++) {
+              if (closes[k] > 0 && atrA[k] > 0) { sumAp += (atrA[k] / closes[k]); cntAp++; }
+            }
+            const avgAp = cntAp > 0 ? (sumAp / cntAp) : 0;
+            const curAp = atrNow / Math.max(b.c, 1e-8);
+            if (avgAp > 0 && ((curAp / avgAp) < 0.68 || (curAp / avgAp) > 2.25)) continue;
+          }
+
+          if (Math.abs(b.c - emaA[i]) / atrNow > spM.maxStretch) continue;
+          const macroBullBt = isFastBt ? (b.c > ema200A[i]) : ((tAsset === "USDJPY" && tTf === "4h") ? (b.c > ema200A[i]) : true);
+          const macroBearBt = isFastBt ? (b.c < ema200A[i]) : ((tAsset === "USDJPY" && tTf === "4h") ? (b.c < ema200A[i]) : true);
+          const slopeOkL = isFastBt ? (emaA[i] > emaA[i - 1] && b.c > b.o) : (emaA[i] >= emaA[i - 1]);
+          const slopeOkS = isFastBt ? (emaA[i] < emaA[i - 1] && b.c < b.o) : (emaA[i] <= emaA[i - 1]);
+
+          if (htfBull && macroBullBt && b.c > emaA[i] && slopeOkL && rsiA[i] >= spM.rsiL.at(0) && rsiA[i] <= spM.rsiL.at(1)) {
             if ((prev.c <= emaA[i - 1] && b.c > emaA[i]) || (rsiA[i - 1] < 52 && rsiA[i] >= 52 && b.c > b.o)) {
               const entP = rawBars[i + 1].o;
-              activePos = { side: "LONG", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + sp.tpMult * rDist, sl: entP - rDist, tp: entP + sp.tpMult * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
+              if (isFastBt) {
+                const minSlB = tAsset === "USDJPY" ? 0.0011 : (tAsset === "SP500" ? 0.0018 : 0.0042);
+                if ((rDist / Math.max(entP, 1e-8)) < minSlB) continue;
+              }
+              activePos = { side: "LONG", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + spM.tpMult * rDist, sl: entP - rDist, tp: entP + spM.tpMult * rDist, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
             }
-          } else if (htfBear && macroBearBt && b.c < emaA[i] && emaA[i] < emaA[i - 1] && rsiA[i] >= sp.rsiS.at(0) && rsiA[i] <= sp.rsiS.at(1)) {
+          } else if (htfBear && macroBearBt && b.c < emaA[i] && slopeOkS && rsiA[i] >= spM.rsiS.at(0) && rsiA[i] <= spM.rsiS.at(1)) {
             const dynBufM = Math.max(1.25 * atrNow, b.c * 0.045);
             if (tAsset === "OIL" && b.c <= oilFloorDyn + dynBufM) continue;
             if ((prev.c >= emaA[i - 1] && b.c < emaA[i]) || (rsiA[i - 1] > 48 && rsiA[i] <= 48 && b.c < b.o)) {
               const entP = rawBars[i + 1].o;
-              const rawTpS = entP - sp.tpMult * rDist;
+              if (isFastBt) {
+                const minSlB = tAsset === "USDJPY" ? 0.0011 : (tAsset === "SP500" ? 0.0018 : 0.0042);
+                if ((rDist / Math.max(entP, 1e-8)) < minSlB) continue;
+              }
+              const rawTpS = entP - spM.tpMult * rDist;
               const finalTpS = tAsset === "OIL" ? Math.max(rawTpS, oilFloorDyn) : rawTpS;
               activePos = { side: "SHORT", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: finalTpS, sl: entP + rDist, tp: finalTpS, rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
             }
