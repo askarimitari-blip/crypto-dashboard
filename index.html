@@ -5416,28 +5416,55 @@
         const tfStepHrsOpen = tTf === "15m" ? 0.25 : (tTf === "1h" ? 1 : (tTf === "4h" ? 4 : 24));
         const heldHrsOpen = Math.max(0, ((nLen - 1) - activePos.openIdx) * tfStepHrsOpen);
         const openFeePack = calcCompoundFeeClient(tAsset, activePos.initMargin, activePos.margin, pLev, heldHrsOpen);
-        const pctOpen = activePos.side === "LONG" ? ((lastB.c - activePos.entry) / activePos.entry) : ((activePos.entry - lastB.c) / activePos.entry);
+
+        // بررسی برخورد لحظه‌ای High/Low آخرین کندل در جریان به SL یا TP (دقیقاً مطابق عملکرد واقعی صرافی)
+        let liveHitPrice = null;
+        let liveHitReason = "";
+        if (activePos.openIdx <= nLen - 1) {
+          if (activePos.side === "LONG") {
+            if (lastB.l <= activePos.sl) {
+              liveHitPrice = activePos.sl;
+              liveHitReason = (activePos.pDone || activePos.beDone) ? "سربه‌سر بهینه‌شده (شدوی لحظه‌ای)" : "حد ضرر (SL - شدوی لحظه‌ای)";
+            } else if (lastB.h >= activePos.tp) {
+              liveHitPrice = activePos.tp;
+              liveHitReason = "حد سود (TP - شدوی لحظه‌ای)";
+            }
+          } else {
+            if (lastB.h >= activePos.sl) {
+              liveHitPrice = activePos.sl;
+              liveHitReason = (activePos.pDone || activePos.beDone) ? "سربه‌سر بهینه‌شده (شدوی لحظه‌ای)" : "حد ضرر (SL - شدوی لحظه‌ای)";
+            } else if (lastB.l <= activePos.tp) {
+              liveHitPrice = activePos.tp;
+              liveHitReason = "حد سود (TP - شدوی لحظه‌ای)";
+            }
+          }
+        }
+
+        const evalPrice = liveHitPrice !== null ? liveHitPrice : lastB.c;
+        const pctOpen = activePos.side === "LONG" ? ((evalPrice - activePos.entry) / activePos.entry) : ((activePos.entry - evalPrice) / activePos.entry);
         const remFeeOpen = Math.max(0, openFeePack.totalFee - activePos.feePaid);
         const totFeeOpen = openFeePack.totalFee;
         const netOpen = Math.round((activePos.pNet + (activePos.margin * pLev * pctOpen - remFeeOpen)) * 100) / 100;
+        const isClosedOnTick = (liveHitPrice !== null);
+
         tradesOut.push({
-          asset: tAsset,
           openTime: activePos.openTime,
-          closeTime: "⏳ باز (جریان)",
-          symbol: symLabel,
+          closeTime: isClosedOnTick ? getLbl(nLen - 1) : "⏳ باز (جریان)",
+          symbol: tSymbol,
           side: activePos.side,
           lev: pLev,
           tf: tTf,
-          rr: calcRrString(activePos.entry, activePos.initSl, activePos.initTp),
-          entry: activePos.entry.toFixed(decM),
-          sl: activePos.initSl.toFixed(decM),
-          tp: activePos.initTp.toFixed(decM),
+          rr: "1:" + (Math.abs(activePos.initTp - activePos.entry) / Math.max(activePos.rDist, 1e-8)).toFixed(2),
+          entry: activePos.entry,
+          sl: activePos.sl,
+          tp: activePos.tp,
+          exitPrice: evalPrice,
           baseMargin: activePos.initMargin,
           baseFee: totFeeOpen,
           basePnl: netOpen,
           isWin: netOpen >= 0,
-          isOpenNow: true,
-          exitReason: "پوزیشن هم‌اکنون در جریان است (هنوز به SL یا TP نرسیده)"
+          isOpenNow: !isClosedOnTick,
+          exitReason: isClosedOnTick ? liveHitReason : "پوزیشن هم‌اکنون در جریان است (هنوز به SL یا TP نرسیده)"
         });
       }
 
