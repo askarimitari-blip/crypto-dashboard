@@ -4453,7 +4453,18 @@
       }
       if (all.live_market) updateMarket(all.live_market);
       if (document.getElementById("tab-1").classList.contains("active")) {
-        fetchCloudChart(activeChartAsset, activeChartTf);
+        const tfMinsMap = { "15m": 15, "1h": 60, "4h": 240, "1d": 1440 };
+        const stepM = tfMinsMap[activeChartTf] || 60;
+        const nowD = new Date();
+        const curBucket = Math.floor((nowD.getUTCHours() * 60 + nowD.getUTCMinutes()) / stepM);
+        const bucketSig = activeChartAsset + "_" + activeChartTf + "_" + nowD.getUTCDate() + "_" + curBucket;
+        if (window._lastChartBucketSig !== bucketSig) {
+          window._lastChartBucketSig = bucketSig;
+          delete liveChartCache[activeChartAsset + "_" + activeChartTf];
+          fetchCloudChart(activeChartAsset, activeChartTf);
+        } else {
+          redrawChart();
+        }
       }
       updateExtraTabs(all);
       return true;
@@ -6183,17 +6194,27 @@
       if (bgSilentAudioCtx.state === "suspended") bgSilentAudioCtx.resume();
 
       if (!bgMediaAudioEl) {
-        // فایل صوتی WAV بی‌صدا (۱ ثانیه‌ای) برای شناسایی برنامه به عنوان سرویس فعال پس‌زمینه در اندروید
-        const silentWav = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-        bgMediaAudioEl = new Audio(silentWav);
+        // ساخت بافر صوتی WAV زنده برای جلوگیری از تعلیق پردازنده در حالت Doze اندروید ۱۷
+        const sampleRate = 8000;
+        const numSamples = sampleRate * 2;
+        const buf = new ArrayBuffer(44 + numSamples);
+        const view = new DataView(buf);
+        const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+        writeStr(0, "RIFF"); view.setUint32(4, 36 + numSamples, true); writeStr(8, "WAVE");
+        writeStr(12, "fmt "); view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 1, true);
+        view.setUint32(24, sampleRate, true); view.setUint32(28, sampleRate, true); view.setUint16(32, 1, true); view.setUint16(34, 8, true);
+        writeStr(36, "data"); view.setUint32(40, numSamples, true);
+        for (let i = 0; i < numSamples; i++) view.setUint8(44 + i, 128);
+        const wavBlob = new Blob([buf], { type: "audio/wav" });
+        bgMediaAudioEl = new Audio(URL.createObjectURL(wavBlob));
         bgMediaAudioEl.loop = true;
-        bgMediaAudioEl.volume = 0.01;
+        bgMediaAudioEl.volume = 0.005;
         bgMediaAudioEl.play().catch(() => {});
         if ("mediaSession" in navigator) {
           navigator.mediaSession.metadata = new MediaMetadata({
-            title: "پایش زنده ۵ بازار مالی (بدون فیلترشکن)",
+            title: "پایش زنده ۵ بازار مالی (فعال)",
             artist: "دستیار هوشمند ترید ۵ بازاری",
-            album: "هشدار صوتی و لحظه‌ای فعال"
+            album: "سیستم بیدارسازی فوری سیگنال"
           });
           navigator.mediaSession.playbackState = "playing";
         }
