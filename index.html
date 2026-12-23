@@ -3602,7 +3602,7 @@
         if (clickY >= yTop && clickY <= yBot) {
           selectedCandleIdx = idx;
           selectedSrLine = null;
-          const tStr = c.times[idx] || "---";
+          const tStr = formatCompactTime(c.times[idx] || "---");
           const eStr = c.emaArr && c.emaArr[idx] ? c.emaArr[idx].toFixed(c.dec) : "---";
           const rStr = c.rsiArr && c.rsiArr[idx] ? c.rsiArr[idx].toFixed(1) : "---";
           insp.innerHTML = "🕯️ زمان: <span style='color:#38bdf8;'>" + tStr + "</span> | باز: <b>" + c.opens[idx].toFixed(c.dec) + "</b> | بالا: <b style='color:#4ade80;'>" + c.highs[idx].toFixed(c.dec) + "</b> | پایین: <b style='color:#f87171;'>" + c.lows[idx].toFixed(c.dec) + "</b> | بسته: <b>" + c.closes[idx].toFixed(c.dec) + "</b> | EMA: <b style='color:#fbbf24;'>" + eStr + "</b> | RSI: <b style='color:#c084fc;'>" + rStr + "</b>";
@@ -4452,6 +4452,9 @@
         applySettings(all.settings);
       }
       if (all.live_market) updateMarket(all.live_market);
+      if (document.getElementById("tab-1").classList.contains("active")) {
+        fetchCloudChart(activeChartAsset, activeChartTf);
+      }
       updateExtraTabs(all);
       return true;
     } catch (e) {
