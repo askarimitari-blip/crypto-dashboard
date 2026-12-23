@@ -34,7 +34,9 @@ async function wakeAndNotifyClients(title, body, tagKey) {
 
   await self.registration.showNotification(title, {
     body: body,
-    vibrate: new Array(500, 180, 500, 180, 800),
+    icon: "./icon-192.png",
+    badge: "./icon-192.png",
+    vibrate: new Array(600, 200, 600, 200, 900),
     tag: tagKey,
     renotify: true,
     requireInteraction: true,
@@ -99,18 +101,7 @@ async function checkDbInBackground() {
         lastSwMissedId = nid;
       }
     }
-  } catch (err) {
-    if (prevSwDbConnected === true && swDbNotifOn) {
-      prevSwDbConnected = false;
-      try {
-        await wakeAndNotifyClients(
-          "⚠️ قطع ارتباط با دیتابیس",
-          "ارتباط با دیتابیس اختصاصی قطع شد؛ لطفاً اتصال اینترنت را بررسی کنید.",
-          "t5-db-conn-status"
-        );
-      } catch (e2) {}
-    }
-  }
+  } catch (err) {}
 }
 
 self.addEventListener("periodicsync", (e) => {
@@ -126,14 +117,19 @@ self.addEventListener("notificationclick", (e) => {
       for (const client of list) {
         if ("focus" in client) return client.focus();
       }
-      if (self.clients.openWindow) return self.clients.openWindow("./");
+      if (self.clients.openWindow) return self.clients.openWindow("./index.html?mode=standalone");
     })
   );
 });
 
 self.addEventListener("push", (e) => {
-  const data = e.data ? e.data.json() : {};
-  e.waitUntil(wakeAndNotifyClients(data.title || "🚨 هشدار دستیار ترید", data.body || "تغییر جدید ثبت شد", "t5-push-" + Date.now()));
+  let data = new Object();
+  try {
+    data = e.data ? e.data.json() : new Object();
+  } catch (err) {
+    data = { title: "🚨 هشدار دستیار 5 بازار", body: e.data ? e.data.text() : "تغییر جدید ثبت شد" };
+  }
+  e.waitUntil(wakeAndNotifyClients(data.title || "🚨 هشدار دستیار 5 بازار", data.body || "تغییر جدید ثبت شد", "t5-push-" + Date.now()));
 });
 
 self.addEventListener("fetch", (e) => {

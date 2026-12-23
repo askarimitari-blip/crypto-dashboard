@@ -1248,6 +1248,8 @@
     '  return null;',
     '}',
     'function doPost(e) {',
+    '  const lock = LockService.getScriptLock();',
+    '  try { lock.waitLock(15000); } catch (lkErr) {}',
     '  const ss = SpreadsheetApp.getActiveSpreadsheet();',
     '  let sh = ss.getSheetByName("State");',
     '  if (!sh) sh = ss.insertSheet("State");',
@@ -1334,6 +1336,7 @@
     '    if (incoming.last_notif) current.last_notif = incoming.last_notif;',
     '  }',
     '  sh.getRange("A1").setValue(JSON.stringify(current));',
+    '  try { lock.releaseLock(); } catch (relErr) {}',
     '  return ContentService.createTextOutput(\'{"ok":true}\').setMimeType(ContentService.MimeType.JSON);',
     '}'
   ].join("\n");
@@ -1402,7 +1405,14 @@
     }
 
     const targetAsset = getTargetAssetFromMode(symVal);
-    const allPending = (lastMissedSignals || new Array()).filter(m => m && (!m.outcome || String(m.outcome).toUpperCase() === "PENDING"));
+    const seenPendingKeys = new Set();
+    const allPending = (lastMissedSignals || new Array()).filter(m => {
+      if (!m || (m.outcome && String(m.outcome).toUpperCase() !== "PENDING")) return false;
+      const uKey = String(m.symbol || "") + "_" + String(m.side || "") + "_" + String(m.tf_used || "") + "_" + String(m.entry || "");
+      if (seenPendingKeys.has(uKey)) return false;
+      seenPendingKeys.add(uKey);
+      return true;
+    });
     const hasTargetPending = allPending.some(m => getTargetAssetFromMode(m.symbol) === targetAsset);
     const candidates = new Array();
     allPending.forEach(m => {
@@ -1561,18 +1571,20 @@
           }
           updateExtraTabs(window.latestAllStateSnapshot);
         }
-        showSaveToast("⚡ پوزیشن بلافاصله باز شد و در حال ثبت نهایی است...");
-
-        await save(true);
+        showSaveToast("⚡ پوزیشن بلافاصله باز شد و در حال ثبت در دیتابیس است...");
+        lastLocalSaveTs = Date.now();
+        isSavingSettings = true;
         try {
           await fetch(USER_GSHEET_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain" },
             body: JSON.stringify({ action: "execute_manual_orders", orders: selectedOrders })
           });
-        } catch (e) {}
-        const workerFastUrlOpen = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
-        fetch(workerFastUrlOpen).then(() => syncAll()).catch(() => syncAll());
+          lastLocalSaveTs = Date.now();
+        } catch (e) {} finally {
+          setTimeout(() => { isSavingSettings = false; }, 2500);
+        }
+        setTimeout(syncAll, 1500);
       }
       return;
     }
@@ -6035,12 +6047,45 @@
     }
   }
 
-  function testMobileAlertNow() {
+  const VAPID_PUBLIC_KEY_B64 = "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U";
+  function urlBase64ToUint8Array(base64String) {
+    const padding = "=".repeat((4 - base64String.length % 4) % 4);
+    const base64 = (base64String + padding).replace(/\-/g, "+").replace(/_/g, "/");
+    const rawData = window.atob(base64);
+    const outputArray = new Uint8Array(rawData.length);
+    for (let i = 0; i < rawData.length; ++i) outputArray[i] = rawData.charCodeAt(i);
+    return outputArray;
+  }
+
+  async function subscribeDeviceWebPush() {
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY_B64)
+        });
+      }
+      if (sub && USER_GSHEET_URL) {
+        await fetch(USER_GSHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "save_push_sub", subscription: sub.toJSON() })
+        });
+      }
+    } catch (e) {}
+  }
+
+  async function testMobileAlertNow() {
     if ("vibrate" in navigator) {
       try { navigator.vibrate([450, 150, 450, 150, 650]); } catch (e) {}
     }
     requestNotifPerm();
-    fireSystemNotification("تست هشدار دستیار ترید ۵ بازاری", "✅ زنگ صوتی، ویبره و اعلان سیستمی گوشی بدون نیاز به فیلترشکن فعال است!");
+    await subscribeDeviceWebPush();
+    fireSystemNotification("تست هشدار دستیار 5 بازار", "✅ کانال بیدارسازی عمیق گوشی (بدون نیاز به فیلترشکن) ثبت و فعال شد!");
   }
 
   let lastErrorBannerTs = 0;

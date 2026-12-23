@@ -1,7 +1,8 @@
 {
-  "name": "دستیار هوشمند ترید ۵ بازاری",
-  "short_name": "ترید ۵ بازاری",
-  "start_url": "./index.html",
+  "id": "/crypto-dashboard/app-5m-v2/",
+  "name": "دستیار هوشمند 5 بازار",
+  "short_name": "دستیار 5 بازار",
+  "start_url": "./index.html?mode=standalone",
   "scope": "./",
   "display": "standalone",
   "background_color": "#0f172a",
