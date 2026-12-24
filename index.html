@@ -660,6 +660,7 @@
           <button type="button" onclick="deleteSelectedMissed()" style="background:#ef4444; color:white; border:none; padding:6px 12px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:11px;">🗑️ حذف موارد انتخاب‌شده</button>
         </div>
       </div>
+      <div id="storage-warn-a3-box" style="display:none; background:#451a03; border:1.5px solid #f59e0b; color:#fde68a; border-radius:8px; padding:9px 12px; margin-bottom:10px; font-size:11.5px; line-height:1.8;"></div>
       <div style="max-height:62vh; overflow-x:auto; overflow-y:auto; border:1px solid #334155; border-radius:8px;">
         <table style="margin-top:0;">
           <thead style="position:sticky; top:0; z-index:4;">
@@ -707,6 +708,7 @@
           <button type="button" onclick="deleteSelectedTrades()" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:10.5px; white-space:nowrap;">🗑️ حذف موارد انتخاب‌شده</button>
         </div>
       </div>
+      <div id="storage-warn-a4-box" style="display:none; background:#451a03; border:1.5px solid #f59e0b; color:#fde68a; border-radius:8px; padding:9px 12px; margin-bottom:10px; font-size:11.5px; line-height:1.8;"></div>
       <div class="scrollable-report-box" style="max-height:60vh; overflow-x:auto; overflow-y:auto; border:1px solid #334155; border-radius:8px;">
         <table style="margin-top:0;">
           <thead style="position:sticky; top:0; z-index:4;"><tr><th style="width:32px;"><input type="checkbox" id="chk-trades-all" onchange="toggleAllTradesCheckboxes(this.checked)" title="انتخاب / لغو انتخاب همه" style="width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;"></th><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th><th>نتیجه</th></tr></thead>
@@ -2853,45 +2855,6 @@
           ts: Date.now(),
           chart: { source_exchange: cd.source_exchange || "", times: cd.times, opens: cd.opens, highs: cd.highs, lows: cd.lows, closes: cd.closes, ema: emaArr, rsi: rsiArr }
         };
-        const lastCloseChart = Number(cd.closes[cd.closes.length - 1] || 0);
-        const lastEmaChart = Number(emaArr[emaArr.length - 1] || 0);
-        const lastRsiChart = Number(rsiArr[rsiArr.length - 1] || 50);
-        if (lastCloseChart > 0) {
-          if (!lastMarketData) lastMarketData = new Object();
-          const trDir = lastCloseChart >= lastEmaChart ? "BULLISH" : "BEARISH";
-          if (asset === "BTC") {
-            lastMarketData.current_price = lastCloseChart;
-            lastMarketData.ema_val = lastEmaChart;
-            lastMarketData.rsi_val = lastRsiChart;
-            lastMarketData.trend = trDir;
-            document.getElementById("prc").innerText = "$ " + lastCloseChart.toFixed(2);
-          } else if (asset === "GOLD") {
-            lastMarketData.gold_price = lastCloseChart;
-            lastMarketData.gold_ema = lastEmaChart;
-            lastMarketData.gold_rsi = lastRsiChart;
-            lastMarketData.gold_trend = trDir;
-            document.getElementById("gold-prc").innerText = "$ " + lastCloseChart.toFixed(2);
-          } else if (asset === "SP500") {
-            lastMarketData.sp500_price = lastCloseChart;
-            lastMarketData.sp500_ema = lastEmaChart;
-            lastMarketData.sp500_rsi = lastRsiChart;
-            lastMarketData.sp500_trend = trDir;
-            document.getElementById("sp500-prc").innerText = lastCloseChart.toFixed(2);
-          } else if (asset === "USDJPY") {
-            lastMarketData.usdjpy_price = lastCloseChart;
-            lastMarketData.usdjpy_ema = lastEmaChart;
-            lastMarketData.usdjpy_rsi = lastRsiChart;
-            lastMarketData.usdjpy_trend = trDir;
-            document.getElementById("usdjpy-prc").innerText = lastCloseChart.toFixed(3);
-          } else if (asset === "OIL") {
-            lastMarketData.oil_price = lastCloseChart;
-            lastMarketData.oil_ema = lastEmaChart;
-            lastMarketData.oil_rsi = lastRsiChart;
-            lastMarketData.oil_trend = trDir;
-            document.getElementById("oil-prc").innerText = "$ " + lastCloseChart.toFixed(2);
-          }
-          renderPrimaryStats();
-        }
         redrawChart();
       }
     } catch (e) {} finally {
@@ -3983,6 +3946,25 @@
 
   function updateExtraTabs(all) {
     if (!all) return;
+    const swInfo = all.storage_warnings || new Object();
+    const boxA3 = document.getElementById("storage-warn-a3-box");
+    const boxA4 = document.getElementById("storage-warn-a4-box");
+    if (boxA3) {
+      if (swInfo.a3_near_limit) {
+        boxA3.style.display = "block";
+        boxA3.innerHTML = "⚠️ <b>هشدار ظرفیت حافظه اعلان‌های از دست رفته:</b> حجم سوابق ثبت‌شده به سقف مجاز نزدیک شده است. برای جلوگیری از اختلال در ذخیره‌سازی، از این پس با ورود هر اعلان جدید، قدیمی‌ترین مورد لیست به‌طور خودکار جایگزین می‌شود. لطفاً از طریق انتخاب موارد و دکمه <b>«🗑️ حذف موارد انتخاب‌شده»</b> لیست را سبک کنید.";
+      } else {
+        boxA3.style.display = "none";
+      }
+    }
+    if (boxA4) {
+      if (swInfo.a4_near_limit) {
+        boxA4.style.display = "block";
+        boxA4.innerHTML = "⚠️ <b>هشدار ظرفیت حافظه تاریخچه معاملات:</b> حجم سوابق معاملات به سقف مجاز نزدیک شده است. برای جلوگیری از اختلال در ذخیره‌سازی، از این پس با ثبت هر معامله جدید، قدیمی‌ترین معامله لیست به‌طور خودکار جایگزین می‌شود. لطفاً همین حالا از دکمه <b>«📥 اکسل»</b> فایل پشتیبان (Backup) تهیه کرده و سوابق قدیمی را حذف نمایید.";
+      } else {
+        boxA4.style.display = "none";
+      }
+    }
     if (all.last_notif && all.last_notif.id && String(all.last_notif.id) !== String(lastNotifId)) {
       const isFirstBootNotif = !lastNotifId;
       lastNotifId = String(all.last_notif.id);
@@ -4627,14 +4609,6 @@
       await syncAll();
       fetchCloudChart(activeChartAsset, activeChartTf);
       fetchCloudNews(true);
-      ["SP500", "USDJPY", "OIL"].forEach((mSym, idxM) => {
-        const hasVal = (mSym === "SP500" && Number(lastMarketData?.sp500_price) > 0) ||
-                       (mSym === "USDJPY" && Number(lastMarketData?.usdjpy_price) > 0) ||
-                       (mSym === "OIL" && Number(lastMarketData?.oil_price) > 0);
-        if (!hasVal) {
-          setTimeout(() => { fetchCloudChart(mSym, "1d"); }, 600 * (idxM + 1));
-        }
-      });
     } else {
       updateDbBadge(false, "🔴 آدرس دیتابیس وارد نشده", false);
     }
