@@ -234,30 +234,55 @@ function writeStateJson(sh, jsonStr) {
 }
 
 var _trCount = 0;
+function polishPersianFinancialTerms(faRaw) {
+  let fa = String(faRaw || "");
+  const glossary = [
+    [/فدرال رزرو|بانک مرکزی آمریکا/gi, "فدرال رزرو (بانک مرکزی آمریکا)"],
+    [/صندوق قابل معامله در بورس|ETF نقطه ای|ETF اسپات/gi, "صندوق قابل معامله اسپات (Spot ETF)"],
+    [/بازده خزانه داری|بازده اوراق خزانه/gi, "بازده اوراق خزانه آمریکا"],
+    [/تجمع صعودی|تظاهرات صعودی/gi, "رالی صعودی"],
+    [/گاوها|گاو نر/gi, "خریداران (گاوهای بازار)"],
+    [/خرس ها|خرس بازار/gi, "فروشندگان (خرس‌های بازار)"],
+    [/تنگه هرمز/gi, "تنگه هرمز (شریان حیاتی نفت)"]
+  ];
+  for (let i = 0; i < glossary.length; i++) {
+    fa = fa.replace(glossary[i][0], glossary[i][1]);
+  }
+  return fa.trim();
+}
+
 function translateToPersianGoogle(enText) {
   const clean = String(enText || "").trim();
   if (!clean || _trCount >= 45) return clean;
   try {
     _trCount++;
-    let fa = LanguageApp.translate(clean, "en", "fa");
-    const glossary = [
-      [/فدرال رزرو|بانک مرکزی آمریکا/gi, "فدرال رزرو (بانک مرکزی آمریکا)"],
-      [/صندوق قابل معامله در بورس|ETF نقطه ای|ETF اسپات/gi, "صندوق قابل معامله اسپات (Spot ETF)"],
-      [/بازده خزانه داری|بازده اوراق خزانه/gi, "بازده اوراق خزانه آمریکا"],
-      [/تجمع صعودی|تظاهرات صعودی/gi, "رالی صعودی"],
-      [/گاوها|گاو نر/gi, "خریداران (گاوهای بازار)"],
-      [/خرس ها|خرس بازار/gi, "فروشندگان (خرس‌های بازار)"],
-      [/تنگه هرمز/gi, "تنگه هرمز (شریان حیاتی نفت)"]
-    ];
-    for (let i = 0; i < glossary.length; i++) {
-      fa = fa.replace(glossary[i][0], glossary[i][1]);
-    }
-    return fa;
+    return polishPersianFinancialTerms(LanguageApp.translate(clean, "en", "fa"));
   } catch (e) {
     return clean;
   }
 }
 
+function batchTranslateTitlesToPersian(titlesArr, dictMap) {
+  const toTranslate = titlesArr.filter(t => t && !dictMap[t]).slice(0, 32);
+  if (toTranslate.length === 0) return;
+  try {
+    const sepToken = "\n|||\n";
+    const joined = toTranslate.join(sepToken);
+    const translatedJoined = LanguageApp.translate(joined, "en", "fa");
+    const parts = String(translatedJoined || "").split(/\n*\|\|\|\n*/);
+    if (parts.length === toTranslate.length) {
+      for (let i = 0; i < toTranslate.length; i++) {
+        const faOut = polishPersianFinancialTerms(parts[i]);
+        if (faOut && /[\u0600-\u06FF]/.test(faOut)) dictMap[toTranslate[i]] = faOut;
+      }
+      return;
+    }
+  } catch (eBatch) {}
+  for (let i = 0; i < toTranslate.length; i++) {
+    const faOne = translateToPersianGoogle(toTranslate[i]);
+    if (faOne && /[\u0600-\u06FF]/.test(faOne)) dictMap[toTranslate[i]] = faOne;
+  }
+}
 
 function fetchLiveNewsShieldFromGoogle() {
   _trCount = 0;
@@ -269,42 +294,6 @@ function fetchLiveNewsShieldFromGoogle() {
   const p1 = p2 - (20 * 86400);
   const vixHost = ["https://", "query1.finance.", "yahoo.", "com/v8/finance/chart/%5EVIX?period1=", p1, "&period2=", p2, "&interval=1d"].join("");
 
-  try {
-    const res = UrlFetchApp.fetch(vixHost, { headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true });
-    if (res.getResponseCode() === 200) {
-      const json = JSON.parse(res.getContentText());
-      const r0 = json && json.chart && json.chart.result && json.chart.result[0];
-      const closesRaw = r0 && r0.indicators && r0.indicators.quote && r0.indicators.quote[0] && r0.indicators.quote[0].close;
-      const validCloses = Array.isArray(closesRaw) ? closesRaw.filter(x => x !== null && x !== undefined).map(Number) : new Array();
-      if (r0 && r0.meta && r0.meta.regularMarketPrice) {
-        vixVal = Number(r0.meta.regularMarketPrice);
-      } else if (validCloses.length > 0) {
-        vixVal = validCloses[validCloses.length - 1];
-      }
-      if (validCloses.length >= 2) vixPrev = validCloses[validCloses.length - 2];
-      if (validCloses.length >= 10) {
-        vixSma10 = validCloses.slice(-10).reduce((a, b) => a + b, 0) / 10.0;
-      } else if (validCloses.length > 0) {
-        vixSma10 = validCloses.reduce((a, b) => a + b, 0) / validCloses.length;
-      }
-    }
-  } catch (e) {}
-
-  // گام اول: جمع‌آوری منابع خبری موازی با برچسب مستقیم بازار هدف (VIP + ۵ بازار تخصصی + Yahoo + CryptoCompare)
-  const feedConfigs = [
-    { tag: "VIP",    url: ["https://", "news.google.", "com/rss/search?q=(Trump+OR+%22Elon+Musk%22+OR+Powell+OR+%22Federal+Reserve%22+OR+%22White+House%22+OR+OPEC+OR+BOJ+OR+Ueda+OR+SEC)+AND+(tweet+OR+says+OR+rate+OR+tariff+OR+crypto+OR+oil+OR+gold+OR+yen)&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "GOLD",   url: ["https://", "news.google.", "com/rss/search?q=gold+price+OR+XAU+OR+bullion+OR+%22Federal+Reserve%22+gold&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "GOLD",   url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=GC=F&region=US&lang=en-US"].join("") },
-    { tag: "OIL",    url: ["https://", "news.google.", "com/rss/search?q=WTI+crude+oil+OR+OPEC+OR+%22Strait+of+Hormuz%22+oil&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "OIL",    url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=CL=F&region=US&lang=en-US"].join("") },
-    { tag: "SP500",  url: ["https://", "news.google.", "com/rss/search?q=%22S%26P+500%22+OR+Nasdaq+OR+%22Wall+Street%22+tariff+stocks&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "SP500",  url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=%5EGSPC&region=US&lang=en-US"].join("") },
-    { tag: "USDJPY", url: ["https://", "news.google.", "com/rss/search?q=USD+JPY+OR+%22Bank+of+Japan%22+yen+OR+Treasury+yield&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "USDJPY", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=JPY=X&region=US&lang=en-US"].join("") },
-    { tag: "BTC",    url: ["https://", "news.google.", "com/rss/search?q=Bitcoin+ETF+OR+BTC+price+OR+SEC+crypto&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "VIP",    url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"].join("") }
-  ];
-
   const decodeEntities = (str) => String(str || "")
     .replace(/&amp;/g, "&")
     .replace(/&#39;|&apos;/g, "'")
@@ -312,51 +301,109 @@ function fetchLiveNewsShieldFromGoogle() {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 
+  // دسته‌بندی ۱۲ منبع به صورت ترکیبی دامنه‌ای (در هر دسته دامنه‌های غیرتکراری با هم فراخوانی می‌شوند تا نرخ محدودیت نشکند)
+  const batchGroup1 = [
+    { tag: "VIP",    type: "rss", url: ["https://", "news.google.", "com/rss/search?q=(Trump+OR+%22Elon+Musk%22+OR+Powell+OR+%22Federal+Reserve%22+OR+%22White+House%22+OR+OPEC+OR+BOJ+OR+Ueda+OR+SEC)+AND+(tweet+OR+says+OR+rate+OR+tariff+OR+crypto+OR+oil+OR+gold+OR+yen)&hl=en-US&gl=US&ceid=US:en"].join("") },
+    { tag: "GOLD",   type: "rss", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=GC=F&region=US&lang=en-US"].join("") },
+    { tag: "VIP",    type: "rss", url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"].join("") },
+    { tag: "BTC",    type: "cc",  url: ["https://", "min-api.cryptocompare.", "com/data/v2/news/?lang=EN"].join("") }
+  ];
+
+  const batchGroup2 = [
+    { tag: "GOLD",   type: "rss", url: ["https://", "news.google.", "com/rss/search?q=gold+price+OR+XAU+OR+bullion+OR+%22Federal+Reserve%22+gold&hl=en-US&gl=US&ceid=US:en"].join("") },
+    { tag: "OIL",    type: "rss", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=CL=F&region=US&lang=en-US"].join("") },
+    { tag: "VIP",    type: "rss", url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"].join("") }
+  ];
+
+  const batchGroup3 = [
+    { tag: "OIL",    type: "rss", url: ["https://", "news.google.", "com/rss/search?q=WTI+crude+oil+OR+OPEC+OR+%22Strait+of+Hormuz%22+oil&hl=en-US&gl=US&ceid=US:en"].join("") },
+    { tag: "SP500",  type: "rss", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=%5EGSPC&region=US&lang=en-US"].join("") },
+    { tag: "USDJPY", type: "rss", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=JPY=X&region=US&lang=en-US"].join("") }
+  ];
+
+  const batchGroup4 = [
+    { tag: "SP500",  type: "rss", url: ["https://", "news.google.", "com/rss/search?q=%22S%26P+500%22+OR+Nasdaq+OR+%22Wall+Street%22+tariff+stocks&hl=en-US&gl=US&ceid=US:en"].join("") },
+    { tag: "USDJPY", type: "rss", url: ["https://", "news.google.", "com/rss/search?q=USD+JPY+OR+%22Bank+of+Japan%22+yen+OR+Treasury+yield&hl=en-US&gl=US&ceid=US:en"].join("") },
+    { tag: "BTC",    type: "rss", url: ["https://", "news.google.", "com/rss/search?q=Bitcoin+ETF+OR+BTC+price+OR+SEC+crypto&hl=en-US&gl=US&ceid=US:en"].join("") }
+  ];
+
   let allHeadlines = new Array();
   const seenSet = new Object();
 
-  // منبع API اختصاصی کریپتو (CryptoCompare)
-  try {
-    const ccUrl = ["https://", "min-api.cryptocompare.", "com/data/v2/news/?lang=EN"].join("");
-    const rCc = UrlFetchApp.fetch(ccUrl, { muteHttpExceptions: true });
-    if (rCc.getResponseCode() === 200) {
-      const jCc = JSON.parse(rCc.getContentText());
-      if (jCc && Array.isArray(jCc.Data)) {
-        jCc.Data.slice(0, 10).forEach(x => {
-          const t = decodeEntities(String(x.title || "")).trim();
-          const lowT = t.toLowerCase();
-          if (t.length > 15 && !seenSet[lowT]) {
-            seenSet[lowT] = true;
-            allHeadlines.push({ title: t, url: String(x.url || x.guid || "").trim(), sourceTag: "BTC" });
-          }
-        });
-      }
+  const processFeedBatch = (batchList, includeVix) => {
+    const reqs = batchList.map(f => ({
+      url: f.url,
+      headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+      muteHttpExceptions: true
+    }));
+    if (includeVix) {
+      reqs.push({ url: vixHost, headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true });
     }
-  } catch (eCc) {}
+    let resList = new Array();
+    try { resList = UrlFetchApp.fetchAll(reqs); } catch (eF) { return; }
 
-  for (let i = 0; i < feedConfigs.length; i++) {
-    const fCfg = feedConfigs[i];
-    try {
-      const r = UrlFetchApp.fetch(fCfg.url, { headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true });
-      if (r.getResponseCode() === 200) {
-        const xml = r.getContentText();
-        const blocks = xml.split("<item>").slice(1, 14);
-        for (let m = 0; m < blocks.length; m++) {
-          const tm = blocks[m].match(/<title><!\[CDATA\[(.*?)\]\]><\/title>|<title>(.*?)<\/title>/i);
-          const lm = blocks[m].match(/<link>(.*?)<\/link>/i);
-          if (!tm) continue;
-          const rawTitle = decodeEntities(tm[1] || tm[2] || "").replace(/<\/?title>|<!\[CDATA\[|\]\]>/gi, "");
-          const clean = rawTitle.split(" - ")[0].trim();
-          const linkUrl = lm ? lm[1].replace(/<!\[CDATA\[|\]\]>/gi, "").trim() : "";
-          const lowC = clean.toLowerCase();
-          if (clean && clean.length > 18 && !seenSet[lowC] && lowC !== "yahoo finance" && lowC !== "google news") {
-            seenSet[lowC] = true;
-            allHeadlines.push({ title: clean, url: linkUrl, sourceTag: fCfg.tag });
+    if (includeVix && resList.length > batchList.length) {
+      const rVix = resList[batchList.length];
+      try {
+        if (rVix && rVix.getResponseCode() === 200) {
+          const json = JSON.parse(rVix.getContentText());
+          const r0 = json && json.chart && json.chart.result && json.chart.result[0];
+          const closesRaw = r0 && r0.indicators && r0.indicators.quote && r0.indicators.quote[0] && r0.indicators.quote[0].close;
+          const validCloses = Array.isArray(closesRaw) ? closesRaw.filter(x => x !== null && x !== undefined).map(Number) : new Array();
+          if (r0 && r0.meta && r0.meta.regularMarketPrice) vixVal = Number(r0.meta.regularMarketPrice);
+          else if (validCloses.length > 0) vixVal = validCloses[validCloses.length - 1];
+          if (validCloses.length >= 2) vixPrev = validCloses[validCloses.length - 2];
+          if (validCloses.length >= 10) vixSma10 = validCloses.slice(-10).reduce((a, b) => a + b, 0) / 10.0;
+          else if (validCloses.length > 0) vixSma10 = validCloses.reduce((a, b) => a + b, 0) / validCloses.length;
+        }
+      } catch (eV) {}
+    }
+
+    for (let i = 0; i < batchList.length; i++) {
+      const cfg = batchList[i];
+      const r = resList[i];
+      if (!r || r.getResponseCode() !== 200) continue;
+      try {
+        if (cfg.type === "cc") {
+          const jCc = JSON.parse(r.getContentText());
+          if (jCc && Array.isArray(jCc.Data)) {
+            jCc.Data.slice(0, 10).forEach(x => {
+              const t = decodeEntities(String(x.title || "")).trim();
+              const lowT = t.toLowerCase();
+              if (t.length > 15 && !seenSet[lowT]) {
+                seenSet[lowT] = true;
+                allHeadlines.push({ title: t, url: String(x.url || x.guid || "").trim(), sourceTag: cfg.tag });
+              }
+            });
+          }
+        } else {
+          const xml = r.getContentText();
+          const blocks = xml.split("<item>").slice(1, 14);
+          for (let m = 0; m < blocks.length; m++) {
+            const tm = blocks[m].match(/<title><!\[CDATA\[(.*?)\]\]><\/title>|<title>(.*?)<\/title>/i);
+            const lm = blocks[m].match(/<link>(.*?)<\/link>/i);
+            if (!tm) continue;
+            const rawTitle = decodeEntities(tm[1] || tm[2] || "").replace(/<\/?title>|<!\[CDATA\[|\]\]>/gi, "");
+            const clean = rawTitle.split(" - ")[0].trim();
+            const linkUrl = lm ? lm[1].replace(/<!\[CDATA\[|\]\]>/gi, "").trim() : "";
+            const lowC = clean.toLowerCase();
+            if (clean && clean.length > 18 && !seenSet[lowC] && lowC !== "yahoo finance" && lowC !== "google news") {
+              seenSet[lowC] = true;
+              allHeadlines.push({ title: clean, url: linkUrl, sourceTag: cfg.tag });
+            }
           }
         }
-      }
-    } catch (e) {}
-  }
+      } catch (eParseB) {}
+    }
+  };
+
+  processFeedBatch(batchGroup1, true);
+  Utilities.sleep(2200);
+  processFeedBatch(batchGroup2, false);
+  Utilities.sleep(2200);
+  processFeedBatch(batchGroup3, false);
+  Utilities.sleep(2200);
+  processFeedBatch(batchGroup4, false);
 
   const ignoreWords = ["appointed", "general counsel", "hires", "retires", "podcast", "webinar", "sponsored", "horoscope", "movie", "sport", "football"];
   const redWords = ["war ", "missile", "airstrike", "invasion", "nuclear", "military strike", "emergency rate", "bank failure", "bank collapse", "sovereign default", "market crash", "circuit breaker", "trading halted", "exchange hack", "strait of hormuz", "opec cut", "production cut", "embargo", "supply disruption", "plunge", "tumble"];
@@ -479,9 +526,12 @@ function fetchLiveNewsShieldFromGoogle() {
     // مرتب‌سازی نزولی بر اساس اهمیت (قرمز -> زرد -> سبز و امتیاز تاثیرگذاری) قبل از ترجمه
     scoredCandidates.sort((a, b) => (a.sevRank - b.sevRank) || (b.impactScore - a.impactScore));
 
-    scoredCandidates.slice(0, 6).forEach(cand => {
+    const topCands = scoredCandidates.slice(0, 6);
+    batchTranslateTitlesToPersian(topCands.map(c => c.h), translatedCache);
+
+    topCands.forEach(cand => {
       if (!mergedByEn[cand.h]) {
-        const faTitle = getFa(cand.h);
+        const faTitle = translatedCache[cand.h] || getFa(cand.h);
         if (faTitle && /[\u0600-\u06FF]/.test(faTitle)) {
           const ttlM = cand.level === "RED" ? 360 : (cand.level === "YELLOW" ? 240 : 180);
           mergedByEn[cand.h] = {
