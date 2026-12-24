@@ -702,12 +702,13 @@
             <option value="USDJPY">💱 دلار/ین (USD/JPY)</option>
           </select>
           <button type="button" class="btn-excel" style="padding:4px 9px; font-size:10.5px; white-space:nowrap;" onclick="exportExcel()">📥 اکسل</button>
+          <button type="button" onclick="deleteSelectedTrades()" style="background:#ef4444; color:white; border:none; padding:5px 10px; border-radius:6px; font-weight:bold; cursor:pointer; font-size:10.5px; white-space:nowrap;">🗑️ حذف موارد انتخاب‌شده</button>
         </div>
       </div>
       <div class="scrollable-report-box" style="max-height:60vh; overflow-x:auto; overflow-y:auto; border:1px solid #334155; border-radius:8px;">
         <table style="margin-top:0;">
-          <thead style="position:sticky; top:0; z-index:4;"><tr><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th><th>نتیجه</th></tr></thead>
-          <tbody id="trades-body"><tr><td colspan="12">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
+          <thead style="position:sticky; top:0; z-index:4;"><tr><th style="width:32px;"><input type="checkbox" id="chk-trades-all" onchange="toggleAllTradesCheckboxes(this.checked)" title="انتخاب / لغو انتخاب همه" style="width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;"></th><th>زمان (باز / بسته)</th><th>نماد</th><th>نوع اجرا</th><th>جهت / اهرم / تایم‌فریم / R:R</th><th dir="rtl">ورود / &rlm;SL / &rlm;TP</th><th>مبلغ ورودی</th><th>کارمزد</th><th>سود / زیان</th><th>به صندوق</th><th>موجودی فعال</th><th>صندوق امن</th><th>نتیجه</th></tr></thead>
+          <tbody id="trades-body"><tr><td colspan="13">هنوز معامله‌ای ثبت نشده است.</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -1560,6 +1561,8 @@
           };
         });
         lastOpenPositions = (lastOpenPositions || new Array()).concat(optimisticNewPos);
+        window._lastMissedSig = "";
+        window._lastOpenPosSig = "";
         if (window.latestAllStateSnapshot) {
           window.latestAllStateSnapshot.open_positions = lastOpenPositions;
           if (window.latestAllStateSnapshot.missed_signals) {
@@ -2942,7 +2945,10 @@
     const vixNum = ns.vix !== null && ns.vix !== undefined ? Number(ns.vix) : 0;
     document.getElementById("vix-val").innerText = vixNum > 0 ? vixNum.toFixed(2) : "---";
 
-    const rawItems = (ns.by_market && Array.isArray(ns.by_market[scope])) ? ns.by_market[scope].slice() : new Array();
+    const nowTsNews = Date.now();
+    const rawItems = (ns.by_market && Array.isArray(ns.by_market[scope]))
+      ? ns.by_market[scope].filter(x => !x.expires_at || Number(x.expires_at) > nowTsNews).slice()
+      : new Array();
     const sevWeight = { HIGH: 1, RED: 1, MEDIUM: 2, YELLOW: 2, LOW: 3, GREEN: 3 };
     const items = rawItems.sort((a, b) => ((sevWeight[a.severity] || sevWeight[a.level] || 3) - (sevWeight[b.severity] || sevWeight[b.level] || 3)) || ((b.impact_score || 0) - (a.impact_score || 0)));
     const shEl = document.getElementById("shield-status");
@@ -2977,6 +2983,11 @@
     const btnAll = document.getElementById("btn-all-news");
     const cntAll = document.getElementById("all-news-count");
     const scopeChanged = (lastRenderedNewsScope !== scope);
+    const newsRepoSig = scope + "|" + items.map(x => String(x.title_en || "") + "_" + String(x.level || "")).join("||");
+    if (!scopeChanged && window._lastRenderedNewsRepoSig === newsRepoSig && listDiv.children.length > 0) {
+      return;
+    }
+    window._lastRenderedNewsRepoSig = newsRepoSig;
     lastRenderedNewsScope = scope;
     listDiv.innerHTML = "";
     listDiv.style.display = "block";
@@ -3923,7 +3934,21 @@
     lastOpenPositions = posList;
     document.getElementById("open-pos-count").innerText = posList.length + " پوزیشن فعال";
     const posBody = document.getElementById("open-pos-body");
-    posBody.innerHTML = "";
+    const openPosSig = JSON.stringify(posList.map(p => [p.open_time, p.symbol, p.side, p.sl, p.tp, p.margin, p.partial_done]));
+    if (window._lastOpenPosSig === openPosSig && posBody.children.length > 0 && posList.length > 0) {
+      posList.forEach((pos, idxR) => {
+        const rowEl = posBody.children[idxR];
+        if (rowEl && rowEl.children.length >= 8) {
+          const livePnl = calcLivePositionPnl(pos);
+          const feePos = calcPosRoundTripFee(pos);
+          rowEl.children[5].textContent = feePos.toFixed(2) + " $";
+          rowEl.children[7].className = livePnl >= 0 ? "pos-green" : "neg-red";
+          rowEl.children[7].textContent = (livePnl >= 0 ? "+" : "") + livePnl.toFixed(2) + " $";
+        }
+      });
+    } else {
+      window._lastOpenPosSig = openPosSig;
+      posBody.innerHTML = "";
     if (posList.length) {
       posList.forEach((pos, pIdx) => {
         const tr = document.createElement("tr");
@@ -4027,21 +4052,35 @@
       emptyTr.appendChild(emptyTd);
       posBody.appendChild(emptyTr);
     }
+    }
 
     const mList = all.missed_signals ? Object.values(all.missed_signals).reverse() : new Array();
     lastMissedSignals = mList;
     const tradeFilterVal = (document.getElementById("filter-trades-market") && document.getElementById("filter-trades-market").value) || "ALL";
     const missedFilterVal = (document.getElementById("filter-missed-market") && document.getElementById("filter-missed-market").value) || "ALL";
+    const tzCurSig = (localStorage.getItem("t5_display_tz") || "UTC") + "_" + (localStorage.getItem("t5_display_cal") || "GREG");
 
     if (all.trade_history) {
       const rawTradesRev = Object.values(all.trade_history).reverse();
       globalTrades = tradeFilterVal === "ALL" ? rawTradesRev : rawTradesRev.filter(t => getTargetAssetFromMode(t.symbol) === tradeFilterVal);
       const tBody = document.getElementById("trades-body");
-      tBody.innerHTML = "";
-      if (globalTrades.length) {
-        globalTrades.forEach(t => {
-          const w = t.pnl >= 0;
-          const tr = document.createElement("tr");
+      const tradesSig = tradeFilterVal + "|" + tzCurSig + "|" + JSON.stringify(globalTrades.map(t => [t.time, t.symbol, t.pnl, t.balance_after]));
+      if (window._lastTradesSig !== tradesSig || tBody.children.length === 0) {
+        window._lastTradesSig = tradesSig;
+        tBody.innerHTML = "";
+        if (globalTrades.length) {
+          globalTrades.forEach(t => {
+            const w = t.pnl >= 0;
+            const tr = document.createElement("tr");
+            const tRowKey = String(t.time || "") + "_" + String(t.symbol || "") + "_" + String(t.entry_price || "");
+            const chkTdT = document.createElement("td");
+            const chkBoxT = document.createElement("input");
+            chkBoxT.type = "checkbox";
+            chkBoxT.className = "chk-trade-row";
+            chkBoxT.value = tRowKey;
+            chkBoxT.style.cssText = "width:15px; height:15px; margin:0; accent-color:#38bdf8; cursor:pointer;";
+            chkTdT.appendChild(chkBoxT);
+            tr.appendChild(chkTdT);
           const estHtml = (t.entry_price !== undefined) ? formatEntrySlTpHtml(t.entry_price, t.sl || "-", t.tp || "-") : "---";
           const tTf = t.tf_used || (getTargetAssetFromMode(t.symbol) === "BTC" ? "4h" : "1d");
           const tSide = String(t.side || "LONG").toUpperCase();
@@ -4097,16 +4136,22 @@
       } else {
         const emptyTr = document.createElement("tr");
         const emptyTd = document.createElement("td");
-        emptyTd.colSpan = 12;
+        emptyTd.colSpan = 13;
         emptyTd.textContent = "هنوز معامله‌ای ثبت نشده است.";
         emptyTr.appendChild(emptyTd);
         tBody.appendChild(emptyTr);
+      }
       }
     }
 
     if (all.missed_signals) {
       const filteredMissed = missedFilterVal === "ALL" ? mList : mList.filter(m => getTargetAssetFromMode(m.symbol) === missedFilterVal);
       const mBody = document.getElementById("missed-body");
+      const missedSig = missedFilterVal + "|" + tzCurSig + "|" + JSON.stringify(filteredMissed.map(m => [m.id, m.outcome, m.sl, m.tp, m.vault_final]));
+      if (window._lastMissedSig === missedSig && mBody.children.length > 0) {
+        return;
+      }
+      window._lastMissedSig = missedSig;
       const chkAll = document.getElementById("chk-missed-all");
       if (chkAll) chkAll.checked = false;
       mBody.innerHTML = "";
@@ -4281,8 +4326,10 @@
       initDbConnNotifUI();
     }
     if (s.display_timezone || s.display_cal) {
-      if (s.display_timezone) localStorage.setItem("t5_display_tz", String(s.display_timezone));
-      if (s.display_cal) localStorage.setItem("t5_display_cal", String(s.display_cal));
+      const hasLocalTz = Boolean(localStorage.getItem("t5_display_tz"));
+      const hasLocalCal = Boolean(localStorage.getItem("t5_display_cal"));
+      if (!hasLocalTz && s.display_timezone) localStorage.setItem("t5_display_tz", String(s.display_timezone));
+      if (!hasLocalCal && s.display_cal) localStorage.setItem("t5_display_cal", String(s.display_cal));
       initDisplayTimePrefsUI();
       refreshAllVisibleTimes();
     }
@@ -4673,10 +4720,69 @@
       }
     }
     selectedMissedIdsSet.clear();
+    window._lastMissedSig = "";
     const chkAll = document.getElementById("chk-missed-all");
     if (chkAll) chkAll.checked = false;
     showSaveToast("🗑️ موارد انتخاب‌شده حذف شدند");
     syncAll();
+  }
+
+  function toggleAllTradesCheckboxes(checked) {
+    document.querySelectorAll(".chk-trade-row").forEach(cb => {
+      cb.checked = Boolean(checked);
+    });
+  }
+
+  async function deleteSelectedTrades() {
+    if (!USER_GSHEET_URL) return;
+    const selectedKeys = Array.from(document.querySelectorAll(".chk-trade-row:checked")).map(cb => cb.value);
+    if (!selectedKeys.length) {
+      alert("⚠️ لطفاً ابتدا تیک ردیف(های) مورد نظر در تاریخچه را برای حذف بزنید.");
+      return;
+    }
+    const totalRows = document.querySelectorAll(".chk-trade-row").length;
+    const delAll = (selectedKeys.length === totalRows && ((document.getElementById("filter-trades-market") && document.getElementById("filter-trades-market").value) || "ALL") === "ALL");
+    openConfirmActionModal(
+      "⚠️ تایید حذف از تاریخچه معاملات",
+      delAll
+        ? "آیا از حذف <b>کل تاریخچه معاملات</b> اطمینان دارید؟"
+        : ("آیا از حذف <b>" + selectedKeys.length + " معامله انتخاب‌شده</b> از لیست تاریخچه اطمینان دارید؟"),
+      async () => {
+        await fetch(USER_GSHEET_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "delete_trades", target_keys: selectedKeys, delete_all: delAll })
+        });
+        window._lastTradesSig = "";
+        const chkAllT = document.getElementById("chk-trades-all");
+        if (chkAllT) chkAllT.checked = false;
+        showSaveToast("🗑️ موارد انتخاب‌شده از تاریخچه حذف شدند");
+        await syncAll();
+      }
+    );
+  }
+
+  function buildShortExcelMetaTag() {
+    const tzRaw = localStorage.getItem("t5_display_tz") || "UTC";
+    const cityMap = {
+      "Asia/Tehran": "Teh", "Asia/Dubai": "Dxb", "Europe/Istanbul": "Ist",
+      "Europe/London": "Lon", "Europe/Berlin": "Ber", "America/New_York": "Nyc",
+      "Asia/Tokyo": "Tyo", "UTC": "UTC"
+    };
+    const cityShort = cityMap[tzRaw] || tzRaw.split("/").pop().slice(0, 3);
+    const calShort = (localStorage.getItem("t5_display_cal") || "GREG") === "JALALI" ? "Sh" : "Mi";
+    const locale = calShort === "Sh" ? "fa-IR-u-ca-persian-nu-latn" : "en-GB";
+    let dtStr = "";
+    try {
+      const parts = new Intl.DateTimeFormat(locale, {
+        timeZone: tzRaw, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false
+      }).formatToParts(new Date());
+      const g = (tp) => (parts.find(p => p.type === tp) || {}).value || "00";
+      dtStr = `${g("year")}-${g("month")}-${g("day")}_${g("hour")}-${g("minute")}`;
+    } catch (e) {
+      dtStr = new Date().toISOString().slice(0, 16).replace("T", "_").replace(":", "-");
+    }
+    return `${calShort}_${cityShort}_${dtStr}`;
   }
 
   function exportExcel() {
@@ -4776,9 +4882,9 @@
       '</WorksheetOptions>\n' +
       '</Worksheet>\n</Workbook>';
     const blob = new Blob(["\ufeff" + xml], { type: "application/xml;charset=utf-8;" });
-   const tzTag = (localStorage.getItem("t5_display_tz") || "UTC").split("/").pop();
-    const calTag = (localStorage.getItem("t5_display_cal") || "GREG") === "JALALI" ? "Shamsi" : "Miladi";
-    const defaultFileName = `Gozaresh_5Bazar_${calTag}_${tzTag}_${new Date().toISOString().slice(0, 10)}.xml`;
+    const mktFilterTag = (document.getElementById("filter-trades-market") && document.getElementById("filter-trades-market").value) || "ALL";
+    const prefixHist = mktFilterTag === "ALL" ? "TrHistory" : `TrHistory_${mktFilterTag}`;
+    const defaultFileName = `${prefixHist}_${buildShortExcelMetaTag()}.xml`;
 
     if (window.showSaveFilePicker) {
       window.showSaveFilePicker({
@@ -5455,10 +5561,10 @@
           lev: pLev,
           tf: tTf,
           rr: "1:" + (Math.abs(activePos.initTp - activePos.entry) / Math.max(activePos.rDist, 1e-8)).toFixed(2),
-          entry: activePos.entry,
-          sl: activePos.sl,
-          tp: activePos.tp,
-          exitPrice: evalPrice,
+          entry: Number(activePos.entry).toFixed(decM),
+          sl: Number(activePos.sl).toFixed(decM),
+          tp: Number(activePos.tp).toFixed(decM),
+          exitPrice: Number(evalPrice).toFixed(decM),
           baseMargin: activePos.initMargin,
           baseFee: totFeeOpen,
           basePnl: netOpen,
@@ -5939,10 +6045,10 @@
       '</WorksheetOptions>\n' +
       '</Worksheet>\n</Workbook>';
     const blob = new Blob(["\ufeff" + xmlBt], { type: "application/xml;charset=utf-8;" });
-    const tzTag = (localStorage.getItem("t5_display_tz") || "UTC").split("/").pop();
-    const calTag = (localStorage.getItem("t5_display_cal") || "GREG") === "JALALI" ? "Shamsi" : "Miladi";
-    const assetTag = cache.isMulti5 ? "5Markets" : ((cache.groups && cache.groups[0] && cache.groups[0].asset) || "Single");
-    const defaultFileName = `Backtest_${assetTag}_${calTag}_${tzTag}_${new Date().toISOString().slice(0, 10)}.xml`;
+    const assetTag = cache.isMulti5 ? "5M" : ((cache.groups && cache.groups[0] && cache.groups[0].asset) || "BTC");
+    const tfTag = cache.isMulti5 ? "AllTF" : (document.getElementById("timeframe").value || "4h");
+    const modeShortTag = cache.isAutoMode ? "A" : "M";
+    const defaultFileName = `Btest_${assetTag}_${tfTag}_${modeShortTag}_${buildShortExcelMetaTag()}.xml`;
 
     if (window.showSaveFilePicker) {
       window.showSaveFilePicker({
