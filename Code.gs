@@ -253,7 +253,7 @@ function polishPersianFinancialTerms(faRaw) {
 
 function translateToPersianGoogle(enText) {
   const clean = String(enText || "").trim();
-  if (!clean || _trCount >= 45) return clean;
+  if (!clean || _trCount >= 75) return clean;
   try {
     _trCount++;
     return polishPersianFinancialTerms(LanguageApp.translate(clean, "en", "fa"));
@@ -310,9 +310,10 @@ function fetchLiveNewsShieldFromGoogle() {
     { tag: "VIP",    type: "rss",   url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"].join("") }
   ];
 
+  const gdeltLarge = gdeltBase.replace("maxrecords=10", "maxrecords=20");
   const batchGroup2 = [
-    { tag: "OIL",    type: "gdelt", url: gdeltBase + encodeURIComponent('("crude oil" OR "oil prices" OR "WTI" OR "Brent" OR OPEC OR energy) AND (market OR price OR supply OR demand OR output)') },
-    { tag: "SP500",  type: "gdelt", url: gdeltBase + encodeURIComponent('(Nasdaq OR "Wall Street" OR "Dow Jones" OR "US stocks" OR "stock market") AND (Fed OR tariff OR earnings OR rally OR drop OR economy)') },
+    { tag: "OIL",    type: "gdelt", url: gdeltLarge + encodeURIComponent('("crude oil" OR "oil prices" OR "WTI" OR "Brent" OR OPEC)') },
+    { tag: "SP500",  type: "gdelt", url: gdeltLarge + encodeURIComponent('(Nasdaq OR "Wall Street" OR "Dow Jones" OR "US stocks" OR "stock market")') },
     { tag: "USDJPY", type: "gdelt", url: gdeltBase + encodeURIComponent('("USD/JPY" OR "Japanese yen" OR "Bank of Japan" OR Ueda) AND (dollar OR yield OR rate)') },
     { tag: "VIP",    type: "rss",   url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"].join("") }
   ];
@@ -357,7 +358,7 @@ function fetchLiveNewsShieldFromGoogle() {
         if (cfg.type === "gdelt") {
           const jGd = JSON.parse(r.getContentText());
           if (jGd && Array.isArray(jGd.articles)) {
-            jGd.articles.slice(0, 10).forEach(art => {
+            jGd.articles.slice(0, 20).forEach(art => {
               const t = decodeEntities(String(art.title || "")).trim();
               const lowT = t.toLowerCase();
               if (t.length > 16 && !seenSet[lowT]) {
