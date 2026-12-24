@@ -2859,9 +2859,27 @@
   }
 
   async function fetchCloudNews(force) {
-    if (lastMarketData && lastMarketData.news_shield) {
-      window.latestNewsShield = lastMarketData.news_shield;
+    const curNs = (window.latestNewsShield) || (lastMarketData && lastMarketData.news_shield) || null;
+    const hasAnyItems = curNs && curNs.by_market && Object.values(curNs.by_market).some(arr => Array.isArray(arr) && arr.length > 0);
+    if (hasAnyItems && !force) {
+      window.latestNewsShield = curNs;
       renderNewsBox();
+      return;
+    }
+    if (USER_GSHEET_URL) {
+      try {
+        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+        const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield&_t=" + Date.now());
+        if (r.ok) {
+          const j = await r.json();
+          if (j && j.ok && j.news_shield) {
+            window.latestNewsShield = j.news_shield;
+            if (lastMarketData) lastMarketData.news_shield = j.news_shield;
+            window._lastRenderedNewsRepoSig = "";
+            renderNewsBox();
+          }
+        }
+      } catch (e) {}
     }
   }
 
