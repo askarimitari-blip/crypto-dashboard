@@ -6473,7 +6473,31 @@
     });
   }
 
-  checkAccessGateOnBoot();
+  async function purgeStaleBrowserCacheOnBoot() {
+    try {
+      if ("caches" in window) {
+        const cacheNames = await caches.keys();
+        await Promise.all(cacheNames.map(name => caches.delete(name)));
+      }
+      if ("serviceWorker" in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        for (const r of regs) {
+          r.update().catch(() => {});
+        }
+      }
+      liveChartCache = new Object();
+      window._lastChartBucketSig = "";
+      window._lastRenderedNewsRepoSig = "";
+      window._lastOpenPosSig = "";
+      window._lastTradesSig = "";
+      window._lastMissedSig = "";
+      localStorage.removeItem("newsFaCache_v2");
+    } catch (e) {}
+  }
+
+  purgeStaleBrowserCacheOnBoot().finally(() => {
+    checkAccessGateOnBoot();
+  });
   setInterval(() => { checkCandleCloseFastTrigger(); syncAll(); }, 4000);
   setInterval(() => fetchCloudNews(false), 180000);
 </script>

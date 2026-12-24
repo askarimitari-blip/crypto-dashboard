@@ -133,7 +133,10 @@ self.addEventListener("push", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
-  e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  const freshReq = e.request.method === "GET"
+    ? new Request(e.request, { cache: "no-store" })
+    : e.request;
+  e.respondWith(fetch(freshReq).catch(() => caches.match(e.request)));
 });
 
 setInterval(checkDbInBackground, 15000);
