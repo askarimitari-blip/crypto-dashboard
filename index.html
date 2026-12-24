@@ -2872,15 +2872,30 @@
         const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield&_t=" + Date.now());
         if (r.ok) {
           const j = await r.json();
-          if (j && j.ok && j.news_shield) {
+          const hasGItems = j && j.ok && j.news_shield && j.news_shield.by_market && Object.values(j.news_shield.by_market).some(a => Array.isArray(a) && a.length > 0);
+          if (hasGItems) {
             window.latestNewsShield = j.news_shield;
             if (lastMarketData) lastMarketData.news_shield = j.news_shield;
             window._lastRenderedNewsRepoSig = "";
             renderNewsBox();
+            return;
           }
         }
       } catch (e) {}
     }
+    try {
+      const cfNewsUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?action=get_news_shield&_t=", Date.now()].join("");
+      const rCf = await fetch(cfNewsUrl);
+      if (rCf.ok) {
+        const jCf = await rCf.json();
+        if (jCf && jCf.ok && jCf.news_shield) {
+          window.latestNewsShield = jCf.news_shield;
+          if (lastMarketData) lastMarketData.news_shield = jCf.news_shield;
+          window._lastRenderedNewsRepoSig = "";
+          renderNewsBox();
+        }
+      }
+    } catch (e2) {}
   }
 
   function refineFinancialPersian(txt) {
