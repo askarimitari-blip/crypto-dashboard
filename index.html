@@ -2984,7 +2984,7 @@
 
     const nowTsNews = Date.now();
     const rawItems = (ns.by_market && Array.isArray(ns.by_market[scope]))
-      ? ns.by_market[scope].filter(x => !x.expires_at || Number(x.expires_at) > nowTsNews).slice()
+      ? ns.by_market[scope].filter(x => (!x.expires_at || Number(x.expires_at) > nowTsNews) && x.title_fa && /[\u0600-\u06FF]/.test(x.title_fa)).slice()
       : new Array();
     const sevWeight = { HIGH: 1, RED: 1, MEDIUM: 2, YELLOW: 2, LOW: 3, GREEN: 3 };
     const items = rawItems.sort((a, b) => ((sevWeight[a.severity] || sevWeight[a.level] || 3) - (sevWeight[b.severity] || sevWeight[b.level] || 3)) || ((b.impact_score || 0) - (a.impact_score || 0)));
