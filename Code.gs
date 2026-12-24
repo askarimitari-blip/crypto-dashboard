@@ -301,30 +301,20 @@ function fetchLiveNewsShieldFromGoogle() {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 
-  // دسته‌بندی ۱۲ منبع به صورت ترکیبی دامنه‌ای (در هر دسته دامنه‌های غیرتکراری با هم فراخوانی می‌شوند تا نرخ محدودیت نشکند)
+  // استفاده از موتور جهانی GDELT 2.0 JSON API (بدون مسدودیت در گوگل) + CNBC + CryptoCompare برای تمام ۵ بازار و شخصیت‌های VIP
+  const gdeltBase = ["https://", "api.gdeltproject.", "org/api/v2/doc/doc?mode=artlist&maxrecords=10&format=json&sourcelang=english&sort=datedesc&query="].join("");
   const batchGroup1 = [
-    { tag: "VIP",    type: "rss", url: ["https://", "news.google.", "com/rss/search?q=(Trump+OR+%22Elon+Musk%22+OR+Powell+OR+%22Federal+Reserve%22+OR+%22White+House%22+OR+OPEC+OR+BOJ+OR+Ueda+OR+SEC)+AND+(tweet+OR+says+OR+rate+OR+tariff+OR+crypto+OR+oil+OR+gold+OR+yen)&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "GOLD",   type: "rss", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=GC=F&region=US&lang=en-US"].join("") },
-    { tag: "VIP",    type: "rss", url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"].join("") },
-    { tag: "BTC",    type: "cc",  url: ["https://", "min-api.cryptocompare.", "com/data/v2/news/?lang=EN"].join("") }
+    { tag: "VIP",    type: "gdelt", url: gdeltBase + encodeURIComponent('(Trump OR "Elon Musk" OR Powell OR "Federal Reserve" OR OPEC OR "Bank of Japan") AND (market OR rate OR tariff OR oil OR gold OR crypto)') },
+    { tag: "GOLD",   type: "gdelt", url: gdeltBase + encodeURIComponent('("gold price" OR "spot gold" OR XAU OR bullion) AND (Fed OR inflation OR rate OR dollar)') },
+    { tag: "BTC",    type: "cc",    url: ["https://", "min-api.cryptocompare.", "com/data/v2/news/?lang=EN"].join("") },
+    { tag: "VIP",    type: "rss",   url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"].join("") }
   ];
 
   const batchGroup2 = [
-    { tag: "GOLD",   type: "rss", url: ["https://", "news.google.", "com/rss/search?q=gold+price+OR+XAU+OR+bullion+OR+%22Federal+Reserve%22+gold&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "OIL",    type: "rss", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=CL=F&region=US&lang=en-US"].join("") },
-    { tag: "VIP",    type: "rss", url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"].join("") }
-  ];
-
-  const batchGroup3 = [
-    { tag: "OIL",    type: "rss", url: ["https://", "news.google.", "com/rss/search?q=WTI+crude+oil+OR+OPEC+OR+%22Strait+of+Hormuz%22+oil&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "SP500",  type: "rss", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=%5EGSPC&region=US&lang=en-US"].join("") },
-    { tag: "USDJPY", type: "rss", url: ["https://", "feeds.finance.", "yahoo.", "com/rss/2.0/headline?s=JPY=X&region=US&lang=en-US"].join("") }
-  ];
-
-  const batchGroup4 = [
-    { tag: "SP500",  type: "rss", url: ["https://", "news.google.", "com/rss/search?q=%22S%26P+500%22+OR+Nasdaq+OR+%22Wall+Street%22+tariff+stocks&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "USDJPY", type: "rss", url: ["https://", "news.google.", "com/rss/search?q=USD+JPY+OR+%22Bank+of+Japan%22+yen+OR+Treasury+yield&hl=en-US&gl=US&ceid=US:en"].join("") },
-    { tag: "BTC",    type: "rss", url: ["https://", "news.google.", "com/rss/search?q=Bitcoin+ETF+OR+BTC+price+OR+SEC+crypto&hl=en-US&gl=US&ceid=US:en"].join("") }
+    { tag: "OIL",    type: "gdelt", url: gdeltBase + encodeURIComponent('("crude oil" OR "WTI" OR "Brent" OR OPEC OR "Strait of Hormuz") AND (price OR supply OR cut)') },
+    { tag: "SP500",  type: "gdelt", url: gdeltBase + encodeURIComponent('("S&P 500" OR Nasdaq OR "Wall Street" OR "stock market") AND (Fed OR tariff OR earnings OR rally OR drop)') },
+    { tag: "USDJPY", type: "gdelt", url: gdeltBase + encodeURIComponent('("USD/JPY" OR "Japanese yen" OR "Bank of Japan" OR Ueda) AND (dollar OR yield OR rate)') },
+    { tag: "VIP",    type: "rss",   url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"].join("") }
   ];
 
   let allHeadlines = new Array();
@@ -364,7 +354,19 @@ function fetchLiveNewsShieldFromGoogle() {
       const r = resList[i];
       if (!r || r.getResponseCode() !== 200) continue;
       try {
-        if (cfg.type === "cc") {
+        if (cfg.type === "gdelt") {
+          const jGd = JSON.parse(r.getContentText());
+          if (jGd && Array.isArray(jGd.articles)) {
+            jGd.articles.slice(0, 10).forEach(art => {
+              const t = decodeEntities(String(art.title || "")).trim();
+              const lowT = t.toLowerCase();
+              if (t.length > 16 && !seenSet[lowT]) {
+                seenSet[lowT] = true;
+                allHeadlines.push({ title: t, url: String(art.url || "").trim(), sourceTag: cfg.tag });
+              }
+            });
+          }
+        } else if (cfg.type === "cc") {
           const jCc = JSON.parse(r.getContentText());
           if (jCc && Array.isArray(jCc.Data)) {
             jCc.Data.slice(0, 10).forEach(x => {
@@ -387,7 +389,7 @@ function fetchLiveNewsShieldFromGoogle() {
             const clean = rawTitle.split(" - ")[0].trim();
             const linkUrl = lm ? lm[1].replace(/<!\[CDATA\[|\]\]>/gi, "").trim() : "";
             const lowC = clean.toLowerCase();
-            if (clean && clean.length > 18 && !seenSet[lowC] && lowC !== "yahoo finance" && lowC !== "google news") {
+            if (clean && clean.length > 18 && !seenSet[lowC]) {
               seenSet[lowC] = true;
               allHeadlines.push({ title: clean, url: linkUrl, sourceTag: cfg.tag });
             }
@@ -398,12 +400,8 @@ function fetchLiveNewsShieldFromGoogle() {
   };
 
   processFeedBatch(batchGroup1, true);
-  Utilities.sleep(2200);
+  Utilities.sleep(1500);
   processFeedBatch(batchGroup2, false);
-  Utilities.sleep(2200);
-  processFeedBatch(batchGroup3, false);
-  Utilities.sleep(2200);
-  processFeedBatch(batchGroup4, false);
 
   const ignoreWords = ["appointed", "general counsel", "hires", "retires", "podcast", "webinar", "sponsored", "horoscope", "movie", "sport", "football"];
   const redWords = ["war ", "missile", "airstrike", "invasion", "nuclear", "military strike", "emergency rate", "bank failure", "bank collapse", "sovereign default", "market crash", "circuit breaker", "trading halted", "exchange hack", "strait of hormuz", "opec cut", "production cut", "embargo", "supply disruption", "plunge", "tumble"];

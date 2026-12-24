@@ -4175,8 +4175,16 @@
     if (rkElTmp) { rkElTmp.min = 0.5; rkElTmp.max = 10; }
 
     if (s.exchange) setIfIdle("exchange_select", s.exchange);
+    setIfIdle("auto", String(s.auto_trade !== false));
     if (s.timeframe) setIfIdle("timeframe", s.timeframe);
-    if (s.leverage && document.getElementById("leverage").type === "number") setIfIdle("leverage", s.leverage);
+    if (s.leverage !== undefined) {
+      const levElApply = document.getElementById("leverage");
+      if (levElApply && s.auto_trade === false && levElApply.type !== "number") {
+        levElApply.type = "number";
+        levElApply.style.direction = "ltr";
+      }
+      if (levElApply && levElApply.type === "number") setIfIdle("leverage", s.leverage);
+    }
     if (s.ema_period !== undefined) setIfIdle("ema_period", s.ema_period);
     if (s.rsi_period !== undefined) setIfIdle("rsi_period", s.rsi_period);
     if (s.alloc_mode) setIfIdle("alloc_mode", s.alloc_mode);
@@ -4185,12 +4193,13 @@
     if (s.base_capital !== undefined) setIfIdle("base_capital", s.base_capital);
     if (s.vault_percent !== undefined) setIfIdle("vault_percent", s.vault_percent);
     if (s.risk_percent !== undefined) setIfIdle("risk", s.risk_percent);
-    setIfIdle("auto", String(s.auto_trade !== false));
-    if (s.ringtone_type) setIfIdle("ringtone_type", s.ringtone_type);
     if (s.param_touch_locked !== undefined) {
       isParamTouchLocked = Boolean(s.param_touch_locked);
       localStorage.setItem("t5_param_touch_lock", isParamTouchLocked ? "1" : "0");
+    } else if (localStorage.getItem("t5_param_touch_lock") === "1") {
+      isParamTouchLocked = true;
     }
+    if (s.ringtone_type) setIfIdle("ringtone_type", s.ringtone_type);
     if (s.db_conn_notif !== undefined) {
       dbConnNotifEnabled = Boolean(s.db_conn_notif);
       localStorage.setItem("t5_db_conn_notif", dbConnNotifEnabled ? "1" : "0");
