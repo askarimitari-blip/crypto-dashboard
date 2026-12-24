@@ -133,6 +133,8 @@
       body { padding: 0 !important; margin: 0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
       .container { max-width: 100% !important; width: 100% !important; }
       .card { break-inside: auto !important; page-break-inside: auto !important; padding: 8px 10px !important; margin-bottom: 8px !important; overflow: visible !important; }
+      #priceChart { max-height: 260px !important; break-inside: avoid !important; }
+      #rsiChart { max-height: 80px !important; break-inside: avoid !important; }
       #backtest-result-box, #backtest-result-box > div, .scrollable-report-box { max-height: none !important; height: auto !important; overflow: visible !important; }
       table { width: 100% !important; font-size: 8.5px !important; table-layout: auto !important; border-collapse: collapse !important; }
       thead { display: table-header-group !important; position: static !important; }
@@ -2851,6 +2853,45 @@
           ts: Date.now(),
           chart: { source_exchange: cd.source_exchange || "", times: cd.times, opens: cd.opens, highs: cd.highs, lows: cd.lows, closes: cd.closes, ema: emaArr, rsi: rsiArr }
         };
+        const lastCloseChart = Number(cd.closes[cd.closes.length - 1] || 0);
+        const lastEmaChart = Number(emaArr[emaArr.length - 1] || 0);
+        const lastRsiChart = Number(rsiArr[rsiArr.length - 1] || 50);
+        if (lastCloseChart > 0) {
+          if (!lastMarketData) lastMarketData = new Object();
+          const trDir = lastCloseChart >= lastEmaChart ? "BULLISH" : "BEARISH";
+          if (asset === "BTC") {
+            lastMarketData.current_price = lastCloseChart;
+            lastMarketData.ema_val = lastEmaChart;
+            lastMarketData.rsi_val = lastRsiChart;
+            lastMarketData.trend = trDir;
+            document.getElementById("prc").innerText = "$ " + lastCloseChart.toFixed(2);
+          } else if (asset === "GOLD") {
+            lastMarketData.gold_price = lastCloseChart;
+            lastMarketData.gold_ema = lastEmaChart;
+            lastMarketData.gold_rsi = lastRsiChart;
+            lastMarketData.gold_trend = trDir;
+            document.getElementById("gold-prc").innerText = "$ " + lastCloseChart.toFixed(2);
+          } else if (asset === "SP500") {
+            lastMarketData.sp500_price = lastCloseChart;
+            lastMarketData.sp500_ema = lastEmaChart;
+            lastMarketData.sp500_rsi = lastRsiChart;
+            lastMarketData.sp500_trend = trDir;
+            document.getElementById("sp500-prc").innerText = lastCloseChart.toFixed(2);
+          } else if (asset === "USDJPY") {
+            lastMarketData.usdjpy_price = lastCloseChart;
+            lastMarketData.usdjpy_ema = lastEmaChart;
+            lastMarketData.usdjpy_rsi = lastRsiChart;
+            lastMarketData.usdjpy_trend = trDir;
+            document.getElementById("usdjpy-prc").innerText = lastCloseChart.toFixed(3);
+          } else if (asset === "OIL") {
+            lastMarketData.oil_price = lastCloseChart;
+            lastMarketData.oil_ema = lastEmaChart;
+            lastMarketData.oil_rsi = lastRsiChart;
+            lastMarketData.oil_trend = trDir;
+            document.getElementById("oil-prc").innerText = "$ " + lastCloseChart.toFixed(2);
+          }
+          renderPrimaryStats();
+        }
         redrawChart();
       }
     } catch (e) {} finally {
@@ -3328,13 +3369,20 @@
       ctx.beginPath(); ctx.moveTo(padL, yPos); ctx.lineTo(W - padR, yPos); ctx.stroke();
       ctx.fillText(pVal.toFixed(dec), W - padR + 6, yPos + 4);
     }
-    const xStepTick = Math.max(1, Math.floor(closes.length / 5));
+    const maxLabelsFit = Math.max(3, Math.floor(plotW / 115));
+    const xStepTick = Math.max(1, Math.ceil(closes.length / maxLabelsFit));
+    let lastLabelRightEdge = -999;
     for (let i = 0; i < closes.length; i += xStepTick) {
       const xPos = padL + i * step + step / 2;
       ctx.beginPath(); ctx.moveTo(xPos, padT); ctx.lineTo(xPos, H - padB); ctx.stroke();
       if (times[i]) {
-        const fmtT = formatCompactTime(times[i]).replace(/<[^>]*>/g, "").replace(/[\u2066\u2067\u2069]/g, "");
-        ctx.fillText(fmtT, Math.max(4, xPos - 32), H - 10);
+        const fmtT = formatCompactTime(times[i]).replace(/<[^>]*>/g, "").replace(/[\u2066\u2067\u2069]/g, "").trim();
+        const txtW = ctx.measureText(fmtT).width || 72;
+        const drawX = Math.min(Math.max(4, xPos - txtW / 2), W - padR - txtW - 2);
+        if (drawX > lastLabelRightEdge + 10) {
+          ctx.fillText(fmtT, drawX, H - 10);
+          lastLabelRightEdge = drawX + txtW;
+        }
       }
     }
 
@@ -4579,6 +4627,14 @@
       await syncAll();
       fetchCloudChart(activeChartAsset, activeChartTf);
       fetchCloudNews(true);
+      ["SP500", "USDJPY", "OIL"].forEach((mSym, idxM) => {
+        const hasVal = (mSym === "SP500" && Number(lastMarketData?.sp500_price) > 0) ||
+                       (mSym === "USDJPY" && Number(lastMarketData?.usdjpy_price) > 0) ||
+                       (mSym === "OIL" && Number(lastMarketData?.oil_price) > 0);
+        if (!hasVal) {
+          setTimeout(() => { fetchCloudChart(mSym, "1d"); }, 600 * (idxM + 1));
+        }
+      });
     } else {
       updateDbBadge(false, "🔴 آدرس دیتابیس وارد نشده", false);
     }
