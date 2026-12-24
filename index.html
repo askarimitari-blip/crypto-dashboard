@@ -2719,6 +2719,7 @@
     fetchCloudChart(asset, tfToUse);
     renderPrimaryStats();
     renderNewsBox();
+    if (manual || fromTopCard) fetchCloudNews(true);
     redrawChart();
   }
 
@@ -2862,34 +2863,20 @@
     }
   }
 
+  let isSyncingNewsPipeline = false;
   async function fetchCloudNews(force) {
     const curNs = (window.latestNewsShield) || (lastMarketData && lastMarketData.news_shield) || null;
-    const hasAnyItems = curNs && curNs.by_market && Object.values(curNs.by_market).some(arr => Array.isArray(arr) && arr.length > 0);
-    if (hasAnyItems && !force) {
+    if (curNs && !force) {
       window.latestNewsShield = curNs;
       renderNewsBox();
       return;
     }
-    if (USER_GSHEET_URL) {
-      try {
-        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
-        const r = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield&_t=" + Date.now());
-        if (r.ok) {
-          const j = await r.json();
-          const hasGItems = j && j.ok && j.news_shield && j.news_shield.by_market && Object.values(j.news_shield.by_market).some(a => Array.isArray(a) && a.length > 0);
-          if (hasGItems) {
-            window.latestNewsShield = j.news_shield;
-            if (lastMarketData) lastMarketData.news_shield = j.news_shield;
-            window._lastRenderedNewsRepoSig = "";
-            renderNewsBox();
-            return;
-          }
-        }
-      } catch (e) {}
-    }
+    if (isSyncingNewsPipeline) return;
+    isSyncingNewsPipeline = true;
     try {
-      const cfNewsUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?action=get_news_shield&_t=", Date.now()].join("");
-      const rCf = await fetch(cfNewsUrl);
+      const scopeMkt = String(activeChartAsset || "BTC").toUpperCase();
+      const cfPipelineUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?action=sync_news_pipeline&market=", scopeMkt, "&_t=", Date.now()].join("");
+      const rCf = await fetch(cfPipelineUrl);
       if (rCf.ok) {
         const jCf = await rCf.json();
         if (jCf && jCf.ok && jCf.news_shield) {
@@ -2899,7 +2886,9 @@
           renderNewsBox();
         }
       }
-    } catch (e2) {}
+    } catch (e2) {} finally {
+      isSyncingNewsPipeline = false;
+    }
   }
 
   function refineFinancialPersian(txt) {
