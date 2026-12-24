@@ -311,8 +311,8 @@ function fetchLiveNewsShieldFromGoogle() {
   ];
 
   const batchGroup2 = [
-    { tag: "OIL",    type: "gdelt", url: gdeltBase + encodeURIComponent('("crude oil" OR "WTI" OR "Brent" OR OPEC OR "Strait of Hormuz") AND (price OR supply OR cut)') },
-    { tag: "SP500",  type: "gdelt", url: gdeltBase + encodeURIComponent('("S&P 500" OR Nasdaq OR "Wall Street" OR "stock market") AND (Fed OR tariff OR earnings OR rally OR drop)') },
+    { tag: "OIL",    type: "gdelt", url: gdeltBase + encodeURIComponent('("crude oil" OR "oil prices" OR "WTI" OR "Brent" OR OPEC OR energy) AND (market OR price OR supply OR demand OR output)') },
+    { tag: "SP500",  type: "gdelt", url: gdeltBase + encodeURIComponent('(Nasdaq OR "Wall Street" OR "Dow Jones" OR "US stocks" OR "stock market") AND (Fed OR tariff OR earnings OR rally OR drop OR economy)') },
     { tag: "USDJPY", type: "gdelt", url: gdeltBase + encodeURIComponent('("USD/JPY" OR "Japanese yen" OR "Bank of Japan" OR Ueda) AND (dollar OR yield OR rate)') },
     { tag: "VIP",    type: "rss",   url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"].join("") }
   ];
