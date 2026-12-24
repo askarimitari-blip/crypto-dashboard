@@ -998,7 +998,7 @@
       const sep = MASTER_GSHEET_URL.includes("?") ? "&" : "?";
       const ctrlGate = new AbortController();
       const tidGate = setTimeout(() => ctrlGate.abort(), 12000);
-      const r = await fetch(MASTER_GSHEET_URL + sep + "action=check_access&user_id=" + encodeURIComponent(uid), {
+      const r = await fetch(MASTER_GSHEET_URL + sep + "action=check_access&user_id=" + encodeURIComponent(uid) + "&_t=" + Date.now(), {
         redirect: "follow",
         signal: ctrlGate.signal
       });
@@ -1027,14 +1027,19 @@
           return;
         } else {
           localStorage.removeItem("GATE_VERIFIED_OK");
-          if (isSilentBg) {
-            document.getElementById("main-app").style.display = "none";
-            document.getElementById("access-gate-modal").style.display = "flex";
-          }
+          document.getElementById("main-app").style.display = "none";
+          document.getElementById("access-gate-modal").style.display = "flex";
           setGateStatusMsg("🟡 <b>درخواست شناسه (" + maskSensitiveId(uid) + ") هم‌اکنون در انتظار تایید مدیر سامانه است (PENDING).</b>", "#fbbf24");
           return;
         }
       }
+
+      // کنترل پس‌زمینه و اولیه: اگر شناسه در شیت مدیر وجود نداشته باشد، دسترسی فوراً مسدود و پنجره احراز هویت باز می‌شود
+      localStorage.removeItem("GATE_VERIFIED_OK");
+      document.getElementById("main-app").style.display = "none";
+      document.getElementById("access-gate-modal").style.display = "flex";
+      document.getElementById("gate-user-id").value = uid;
+      document.getElementById("gate-user-id").type = "password";
 
       if (submitIfNew) {
         if (!fullName) {
@@ -1053,7 +1058,7 @@
         localStorage.setItem("GATE_FULL_NAME", GATE_FULL_NAME);
         setGateStatusMsg("✅ <b>درخواست دسترسی شما با موفقیت ثبت شد!</b><br/>وضعیت فعلی: <b>در انتظار تایید مدیر (PENDING)</b>. پس از تایید مدیر، روی دکمه «بررسی مجوز» کلیک کنید.", "#22c55e");
       } else {
-        setGateStatusMsg("ℹ️ شناسه شما هنوز در لیست کاربران ثبت نشده است؛ نام خود را وارد کرده و دکمه «بررسی مجوز / ثبت درخواست» را بزنید.", "#38bdf8");
+        setGateStatusMsg("⛔ شناسه شما در لیست کاربران مجاز ثبت نشده است؛ نام خود را وارد کرده و دکمه «بررسی مجوز / ثبت درخواست» را بزنید.", "#ef4444");
       }
     } catch (e) {
       setGateStatusMsg("🔴 خطا در ارتباط با سرور بررسی مجوز. لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.", "#ef4444");
@@ -1889,9 +1894,7 @@
             items: itemsToClose.map(p => ({ symbol: p.symbol, open_time: p.open_time || "" }))
           })
         });
-        const workerFastUrlClose = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
-        await fetch(workerFastUrlClose).catch(() => {});
-        await syncAll();
+        setTimeout(syncAll, 1500);
       }
     );
   }
@@ -2874,16 +2877,17 @@
     if (isSyncingNewsPipeline) return;
     isSyncingNewsPipeline = true;
     try {
-      const scopeMkt = String(activeChartAsset || "BTC").toUpperCase();
-      const cfPipelineUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?action=sync_news_pipeline&market=", scopeMkt, "&_t=", Date.now()].join("");
-      const rCf = await fetch(cfPipelineUrl);
-      if (rCf.ok) {
-        const jCf = await rCf.json();
-        if (jCf && jCf.ok && jCf.news_shield) {
-          window.latestNewsShield = jCf.news_shield;
-          if (lastMarketData) lastMarketData.news_shield = jCf.news_shield;
-          window._lastRenderedNewsRepoSig = "";
-          renderNewsBox();
+      if (USER_GSHEET_URL) {
+        const sep = USER_GSHEET_URL.includes("?") ? "&" : "?";
+        const rG = await fetch(USER_GSHEET_URL + sep + "action=fetch_news_shield&_t=" + Date.now());
+        if (rG.ok) {
+          const jG = await rG.json();
+          if (jG && jG.ok && jG.news_shield) {
+            window.latestNewsShield = jG.news_shield;
+            if (lastMarketData) lastMarketData.news_shield = jG.news_shield;
+            window._lastRenderedNewsRepoSig = "";
+            renderNewsBox();
+          }
         }
       }
     } catch (e2) {} finally {
@@ -4496,33 +4500,15 @@
     try {
       await fetch(USER_GSHEET_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action: "save_settings", data: payload }) });
       lastLocalSaveTs = Date.now();
-      const workerFastUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
-      setTimeout(() => { fetch(workerFastUrl).then(() => syncAll()).catch(() => {}); }, 1400);
+      setTimeout(syncAll, 1600);
     } finally {
       setTimeout(() => { isSavingSettings = false; }, 2200);
     }
     if (!silent) showSaveToast();
   }
 
-  let lastFastCandleSlotKey = "";
   function checkCandleCloseFastTrigger() {
-    if (!USER_GSHEET_URL) return;
-    const nowUtc = new Date();
-    const m = nowUtc.getUTCMinutes();
-    const s = nowUtc.getUTCSeconds();
-    const tfCur = document.getElementById("timeframe") ? document.getElementById("timeframe").value : "4h";
-    const isMulti = document.getElementById("symbol") && (document.getElementById("symbol").value.startsWith("AUTO_5") || document.getElementById("symbol").value.startsWith("PAPER_5"));
-    const effectiveTf = isMulti ? "4h" : tfCur;
-    const modMins = effectiveTf === "15m" ? 15 : (effectiveTf === "1h" ? 60 : (effectiveTf === "4h" ? 240 : 1440));
-    const totalMinsDay = nowUtc.getUTCHours() * 60 + m;
-    if (totalMinsDay % modMins === 0 && s >= 2 && s <= 14) {
-      const slotKey = nowUtc.toISOString().slice(0, 16);
-      if (slotKey !== lastFastCandleSlotKey) {
-        lastFastCandleSlotKey = slotKey;
-        const workerFastUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
-        fetch(workerFastUrl).then(() => syncAll()).catch(() => {});
-      }
-    }
+    // معماری گوگل در مرکز: کلاینت هیچ ارتباط مستقیمی با کلودفلر ندارد
   }
 
   let syncFailStreak = 0;
@@ -4558,9 +4544,19 @@
         }
       }
       if (all.charts_cache) window.latestChartsCache = all.charts_cache;
-      if (all.settings) window.latestFullSettings = all.settings;
-      if (all.settings && !isExploreMode && !isSavingSettings && (Date.now() - lastLocalSaveTs > 3500)) {
-        applySettings(all.settings);
+      if (all.settings) {
+        window.latestFullSettings = all.settings;
+        if (!isExploreMode && !isSavingSettings && (Date.now() - lastLocalSaveTs > 3500)) {
+          applySettings(all.settings);
+        }
+      } else if (!settingsLoaded && !isExploreMode && !isSavingSettings) {
+        // اگر دیتابیس تازه یا خالی است، فرم گوشی و کامپیوتر به حالت استاندارد ۵ بازاری هماهنگ می‌شود
+        document.getElementById("symbol").value = "AUTO_5";
+        document.getElementById("auto").value = "true";
+        activeChartAsset = "BTC";
+        activeChartTf = "4h";
+        enforceAllRules();
+        settingsLoaded = true;
       }
       if (all.live_market) updateMarket(all.live_market);
       if (document.getElementById("tab-1").classList.contains("active")) {
