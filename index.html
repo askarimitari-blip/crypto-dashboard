@@ -6109,18 +6109,18 @@
     }
   }
 
-  async function testMobileAlertNow() {
+  function testMobileAlertNow() {
     if (!USER_GSHEET_URL) {
       alert("⚠️ ابتدا دیتابیس اختصاصی را متصل کنید.");
       return;
     }
     if ("Notification" in window) {
-      if (Notification.permission === "default") {
-        try { await Notification.requestPermission(); } catch (e) {}
-      }
       if (Notification.permission === "denied") {
         alert("⛔ مجوز اعلان (Notifications) در تنظیمات این مرورگر مسدود است! لطفاً از تنظیمات مرورگر (Site settings -> Notifications) اجازه نمایش اعلان را فعال کنید.");
         return;
+      }
+      if (Notification.permission === "default") {
+        try { Notification.requestPermission().catch(() => {}); } catch (e) {}
       }
     }
     const btn = document.getElementById("btn-wake-test");
@@ -6403,7 +6403,7 @@
     try {
       if ("caches" in window) {
         const cacheNames = await caches.keys();
-        await Promise.all(cacheNames.map(name => caches.delete(name)));
+        await Promise.all(cacheNames.filter(n => n !== "t5-pwa-shell-v3").map(name => caches.delete(name)));
       }
       if ("serviceWorker" in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();

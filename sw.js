@@ -7,13 +7,13 @@ let prevSwDbConnected = null;
 
 self.addEventListener("install", (e) => {
   e.waitUntil(
-    caches.open("t5-pwa-shell-v2").then(cache => cache.addAll(["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"]).catch(() => {})).then(() => self.skipWaiting())
+    caches.open("t5-pwa-shell-v3").then(cache => cache.addAll(["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"]).catch(() => {})).then(() => self.skipWaiting())
   );
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.filter(k => k !== "t5-pwa-shell-v2").map(k => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== "t5-pwa-shell-v3").map(k => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
@@ -147,10 +147,21 @@ self.addEventListener("push", (e) => {
 });
 
 self.addEventListener("fetch", (e) => {
-  const freshReq = e.request.method === "GET"
-    ? new Request(e.request, { cache: "no-store" })
-    : e.request;
-  e.respondWith(fetch(freshReq).catch(() => caches.match(e.request)));
+  if (e.request.method !== "GET") return;
+  const isApi = e.request.url.includes("https://google.com") || e.request.url.includes("workers.dev");
+  if (isApi) {
+    e.respondWith(fetch(new Request(e.request, { cache: "no-store" })));
+    return;
+  }
+  e.respondWith(
+    fetch(e.request).then(res => {
+      if (res && res.status === 200 && res.type === "basic") {
+        const copy = res.clone();
+        caches.open("t5-pwa-shell-v3").then(c => c.put(e.request, copy)).catch(() => {});
+      }
+      return res;
+    }).catch(() => caches.match(e.request).then(cached => cached || caches.match("./index.html")))
+  );
 });
 
 setInterval(checkDbInBackground, 15000);
