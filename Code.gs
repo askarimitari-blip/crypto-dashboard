@@ -315,6 +315,48 @@ function isDuplicateHeadlineGS(toksNew, existingTokenSets) {
   return false;
 }
 
+function getSmartMarketCalendarStateGS() {
+  const now = new Date();
+  const utcDay = now.getUTCDay();
+  const utcHour = now.getUTCHours();
+
+  // تشخیص آخر هفته استاندارد بازارهای سنتی (جمعه 22:00 UTC تا یکشنبه 22:00 UTC)
+  const isWeekendClosed = (utcDay === 6) || (utcDay === 5 && utcHour >= 22) || (utcDay === 0 && utcHour < 22);
+
+  let isUsHoliday = false;
+  let isJpHoliday = false;
+  try {
+    const cache = CacheService.getScriptCache();
+    const dateKey = "cal_hol_" + now.toISOString().slice(0, 10);
+    const cached = cache.get(dateKey);
+    if (cached) {
+      const parsed = JSON.parse(cached);
+      isUsHoliday = Boolean(parsed.us);
+      isJpHoliday = Boolean(parsed.jp);
+    } else {
+      const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0));
+      const endOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 23, 59, 59));
+      try {
+        const usCal = CalendarApp.getCalendarById("en.usa#holiday@https://google.com");
+        if (usCal && usCal.getEvents(startOfDay, endOfDay).length > 0) isUsHoliday = true;
+      } catch (eUs) {}
+      try {
+        const jpCal = CalendarApp.getCalendarById("en.japanese#holiday@https://google.com");
+        if (jpCal && jpCal.getEvents(startOfDay, endOfDay).length > 0) isJpHoliday = true;
+      } catch (eJp) {}
+      cache.put(dateKey, JSON.stringify({ us: isUsHoliday, jp: isJpHoliday }), 21600);
+    }
+  } catch (eCal) {}
+
+  return {
+    isWeekendClosed: isWeekendClosed,
+    isUsHoliday: isUsHoliday,
+    isJpHoliday: isJpHoliday,
+    tradClosed: isWeekendClosed || isUsHoliday,
+    jpyClosed: isWeekendClosed || isUsHoliday || isJpHoliday
+  };
+}
+
 function fetchLiveNewsShieldFromGoogle() {
   _trCount = 0;
   let vixVal = null, vixPrev = null, vixSma10 = null;
@@ -334,15 +376,20 @@ function fetchLiveNewsShieldFromGoogle() {
   const tier1Macro = "(site:reuters.com OR site:bloomberg.com OR site:cnbc.com OR site:forexlive.com OR site:fxstreet.com OR site:marketwatch.com OR site:investing.com)";
   const tier1Crypto = "(site:coindesk.com OR site:cointelegraph.com OR site:decrypt.co OR site:reuters.com OR site:bloomberg.com OR site:cnbc.com)";
   const tier1Comm = "(site:reuters.com OR site:kitco.com OR site:oilprice.com OR site:bloomberg.com OR site:cnbc.com OR site:forexlive.com OR site:fxstreet.com)";
-  const gnBuild = (q, sites) => ["https://", "news.google.", "com/rss/search?q=", encodeURIComponent(`(${q}) ${sites} when:12h`), "&hl=en-US&gl=US&ceid=US:en"].join("");
+  const calState = getSmartMarketCalendarStateGS();
+  const tradMaxH = calState.isWeekendClosed ? 54 : (calState.isUsHoliday ? 36 : 18);
+  const jpyMaxH = calState.isWeekendClosed ? 54 : (calState.jpyClosed ? 36 : 16);
+  const vipMaxH = calState.tradClosed ? 36 : 12;
+  const maxAgeByTag = { VIP: vipMaxH, BTC: 6, GOLD: tradMaxH, SP500: tradMaxH, USDJPY: jpyMaxH, OIL: tradMaxH };
+  const gnBuild = (q, sites, hrs) => ["https://", "news.google.", "com/rss/search?q=", encodeURIComponent(`(${q}) ${sites} when:${hrs}h`), "&hl=en-US&gl=US&ceid=US:en"].join("");
 
   const feeds = [
-    { tag: "VIP",    url: gnBuild('Trump OR "Elon Musk" OR Powell OR "Federal Reserve" OR FOMC OR OPEC OR BOJ OR Ueda OR SEC OR Yellen', tier1Macro) },
-    { tag: "BTC",    url: gnBuild('Bitcoin OR BTC OR crypto OR Ethereum OR SEC OR ETF', tier1Crypto) },
-    { tag: "GOLD",   url: gnBuild('gold OR XAU OR XAUUSD OR bullion', tier1Comm) },
-    { tag: "SP500",  url: gnBuild('"S&P 500" OR Nasdaq OR "Wall Street" OR "US stocks"', tier1Macro) },
-    { tag: "USDJPY", url: gnBuild('USDJPY OR "USD/JPY" OR yen OR BOJ OR "Bank of Japan" OR Ueda', tier1Macro) },
-    { tag: "OIL",    url: gnBuild('oil OR WTI OR Brent OR crude OR OPEC OR Hormuz', tier1Comm) }
+    { tag: "VIP",    url: gnBuild('Trump OR "Elon Musk" OR Powell OR "Federal Reserve" OR FOMC OR CPI OR NFP OR OPEC OR BOJ OR Ueda OR SEC OR "NYSE closed"', tier1Macro, vipMaxH) },
+    { tag: "BTC",    url: gnBuild('Bitcoin OR BTC OR crypto OR Ethereum OR SEC OR ETF', tier1Crypto, 6) },
+    { tag: "GOLD",   url: gnBuild('gold OR XAU OR XAUUSD OR bullion', tier1Comm, tradMaxH) },
+    { tag: "SP500",  url: gnBuild('"S&P 500" OR Nasdaq OR "Wall Street" OR "US stocks"', tier1Macro, tradMaxH) },
+    { tag: "USDJPY", url: gnBuild('USDJPY OR "USD/JPY" OR yen OR BOJ OR "Bank of Japan" OR Ueda', tier1Macro, jpyMaxH) },
+    { tag: "OIL",    url: gnBuild('oil OR WTI OR Brent OR crude OR OPEC OR Hormuz', tier1Comm, tradMaxH) }
   ];
 
   const reqs = feeds.map(f => ({
@@ -383,11 +430,12 @@ function fetchLiveNewsShieldFromGoogle() {
     for (let b = 0; b < blocks.length; b++) {
       const blk = blocks[b];
       const mPub = blk.match(/<pubDate>(.*?)<\/pubDate>/i);
+      const limitHrs = maxAgeByTag[cfg.tag] || 12.0;
       if (mPub) {
         const pubMs = Date.parse(mPub[1].trim());
         if (!isNaN(pubMs)) {
           const ageHrs = (nowTs - pubMs) / 3600000;
-          if (ageHrs > 12.0 || ageHrs < -1.0) continue;
+          if (ageHrs > limitHrs || ageHrs < -1.0) continue;
         }
       }
       const mTitle = blk.match(/<title>(.*?)<\/title>/i);
@@ -407,7 +455,7 @@ function fetchLiveNewsShieldFromGoogle() {
     BTC: ["bitcoin", "btc", "crypto", "ethereum", "eth", "sec", "etf", "binance", "coinbase", "stablecoin", "blockchain", "altcoin"],
     GOLD: ["gold", "xau", "bullion", "precious metal", "silver", "xag"],
     SP500: ["s&p", "sp500", "wall street", "stocks", "nasdaq", "dow", "equities", "stock market", "earnings", "tech stocks"],
-    USDJPY: ["yen", "jpy", "japan", "boj", "bank of japan", "ueda", "usdjpy", "usd/jpy", "currency", "forex", "treasury yield"],
+    USDJPY: ["yen", "jpy", "boj", "bank of japan", "ueda", "usdjpy", "usd/jpy", "forex", "treasury yield", "japan inflation", "japan cpi", "japan rate", "japan gdp", "japan central bank"],
     OIL: ["oil", "wti", "brent", "crude", "opec", "energy", "natural gas", "hormuz", "pipeline", "refinery", "barrel"]
   };
   const macroDrivers = [
@@ -418,7 +466,7 @@ function fetchLiveNewsShieldFromGoogle() {
   ];
   const redWords = [
     "war", "missile", "airstrike", "invasion", "nuclear", "emergency rate", "emergency",
-    "bank failure", "market crash", "circuit breaker", "trading halted", "hack", "exploit",
+    "bank failure", "market crash", "circuit breaker", "trading halted",
     "hormuz", "opec cut", "production cut", "embargo", "supply disruption", "blockade",
     "plunge", "tumble", "collapse", "surge", "soar", "skyrocket", "flash crash", "breaking"
   ];
@@ -509,23 +557,29 @@ function fetchLiveNewsShieldFromGoogle() {
 
       const hasCore = cWords.some(cw => new RegExp("\\b" + cw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(low));
       const matchedMacro = macroDrivers.filter(mw => new RegExp("\\b" + mw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(low));
-      const isRedW = redWords.some(rw => new RegExp("\\b" + rw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(low));
+      const isCryptoHack = (asset === "BTC" && /\b(hack|exploit|stolen|breach)\b/i.test(low));
+      const isRedW = isCryptoHack || redWords.some(rw => new RegExp("\\b" + rw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(low));
       const hasGreen = greenImpact.some(gw => new RegExp("\\b" + gw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(low));
 
       // اتصال هوشمند توییت/سخنرانی VIP کلان (تعرفه، نرخ بهره، جنگ) به طلا و بورس آمریکا حتی بدون ذکر نام مستقیم دارایی
       const isVipMacroSpillover = (item.tag === "VIP" && (asset === "SP500" || asset === "GOLD") && matchedMacro.length > 0 && (isRedW || low.includes("tariff") || low.includes("rate") || low.includes("fed") || low.includes("powell") || low.includes("trump")));
       if (!hasCore && !isVipMacroSpillover) return;
 
+      const isEconCalendarShock = /\b(fomc rate|fed rate decision|cpi data|core cpi|nonfarm payrolls|nfp report|boj rate|interest rate decision)\b/i.test(low);
+      const isUnscheduledClosure = /\b(nyse closed|nasdaq closed|us markets closed|trading suspended|market holiday)\b/i.test(low);
       const isDirect = (item.tag === asset);
-      const score = (hasCore ? 25 : 15) + (matchedMacro.length * 25) + (isRedW ? 55 : 0) + (isDirect ? 5 : 0);
+      const score = (hasCore ? 25 : 15) + (matchedMacro.length * 25) + ((isRedW || isEconCalendarShock) ? 55 : 0) + (isDirect ? 5 : 0);
 
-      let level = "GREEN", sev = "LOW", rank = 3, badge = "🟢 عادی", ttlMins = 120;
-      if (isRedW || score >= 80) {
-        level = "RED"; sev = "HIGH"; rank = 1; badge = "🔴 هشدار فوری / شوک بازار"; ttlMins = 240;
+      const isAssetClosedNow = (asset !== "BTC") && (calState.tradClosed || isUnscheduledClosure || (asset === "USDJPY" && calState.jpyClosed));
+      const holdMultiplier = isAssetClosedNow ? 3.5 : 1.0;
+
+      let level = "GREEN", sev = "LOW", rank = 3, badge = "🟢 عادی", ttlMins = Math.round(120 * holdMultiplier);
+      if (isRedW || isEconCalendarShock || score >= 80) {
+        level = "RED"; sev = "HIGH"; rank = 1; badge = isAssetClosedNow ? "🔴 صف گپ بازگشایی / شوک" : "🔴 هشدار فوری / شوک بازار"; ttlMins = Math.round(240 * holdMultiplier);
       } else if (matchedMacro.length > 0) {
-        level = "YELLOW"; sev = "MEDIUM"; rank = 2; badge = "🟡 محرک کلان / VIP"; ttlMins = 180;
+        level = "YELLOW"; sev = "MEDIUM"; rank = 2; badge = isAssetClosedNow ? "🟡 صف گپ بازگشایی / VIP" : "🟡 محرک کلان / VIP"; ttlMins = Math.round(180 * holdMultiplier);
       } else if (hasGreen) {
-        level = "GREEN"; sev = "LOW"; rank = 3; badge = "🟢 نوسان / گزارش بازار"; ttlMins = 120;
+        level = "GREEN"; sev = "LOW"; rank = 3; badge = "🟢 نوسان / گزارش بازار"; ttlMins = Math.round(120 * holdMultiplier);
       } else {
         return;
       }
@@ -540,6 +594,7 @@ function fetchLiveNewsShieldFromGoogle() {
           sev_rank: rank,
           impact_score: score,
           shield_badge: badge,
+          is_holiday_queue: isAssetClosedNow,
           first_seen_ts: nowTs,
           base_price: priceMap[asset] || 0,
           expires_at: nowTs + (ttlMins * 60000)
@@ -567,7 +622,10 @@ function fetchLiveNewsShieldFromGoogle() {
 
     const faList = new Array();
     uniqueEnList.forEach(enItem => {
-      const faTxt = translatedCache[enItem.title_en] || translateToPersianGoogle(enItem.title_en) || enItem.title_en;
+      let faTxt = translatedCache[enItem.title_en] || translateToPersianGoogle(enItem.title_en) || enItem.title_en;
+      if (enItem.is_holiday_queue && !String(faTxt).includes("بازگشایی بازار")) {
+        faTxt = "[⏳ اثر در بازگشایی بازار] " + faTxt;
+      }
       const faItem = Object.assign(new Object(), enItem, { title_fa: faTxt });
       faList.push(faItem);
       globalPool.push(faItem);
