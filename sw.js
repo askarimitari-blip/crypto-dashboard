@@ -6,12 +6,14 @@ let lastSwNotifId = "";
 let prevSwDbConnected = null;
 
 self.addEventListener("install", (e) => {
-  self.skipWaiting();
+  e.waitUntil(
+    caches.open("t5-pwa-shell-v2").then(cache => cache.addAll(["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"]).catch(() => {})).then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then(keys => Promise.all(keys.map(k => caches.delete(k)))).then(() => self.clients.claim())
+    caches.keys().then(keys => Promise.all(keys.filter(k => k !== "t5-pwa-shell-v2").map(k => caches.delete(k)))).then(() => self.clients.claim())
   );
 });
 
@@ -21,6 +23,18 @@ self.addEventListener("message", (e) => {
     swSoundOn = e.data.sound !== false;
     swDbNotifOn = e.data.db_notif !== false;
     checkDbInBackground();
+  } else if (e.data && e.data.type === "SCHEDULE_WAKE_TEST") {
+    const delayMs = Number(e.data.delay || 10000);
+    e.waitUntil(new Promise(resolve => {
+      setTimeout(async () => {
+        await wakeAndNotifyClients(
+          "🚨 تست بیدارسازی دستیار ۵ بازار",
+          "✅ گوشی شما با موفقیت از حالت خواب عمیق بیدار شد!",
+          "t5-wake-test-" + Date.now()
+        );
+        resolve();
+      }, delayMs);
+    }));
   }
 });
 

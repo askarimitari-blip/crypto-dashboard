@@ -6109,19 +6109,32 @@
     }
   }
 
-  function testMobileAlertNow() {
+  async function testMobileAlertNow() {
     if (!USER_GSHEET_URL) {
       alert("⚠️ ابتدا دیتابیس اختصاصی را متصل کنید.");
       return;
     }
+    if ("Notification" in window) {
+      if (Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      if (Notification.permission === "denied") {
+        alert("⛔ مجوز اعلان (Notifications) در تنظیمات این مرورگر مسدود است! لطفاً از تنظیمات مرورگر (Site settings -> Notifications) اجازه نمایش اعلان را فعال کنید.");
+        return;
+      }
+    }
     const btn = document.getElementById("btn-wake-test");
     if (btn && btn.disabled) return;
 
-    requestNotifPerm();
-    playSelectedRingtone();
-
     let capturedSub = null;
     subscribeDeviceWebPush().then(s => { capturedSub = s; }).catch(() => {});
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistration("./sw.js").then(reg => {
+        const sw = (reg && (reg.active || reg.waiting || reg.installing)) || navigator.serviceWorker.controller;
+        if (sw) sw.postMessage({ type: "SCHEDULE_WAKE_TEST", delay: 10000 });
+      }).catch(() => {});
+    }
 
     showSaveToast("⏳ صفحه گوشی را قفل کنید! پیام بیدارسازی تا ۱۰ ثانیه دیگر ارسال می‌شود...");
     let secLeft = 10;
@@ -6145,7 +6158,9 @@
           body: JSON.stringify({ action: "test_wake_push", subscription: capturedSub ? capturedSub.toJSON() : null })
         });
       } catch (e) {}
-      fireSystemNotification("🚨 تست بیدارسازی دستیار ۵ بازار", "✅ گوشی شما با موفقیت از حالت خواب عمیق بیدار شد!");
+      if (document.visibilityState === "visible") {
+        fireSystemNotification("🚨 تست بیدارسازی دستیار ۵ بازار", "✅ گوشی شما با موفقیت از حالت خواب عمیق بیدار شد!");
+      }
     }, 10000);
   }
 
