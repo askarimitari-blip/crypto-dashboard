@@ -1073,10 +1073,24 @@ function doPost(e) {
   } else if (incoming.action === "save_push_sub" && incoming.subscription) {
     current.push_subs = Array.isArray(current.push_subs) ? current.push_subs : new Array();
     const ep = String(incoming.subscription.endpoint || "");
-    if (ep && !current.push_subs.some(ps => String(ps.endpoint || "") === ep)) {
+    if (ep) {
+      current.push_subs = current.push_subs.filter(ps => String(ps.endpoint || "") !== ep);
       current.push_subs.push(incoming.subscription);
       if (current.push_subs.length > 5) current.push_subs.shift();
     }
+  } else if (incoming.action === "test_wake_push") {
+    if (incoming.subscription && incoming.subscription.endpoint) {
+      current.push_subs = Array.isArray(current.push_subs) ? current.push_subs : new Array();
+      const epT = String(incoming.subscription.endpoint);
+      current.push_subs = current.push_subs.filter(ps => String(ps.endpoint || "") !== epT);
+      current.push_subs.push(incoming.subscription);
+    }
+    writeStateJson(sh, JSON.stringify(current));
+    try {
+      const workerWakeUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?action=wake_test"].join("");
+      UrlFetchApp.fetch(workerWakeUrl, { muteHttpExceptions: true });
+    } catch (eWake) {}
+    return ContentService.createTextOutput('{"ok":true}').setMimeType(ContentService.MimeType.JSON);
   }
 
   writeStateJson(sh, JSON.stringify(current));

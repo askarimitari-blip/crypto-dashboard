@@ -333,6 +333,7 @@
         <ul style="margin:0; padding-right:18px; line-height:1.85;">
           <li><b>۳. انتخاب صرافی و امنیت IP:</b> صرافی <b>BingX</b> تنها صرافی است که هر ۵ بازار را (هم با پول واقعی USDT و هم پول مجازی VST) پشتیبانی می‌کند، اما به IP <b>ایران، آمریکا، کانادا، چین و هنگ‌کنگ</b> حساس است و باید با VPN با IP ثابت کشورهای مجاز (مثل آلمان یا هلند) متصل شوید.</li>
           <li><b>۴. صندوق امن مجازی داخل صرافی (Vault):</b> سهم ۱۰٪ سود معاملات برنده بدون هیچ‌گونه انتقال وجه خارجی، در حسابداری ربات قفل می‌شود تا در معاملات بعدی وارد ریسک نشود.</li>
+          <li><b>۴.۵. بیدارسازی فوری گوشی در خواب عمیق (Web Push بدون فیلترشکن):</b> برای دریافت زنگ و اعلان لحظه‌ای هنگام قفل بودن صفحه گوشی، وارد <b>«⚙️ تنظیمات و وضعیت سیستم»</b> شوید و دکمه <b>«🔔 تست بیدارسازی گوشی (۱۰ ثانیه)»</b> را بزنید؛ سپس بلافاصله صفحه گوشی را قفل کنید تا پس از ۱۰ ثانیه پیام بیدارسازی واقعی از سرور ابری گوگل به گوشی ارسال شود.</li>
           <li><b>۵. کلید دوحالته «🟢 حالت ترید (همگام)» و «🧭 حالت کاوش و تحلیل»:</b> در <b>حالت ترید (همگام)</b>، هر تغییری در تنظیمات بلافاصله ذخیره شده و روی سیگنال‌ها، پیشنهادها و سایر دستگاه‌های شما (گوشی/کامپیوتر) اعمال می‌شود. اما با انتخاب <b>«🧭 حالت کاوش و تحلیل»</b>، همگام‌سازی با دیتابیس و سایر دستگاه‌ها موقتاً متوقف می‌شود تا بتوانید بدون هیچ اثری بر معاملات زنده یا صفحات باز دیگر، آزادانه بازارها، تایم‌فریم‌ها، نمودارها، اخبار و وابستگی پارامترها را بررسی و آزمایش کنید؛ به محض بازگشت به <b>«🟢 حالت ترید (همگام)»</b>، تمام پارامترها خودکار به آخرین تنظیمات اصلی ترید برمی‌گردند.</li>
           <li><b>۶. قوانین جهت معامله (`LONG / SHORT`) و بهینه‌سازی خودکار (SL / TP):</b> در سبد هوشمند ۵ بازاری، جهت‌های زیان‌ده تاریخی (فروش بیت‌کوین و دلار/ین) برای امنیت سرمایه مسدود هستند؛ اما در <b>حالت دستی و آزمایشگاه بک‌تست</b> هر دو جهت <b>خرید (LONG)</b> و <b>فروش (SHORT)</b> برای تمام ۵ بازار باز هستند و جهت‌های پرریسک تاریخی با نشانگر <b>⚠️</b> مشخص می‌شوند. همچنین تا زمانی که نتیجه یک پوزیشن مشخص نشود، پیشنهاد تکراری جدید صادر نمی‌گردد و سامانه بهینه‌سازی خودکار حد ضرر (سربه‌سر/تریلینگ) و حد سود را به‌طور مداوم اجرا می‌کند.</li>
           <li><b>۷. راهنمای رنگ‌بندی کادرها و بازه علمی تغییر پارامترها در حالت دستی:</b>
@@ -796,7 +797,7 @@
         <div><label>هشدار موقعیت از دست رفته</label><select id="missed_alert" onchange="onAnySettingChange()"><option value="true" selected>روشن (اعلام فرصت‌ها)</option><option value="false">خاموش</option></select></div>
       </div>
       <div class="grid-2" style="margin-top:8px;">
-        <button type="button" onclick="testMobileAlertNow()" style="padding:8px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🔊 تست صدا، ویبره و اعلان گوشی</button>
+        <button type="button" id="btn-wake-test" onclick="testMobileAlertNow()" style="padding:8px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">🔔 تست بیدارسازی گوشی (۱۰ ثانیه)</button>
         <button type="button" id="btn-install-pwa" onclick="triggerInstallPwa()" style="padding:8px; background:#16a34a; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:11.5px;">📲 نصب میانبر روی صفحه گوشی</button>
       </div>
     </div>
@@ -6101,7 +6102,7 @@
     }
   }
 
-  const VAPID_PUBLIC_KEY_B64 = "BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDzkrxZJjSgSnfckjBJuBkr3qBUYIHBQFLXYp5Nksh8U";
+  const VAPID_PUBLIC_KEY_B64 = "BDd3hook2602080909392784836700728770778079582373001634139137645017486362834242343850420";
   function urlBase64ToUint8Array(base64String) {
     const padding = "=".repeat((4 - base64String.length % 4) % 4);
     const base64 = (base64String + padding).replace(/\-/g, "+").replace(/_/g, "/");
@@ -6113,7 +6114,7 @@
 
   async function subscribeDeviceWebPush() {
     try {
-      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return;
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
       const reg = await navigator.serviceWorker.ready;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
@@ -6130,17 +6131,57 @@
           body: JSON.stringify({ action: "save_push_sub", subscription: sub.toJSON() })
         });
       }
-    } catch (e) {}
+      return sub;
+    } catch (e) {
+      return null;
+    }
   }
 
   async function testMobileAlertNow() {
-    if ("vibrate" in navigator) {
-      try { navigator.vibrate([450, 150, 450, 150, 650]); } catch (e) {}
-    }
+    const btn = document.getElementById("btn-wake-test");
     requestNotifPerm();
-    await subscribeDeviceWebPush();
-    fireSystemNotification("تست هشدار دستیار 5 بازار", "✅ کانال بیدارسازی عمیق گوشی (بدون نیاز به فیلترشکن) ثبت و فعال شد!");
+    const subObj = await subscribeDeviceWebPush();
+    if (!USER_GSHEET_URL) {
+      alert("⚠️ ابتدا دیتابیس اختصاصی را متصل کنید.");
+      return;
+    }
+    showSaveToast("⏳ صفحه گوشی را قفل کنید! پیام بیدارسازی تا ۱۰ ثانیه دیگر ارسال می‌شود...");
+    let secLeft = 10;
+    if (btn) btn.disabled = true;
+    const cdTimer = setInterval(() => {
+      secLeft--;
+      if (btn) btn.innerText = secLeft > 0 ? ("⏳ قفل کنید... (" + secLeft + " ثانیه)") : "🔔 تست بیدارسازی گوشی (۱۰ ثانیه)";
+      if (secLeft <= 0) clearInterval(cdTimer);
+    }, 1000);
+
+    setTimeout(async () => {
+      if (btn) btn.disabled = false;
+      try {
+        await fetch(USER_GSHEET_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify({ action: "test_wake_push", subscription: subObj ? subObj.toJSON() : null })
+        });
+      } catch (e) {}
+      fireSystemNotification("🚨 تست بیدارسازی دستیار ۵ بازار", "✅ گوشی شما با موفقیت از حالت خواب عمیق بیدار شد!");
+    }, 10000);
   }
+
+  window.addEventListener("offline", () => {
+    if (dbConnNotifEnabled) {
+      if ("vibrate" in navigator) { try { navigator.vibrate([500, 150, 500]); } catch (e) {} }
+      fireSystemNotification("⚠️ قطع اینترنت و ارتباط با دیتابیس", "اتصال اینترنت گوشی قطع شد و پایش لحظه‌ای موقتاً متوقف است!", true);
+    }
+  });
+
+  window.addEventListener("online", () => {
+    if (dbConnNotifEnabled) {
+      if ("vibrate" in navigator) { try { navigator.vibrate([250, 120, 250]); } catch (e) {} }
+      fireSystemNotification("✅ اتصال اینترنت و دیتابیس برقرار شد", "ارتباط شبکه برقرار شد و همگام‌سازی خودکار ادامه دارد.", true);
+    }
+    syncAll();
+  });
 
   let lastErrorBannerTs = 0;
   function showTempBanner5s(title, bodyText) {

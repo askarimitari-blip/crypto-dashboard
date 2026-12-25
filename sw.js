@@ -36,11 +36,11 @@ async function wakeAndNotifyClients(title, body, tagKey) {
     body: body,
     icon: "./icon-192.png",
     badge: "./icon-192.png",
-    vibrate: new Array(600, 200, 600, 200, 900),
+    vibrate:,
     tag: tagKey,
     renotify: true,
     requireInteraction: true,
-    silent: !swSoundOn
+    silent: false
   });
 }
 
