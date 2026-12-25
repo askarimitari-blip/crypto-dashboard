@@ -782,18 +782,9 @@
     </div>
 
     <div style="background:#0f172a; border:1px solid #4f46e5; border-radius:10px; padding:12px; margin-bottom:12px;">
-      <h4 style="margin:0 0 8px 0; color:#fbbf24; font-size:12.5px;">🔔 تنظیمات هشدار، ویبره و زنگ صوتی گوشی</h4>
-      <div class="grid-3">
-        <div><label>زنگ صوتی و اعلان مرورگر</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option value="true" selected>روشن (پخش زنگ و ویبره)</option><option value="false">خاموش</option></select></div>
-        <div>
-          <label>انتخاب صدای زنگ اعلان</label>
-          <select id="ringtone_type" onchange="playSelectedRingtone(); onAnySettingChange();">
-            <option value="classic" selected>🔔 زنگ کلاسیک معامله</option>
-            <option value="urgent">🚨 آژیر فوری سیگنال</option>
-            <option value="chime">🎵 ملودی دیجیتال سه‌گانه</option>
-            <option value="double">📢 زنگ دوبل هشدار</option>
-          </select>
-        </div>
+      <h4 style="margin:0 0 8px 0; color:#fbbf24; font-size:12.5px;">🔔 تنظیمات هشدار، ویبره و بیدارسازی گوشی</h4>
+      <div class="grid-2">
+        <div><label>اعلان مرورگر و ویبره</label><select id="sound_enabled" onchange="requestNotifPerm(); onAnySettingChange();"><option value="true" selected>روشن (پخش اعلان و ویبره)</option><option value="false">خاموش</option></select></div>
         <div><label>هشدار موقعیت از دست رفته</label><select id="missed_alert" onchange="onAnySettingChange()"><option value="true" selected>روشن (اعلام فرصت‌ها)</option><option value="false">خاموش</option></select></div>
       </div>
       <div class="grid-2" style="margin-top:8px;">
@@ -4253,7 +4244,6 @@
     } else if (localStorage.getItem("t5_param_touch_lock") === "1") {
       isParamTouchLocked = true;
     }
-    if (s.ringtone_type) setIfIdle("ringtone_type", s.ringtone_type);
     if (s.db_conn_notif !== undefined) {
       dbConnNotifEnabled = Boolean(s.db_conn_notif);
       localStorage.setItem("t5_db_conn_notif", dbConnNotifEnabled ? "1" : "0");
@@ -4362,7 +4352,6 @@
       display_timezone: localStorage.getItem("t5_display_tz") || "UTC",
       display_cal: localStorage.getItem("t5_display_cal") || "GREG",
       test_high_freq_mode: Boolean(isHighFreqTestActive),
-      ringtone_type: (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic",
       tg_enabled: document.getElementById("tg_enabled").value === "true",
       tg_token: document.getElementById("tg_token").value.trim(),
       tg_chat_id: document.getElementById("tg_chat_id").value.trim(),
@@ -6001,15 +5990,24 @@
   window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPwaPrompt = e;
+    const btnInst = document.getElementById("btn-install-pwa");
+    if (btnInst) btnInst.innerText = "📲 نصب مستقیم برنامه (بدون آرم مرورگر)";
   });
 
   async function triggerInstallPwa() {
+    if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true) {
+      alert("✅ برنامه هم‌اکنون به صورت اپلیکیشن مستقل روی گوشی شما نصب و باز است!");
+      return;
+    }
     if (deferredPwaPrompt) {
       deferredPwaPrompt.prompt();
-      await deferredPwaPrompt.userChoice;
+      const choice = await deferredPwaPrompt.userChoice;
       deferredPwaPrompt = null;
+      if (choice && choice.outcome === "accepted") {
+        showSaveToast("✅ نصب اپلیکیشن با موفقیت آغاز شد!");
+      }
     } else {
-      alert("📲 برای نصب روی صفحه اصلی گوشی:\n• در کروم اندروید: منوی سه نقطه بالا را بزنید و گزینه «Add to Home screen / نصب برنامه» را انتخاب کنید.\n• در فایرفاکس: منوی سه نقطه را بزنید و گزینه «Install / افزودن به صفحه اصلی» را بزنید.");
+      alert("📲 راهنمای نصب اپلیکیشن مستقل (بدون آرم مرورگر):\n\n1. یک بار صفحه را رفرش (Reload) کنید تا موتور برنامه فعال شود.\n2. در کروم اندروید: منوی سه نقطه بالا را بزنید -> «Add to Home screen / افزودن به صفحه اصلی» -> گزینه «Install / نصب» را انتخاب کنید.\n3. نکته مهم: اگر در مخزن گیت‌هاب فایل‌های icon-192.png و icon-512.png قرار داشته باشند، آیکون بدون نشان کروم نصب می‌شود.");
     }
   }
 
@@ -6017,70 +6015,14 @@
     if ("Notification" in window && Notification.permission === "default") {
       Notification.requestPermission().catch(() => {});
     }
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (ctx.state === "suspended") ctx.resume();
-    } catch (e) {}
-  }
-
-  const _ringtoneWavCache = new Object();
-  function buildRingtoneWavUrl(toneType) {
-    if (_ringtoneWavCache[toneType]) return _ringtoneWavCache[toneType];
-    const sr = 22050;
-    const patterns = {
-      urgent: [[880, 0.0, 0.20, "saw"], [660, 0.22, 0.20, "saw"], [880, 0.44, 0.20, "saw"], [1046, 0.66, 0.34, "saw"]],
-      chime:  [[523.25, 0.0, 0.22, "tri"], [659.25, 0.20, 0.22, "tri"], [783.99, 0.40, 0.22, "tri"], [1046.5, 0.60, 0.40, "tri"]],
-      double: [[784, 0.0, 0.16, "sq"], [784, 0.22, 0.24, "sq"], [987.77, 0.54, 0.36, "sq"]],
-      classic:[[659.25, 0.0, 0.24, "sin"], [880.0, 0.26, 0.48, "sin"]]
-    };
-    const notes = patterns[toneType] || patterns.classic;
-    const totalSamples = Math.floor(sr * 1.15);
-    const dataBytes = totalSamples * 2;
-    const buf = new ArrayBuffer(44 + dataBytes);
-    const v = new DataView(buf);
-    const wrStr = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-    wrStr(0, "RIFF"); v.setUint32(4, 36 + dataBytes, true); wrStr(8, "WAVE");
-    wrStr(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-    v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
-    wrStr(36, "data"); v.setUint32(40, dataBytes, true);
-    for (let i = 0; i < totalSamples; i++) {
-      const t = i / sr;
-      let sample = 0;
-      for (let n = 0; n < notes.length; n++) {
-        const [freq, st, dur, wave] = notes[n];
-        if (t >= st && t <= st + dur) {
-          const lt = t - st;
-          const env = Math.min(1, lt / 0.015) * Math.exp(-3.2 * (lt / dur));
-          const ph = 2 * Math.PI * freq * lt;
-          let raw = Math.sin(ph);
-          if (wave === "sq") raw = raw >= 0 ? 0.65 : -0.65;
-          else if (wave === "saw") raw = 2 * ((freq * lt) % 1) - 1;
-          else if (wave === "tri") raw = (2 / Math.PI) * Math.asin(raw);
-          sample += raw * env * 0.55;
-        }
-      }
-      const clamped = Math.max(-1, Math.min(1, sample));
-      v.setInt16(44 + i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7FFF, true);
-    }
-    const url = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
-    _ringtoneWavCache[toneType] = url;
-    return url;
   }
 
   function playSelectedRingtone() {
     if (document.getElementById("sound_enabled").value !== "true") return;
-    const toneType = (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic";
     if (navigator.vibrate) {
-      try { navigator.vibrate([400, 180, 400, 180, 650]); } catch (e) {}
+      try { navigator.vibrate([450, 180, 450, 180, 650]); } catch (e) {}
     }
-    try {
-      const wavUrl = buildRingtoneWavUrl(toneType);
-      const audioEl = new Audio(wavUrl);
-      audioEl.volume = 1.0;
-      audioEl.play().catch(() => {});
-    } catch (e) {}
   }
-
 
   let liveBannerHideTimer = null;
   async function fireSystemNotification(title, bodyText, systemOnly) {
@@ -6100,25 +6042,32 @@
     if (Notification.permission === "granted") {
       const opts = {
         body: bodyText,
-        vibrate: [400, 180, 400, 180, 650],
+        icon: "./icon-192.png",
+        vibrate:,
         tag: "trade-bot-alert-" + Date.now(),
         renotify: true,
-        requireInteraction: true
+        requireInteraction: true,
+        silent: false
       };
       try {
         if ("serviceWorker" in navigator) {
-          const reg = await navigator.serviceWorker.ready;
+          const reg = await Promise.race([
+            navigator.serviceWorker.ready,
+            new Promise((_, rej) => setTimeout(() => rej(new Error("sw_timeout")), 2500))
+          ]);
           if (reg && reg.showNotification) {
             await reg.showNotification(title, opts);
             return;
           }
         }
         new Notification(title, opts);
-      } catch (e) {}
+      } catch (e) {
+        try { new Notification(title, opts); } catch (e2) {}
+      }
     }
   }
 
-  const VAPID_PUBLIC_KEY_B64 = "BDd3hook2602080909392784836700728770778079582373001634139137645017486362834242343850420";
+  const VAPID_PUBLIC_KEY_B64 = "BN3eGoNttogjZ4-Q0V7_T22-I3nB2t4C16n46n9k2o_QB79o7b64Y2-3N7_8-1m7B6v5C4x3Z2a1S0d9F8g7H6j";
   function urlBase64ToUint8Array(base64String) {
     const padding = "=".repeat((4 - base64String.length % 4) % 4);
     const base64 = (base64String + padding).replace(/\-/g, "+").replace(/_/g, "/");
@@ -6131,21 +6080,28 @@
   async function subscribeDeviceWebPush() {
     try {
       if (!("serviceWorker" in navigator) || !("PushManager" in window)) return null;
-      const reg = await navigator.serviceWorker.ready;
+      const reg = await Promise.race([
+        navigator.serviceWorker.getRegistration("./sw.js").then(r => r || navigator.serviceWorker.ready),
+        new Promise((_, rej) => setTimeout(() => rej(new Error("sw_reg_timeout")), 2500))
+      ]);
+      if (!reg || !reg.pushManager) return null;
       let sub = await reg.pushManager.getSubscription();
       if (!sub) {
-        sub = await reg.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY_B64)
-        });
+        sub = await Promise.race([
+          reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY_B64)
+          }),
+          new Promise((_, rej) => setTimeout(() => rej(new Error("push_sub_timeout")), 3000))
+        ]);
       }
       if (sub && USER_GSHEET_URL) {
-        await fetch(USER_GSHEET_URL, {
+        fetch(USER_GSHEET_URL, {
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain" },
           body: JSON.stringify({ action: "save_push_sub", subscription: sub.toJSON() })
-        });
+        }).catch(() => {});
       }
       return sub;
     } catch (e) {
@@ -6153,17 +6109,26 @@
     }
   }
 
-  async function testMobileAlertNow() {
-    const btn = document.getElementById("btn-wake-test");
-    requestNotifPerm();
-    const subObj = await subscribeDeviceWebPush();
+  function testMobileAlertNow() {
     if (!USER_GSHEET_URL) {
       alert("⚠️ ابتدا دیتابیس اختصاصی را متصل کنید.");
       return;
     }
+    const btn = document.getElementById("btn-wake-test");
+    if (btn && btn.disabled) return;
+
+    requestNotifPerm();
+    playSelectedRingtone();
+
+    let capturedSub = null;
+    subscribeDeviceWebPush().then(s => { capturedSub = s; }).catch(() => {});
+
     showSaveToast("⏳ صفحه گوشی را قفل کنید! پیام بیدارسازی تا ۱۰ ثانیه دیگر ارسال می‌شود...");
     let secLeft = 10;
-    if (btn) btn.disabled = true;
+    if (btn) {
+      btn.disabled = true;
+      btn.innerText = "⏳ قفل کنید... (10 ثانیه)";
+    }
     const cdTimer = setInterval(() => {
       secLeft--;
       if (btn) btn.innerText = secLeft > 0 ? ("⏳ قفل کنید... (" + secLeft + " ثانیه)") : "🔔 تست بیدارسازی گوشی (۱۰ ثانیه)";
@@ -6177,7 +6142,7 @@
           method: "POST",
           mode: "no-cors",
           headers: { "Content-Type": "text/plain" },
-          body: JSON.stringify({ action: "test_wake_push", subscription: subObj ? subObj.toJSON() : null })
+          body: JSON.stringify({ action: "test_wake_push", subscription: capturedSub ? capturedSub.toJSON() : null })
         });
       } catch (e) {}
       fireSystemNotification("🚨 تست بیدارسازی دستیار ۵ بازار", "✅ گوشی شما با موفقیت از حالت خواب عمیق بیدار شد!");
@@ -6400,7 +6365,6 @@
             type: "SET_DB_URL",
             url: USER_GSHEET_URL,
             sound: document.getElementById("sound_enabled").value === "true",
-            ringtone: (document.getElementById("ringtone_type") && document.getElementById("ringtone_type").value) || "classic",
             db_notif: Boolean(dbConnNotifEnabled)
           });
         }

@@ -1,6 +1,5 @@
 let swDbUrl = "";
 let swSoundOn = true;
-let swRingtone = "classic";
 let swDbNotifOn = true;
 let lastSwMissedId = "";
 let lastSwNotifId = "";
@@ -20,7 +19,6 @@ self.addEventListener("message", (e) => {
   if (e.data && e.data.type === "SET_DB_URL") {
     swDbUrl = e.data.url || "";
     swSoundOn = e.data.sound !== false;
-    if (e.data.ringtone) swRingtone = e.data.ringtone;
     swDbNotifOn = e.data.db_notif !== false;
     checkDbInBackground();
   }
@@ -30,7 +28,7 @@ async function wakeAndNotifyClients(title, body, tagKey) {
   const allClients = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
   allClients.forEach(client => {
     try {
-      client.postMessage({ type: "WAKE_AND_PLAY_ALARM", title, body, ringtone: swRingtone });
+      client.postMessage({ type: "WAKE_AND_PLAY_ALARM", title, body });
     } catch (err) {}
   });
 
