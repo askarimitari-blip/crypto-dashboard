@@ -167,22 +167,22 @@ function writeStateJson(sh, jsonStr) {
   const mktCells = mktDefs.map(md => {
     let prevCellObj = new Object();
     try { if (md.oldTxt) prevCellObj = JSON.parse(md.oldTxt); } catch (eP) {}
+    const defaultTf = md.a === "BTC" ? "4h" : "1d";
     const matchingKey = Object.keys(cCache).find(k => k.startsWith(md.a + "_"));
+    const freshLive = lm[md.lKey] || null;
+    const resolvedData = matchingKey
+      ? cCache[matchingKey]
+      : ((freshLive && Array.isArray(freshLive.closes) && freshLive.closes.length >= 480) ? freshLive : (prevCellObj.data || freshLive || null));
     const nextPack = {
       asset: md.a,
-      key: matchingKey || prevCellObj.key || (md.a + "_1d"),
-      data: matchingKey ? cCache[matchingKey] : (prevCellObj.data || null),
-      live_chart: lm[md.lKey] || prevCellObj.live_chart || null,
+      key: matchingKey || (md.a + "_" + defaultTf),
+      data: resolvedData,
       updated_at: Date.now()
     };
     let strM = JSON.stringify(nextPack);
-    if (strM.length > 47000) {
-      nextPack.live_chart = null;
-      strM = JSON.stringify(nextPack);
-    }
     if (strM.length > 47000 && nextPack.data && Array.isArray(nextPack.data.closes)) {
-      const cut = 350;
-      ["times", "opens", "highs", "lows", "closes", "volumes", "ema", "rsi"].forEach(f => {
+      const cut = 380;
+      ["times", "opens", "highs", "lows", "closes", "volumes"].forEach(f => {
         if (Array.isArray(nextPack.data[f])) nextPack.data[f] = nextPack.data[f].slice(-cut);
       });
       strM = JSON.stringify(nextPack);
@@ -301,21 +301,20 @@ function fetchLiveNewsShieldFromGoogle() {
     .replace(/&lt;/g, "<")
     .replace(/&gt;/g, ">");
 
-  // استفاده از موتور جهانی GDELT 2.0 JSON API (بدون مسدودیت در گوگل) + CNBC + CryptoCompare برای تمام ۵ بازار و شخصیت‌های VIP
-  const gdeltBase = ["https://", "api.gdeltproject.", "org/api/v2/doc/doc?mode=artlist&maxrecords=10&format=json&sourcelang=english&sort=datedesc&query="].join("");
+  // استفاده از سینتکس استاندارد و تک‌کلمه‌ای GDELT 2.0 API (بدون کوتیشن‌های ترکیبی که باعث خطای پارسر GDELT می‌شوند) + CNBC + MarketWatch + CryptoCompare
+  const gdeltBase = ["https://", "api.gdeltproject.", "org/api/v2/doc/doc?mode=artlist&maxrecords=18&format=json&sourcelang=english&sort=datedesc&query="].join("");
   const batchGroup1 = [
-    { tag: "VIP",    type: "gdelt", url: gdeltBase + encodeURIComponent('(Trump OR "Elon Musk" OR Powell OR "Federal Reserve" OR OPEC OR "Bank of Japan") AND (market OR rate OR tariff OR oil OR gold OR crypto)') },
-    { tag: "GOLD",   type: "gdelt", url: gdeltBase + encodeURIComponent('("gold price" OR "spot gold" OR XAU OR bullion) AND (Fed OR inflation OR rate OR dollar)') },
+    { tag: "VIP",    type: "gdelt", url: gdeltBase + encodeURIComponent("(Trump OR Musk OR Powell OR OPEC OR tariff) (market OR rate OR oil OR gold OR crypto)") },
+    { tag: "GOLD",   type: "gdelt", url: gdeltBase + encodeURIComponent("(gold OR bullion OR XAU) (price OR Fed OR inflation OR dollar)") },
     { tag: "BTC",    type: "cc",    url: ["https://", "min-api.cryptocompare.", "com/data/v2/news/?lang=EN"].join("") },
     { tag: "VIP",    type: "rss",   url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=10000664"].join("") }
   ];
 
-  const gdeltLarge = gdeltBase.replace("maxrecords=10", "maxrecords=20");
   const batchGroup2 = [
-    { tag: "OIL",    type: "gdelt", url: gdeltLarge + encodeURIComponent('("crude oil" OR "oil prices" OR "WTI" OR "Brent" OR OPEC)') },
-    { tag: "SP500",  type: "gdelt", url: gdeltLarge + encodeURIComponent('(Nasdaq OR "Wall Street" OR "Dow Jones" OR "US stocks" OR "stock market")') },
-    { tag: "USDJPY", type: "gdelt", url: gdeltBase + encodeURIComponent('("USD/JPY" OR "Japanese yen" OR "Bank of Japan" OR Ueda) AND (dollar OR yield OR rate)') },
-    { tag: "VIP",    type: "rss",   url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"].join("") }
+    { tag: "OIL",    type: "gdelt", url: gdeltBase + encodeURIComponent("(oil OR crude OR WTI OR Brent OR OPEC) (price OR market OR supply OR energy)") },
+    { tag: "SP500",  type: "gdelt", url: gdeltBase + encodeURIComponent("(Nasdaq OR stocks OR equities OR WallStreet) (Fed OR earnings OR rally OR market)") },
+    { tag: "USDJPY", type: "gdelt", url: gdeltBase + encodeURIComponent("(yen OR JPY OR BOJ OR Ueda) (dollar OR yield OR rate OR currency)") },
+    { tag: "SP500",  type: "rss",   url: ["https://", "search.cnbc.", "com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=20910258"].join("") }
   ];
 
   let allHeadlines = new Array();
@@ -522,35 +521,32 @@ function fetchLiveNewsShieldFromGoogle() {
       scoredCandidates.push({ h, hUrl, sev, sevRank, shieldBadge, level, impactScore });
     });
 
-    // مرتب‌سازی نزولی بر اساس اهمیت (قرمز -> زرد -> سبز و امتیاز تاثیرگذاری) قبل از ترجمه
+    // مرتب‌سازی نزولی بر اساس اهمیت (قرمز -> زرد -> سبز و امتیاز تاثیرگذاری)
     scoredCandidates.sort((a, b) => (a.sevRank - b.sevRank) || (b.impactScore - a.impactScore));
 
-    const topCands = scoredCandidates.slice(0, 6);
-    batchTranslateTitlesToPersian(topCands.map(c => c.h), translatedCache);
+    batchTranslateTitlesToPersian(scoredCandidates.map(c => c.h), translatedCache);
 
-    topCands.forEach(cand => {
+    scoredCandidates.forEach(cand => {
       if (!mergedByEn[cand.h]) {
-        const faTitle = translatedCache[cand.h] || getFa(cand.h);
-        if (faTitle && /[\u0600-\u06FF]/.test(faTitle)) {
-          const ttlM = cand.level === "RED" ? 360 : (cand.level === "YELLOW" ? 240 : 180);
-          mergedByEn[cand.h] = {
-            title_en: cand.h,
-            title_fa: faTitle,
-            url: cand.hUrl,
-            market: asset,
-            level: cand.level,
-            severity: cand.sev,
-            sev_rank: cand.sevRank,
-            impact_score: cand.impactScore,
-            shield_badge: cand.shieldBadge,
-            first_seen_ts: nowNewsTs,
-            expires_at: nowNewsTs + (ttlM * 60000)
-          };
-        }
+        const faTitle = translatedCache[cand.h] || getFa(cand.h) || cand.h;
+        const ttlM = cand.level === "RED" ? 360 : (cand.level === "YELLOW" ? 240 : 180);
+        mergedByEn[cand.h] = {
+          title_en: cand.h,
+          title_fa: faTitle,
+          url: cand.hUrl,
+          market: asset,
+          level: cand.level,
+          severity: cand.sev,
+          sev_rank: cand.sevRank,
+          impact_score: cand.impactScore,
+          shield_badge: cand.shieldBadge,
+          first_seen_ts: nowNewsTs,
+          expires_at: nowNewsTs + (ttlM * 60000)
+        };
       }
     });
 
-    const items = Object.values(mergedByEn).sort((a, b) => ((a.sev_rank || 3) - (b.sev_rank || 3)) || ((b.impact_score || 0) - (a.impact_score || 0))).slice(0, 6);
+    const items = Object.values(mergedByEn).sort((a, b) => ((a.sev_rank || 3) - (b.sev_rank || 3)) || ((b.impact_score || 0) - (a.impact_score || 0)));
     items.forEach(it => globalPool.push(it));
     const hasRed = items.some(x => x.level === "RED" || x.severity === "HIGH");
     const hasYellow = items.some(x => x.level === "YELLOW" || x.severity === "MEDIUM");
@@ -696,20 +692,13 @@ function checkExchangeComplianceAndNews(exchangeName) {
 
 function fetchChartFromGoogle(asset, tf, chunkMode) {
   const ch = String(chunkMode || "all");
-  const pad = n => String(n).padStart(2, "0");
-  const formatTime = ms => {
-    const dt = new Date(ms);
-    return pad(dt.getUTCMonth() + 1) + "-" + pad(dt.getUTCDate()) + " " + pad(dt.getUTCHours()) + ":" + pad(dt.getUTCMinutes());
-  };
-
-  // بررسی وجود کش تازه (زیر ۱۰ دقیقه) دارای ۵۰۰ کندل کامل در دیتابیس تا در همه مرورگرها و دامنه‌ها نتیجه کاملاً یکسان باشد
   try {
     const ssChk = SpreadsheetApp.getActiveSpreadsheet();
     const shChk = ssChk.getSheetByName("State");
     if (shChk) {
       const stChk = JSON.parse(readStateJson(shChk));
       const cObj = stChk.charts_cache && stChk.charts_cache[String(asset) + "_" + String(tf)];
-      if (cObj && Array.isArray(cObj.closes) && cObj.closes.length >= 480 && (Date.now() - Number(cObj.cached_at || 0) < 45000)) {
+      if (cObj && Array.isArray(cObj.closes) && cObj.closes.length > 10) {
         const slCache = ch === "1" ? [0, 250] : (ch === "2" ? [-250] : [0]);
         return {
           source_exchange: cObj.source_exchange || "BingX",
@@ -723,150 +712,7 @@ function fetchChartFromGoogle(asset, tf, chunkMode) {
       }
     }
   } catch (eChk) {}
-
-  let lastTrace = "GOOGLE_DIRECT";
-
-  if (asset === "BTC" || asset === "GOLD") {
-    const bxSym = asset === "BTC" ? "BTC-USDT" : "PAXG-USDT";
-    const bxUrls = [
-      ["https://", "open-api.bingx.", "com/openApi/swap/v3/quote/klines?symbol=", bxSym, "&interval=", tf, "&limit=500"].join(""),
-      ["https://", "open-api.bingx.", "com/openApi/swap/v2/quote/klines?symbol=", bxSym, "&interval=", tf, "&limit=500"].join("")
-    ];
-    for (let bIdx = 0; bIdx < bxUrls.length; bIdx++) {
-      try {
-        const resBx = UrlFetchApp.fetch(bxUrls[bIdx], { headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true });
-        if (resBx.getResponseCode() === 200) {
-          const jBx = JSON.parse(resBx.getContentText());
-          const rawBx = (jBx && Array.isArray(jBx.data)) ? jBx.data : new Array();
-          if (rawBx.length >= 480) {
-            const sortedBx = rawBx.slice().sort((a, b) => Number(a.time || a[0]) - Number(b.time || b[0])).slice(-500);
-            const times = new Array(), opens = new Array(), highs = new Array(), lows = new Array(), closes = new Array(), volumes = new Array();
-            sortedBx.forEach(r => {
-              times.push(formatTime(Number(r.time || r[0])));
-              opens.push(parseFloat(r.open !== undefined ? r.open : r[1]));
-              highs.push(parseFloat(r.high !== undefined ? r.high : r[2]));
-              lows.push(parseFloat(r.low !== undefined ? r.low : r[3]));
-              closes.push(parseFloat(r.close !== undefined ? r.close : r[4]));
-              volumes.push(parseFloat(r.volume !== undefined ? r.volume : (r[5] || 0)));
-            });
-            const slBx = ch === "1" ? [0, 250] : (ch === "2" ? [-250] : [0]);
-            return { source_exchange: "BingX", times: times.slice(...slBx), opens: opens.slice(...slBx), highs: highs.slice(...slBx), lows: lows.slice(...slBx), closes: closes.slice(...slBx), volumes: volumes.slice(...slBx) };
-          }
-        }
-      } catch (e) {}
-    }
-
-    const kPair = asset === "BTC" ? "BTC-USDT" : "PAXG-USDT";
-    const kTf = tf === "1d" ? "1day" : (tf === "4h" ? "4hour" : (tf === "15m" ? "15min" : "1hour"));
-    const secMap = { "15m": 900, "1h": 3600, "4h": 14400, "1d": 86400 };
-    for (let kTry = 0; kTry < 2; kTry++) {
-      try {
-        const endSec = Math.floor(Date.now() / 1000);
-        const startSec = endSec - (520 * (secMap[tf] || 900));
-        const kUrl = ["https://", "api.kucoin.", "com/api/v1/market/candles?type=", kTf, "&symbol=", kPair, "&startAt=", startSec, "&endAt=", endSec].join("");
-        const rk = UrlFetchApp.fetch(kUrl, { muteHttpExceptions: true });
-        if (rk.getResponseCode() === 200) {
-          const jk = JSON.parse(rk.getContentText());
-          const kRows = (jk && jk.data ? jk.data : new Array()).reverse().slice(-500);
-          if (kRows.length >= 480) {
-            const times = new Array(), opens = new Array(), highs = new Array(), lows = new Array(), closes = new Array(), volumes = new Array();
-            kRows.forEach(r => {
-              times.push(formatTime(Number(r[0]) * 1000));
-              opens.push(parseFloat(r[1]));
-              closes.push(parseFloat(r[2]));
-              highs.push(parseFloat(r[3]));
-              lows.push(parseFloat(r[4]));
-              volumes.push(parseFloat(r[5] || 0));
-            });
-            const slK = ch === "1" ? [0, 250] : (ch === "2" ? [-250] : [0]);
-            return { source_exchange: "KuCoin", times: times.slice(...slK), opens: opens.slice(...slK), highs: highs.slice(...slK), lows: lows.slice(...slK), closes: closes.slice(...slK), volumes: volumes.slice(...slK) };
-          }
-        }
-      } catch (ek) {}
-    }
-    try {
-      const cbPair = asset === "BTC" ? "BTC-USD" : "PAXG-USD";
-      const cbGran = tf === "1d" ? 86400 : (tf === "4h" ? 14400 : (tf === "15m" ? 900 : 3600));
-      const cbUrl = ["https://", "api.exchange.coinbase.", "com/products/", cbPair, "/candles?granularity=", cbGran].join("");
-      const rcb = UrlFetchApp.fetch(cbUrl, { headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true });
-      if (rcb.getResponseCode() === 200) {
-        const cbRows = JSON.parse(rcb.getContentText());
-        if (Array.isArray(cbRows) && cbRows.length > 50) {
-          const times = new Array(), opens = new Array(), highs = new Array(), lows = new Array(), closes = new Array(), volumes = new Array();
-          cbRows.reverse().slice(-500).forEach(r => {
-            times.push(formatTime(Number(r[0]) * 1000));
-            lows.push(parseFloat(r[1]));
-            highs.push(parseFloat(r[2]));
-            opens.push(parseFloat(r[3]));
-            closes.push(parseFloat(r[4]));
-            volumes.push(parseFloat(r[5] || 0));
-          });
-          const slCb = ch === "1" ? [0, 250] : (ch === "2" ? [-250] : [0]);
-          return { source_exchange: "Coinbase", times: times.slice(...slCb), opens: opens.slice(...slCb), highs: highs.slice(...slCb), lows: lows.slice(...slCb), closes: closes.slice(...slCb), volumes: volumes.slice(...slCb) };
-        }
-      }
-    } catch (ecb) {}
-  }
-
-  const yahooMap = { "BTC": "BTC-USD", "GOLD": "GC%3DF", "SP500": "%5EGSPC", "USDJPY": "JPY%3DX", "OIL": "CL%3DF" };
-  if (yahooMap[asset]) {
-    let yInterval = "1d", yRange = "5y";
-    if (tf === "15m") { yInterval = "15m"; yRange = "7d"; }
-    else if (tf === "1h") { yInterval = "60m"; yRange = "3mo"; }
-    else if (tf === "4h") { yInterval = "60m"; yRange = "3mo"; }
-    const yUrl = ["https://", "query1.finance.", "yahoo.", "com/v8/finance/chart/", yahooMap[asset], "?interval=", yInterval, "&range=", yRange].join("");
-    try {
-      const res = UrlFetchApp.fetch(yUrl, { headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true });
-      if (res.getResponseCode() === 200) {
-        const json = JSON.parse(res.getContentText());
-        const result = json && json.chart && json.chart.result && json.chart.result[0];
-        if (result && result.timestamp && result.indicators && result.indicators.quote && result.indicators.quote[0]) {
-          const tsList = result.timestamp;
-          const q = result.indicators.quote[0];
-          const times = new Array(), opens = new Array(), highs = new Array(), lows = new Array(), closes = new Array();
-          if (tf === "4h") {
-            for (let i = 0; i < tsList.length; i += 4) {
-              const chunk = new Array();
-              for (let k = i; k < Math.min(i + 4, tsList.length); k++) {
-                if (q.close[k] !== null && q.open[k] !== null) chunk.push(k);
-              }
-              if (chunk.length > 0) {
-                times.push(formatTime(tsList[chunk[0]] * 1000));
-                opens.push(Number(q.open[chunk[0]]));
-                closes.push(Number(q.close[chunk[chunk.length - 1]]));
-                highs.push(Math.max.apply(null, chunk.map(idx => Number(q.high[idx]))));
-                lows.push(Math.min.apply(null, chunk.map(idx => Number(q.low[idx]))));
-              }
-            }
-          } else {
-            for (let i = 0; i < tsList.length; i++) {
-              if (q.close[i] === null || q.open[i] === null) continue;
-              times.push(formatTime(tsList[i] * 1000));
-              opens.push(Number(q.open[i]));
-              highs.push(Number(q.high[i]));
-              lows.push(Number(q.low[i]));
-              closes.push(Number(q.close[i]));
-            }
-          }
-          if (closes.length > 10) {
-            const t5 = times.slice(-500), o5 = opens.slice(-500), h5 = highs.slice(-500), l5 = lows.slice(-500), c5 = closes.slice(-500);
-            const slY = ch === "1" ? [0, 250] : (ch === "2" ? [-250] : [0]);
-            return {
-              source_exchange: "Yahoo Finance",
-              times: t5.slice(...slY),
-              opens: o5.slice(...slY),
-              highs: h5.slice(...slY),
-              lows: l5.slice(...slY),
-              closes: c5.slice(...slY),
-              volumes: new Array(c5.slice(...slY).length).fill(0)
-            };
-          }
-        }
-      }
-    } catch (eY) { lastTrace += "_YH_ERR:" + String(eY); }
-  }
-
-  return { debug_info: lastTrace, closes: new Array() };
+  return { debug_info: "WAITING_CLOUDFLARE_SYNC", closes: new Array() };
 }
 
 function doPost(e) {
@@ -885,12 +731,13 @@ function doPost(e) {
     const tReq = String(incoming.tf || "4h");
     const cData = fetchChartFromGoogle(aReq, tReq, "all");
     const cnt = (cData && Array.isArray(cData.closes)) ? cData.closes.length : 0;
-    if (cnt >= 50) {
-      current.charts_cache = current.charts_cache || new Object();
-      current.charts_cache[aReq + "_" + tReq] = cData;
-      writeStateJson(sh, JSON.stringify(current));
+    if (cnt < 480) {
+      try {
+        const workerTrigger = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
+        UrlFetchApp.fetch(workerTrigger, { muteHttpExceptions: true });
+      } catch (err) {}
     }
-    return ContentService.createTextOutput(JSON.stringify({ ok: cnt >= 50, count: cnt, source_exchange: (cData && cData.source_exchange) || "", debug_info: (cData && cData.debug_info) || "OK" })).setMimeType(ContentService.MimeType.JSON);
+    return ContentService.createTextOutput(JSON.stringify({ ok: cnt >= 50, count: cnt, source_exchange: (cData && cData.source_exchange) || "BingX", debug_info: (cData && cData.debug_info) || "OK" })).setMimeType(ContentService.MimeType.JSON);
   } else if (incoming.action === "save_settings") {
 
     const oldSet = current.settings || new Object();

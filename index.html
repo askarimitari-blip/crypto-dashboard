@@ -2485,18 +2485,19 @@
 
   function setChartTimeframe(tf) {
     clearBacktestResults();
-    const mode = document.getElementById("symbol").value;
+    const symEl = document.getElementById("symbol");
+    const mode = symEl.value;
     const isMulti = mode.startsWith("AUTO_5") || mode.startsWith("PAPER_5");
     activeChartTf = tf;
-    if (!isMulti) {
-      document.getElementById("timeframe").value = tf;
-      if (document.getElementById("auto").value === "true") document.getElementById("auto").value = "false";
-      applyOptimalParamsForTf(getTargetAssetFromMode(mode), tf);
-      enforceAllRules();
-      triggerAutoSave(true);
-    } else {
-      enforceAllRules();
+    if (isMulti) {
+      const assetToSymMap = { BTC: "BTC/USDT", GOLD: "XAUT/USDT", OIL: "WTI/USDT", SP500: "SP500/USDT", USDJPY: "USDJPY/USDT" };
+      symEl.value = assetToSymMap[activeChartAsset] || "BTC/USDT";
     }
+    document.getElementById("timeframe").value = tf;
+    if (document.getElementById("auto").value === "true") document.getElementById("auto").value = "false";
+    applyOptimalParamsForTf(activeChartAsset, tf);
+    enforceAllRules();
+    if (!isExploreMode) triggerAutoSave(true);
     fetchCloudChart(activeChartAsset, tf);
   }
 
@@ -4869,8 +4870,8 @@
       const symLabel = symMap[tAsset] || (tAsset + "/USDT");
 
       const tfSpecsLocal = {
-        "15m": { minAdx: 23.5, rsiL: new Array(48, 70), rsiS: new Array(30, 52), tpMult: 2.80, minBody: 0.28, maxStretch: 2.2 },
-        "1h":  { minAdx: 22.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 3.20, minBody: 0.28, maxStretch: 2.0 },
+        "15m": { minAdx: 26.0, rsiL: new Array(48, 70), rsiS: new Array(30, 52), tpMult: 2.20, minBody: 0.30, maxStretch: 2.2 },
+        "1h":  { minAdx: 24.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 2.50, minBody: 0.30, maxStretch: 2.0 },
         "4h":  { minAdx: 18.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 3.60, minBody: 0.25, maxStretch: 2.0 },
         "1d":  { minAdx: 17.5, rsiL: new Array(49, 69), rsiS: new Array(31, 51), tpMult: 4.00, minBody: 0.25, maxStretch: 2.0 }
       };
@@ -4948,7 +4949,7 @@
       const bRatio = new Array(nLen).fill(0);
       const posMf = new Array(nLen).fill(0);
       const negMf = new Array(nLen).fill(0);
-      let ag = 0, al = 0;
+      let ag = null, al = null;
 
       for (let i = 0; i < nLen; i++) {
         const rng = highs[i] - lows[i];
@@ -4979,12 +4980,10 @@
               rsiA[i] = sL === 0 ? 100 : (100 - 100 / (1 + (sG / rsiP) / (sL / rsiP)));
             }
           } else {
-            if (i <= rsiP) {
-              ag += g / rsiP; al += l / rsiP;
-              if (i === rsiP) rsiA[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
-            } else {
-              ag = (ag * (rsiP - 1) + g) / rsiP;
-              al = (al * (rsiP - 1) + l) / rsiP;
+            const alphaRsi = 1 / rsiP;
+            ag = ag === null ? g : (alphaRsi * g + (1 - alphaRsi) * ag);
+            al = al === null ? l : (alphaRsi * l + (1 - alphaRsi) * al);
+            if (i >= rsiP) {
               rsiA[i] = al === 0 ? 100 : (100 - 100 / (1 + ag / al));
             }
           }
