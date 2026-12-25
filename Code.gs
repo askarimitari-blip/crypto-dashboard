@@ -348,12 +348,32 @@ function getSmartMarketCalendarStateGS() {
     }
   } catch (eCal) {}
 
+  let holidayDaysCount = 0;
+  if (isWeekendClosed || isUsHoliday || isJpHoliday) {
+    holidayDaysCount = 1;
+    for (let dOff = 1; dOff <= 4; dOff++) {
+      const checkDt = new Date(now.getTime() + dOff * 86400000);
+      const cDay = checkDt.getUTCDay();
+      const cWeekend = (cDay === 6 || cDay === 0);
+      let cHol = false;
+      try {
+        const sDay = new Date(Date.UTC(checkDt.getUTCFullYear(), checkDt.getUTCMonth(), checkDt.getUTCDate(), 0, 0, 0));
+        const eDay = new Date(Date.UTC(checkDt.getUTCFullYear(), checkDt.getUTCMonth(), checkDt.getUTCDate(), 23, 59, 59));
+        const usCal = CalendarApp.getCalendarById("en.usa#holiday@https://google.com");
+        if (usCal && usCal.getEvents(sDay, eDay).length > 0) cHol = true;
+      } catch (eC) {}
+      if (cWeekend || cHol) holidayDaysCount++;
+      else break;
+    }
+  }
+
   return {
     isWeekendClosed: isWeekendClosed,
     isUsHoliday: isUsHoliday,
     isJpHoliday: isJpHoliday,
     tradClosed: isWeekendClosed || isUsHoliday,
-    jpyClosed: isWeekendClosed || isUsHoliday || isJpHoliday
+    jpyClosed: isWeekendClosed || isUsHoliday || isJpHoliday,
+    holidayDaysCount: holidayDaysCount
   };
 }
 
@@ -671,6 +691,7 @@ function fetchLiveNewsShieldFromGoogle() {
     raw_en: rawEnOut,
     by_market: byMarketOut,
     assets: assetsOut,
+    calendar_state: calState,
     updated_at: new Date().toISOString()
   };
 
