@@ -1,27 +1,34 @@
 {
-  "id": "/crypto-dashboard/v3",
+  "id": "/crypto-dashboard/v4",
   "name": "دستیار هوشمند ۵ بازاری",
   "short_name": "دستیار ۵ بازار",
   "description": "سامانه هوشمند پایش، تحلیل و مدیریت معاملات ۵ بازار مالی",
-  "start_url": "/crypto-dashboard/",
+  "start_url": "/crypto-dashboard/index.html",
   "scope": "/crypto-dashboard/",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
   "background_color": "#0f172a",
   "theme_color": "#0284c7",
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "/crypto-dashboard/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./icon-512.png",
+      "src": "/crypto-dashboard/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/crypto-dashboard/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

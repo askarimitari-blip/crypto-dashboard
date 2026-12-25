@@ -6017,11 +6017,47 @@
     }
   }
 
+  let _alarmAudioUnlocked = null;
+  function unlockAndPlayAlarmSound(playNow) {
+    try {
+      if (!_alarmAudioUnlocked) {
+        const sr = 22050;
+        const notes = [[880, 0.0, 0.22], [1046.5, 0.25, 0.25], [880, 0.54, 0.22], [1174.6, 0.78, 0.42]];
+        const total = Math.floor(sr * 1.25);
+        const buf = new ArrayBuffer(44 + total * 2);
+        const v = new DataView(buf);
+        const ws = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+        ws(0, "RIFF"); v.setUint32(4, 36 + total * 2, true); ws(8, "WAVE");
+        ws(12, "fmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+        v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true);
+        ws(36, "data"); v.setUint32(40, total * 2, true);
+        for (let i = 0; i < total; i++) {
+          const t = i / sr;
+          let smp = 0;
+          for (let n = 0; n < notes.length; n++) {
+            const [f, st, dur] = notes[n];
+            if (t >= st && t <= st + dur) {
+              const lt = t - st;
+              smp += Math.sin(2 * Math.PI * f * lt) * Math.min(1, lt / 0.01) * Math.exp(-2.8 * (lt / dur)) * 0.65;
+            }
+          }
+          const cl = Math.max(-1, Math.min(1, smp));
+          v.setInt16(44 + i * 2, cl < 0 ? cl * 0x8000 : cl * 0x7FFF, true);
+        }
+        _alarmAudioUnlocked = new Audio(URL.createObjectURL(new Blob([buf], { type: "audio/wav" })));
+      }
+      _alarmAudioUnlocked.volume = playNow ? 1.0 : 0.001;
+      _alarmAudioUnlocked.currentTime = 0;
+      _alarmAudioUnlocked.play().catch(() => {});
+    } catch (e) {}
+  }
+
   function playSelectedRingtone() {
     if (document.getElementById("sound_enabled").value !== "true") return;
     if (navigator.vibrate) {
       try { navigator.vibrate([450, 180, 450, 180, 650]); } catch (e) {}
     }
+    unlockAndPlayAlarmSound(true);
   }
 
   let liveBannerHideTimer = null;
@@ -6114,9 +6150,10 @@
       alert("⚠️ ابتدا دیتابیس اختصاصی را متصل کنید.");
       return;
     }
+    unlockAndPlayAlarmSound(false);
     if ("Notification" in window) {
       if (Notification.permission === "denied") {
-        alert("⛔ مجوز اعلان (Notifications) در تنظیمات این مرورگر مسدود است! لطفاً از تنظیمات مرورگر (Site settings -> Notifications) اجازه نمایش اعلان را فعال کنید.");
+        alert("⛔ مجوز اعلان (Notifications) در این مرورگر برای سایت مسدود است!\n\nدر مرورگر سامسونگ: روی آیکون قفل کنار آدرس سایت (یا منوی پایین -> Settings -> Sites and downloads -> Notifications) بزنید و اعلان این سایت را Allow کنید.");
         return;
       }
       if (Notification.permission === "default") {
