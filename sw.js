@@ -36,7 +36,7 @@ async function wakeAndNotifyClients(title, body, tagKey) {
     body: body,
     icon: "./icon-192.png",
     badge: "./icon-192.png",
-    vibrate:,
+    vibrate: new Array(600, 200, 600, 200, 900),
     tag: tagKey,
     renotify: true,
     requireInteraction: true,
