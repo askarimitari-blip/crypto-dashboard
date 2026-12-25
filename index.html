@@ -1351,6 +1351,26 @@
       }
       document.getElementById("start-trade-modal").style.display = "none";
       if (USER_GSHEET_URL && checkedBoxes.length > 0) {
+        const targetA = getTargetAssetFromMode(sym);
+        const nsRepo = (window.latestNewsShield && window.latestNewsShield.by_market) ? window.latestNewsShield.by_market : new Object();
+        const activeAlerts = (nsRepo[targetA] || new Array()).filter(n => n && (n.level === "RED" || n.level === "YELLOW" || n.severity === "HIGH" || n.severity === "MEDIUM") && (!n.expires_at || Number(n.expires_at) > Date.now()));
+        if (activeAlerts.length > 0 && !window._bypassManualNewsWarnOnce) {
+          const topN = activeAlerts[0];
+          const isRedN = (topN.level === "RED" || topN.severity === "HIGH");
+          const atrReact = Number(topN.market_reaction_atr || 0);
+          const atrBadge = atrReact > 0 ? `<span style="background:#0f172a; border:1px solid #38bdf8; color:#38bdf8; padding:1px 6px; border-radius:5px; font-size:10.5px; direction:ltr;">⚡ ${atrReact}x ATR</span>` : "";
+          const faShort = getCachedFaTranslation(topN.title_en || "", topN.title_fa || "");
+          document.getElementById("manual-news-body").innerHTML =
+            `<div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:6px;">` +
+              `<span style="font-weight:bold; color:${isRedN ? "#f87171" : "#facc15"};">${isRedN ? "🔴 خبر پرریسک فعال" : "🟡 خبر مهم / VIP"}</span>` +
+              atrBadge +
+            `</div>` +
+            `<div style="font-size:11.5px; color:#f8fafc; line-height:1.7;">📰 ${faShort}</div>`;
+          window._pendingManualStartCall = () => { window._bypassManualNewsWarnOnce = true; confirmStartTrade(); };
+          document.getElementById("manual-news-modal").style.display = "flex";
+          return;
+        }
+        window._bypassManualNewsWarnOnce = false;
         const selectedOrders = checkedBoxes.map(cb => {
           const it = picks[Number(cb.dataset.idx)];
           return {
@@ -1787,7 +1807,23 @@
     triggerAutoSave(true);
   }
 
+    function proceedManualAfterNews() {
+    document.getElementById("manual-news-modal").style.display = "none";
+    if (typeof window._pendingManualStartCall === "function") {
+      const fn = window._pendingManualStartCall;
+      window._pendingManualStartCall = null;
+      fn();
+    }
+  }
+
+  function cancelManualAfterNews() {
+    document.getElementById("manual-news-modal").style.display = "none";
+    window._pendingManualStartCall = null;
+    window._bypassManualNewsWarnOnce = false;
+  }
+
   function showExchangeWarningModal(comp, isBeforeRegister) {
+
     if (!comp || comp.exchange === "PAPER") return;
     const titleEl = document.getElementById("ex-warn-title");
     const bodyEl = document.getElementById("ex-warn-body");
