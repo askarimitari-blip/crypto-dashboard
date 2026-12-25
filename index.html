@@ -235,7 +235,7 @@
       <div style="white-space:nowrap;">📉 شاخص ترس (VIX): <b id="vix-val" style="color:#fbbf24; direction:ltr;">---</b></div>
       <div style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
         <span>🌐 بازار: <span id="news-market-badge" style="color:#38bdf8; font-weight:bold;">₿ بیت‌کوین</span></span>
-        <button type="button" id="btn-all-news" onclick="openAllNewsModal()" style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; padding:2px 7px; font-size:10px; font-weight:bold; cursor:pointer; display:none;">📜 همه اخبار (<span id="all-news-count">0</span>)</button>
+        <button type="button" id="btn-all-news" onclick="openAllNewsModal()" style="background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:6px; padding:2px 7px; margin-left:6px; font-size:10px; font-weight:bold; cursor:pointer; display:none;">📜 همه اخبار (<span id="all-news-count">0</span>)</button>
       </div>
       <div style="white-space:nowrap;">⏳ آرامش: <b id="turbulence-eta" style="color:#fbbf24;">پایدار</b></div>
     </div>
@@ -2839,20 +2839,25 @@
     const hasRed = items.some(x => x.severity === "HIGH" || x.level === "RED");
     const yellowCount = items.filter(x => x.severity === "MEDIUM" || x.level === "YELLOW").length;
 
+    const activeImpactItems = items.filter(x => x.severity === "HIGH" || x.level === "RED" || x.severity === "MEDIUM" || x.level === "YELLOW");
+    const maxExpMs = activeImpactItems.reduce((mx, x) => Math.max(mx, Number(x.expires_at || 0)), 0);
+    const remHours = maxExpMs > nowTsNews ? Math.max(1, Math.ceil((maxExpMs - nowTsNews) / 3600000)) : 0;
+    const isHolidayQueued = activeImpactItems.some(x => Boolean(x.is_holiday_queue) || String(x.title_fa || "").includes("بازگشایی بازار"));
+
     if (hasRed) {
       shEl.innerText = "🔴 تلاطم شدید";
       shEl.style.color = "#f87171";
-      const rawEta = (ns.simple_eta_text && ns.simple_eta_text !== "عادی و پایدار") ? String(ns.simple_eta_text).replace(/\s*\(.*?\)\s*/g, "").trim() : "";
-      etaEl.innerText = rawEta || "۶ تا ۱۲ ساعت";
+      etaEl.innerText = isHolidayQueued ? "تا بازگشایی بازار" : (remHours > 0 ? ("حدود " + remHours + " ساعت") : (scope === "BTC" ? "۴ تا ۸ ساعت" : "۱۲ تا ۲۴ ساعت"));
     } else if (yellowCount > 0) {
       shEl.innerText = "🟡 احتیاط نسبی";
       shEl.style.color = "#fde047";
-      etaEl.innerText = yellowCount >= 2 ? "۳ تا ۶ ساعت" : "۱ تا ۳ ساعت";
+      etaEl.innerText = isHolidayQueued ? "تا بازگشایی بازار" : (remHours > 0 ? ("حدود " + remHours + " ساعت") : (scope === "BTC" ? "۲ تا ۶ ساعت" : "۶ تا ۱۸ ساعت"));
     } else {
       shEl.innerText = "🟢 عادی";
       shEl.style.color = "#4ade80";
       etaEl.innerText = "پایدار";
     }
+
 
     window.persistedMarketNews = window.persistedMarketNews || new Object();
     if (items.length > 0) {

@@ -544,12 +544,24 @@ function fetchLiveNewsShieldFromGoogle() {
     const cWords = coreWords[asset];
     const mergedEnMap = new Object();
 
-    // حفظ اخبار منقضی‌نشده مخزن ۱ با حفظ قیمت پایه (base_price) و زمان کشف (first_seen_ts)
+    // بازبینی اخبار قبلی مخزن ۱ با فیلترهای جدید؛ اخبار بی‌ارزش هم از مخزن ۱ و هم از مخزن ۲ پاک می‌شوند
     (prevRawEn[asset] || new Array()).forEach(oldEn => {
       if (oldEn && oldEn.title_en && (!oldEn.expires_at || Number(oldEn.expires_at) > nowTs)) {
+        const lowOld = oldEn.title_en.toLowerCase();
+        if (noiseWords.some(nw => lowOld.includes(nw))) return;
+        const stillCore = cWords.some(cw => new RegExp("\\b" + cw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(lowOld));
+        const stillMacro = macroDrivers.some(mw => new RegExp("\\b" + mw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i").test(lowOld));
+        const isVipSpill = (asset === "SP500" || asset === "GOLD") && stillMacro && /\b(tariff|rate|fed|powell|trump|war|sanction)\b/i.test(lowOld);
+        if (!stillCore && !isVipSpill) return;
+        if (asset !== "BTC" && /\b(hack|exploit|stolen|breach)\b/i.test(lowOld) && oldEn.level === "RED") {
+          oldEn.level = "YELLOW";
+          oldEn.severity = "MEDIUM";
+          oldEn.sev_rank = 2;
+        }
         mergedEnMap[oldEn.title_en] = oldEn;
       }
     });
+
 
     allHeadlines.forEach(item => {
       const low = item.title.toLowerCase();
