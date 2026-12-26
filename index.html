@@ -4455,9 +4455,13 @@
           });
         } catch (e) {}
       }
+      try {
+        const workerWakeRunUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
+        fetch(workerWakeRunUrl).then(() => syncAll()).catch(() => {});
+      } catch (eWr) {}
       fetchCloudChart(activeChartAsset, activeChartTf);
       fetchCloudNews(true);
-      showSaveToast("✅ اتصال به دیتابیس اختصاصی برقرار و در پنل مدیر ثبت شد!");
+      showSaveToast("✅ اتصال برقرار شد؛ در حال دریافت قیمت‌های زنده ۵ بازار...");
     }
   }
 
