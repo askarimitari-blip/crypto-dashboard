@@ -380,7 +380,7 @@
       </div>
     </div>
 
-    <div class="card" style="overflow-x:auto;">
+    <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
         <h4 style="margin:0; color:#38bdf8;">⚡ پوزیشن‌های باز فعال</h4>
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -389,14 +389,16 @@
           <span id="open-pos-count" style="font-size:11px; background:#0f172a; padding:4px 8px; border-radius:6px; color:#fbbf24;">0 پوزیشن فعال</span>
         </div>
       </div>
-      <table>
-        <thead>
-          <tr><th style="width:30px;" title="نمایش خطوط ورود، حد ضرر و حد سود روی نمودار">🎯</th><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>کارمزد</th><th>ورود / &rlm;SL / &rlm;TP</th><th>سود و زیان</th></tr>
-        </thead>
-        <tbody id="open-pos-body">
-          <tr><td colspan="8" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
-        </tbody>
-      </table>
+      <div style="overflow-x:auto; width:100%;">
+        <table style="margin-top:0;">
+          <thead>
+            <tr><th style="width:30px;" title="نمایش خطوط ورود، حد ضرر و حد سود روی نمودار">🎯</th><th>زمان</th><th>نماد</th><th>جهت / اهرم / تایم‌فریم</th><th>سرمایه</th><th>کارمزد</th><th>ورود / &rlm;SL / &rlm;TP</th><th>سود و زیان</th></tr>
+          </thead>
+          <tbody id="open-pos-body">
+            <tr><td colspan="8" style="color:#94a3b8;">در حال حاضر معامله بازی وجود ندارد.</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
     <div class="card" id="params-settings-card">
       <h4 style="margin:0 0 8px 0; color:#38bdf8;">⚙️ تنظیمات بازار، صرافی و صندوق ذخیره سود (ذخیره خودکار)</h4>
@@ -1215,10 +1217,8 @@
       const rrRatio = remReward / remRisk;
       if (rrRatio < 0.75) return;
 
-      const decM = mAsset === "USDJPY" ? 3 : 2;
-      const origR = Math.abs(ent - sl) || remRisk;
-      const adjSl = Number((isLong ? (curP - origR) : (curP + origR)).toFixed(decM));
-      const adjTp = Number((isLong ? (curP + remReward) : (curP - remReward)).toFixed(decM));
+      const adjSl = Number(sl);
+      const adjTp = Number(tp);
 
       const priceAdvantage = isLong ? ((ent - curP) / origDist) * 25 : ((curP - ent) / origDist) * 25;
       const rrScore = Math.min(85, Math.round((rrRatio / 2.2) * 75));
@@ -1276,14 +1276,19 @@
       html += "<div style='display:flex; flex-direction:column; gap:8px; max-height:48vh; overflow-y:auto;'>";
       candidates.forEach((item, i) => {
         const m = item.raw;
-        html += "<label style='display:flex; align-items:flex-start; gap:8px; background:#1e293b; border:1px solid #22c55e; border-radius:8px; padding:9px; margin:0; cursor:pointer; color:#f8fafc;'>" +
-          "<input type='checkbox' class='manual-pick-chk' data-idx='" + i + "' checked style='width:17px; height:17px; margin-top:2px; accent-color:#22c55e;'>" +
-          "<div style='flex:1; font-size:11.5px; line-height:1.7;'>" +
+        const sUpPick = String(m.side || "LONG").toUpperCase();
+        const sColPick = sUpPick === "LONG" ? "#4ade80" : "#f87171";
+        html += "<label style='display:flex; align-items:flex-start; gap:7px; background:#1e293b; border:1px solid #22c55e; border-radius:8px; padding:8px; margin:0; cursor:pointer; color:#f8fafc; box-sizing:border-box; width:100%; overflow:hidden;'>" +
+          "<input type='checkbox' class='manual-pick-chk' data-idx='" + i + "' checked style='width:16px; height:16px; margin-top:3px; accent-color:#22c55e; flex-shrink:0;'>" +
+          "<div style='flex:1; min-width:0; font-size:11px; line-height:1.7;'>" +
             "<div style='display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:4px;'>" +
-              "<b style='color:#38bdf8;'>" + m.symbol + " (" + m.side + " | " + (m.tf_used || tfVal) + " | اهرم " + levVal + "x)" + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + ((String(m.side).toUpperCase() === "SHORT" && (getTargetAssetFromMode(m.symbol) === "BTC" || getTargetAssetFromMode(m.symbol) === "USDJPY")) ? " <span title='هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ زیان‌ده بوده است'>⚠️</span>" : "") + "</b>" +
-              "<span style='background:#14532d; color:#4ade80; border:1px solid #22c55e; padding:1px 7px; border-radius:5px; font-size:10.5px;'>✨ مقرون‌به‌صرفه: " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
+              "<span><b style='color:#38bdf8;'>" + m.symbol + "</b> (<b style='color:" + sColPick + "; direction:ltr;'>" + sUpPick + "</b> | " + (m.tf_used || tfVal) + " | " + levVal + "x)" + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + ((sUpPick === "SHORT" && (getTargetAssetFromMode(m.symbol) === "BTC" || getTargetAssetFromMode(m.symbol) === "USDJPY")) ? " <span title='هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ زیان‌ده بوده است'>⚠️</span>" : "") + "</span>" +
+              "<span style='background:#14532d; color:#4ade80; border:1px solid #22c55e; padding:1px 6px; border-radius:5px; font-size:10px; white-space:nowrap;'>✨ " + item.profitPct + "٪ (R:R " + item.rrRatio + ")</span>" +
             "</div>" +
-            "<div style='white-space:nowrap;'>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, item.adjSl || m.sl, item.adjTp || m.tp) + " <span style='color:#94a3b8; font-size:10px;'>(اولیه: " + m.entry + ")</span></div>" +
+            "<div style='display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; margin-top:2px;'>" +
+              "<span>ورود / &rlm;SL / &rlm;TP: " + formatEntrySlTpHtml(item.livePrice, item.adjSl || m.sl, item.adjTp || m.tp) + "</span>" +
+              "<span style='color:#94a3b8; font-size:10px;'>(زمان شکار: " + m.entry + ")</span>" +
+            "</div>" +
           "</div>" +
         "</label>";
       });
@@ -3907,12 +3912,13 @@
         const cls = livePnl >= 0 ? "pos-green" : "neg-red";
         const pTf = pos.tf_used || (getTargetAssetFromMode(pos.symbol) === "BTC" ? "4h" : "1d");
         const pSide = String(pos.side || "LONG").toUpperCase();
+        const pSideColor = pSide === "LONG" ? "#4ade80" : "#f87171";
         const optBadgeP = ((pos.auto_opt_sl || pos.auto_opt_tp || pos.trailing_active) ? "⚡ " : "") + getSourceBadgeIcon(pos);
         const feePos = calcPosRoundTripFee(pos);
         const vals = new Array(
           formatCompactTime(pos.open_time),
           formatSymbolTwoLineHtml(pos.symbol, optBadgeP),
-          pTf + " | " + (pos.leverage || 4) + "x | " + pSide,
+          "<span style='direction:ltr; font-weight:bold;'><span style='color:#e2e8f0;'>" + pTf + " | " + (pos.leverage || 4) + "x | </span><span style='color:" + pSideColor + ";'>" + pSide + "</span></span>",
           pos.margin + " $",
           feePos.toFixed(2) + " $",
           formatEntrySlTpHtml(pos.entry_price, pos.sl, pos.tp),
@@ -3920,7 +3926,7 @@
         );
         vals.forEach((v, idx) => {
           const td = document.createElement("td");
-          if (idx === 0 || idx === 1 || idx === 5) {
+          if (idx === 0 || idx === 1 || idx === 2 || idx === 5) {
             td.innerHTML = v;
           } else {
             td.textContent = v;
@@ -3986,7 +3992,8 @@
           const closeTimeDisp = formatCompactTime(t.time);
           const timeTwoLineHtml = "<div style='line-height:1.35;'><div>" + openTimeDisp + "</div><div style='font-size:9.5px; color:#94a3b8;'>" + closeTimeDisp + "</div></div>";
           const rrValT = t.rr_ratio || calcRrString(t.entry_price, t.sl, t.tp);
-          const dirTwoLineHtml = "<div style='line-height:1.35; direction:ltr;'><div>" + tTf + " | " + (t.leverage || 2) + "x | " + tSide + "</div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + rrValT + "</div></div>";
+          const tSideCol = tSide === "LONG" ? "#4ade80" : "#f87171";
+          const dirTwoLineHtml = "<div style='line-height:1.35; direction:ltr;'><div><span style='color:#e2e8f0;'>" + tTf + " | " + (t.leverage || 2) + "x | </span><span style='color:" + tSideCol + "; font-weight:bold;'>" + tSide + "</span></div><div style='font-size:9.5px; color:#38bdf8;'>R:R " + rrValT + "</div></div>";
 
           const symTwoLineT = formatSymbolTwoLineHtml(t.symbol, getSourceBadgeIcon(t));
           const feeHist = Number(t.fee !== undefined ? t.fee : (Number(t.invested || 0) * Number(t.leverage || 2) * 0.002)).toFixed(2);
@@ -4079,7 +4086,8 @@
           const akMissed = getTargetAssetFromMode(m.symbol);
           const isRiskyDirM = (sideStr === "SHORT" && (akMissed === "BTC" || akMissed === "USDJPY"));
           const dirWarnBadgeM = isRiskyDirM ? " <span title='⚠️ هشدار آماری: جهت SHORT در این بازار طبق بک‌تست ۲۰۲۰–۲۰۲۶ دارای نرخ برد پایین و پرریسک بوده است' style='cursor:help;'>⚠️</span>" : "";
-          const dirRrHtml = "<div style='line-height:1.35; direction:ltr;'><div>" + tfStr + " | " + levStr + " | " + sideStr + dirWarnBadgeM + "</div>" +
+          const mSideCol = sideStr === "LONG" ? "#4ade80" : "#f87171";
+          const dirRrHtml = "<div style='line-height:1.35; direction:ltr;'><div><span style='color:#e2e8f0;'>" + tfStr + " | " + levStr + " | </span><span style='color:" + mSideCol + "; font-weight:bold;'>" + sideStr + "</span>" + dirWarnBadgeM + "</div>" +
             "<div style='font-size:9.5px; color:#38bdf8;'>R:R " + rrStrM + (m.source_strategy === "AUTO_5" ? " 🌟" : "") + "</div></div>";
 
           const vInit = Number(m.margin !== undefined ? m.margin : (m.vault_initial || 0));
