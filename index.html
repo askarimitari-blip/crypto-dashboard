@@ -8,9 +8,9 @@
   <link rel="icon" href="./icon-192.png">
   <title>دستیار هوشمند ۵ بازاری</title>
   <style>
-  <style>
     html, body { font-family: Tahoma, sans-serif; background-color: #0f172a !important; color: #f8fafc !important; padding: 12px; margin: 0; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; -webkit-touch-callout: none; }
-    input[type="text"], input[type="password"], textarea { user-select: text !important; -webkit-user-select: text !important; }    .container { max-width: 1160px; margin: 0 auto; }
+    input[type="text"], input[type="password"], textarea { user-select: text !important; -webkit-user-select: text !important; }
+    .container { max-width: 1160px; margin: 0 auto; }
     button { transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease; box-shadow: 0 3px 0 rgba(0,0,0,0.45); user-select: none; }
     button:hover { filter: brightness(1.08); }
     button:active { transform: translateY(3px) scale(0.97); box-shadow: 0 0 0 rgba(0,0,0,0.45); filter: brightness(0.92); }
@@ -4605,13 +4605,16 @@
 
       let webAppUrl = "";
       if (Array.isArray(jDep.entryPoints)) {
-        const wp = jDep.entryPoints.find(ep => ep.entryPointType === "WEB_APP");
-        if (wp && wp.webApp && wp.webApp.url) webAppUrl = wp.webApp.url;
+        const wp = jDep.entryPoints.find(ep => ep.entryPointType === "WEB_APP" && ep.webApp && String(ep.webApp.url || "").endsWith("/exec"));
+        if (wp) webAppUrl = wp.webApp.url;
       }
       if (!webAppUrl && jDep.deploymentId) {
         webAppUrl = ["https://", "script.google.", "com/macros/s/", jDep.deploymentId, "/exec"].join("");
       }
       if (!webAppUrl) throw new Error("آدرس Web App دریافت نشد.");
+
+      setAutoProvStatus("⏳ <b>تکمیل نهایی:</b> در حال فعال‌سازی سرور ابری Web App (۴ ثانیه صبر کنید)...", "#38bdf8");
+      await new Promise(r => setTimeout(r, 4500));
 
       document.getElementById("custom_db_url").value = webAppUrl;
       await connectCustomDb();
@@ -6572,7 +6575,7 @@
     try {
       if ("caches" in window) {
         const cacheNames = await caches.keys();
-        await Promise.all(cacheNames.filter(n => n !== "t5-pwa-shell-v3").map(name => caches.delete(name)));
+        await Promise.all(cacheNames.filter(n => n !== "t5-pwa-shell-v4").map(name => caches.delete(name)));
       }
       if ("serviceWorker" in navigator) {
         const regs = await navigator.serviceWorker.getRegistrations();
