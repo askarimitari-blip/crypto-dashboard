@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0284c7">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon-192.png">
+  <script src="https://google.com" async defer></script>
   <title>دستیار هوشمند ۵ بازاری</title>
   <style>
     body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; padding: 12px; margin: 0; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; -webkit-touch-callout: none; }
@@ -836,6 +837,10 @@
           <div style="margin-top:10px;">
             <button type="button" onclick="copyCodeGsToClipboard()" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">📋 کپی مستقیم کد Code.gs در حافظه</button>
           </div>
+        </div>
+        <div style="margin-top:8px; margin-bottom:10px; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; padding:10px;">
+          <button type="button" id="btn-auto-provision-google" onclick="startGoogleAutoProvision()" style="width:100%; padding:10px; background:linear-gradient(90deg, #0284c7, #2563eb); color:#ffffff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔐 ساخت خودکار گوگل‌شیت و اتصال با حساب گوگل (یک کلیک)</button>
+          <div id="auto-provision-status" style="display:none; margin-top:8px; font-size:11px; line-height:1.8; color:#e2e8f0; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:8px;"></div>
         </div>
         <label style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
         <div style="display:flex; gap:6px; margin-top:4px; flex-wrap:wrap;">
@@ -4500,13 +4505,158 @@
     }
   }
 
+  const GOOGLE_OAUTH_CLIENT_ID = "199004380501-kgdgcl298qt5kg8aaiksetbuj56tm6na.apps.googleusercontent.com";
+
+  function setAutoProvStatus(html, borderColor) {
+    const box = document.getElementById("auto-provision-status");
+    if (!box) return;
+    box.style.display = "block";
+    box.style.borderColor = borderColor || "#38bdf8";
+    box.innerHTML = html;
+  }
+
+  function startGoogleAutoProvision() {
+    if (!window.google || !google.accounts || !google.accounts.oauth2) {
+      alert("⚠️ سرویس احراز هویت گوگل هنوز بارگذاری نشده است؛ چند ثانیه صبر کرده و دوباره تلاش کنید.");
+      return;
+    }
+    const scopes = [
+      ["https://", "www.googleapis.", "com/auth/drive.file"].join(""),
+      ["https://", "www.googleapis.", "com/auth/script.projects"].join(""),
+      ["https://", "www.googleapis.", "com/auth/script.deployments"].join("")
+    ].join(" ");
+
+    const tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_OAUTH_CLIENT_ID,
+      scope: scopes,
+      callback: async (tokenResp) => {
+        if (!tokenResp || !tokenResp.access_token) {
+          setAutoProvStatus("🔴 تایید حساب گوگل انجام نشد یا پنجره بسته شد.", "#ef4444");
+          return;
+        }
+        await runGoogleAutoProvisionPipeline(tokenResp.access_token);
+      }
+    });
+    tokenClient.requestAccessToken({ prompt: "consent" });
+  }
+
+  async function runGoogleAutoProvisionPipeline(accessToken) {
+    const btn = document.getElementById("btn-auto-provision-google");
+    if (btn) { btn.disabled = true; btn.style.opacity = "0.65"; }
+    const authHdr = { "Authorization": "Bearer " + accessToken, "Content-Type": "application/json" };
+
+    try {
+      setAutoProvStatus("⏳ <b>مرحله ۱ از ۴:</b> در حال دریافت آخرین نسخه کد هسته (Code.gs)...", "#38bdf8");
+      const rCode = await fetch("./Code.gs?_t=" + Date.now(), { cache: "no-store" });
+      if (!rCode.ok) throw new Error("فایل Code.gs در مخزن یافت نشد.");
+      const codeGsSource = await rCode.text();
+
+      setAutoProvStatus("⏳ <b>مرحله ۲ از ۴:</b> در حال ساخت فایل Google Sheet اختصاصی در گوگل درایو شما...", "#38bdf8");
+      const driveUrl = ["https://", "www.googleapis.", "com/drive/v3/files"].join("");
+      const rSheet = await fetch(driveUrl, {
+        method: "POST",
+        headers: authHdr,
+        body: JSON.stringify({
+          name: "Trade5M_Database_" + (GATE_USER_ID || "User"),
+          mimeType: "application/vnd.google-apps.spreadsheet"
+        })
+      });
+      const jSheet = await rSheet.json();
+      if (!rSheet.ok || !jSheet.id) throw new Error(jSheet.error?.message || "خطا در ساخت گوگل شیت");
+      const sheetId = jSheet.id;
+      const sheetLink = ["https://", "docs.google.", "com/spreadsheets/d/", sheetId].join("");
+
+      setAutoProvStatus("⏳ <b>مرحله ۳ از ۴:</b> در حال ساخت پروژه Apps Script و تزریق کدها...", "#38bdf8");
+      const scriptApiBase = ["https://", "script.googleapis.", "com/v1/projects"].join("");
+      const rProj = await fetch(scriptApiBase, {
+        method: "POST",
+        headers: authHdr,
+        body: JSON.stringify({ title: "Trade5M_Engine", parentId: sheetId })
+      });
+      const jProj = await rProj.json();
+      if (!rProj.ok || !jProj.scriptId) {
+        const errMsg = String(jProj.error?.message || "");
+        if (errMsg.toLowerCase().includes("not enabled") || errMsg.toLowerCase().includes("user has not enabled")) {
+          const settingsUrl = ["https://", "script.google.", "com/home/usersettings"].join("");
+          throw new Error("گزینه Google Apps Script API در تنظیمات اکانت گوگل شما خاموش است! ابتدا وارد لینک <a href='" + settingsUrl + "' target='_blank' style='color:#fbbf24; text-decoration:underline;'>تنظیمات Apps Script</a> شوید، آن را ON کنید و دوباره دکمه ساخت خودکار را بزنید.");
+        }
+        throw new Error(errMsg || "خطا در ایجاد پروژه اسکریپت");
+      }
+      const scriptId = jProj.scriptId;
+
+      const manifestContent = JSON.stringify({
+        timeZone: "UTC",
+        dependencies: {},
+        exceptionLogging: "STACKDRIVER",
+        runtimeVersion: "V8",
+        webapp: { executeAs: "USER_DEPLOYING", access: "ANYONE_ANONYMOUS" }
+      });
+
+      const rPut = await fetch(`${scriptApiBase}/${scriptId}/content`, {
+        method: "PUT",
+        headers: authHdr,
+        body: JSON.stringify({
+          files: [
+            { name: "Code", type: "SERVER_JS", source: codeGsSource },
+            { name: "appsscript", type: "JSON", source: manifestContent }
+          ]
+        })
+      });
+      if (!rPut.ok) throw new Error("خطا در تزریق کد به پروژه اسکریپت");
+
+      setAutoProvStatus("⏳ <b>مرحله ۴ از ۴:</b> در حال انتشار نسخه Web App و اتصال خودکار به برنامه...", "#38bdf8");
+      const rVer = await fetch(`${scriptApiBase}/${scriptId}/versions`, {
+        method: "POST",
+        headers: authHdr,
+        body: JSON.stringify({ description: "Auto Deployed v1" })
+      });
+      const jVer = await rVer.json();
+      const verNum = jVer.versionNumber || 1;
+
+      const rDep = await fetch(`${scriptApiBase}/${scriptId}/deployments`, {
+        method: "POST",
+        headers: authHdr,
+        body: JSON.stringify({ versionNumber: verNum, manifestFileName: "appsscript", description: "Trade5M Live WebApp" })
+      });
+      const jDep = await rDep.json();
+      if (!rDep.ok) throw new Error(jDep.error?.message || "خطا در انتشار Web App");
+
+      let webAppUrl = "";
+      if (Array.isArray(jDep.entryPoints)) {
+        const wp = jDep.entryPoints.find(ep => ep.entryPointType === "WEB_APP");
+        if (wp && wp.webApp && wp.webApp.url) webAppUrl = wp.webApp.url;
+      }
+      if (!webAppUrl && jDep.deploymentId) {
+        webAppUrl = ["https://", "script.google.", "com/macros/s/", jDep.deploymentId, "/exec"].join("");
+      }
+      if (!webAppUrl) throw new Error("آدرس Web App دریافت نشد.");
+
+      document.getElementById("custom_db_url").value = webAppUrl;
+      await connectCustomDb();
+
+      setAutoProvStatus(
+        "✅ <b>دیتابیس اختصاصی شما با موفقیت ساخته و متصل شد!</b><br/>" +
+        "📄 <b>لینک فایل Google Sheet (در درایو شما):</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده شیت دیتابیس</a><br/>" +
+        "🔗 <b>آدرس اتصال Web App (جهت ذخیره یا استفاده در کامپیوتر):</b><br/>" +
+        "<div style='display:flex; gap:5px; margin-top:4px; align-items:center;'>" +
+          "<input type='text' readonly value='" + webAppUrl + "' class='ltr' style='flex:1; font-size:10.5px; padding:5px; margin:0; background:#1e293b; color:#38bdf8;'>" +
+          "<button type='button' onclick=\"navigator.clipboard.writeText('" + webAppUrl + "'); showSaveToast('📋 لینک Web App کپی شد!');\" style='background:#16a34a; color:white; border:none; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:bold; cursor:pointer;'>📋 کپی</button>" +
+        "</div>",
+        "#22c55e"
+      );
+    } catch (err) {
+      setAutoProvStatus("🔴 <b>خطا در ساخت خودکار:</b> " + (err.message || String(err)), "#ef4444");
+    } finally {
+      if (btn) { btn.disabled = false; btn.style.opacity = "1"; }
+    }
+  }
+
   function disconnectCustomDb() {
     USER_GSHEET_URL = "";
     localStorage.removeItem("USER_GSHEET_URL");
     document.getElementById("custom_db_url").value = "";
     updateDbBadge(false, "🔴 قطع شد");
   }
-
   function switchTab(idx) {
     document.querySelectorAll('.tabs .tab-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
     document.querySelectorAll('.tab-content').forEach((c, i) => c.classList.toggle('active', i === idx));
