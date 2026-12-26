@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#0284c7">
   <link rel="manifest" href="./manifest.json">
   <link rel="icon" href="./icon-192.png">
-  <script src="https://google.com" async defer></script>
   <title>دستیار هوشمند ۵ بازاری</title>
+  <style>
   <style>
     body { font-family: Tahoma, sans-serif; background: #0f172a; color: #f8fafc; padding: 12px; margin: 0; user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none; -webkit-touch-callout: none; }
     input[type="text"], input[type="password"], textarea { user-select: text !important; -webkit-user-select: text !important; }
@@ -824,22 +824,10 @@
           <span id="db-loading-pill" class="status-pill pill-blue"><span class="spin-mini"></span><span class="pill-text">در حال اتصال به دیتابیس</span></span>
           <div style="display:flex; gap:6px; align-items:center; margin-right:auto;">
             <span id="db-status-badge" style="font-size:11px; padding:3px 8px; border-radius:6px; background:#450a0a; color:#fca5a5;">🔴 متصل نیست</span>
-            <button type="button" class="btn-help" style="background:#38bdf8; color:#0f172a;" onclick="toggleDbGuide()">📘 راهنمای دیتابیس</button>
-          </div>
-        </div>
-        <div id="db-guide-panel" class="help-box" style="border-color:#38bdf8; margin-top:10px; display:none;">
-          <ol style="margin:0; padding-right:18px; line-height:1.85; font-size:12px;">
-            <li>وارد <b>Google Sheets</b> شوید و یک صفحه گسترده جدید بسازید.</li>
-            <li>از منوی بالا وارد <b>Extensions &gt; Apps Script</b> شوید، کد <b>Code.gs</b> را از دکمه زیر کپی کرده، جایگزین کد پیش‌فرض کنید و ذخیره نمایید.</li>
-            <li>روی <b>Deploy &gt; New deployment</b> کلیک کنید، نوع را <b>Web app</b> و دسترسی را روی <b>Anyone</b> بگذارید.</li>
-            <li>لینک <b>Web app URL</b> را کپی کرده و در کادر زیر بچسبانید.</li>
-          </ol>
-          <div style="margin-top:10px;">
-            <button type="button" onclick="copyCodeGsToClipboard()" style="width:100%; padding:10px; background:#0284c7; color:white; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">📋 کپی مستقیم کد Code.gs در حافظه</button>
           </div>
         </div>
         <div style="margin-top:8px; margin-bottom:10px; background:#1e293b; border:1px solid #38bdf8; border-radius:8px; padding:10px;">
-          <button type="button" id="btn-auto-provision-google" onclick="startGoogleAutoProvision()" style="width:100%; padding:10px; background:linear-gradient(90deg, #0284c7, #2563eb); color:#ffffff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔐 ساخت خودکار گوگل‌شیت و اتصال با حساب گوگل (یک کلیک)</button>
+          <button type="button" id="btn-auto-provision-google" onclick="startGoogleAutoProvision()" style="width:100%; padding:10px; background:linear-gradient(90deg, #0284c7, #2563eb); color:#ffffff; border:none; border-radius:8px; font-weight:bold; cursor:pointer; font-size:12px;">🔐 ساخت خودکار گوگل‌شیت و اتصال با حساب گوگل</button>
           <div id="auto-provision-status" style="display:none; margin-top:8px; font-size:11px; line-height:1.8; color:#e2e8f0; background:#0f172a; border:1px solid #334155; border-radius:7px; padding:8px;"></div>
         </div>
         <label style="color:#fbbf24;">آدرس اتصال دیتابیس اختصاصی (Web App URL):</label>
@@ -1138,10 +1126,6 @@
 
   function toggleAboutModal(show) { document.getElementById("about-modal").style.display = show ? "flex" : "none"; }
   function toggleConnModal(show) { document.getElementById("conn-modal").style.display = show ? "flex" : "none"; }
-  function toggleDbGuide() {
-    const p = document.getElementById("db-guide-panel");
-    p.style.display = (p.style.display === "block") ? "none" : "block";
-  }
   function toggleHelp() {
     const hp = document.getElementById("help-panel");
     hp.style.display = (hp.style.display === "block") ? "none" : "block";
@@ -1149,33 +1133,6 @@
   function toggleTgGuide() {
     const tp = document.getElementById("tg-guide-panel");
     tp.style.display = (tp.style.display === "block") ? "none" : "block";
-  }
-
-  async function copyCodeGsToClipboard() {
-    let codeText = "";
-    try {
-      const res = await fetch("./Code.gs?_t=" + Date.now(), { cache: "no-store" });
-      if (res.ok) {
-        const txt = await res.text();
-        if (txt && txt.includes("function doGet")) codeText = txt;
-      }
-    } catch (eFetch) {}
-    if (!codeText) {
-      alert("⚠️ فایل Code.gs در مخزن یافت نشد؛ لطفاً از وجود فایل Code.gs در کنار index.html اطمینان حاصل کنید.");
-      return;
-    }
-    try {
-      await navigator.clipboard.writeText(codeText);
-      showSaveToast("📋 آخرین نسخه کامل Code.gs از مخزن در حافظه کپی شد!");
-    } catch (e) {
-      const ta = document.createElement("textarea");
-      ta.value = codeText;
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-      showSaveToast("📋 آخرین نسخه کامل Code.gs از مخزن در حافظه کپی شد!");
-    }
   }
 
   function getLivePriceForSymbol(sym) {
@@ -4515,9 +4472,32 @@
     box.innerHTML = html;
   }
 
-  function startGoogleAutoProvision() {
+  function loadGoogleGsiSdk() {
+    return new Promise((resolve, reject) => {
+      if (window.google && google.accounts && google.accounts.oauth2) return resolve(true);
+      const existing = document.getElementById("google-gsi-client-sdk");
+      if (existing) {
+        existing.addEventListener("load", () => resolve(true));
+        existing.addEventListener("error", () => reject(new Error("gsi_load_err")));
+        return;
+      }
+      const sc = document.createElement("script");
+      sc.id = "google-gsi-client-sdk";
+      sc.src = ["https://", "accounts.google.", "com/gsi/client"].join("");
+      sc.async = true;
+      sc.defer = true;
+      sc.onload = () => resolve(true);
+      sc.onerror = () => reject(new Error("gsi_load_err"));
+      document.head.appendChild(sc);
+    });
+  }
+
+  async function startGoogleAutoProvision() {
+    try {
+      await loadGoogleGsiSdk();
+    } catch (e) {}
     if (!window.google || !google.accounts || !google.accounts.oauth2) {
-      alert("⚠️ سرویس احراز هویت گوگل هنوز بارگذاری نشده است؛ چند ثانیه صبر کرده و دوباره تلاش کنید.");
+      alert("⚠️ خطا در بارگذاری سرویس گوگل؛ لطفاً اتصال اینترنت/VPN را بررسی کرده و دوباره تلاش کنید.");
       return;
     }
     const scopes = [
