@@ -4358,8 +4358,10 @@
         }
         return false;
       }
+      if (!USER_GSHEET_URL) return false;
       syncFailStreak = 0;
       const all = await r.json();
+      if (!USER_GSHEET_URL) return false;
       window.latestAllStateSnapshot = all;
       updateDbBadge(true);
       if (all.news_shield) {
@@ -4625,6 +4627,9 @@
       }
       if (!webAppUrl) throw new Error("آدرس Web App دریافت نشد.");
 
+      USER_GSHEET_URL = webAppUrl;
+      localStorage.setItem("USER_GSHEET_URL", USER_GSHEET_URL);
+      settingsLoaded = false;
       document.getElementById("custom_db_url").value = webAppUrl;
       setAutoProvStatus(
         "✅ <b>دیتابیس و موتور هوشمند شما با موفقیت ساخته شد!</b><br/>" +
@@ -4641,15 +4646,16 @@
       );
 
       let pollTries = 0;
-      const autoCheckTimer = setInterval(async () => {
-        pollTries++;
-        if (pollTries > 30) { clearInterval(autoCheckTimer); return; }
+      const verifyAndFinalizeNewDb = async () => {
+        if (window._autoPollDone) return;
         try {
           const testR = await fetch(webAppUrl + "?mask_secrets=1&_t=" + Date.now(), { redirect: "follow" });
           if (testR.ok) {
             const jTest = await testR.json();
             if (jTest && typeof jTest === "object") {
+              window._autoPollDone = true;
               clearInterval(autoCheckTimer);
+              window.removeEventListener("focus", verifyAndFinalizeNewDb);
               await connectCustomDb();
               setAutoProvStatus(
                 "🟢 <b>اتصال دیتابیس اختصاصی شما با موفقیت برقرار و در سیستم ثبت شد!</b><br/>" +
@@ -4659,7 +4665,14 @@
             }
           }
         } catch (ePoll) {}
-      }, 3000);
+      };
+      window._autoPollDone = false;
+      window.addEventListener("focus", verifyAndFinalizeNewDb);
+      const autoCheckTimer = setInterval(() => {
+        pollTries++;
+        if (pollTries > 40) { clearInterval(autoCheckTimer); window.removeEventListener("focus", verifyAndFinalizeNewDb); return; }
+        verifyAndFinalizeNewDb();
+      }, 2500);
     } catch (err) {
       setAutoProvStatus("🔴 <b>خطا در ساخت خودکار:</b> " + (err.message || String(err)), "#ef4444");
     } finally {
@@ -4670,7 +4683,20 @@
   function disconnectCustomDb() {
     USER_GSHEET_URL = "";
     localStorage.removeItem("USER_GSHEET_URL");
+    localStorage.removeItem("lastNotifId");
+    lastMarketData = null;
+    lastOpenPositions = new Array();
+    lastMissedSignals = new Array();
+    globalTrades = new Array();
+    settingsLoaded = false;
+    window._autoPollDone = true;
     document.getElementById("custom_db_url").value = "";
+    const provBox = document.getElementById("auto-provision-status");
+    if (provBox) provBox.style.display = "none";
+    ["prc", "gold-prc", "sp500-prc", "usdjpy-prc", "oil-prc", "ema-box", "rsi-box", "sup", "res"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerText = "---";
+    });
     updateDbBadge(false, "🔴 قطع شد");
   }
   function switchTab(idx) {
