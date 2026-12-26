@@ -4613,22 +4613,41 @@
       }
       if (!webAppUrl) throw new Error("آدرس Web App دریافت نشد.");
 
-      setAutoProvStatus("⏳ <b>تکمیل نهایی:</b> در حال فعال‌سازی سرور ابری Web App (۴ ثانیه صبر کنید)...", "#38bdf8");
-      await new Promise(r => setTimeout(r, 4500));
-
       document.getElementById("custom_db_url").value = webAppUrl;
-      await connectCustomDb();
-
       setAutoProvStatus(
-        "✅ <b>دیتابیس اختصاصی شما با موفقیت ساخته و متصل شد!</b><br/>" +
-        "📄 <b>لینک فایل Google Sheet (در درایو شما):</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده شیت دیتابیس</a><br/>" +
-        "🔗 <b>آدرس اتصال Web App (جهت ذخیره یا استفاده در کامپیوتر):</b><br/>" +
+        "✅ <b>دیتابیس و موتور هوشمند شما با موفقیت ساخته شد!</b><br/>" +
+        "⚠️ <b>فقط یک گام نهایی (تایید مجوز اجرا توسط گوگل):</b><br/>" +
+        "روی دکمه سبز زیر بزنید، در صفحه گوگل روی <b>Review Permissions &gt; Allow</b> کلیک کنید و به برنامه برگردید (اتصال به‌صورت خودکار تکمیل می‌شود):<br/>" +
+        "<a href='" + webAppUrl + "' target='_blank' style='display:block; text-align:center; margin:8px 0; padding:9px; background:#16a34a; color:#ffffff; border-radius:8px; font-weight:bold; text-decoration:none;'>🔓 تایید مجوز و فعال‌سازی نهایی دیتابیس</a>" +
+        "📄 <b>فایل شیت در درایو:</b> <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet</a><br/>" +
+        "🔗 <b>آدرس اتصال Web App:</b>" +
         "<div style='display:flex; gap:5px; margin-top:4px; align-items:center;'>" +
           "<input type='text' readonly value='" + webAppUrl + "' class='ltr' style='flex:1; font-size:10.5px; padding:5px; margin:0; background:#1e293b; color:#38bdf8;'>" +
-          "<button type='button' onclick=\"navigator.clipboard.writeText('" + webAppUrl + "'); showSaveToast('📋 لینک Web App کپی شد!');\" style='background:#16a34a; color:white; border:none; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:bold; cursor:pointer;'>📋 کپی</button>" +
+          "<button type='button' onclick=\"navigator.clipboard.writeText('" + webAppUrl + "'); showSaveToast('📋 لینک Web App کپی شد!');\" style='background:#0284c7; color:white; border:none; border-radius:6px; padding:6px 10px; font-size:11px; font-weight:bold; cursor:pointer;'>📋 کپی</button>" +
         "</div>",
-        "#22c55e"
+        "#fbbf24"
       );
+
+      let pollTries = 0;
+      const autoCheckTimer = setInterval(async () => {
+        pollTries++;
+        if (pollTries > 30) { clearInterval(autoCheckTimer); return; }
+        try {
+          const testR = await fetch(webAppUrl + "?mask_secrets=1&_t=" + Date.now(), { redirect: "follow" });
+          if (testR.ok) {
+            const jTest = await testR.json();
+            if (jTest && typeof jTest === "object") {
+              clearInterval(autoCheckTimer);
+              await connectCustomDb();
+              setAutoProvStatus(
+                "🟢 <b>اتصال دیتابیس اختصاصی شما با موفقیت برقرار و در سیستم ثبت شد!</b><br/>" +
+                "📄 <a href='" + sheetLink + "' target='_blank' style='color:#4ade80; text-decoration:underline;'>مشاهده Google Sheet در درایو</a>",
+                "#22c55e"
+              );
+            }
+          }
+        } catch (ePoll) {}
+      }, 3000);
     } catch (err) {
       setAutoProvStatus("🔴 <b>خطا در ساخت خودکار:</b> " + (err.message || String(err)), "#ef4444");
     } finally {
