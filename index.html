@@ -4461,14 +4461,15 @@
       }
       setTimeout(async () => {
         try {
-          const workerWakeRunUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
-          await fetch(workerWakeRunUrl);
-          await syncAll();
-          fetchCloudChart(activeChartAsset, activeChartTf);
-          fetchCloudNews(true);
+          await fetch(USER_GSHEET_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain" },
+            body: JSON.stringify({ action: "wake_cloudflare_sync" })
+          });
+          setTimeout(() => { syncAll(); fetchCloudChart(activeChartAsset, activeChartTf); }, 3500);
         } catch (eWr) {}
       }, 2000);
-      setTimeout(() => { syncAll(); fetchCloudChart(activeChartAsset, activeChartTf); }, 6500);
       fetchCloudChart(activeChartAsset, activeChartTf);
       fetchCloudNews(true);
       showSaveToast("✅ دیتابیس متصل و در لیست انتظار تایید مدیر ثبت شد؛ به محض فعال‌سازی توسط مدیر، قیمت‌ها خودکار ظاهر می‌شوند.");
