@@ -336,12 +336,13 @@ function getSmartMarketCalendarStateGS() {
     } else {
       const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 0, 0, 0));
       const endOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), 23, 59, 59));
+      const calDomain = ["group.v.calendar.", "google.", "com"].join("");
       try {
-        const usCal = CalendarApp.getCalendarById("en.usa#holiday@https://google.com");
+        const usCal = CalendarApp.getCalendarById("en.usa#holiday@" + calDomain);
         if (usCal && usCal.getEvents(startOfDay, endOfDay).length > 0) isUsHoliday = true;
       } catch (eUs) {}
       try {
-        const jpCal = CalendarApp.getCalendarById("en.japanese#holiday@https://google.com");
+        const jpCal = CalendarApp.getCalendarById("en.japanese#holiday@" + calDomain);
         if (jpCal && jpCal.getEvents(startOfDay, endOfDay).length > 0) isJpHoliday = true;
       } catch (eJp) {}
       cache.put(dateKey, JSON.stringify({ us: isUsHoliday, jp: isJpHoliday }), 21600);
@@ -359,7 +360,7 @@ function getSmartMarketCalendarStateGS() {
       try {
         const sDay = new Date(Date.UTC(checkDt.getUTCFullYear(), checkDt.getUTCMonth(), checkDt.getUTCDate(), 0, 0, 0));
         const eDay = new Date(Date.UTC(checkDt.getUTCFullYear(), checkDt.getUTCMonth(), checkDt.getUTCDate(), 23, 59, 59));
-        const usCal = CalendarApp.getCalendarById("en.usa#holiday@https://google.com");
+        const usCal = CalendarApp.getCalendarById("en.usa#holiday@" + ["group.v.calendar.", "google.", "com"].join(""));
         if (usCal && usCal.getEvents(sDay, eDay).length > 0) cHol = true;
       } catch (eC) {}
       if (cWeekend || cHol) holidayDaysCount++;
