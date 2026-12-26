@@ -140,6 +140,8 @@
       thead { display: table-header-group !important; position: static !important; }
       tr { break-inside: avoid !important; page-break-inside: avoid !important; }
       th, td { padding: 4px 2px !important; font-size: 8.5px !important; white-space: normal !important; }
+      #news-shield-bar > div:first-child { grid-template-columns: repeat(2, 1fr) !important; gap: 6px !important; }
+      #btn-all-news { margin-left: 0 !important; margin-right: 4px !important; }
     }
   </style>
 </head>
@@ -1389,6 +1391,14 @@
         setTimeout(syncAll, 1500);
       }
       return;
+    }
+
+    if (!isMulti && isAuto) {
+      const hasOpenAuto5 = (lastOpenPositions || new Array()).some(p => p && p.status === "OPEN" && (p.source_type === "AUTO_5" || !p.source_type));
+      if (hasOpenAuto5) {
+        alert("⚠️ هشدار همپوشانی سبد ۵ بازاری:\nهم‌اکنون در سبد هوشمند ۵ بازاری معامله باز دارید و این بازار بخشی از سبد ۵ بازاری است. برای جلوگیری از تداخل مدیریت سرمایه، ابتدا پوزیشن‌های ۵ بازاری را ببندید یا متوقف کنید.");
+        return;
+      }
     }
 
     const autoCheckedBoxes = Array.from(document.querySelectorAll(".manual-pick-chk:checked"));
@@ -2811,18 +2821,18 @@
       shEl.innerText = "🔴 تلاطم شدید";
       shEl.style.color = "#f87171";
       etaEl.innerText = isTradClosedNow
-        ? (basePostOpenHrs + " ساعت پس از " + holDays + " روز تعطیلی")
+        ? (basePostOpenHrs + "h + " + holDays + " روز تعطیلی")
         : (remHours > 0 ? ("حدود " + remHours + " ساعت") : (scope === "BTC" ? "۴ تا ۸ ساعت" : "۱۲ تا ۲۴ ساعت"));
     } else if (yellowCount > 0) {
       shEl.innerText = "🟡 احتیاط نسبی";
       shEl.style.color = "#fde047";
       etaEl.innerText = isTradClosedNow
-        ? (basePostOpenHrs + " ساعت پس از " + holDays + " روز تعطیلی")
+        ? (basePostOpenHrs + "h + " + holDays + " روز تعطیلی")
         : (remHours > 0 ? ("حدود " + remHours + " ساعت") : (scope === "BTC" ? "۲ تا ۶ ساعت" : "۶ تا ۱۸ ساعت"));
     } else {
       shEl.innerText = "🟢 عادی";
       shEl.style.color = "#4ade80";
-      etaEl.innerText = isTradClosedNow ? ("بازگشایی پس از " + holDays + " روز تعطیلی") : "پایدار";
+      etaEl.innerText = isTradClosedNow ? ("بسته (" + holDays + " روز تعطیلی)") : "پایدار";
     }
 
     window.persistedMarketNews = window.persistedMarketNews || new Object();
@@ -5566,9 +5576,9 @@
           const htfEmaArr = calcEmaArr(closes, htfSpanMap[tTf] || 100);
           const htfBull = tTf === "1d" ? true : (rawBars[i - 1].c > htfEmaArr[i - 1]);
           const htfBear = tTf === "1d" ? true : (rawBars[i - 1].c < htfEmaArr[i - 1]);
-          const isHighFreqBt = Boolean(isHighFreqTestActive && tAsset === "BTC" && tTf === "15m" && emaP === 60 && rsiP === 7);
-          const effAdxBt = isHighFreqBt ? 14.0 : ((tAsset === "USDJPY" && tTf === "4h") ? 21.5 : (tAsset === "USDJPY" ? 22.0 : spM.minAdx));
-          const effBodyBt = isHighFreqBt ? 0.12 : spM.minBody;
+          const isHighFreqBt = Boolean(isHighFreqTestActive && tAsset === "BTC" && tTf === "15m" && emaP === 60 && rsiP === 7 && Math.abs(rkMult - 1.1) < 0.05);
+          const effAdxBt = isHighFreqBt ? 12.0 : ((tAsset === "USDJPY" && tTf === "4h") ? 21.5 : (tAsset === "USDJPY" ? 22.0 : spM.minAdx));
+          const effBodyBt = isHighFreqBt ? 0.10 : spM.minBody;
           const isFastBt = (tTf === "15m" || tTf === "1h");
           if (adxA[i] < effAdxBt || bRatio[i] < effBodyBt) continue;
           if (isFastBt && !isHighFreqBt && adxA[i] < adxA[i - 1]) continue;
@@ -5591,30 +5601,32 @@
           const slopeOkS = isHighFreqBt ? (b.c < b.o) : (isFastBt ? (emaA[i] < emaA[i - 1] && b.c < b.o) : (emaA[i] <= emaA[i - 1]));
           const effHtfBull = isHighFreqBt ? true : htfBull;
           const effHtfBear = isHighFreqBt ? true : htfBear;
+          const rsiL0Bt = isHighFreqBt ? 48 : spM.rsiL.at(0);
+          const rsiL1Bt = isHighFreqBt ? 74 : spM.rsiL.at(1);
+          const rsiS0Bt = isHighFreqBt ? 26 : spM.rsiS.at(0);
+          const rsiS1Bt = isHighFreqBt ? 52 : spM.rsiS.at(1);
 
-          if (effHtfBull && macroBullBt && b.c > emaA[i] && slopeOkL && rsiA[i] >= spM.rsiL.at(0) && rsiA[i] <= spM.rsiL.at(1)) {
-            if ((prev.c <= emaA[i - 1] && b.c > emaA[i]) || (rsiA[i - 1] < 52 && rsiA[i] >= 52 && b.c > b.o)) {
+          if (effHtfBull && macroBullBt && b.c > emaA[i] && slopeOkL && rsiA[i] >= rsiL0Bt && rsiA[i] <= rsiL1Bt) {
+            if ((prev.c <= emaA[i - 1] && b.c > emaA[i]) || (rsiA[i - 1] < 52 && rsiA[i] >= 52 && b.c > b.o) || (isHighFreqBt && b.c > b.o && rsiA[i] >= 53)) {
               const entP = rawBars[i + 1].o;
-              let effRDistL = rDist;
-              if (isFastBt) {
+              if (isFastBt && !isHighFreqBt) {
                 const minSlB = tAsset === "USDJPY" ? 0.0011 : (tAsset === "SP500" ? 0.0018 : 0.0042);
-                effRDistL = Math.max(effRDistL, entP * minSlB);
+                if ((rDist / Math.max(entP, 1e-8)) < minSlB) continue;
               }
-              activePos = { side: "LONG", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - effRDistL, initTp: entP + spM.tpMult * effRDistL, sl: entP - effRDistL, tp: entP + spM.tpMult * effRDistL, rDist: effRDistL, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
+              activePos = { side: "LONG", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP - rDist, initTp: entP + spM.tpMult * rDist, sl: entP - rDist, tp: entP + spM.tpMult * rDist, rDist: rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
             }
-          } else if (effHtfBear && macroBearBt && b.c < emaA[i] && slopeOkS && rsiA[i] >= spM.rsiS.at(0) && rsiA[i] <= spM.rsiS.at(1)) {
+          } else if (effHtfBear && macroBearBt && b.c < emaA[i] && slopeOkS && rsiA[i] >= rsiS0Bt && rsiA[i] <= rsiS1Bt) {
             const dynBufM = Math.max(1.25 * atrNow, b.c * 0.045);
             if (tAsset === "OIL" && b.c <= oilFloorDyn + dynBufM) continue;
-            if ((prev.c >= emaA[i - 1] && b.c < emaA[i]) || (rsiA[i - 1] > 48 && rsiA[i] <= 48 && b.c < b.o)) {
+            if ((prev.c >= emaA[i - 1] && b.c < emaA[i]) || (rsiA[i - 1] > 48 && rsiA[i] <= 48 && b.c < b.o) || (isHighFreqBt && b.c < b.o && rsiA[i] <= 47)) {
               const entP = rawBars[i + 1].o;
-              let effRDistS = rDist;
-              if (isFastBt) {
+              if (isFastBt && !isHighFreqBt) {
                 const minSlB = tAsset === "USDJPY" ? 0.0011 : (tAsset === "SP500" ? 0.0018 : 0.0042);
-                effRDistS = Math.max(effRDistS, entP * minSlB);
+                if ((rDist / Math.max(entP, 1e-8)) < minSlB) continue;
               }
-              const rawTpS = entP - spM.tpMult * effRDistS;
+              const rawTpS = entP - spM.tpMult * rDist;
               const finalTpS = tAsset === "OIL" ? Math.max(rawTpS, oilFloorDyn) : rawTpS;
-              activePos = { side: "SHORT", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP + effRDistS, initTp: finalTpS, sl: entP + effRDistS, tp: finalTpS, rDist: effRDistS, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
+              activePos = { side: "SHORT", lev: levUse, openIdx: i + 1, openTime: getLbl(i + 1), entry: entP, initSl: entP + rDist, initTp: finalTpS, sl: entP + rDist, tp: finalTpS, rDist: rDist, initMargin: 25, margin: 25, feePaid: 0, pDone: false, beDone: false, pNet: 0 };
             }
           }
         }
