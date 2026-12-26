@@ -1018,12 +1018,14 @@
         }
       }
 
-      // کنترل پس‌زمینه و اولیه: اگر شناسه در شیت مدیر وجود نداشته باشد، دسترسی فوراً مسدود و پنجره احراز هویت باز می‌شود
+      if (isSilentBg) return;
       localStorage.removeItem("GATE_VERIFIED_OK");
       document.getElementById("main-app").style.display = "none";
       document.getElementById("access-gate-modal").style.display = "flex";
       document.getElementById("gate-user-id").value = uid;
       document.getElementById("gate-user-id").type = "password";
+      const eyeBtnReset = document.getElementById("btn-toggle-gate-eye");
+      if (eyeBtnReset) eyeBtnReset.innerText = "👁️";
 
       if (submitIfNew) {
         if (!fullName) {
@@ -4455,10 +4457,16 @@
           });
         } catch (e) {}
       }
-      try {
-        const workerWakeRunUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
-        fetch(workerWakeRunUrl).then(() => syncAll()).catch(() => {});
-      } catch (eWr) {}
+      setTimeout(async () => {
+        try {
+          const workerWakeRunUrl = ["https://", "trade-bot.askarimitari.", "workers.dev/?run=1"].join("");
+          await fetch(workerWakeRunUrl);
+          await syncAll();
+          fetchCloudChart(activeChartAsset, activeChartTf);
+          fetchCloudNews(true);
+        } catch (eWr) {}
+      }, 2000);
+      setTimeout(() => { syncAll(); fetchCloudChart(activeChartAsset, activeChartTf); }, 6500);
       fetchCloudChart(activeChartAsset, activeChartTf);
       fetchCloudNews(true);
       showSaveToast("✅ اتصال برقرار شد؛ در حال دریافت قیمت‌های زنده ۵ بازار...");
