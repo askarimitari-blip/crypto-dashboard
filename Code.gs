@@ -47,7 +47,48 @@ function doGet(e) {
       sh = ss.insertSheet("State");
       sh.getRange("A1").setValue("{}");
     }
-    const raw = readStateJson(sh);
+    let raw = readStateJson(sh);
+    try {
+      const checkObj = JSON.parse(raw);
+      if (!checkObj.live_market || !Number(checkObj.live_market.current_price)) {
+        const yHost = ["https://", "query1.finance.", "yahoo.", "com/v8/finance/chart/"].join("");
+        const p2 = Math.floor(Date.now() / 1000);
+        const p1 = p2 - (5 * 86400);
+        const qReqs = [
+          { url: yHost + "BTC-USD?period1=" + p1 + "&period2=" + p2 + "&interval=1d", headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true },
+          { url: yHost + "GC=F?period1=" + p1 + "&period2=" + p2 + "&interval=1d", headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true },
+          { url: yHost + "%5EGSPC?period1=" + p1 + "&period2=" + p2 + "&interval=1d", headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true },
+          { url: yHost + "JPY=X?period1=" + p1 + "&period2=" + p2 + "&interval=1d", headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true },
+          { url: yHost + "CL=F?period1=" + p1 + "&period2=" + p2 + "&interval=1d", headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true }
+        ];
+        const qRes = UrlFetchApp.fetchAll(qReqs);
+        const getP = (r) => {
+          try {
+            if (!r || r.getResponseCode() !== 200) return 0;
+            const j = JSON.parse(r.getContentText());
+            const r0 = j && j.chart && j.chart.result && j.chart.result[0];
+            if (r0 && r0.meta && r0.meta.regularMarketPrice) return Number(r0.meta.regularMarketPrice);
+            const cls = (r0 && r0.indicators && r0.indicators.quote && r0.indicators.quote[0] && r0.indicators.quote[0].close) || new Array();
+            const v = cls.filter(x => x !== null && x !== undefined);
+            return v.length > 0 ? Number(v[v.length - 1]) : 0;
+          } catch (e) { return 0; }
+        };
+        const pBtc = getP(qRes[0]), pGold = getP(qRes[1]), pSp = getP(qRes[2]), pJpy = getP(qRes[3]), pOil = getP(qRes[4]);
+        if (pBtc > 0 || pGold > 0) {
+          checkObj.live_market = Object.assign(checkObj.live_market || new Object(), {
+            current_price: pBtc,
+            gold_price: pGold,
+            sp500_price: pSp,
+            usdjpy_price: pJpy,
+            oil_price: pOil,
+            wallet_balance: Number(checkObj.paper_balance !== undefined ? checkObj.paper_balance : 100),
+            vault_balance: Number(checkObj.vault_balance || 0)
+          });
+          raw = JSON.stringify(checkObj);
+          writeStateJson(sh, raw);
+        }
+      }
+    } catch (eBootstrap) {}
     if (params.mask_secrets === "1") {
       const obj = JSON.parse(raw);
       if (obj.settings) {
@@ -827,6 +868,37 @@ function fetchChartFromGoogle(asset, tf, chunkMode) {
       }
     }
   } catch (eChk) {}
+  try {
+    const symMapFb = { BTC: "BTC-USD", GOLD: "GC=F", OIL: "CL=F", SP500: "%5EGSPC", USDJPY: "JPY=X" };
+    const intMapFb = { "15m": "15m", "1h": "60m", "4h": "60m", "1d": "1d" };
+    const spanMapFb = { "15m": 7, "1h": 30, "4h": 60, "1d": 400 };
+    const ySym = symMapFb[String(asset).toUpperCase()] || "BTC-USD";
+    const yInt = intMapFb[String(tf)] || "1d";
+    const p2 = Math.floor(Date.now() / 1000);
+    const p1 = p2 - ((spanMapFb[String(tf)] || 60) * 86400);
+    const yUrl = ["https://", "query1.finance.", "yahoo.", "com/v8/finance/chart/", ySym, "?period1=", p1, "&period2=", p2, "&interval=", yInt].join("");
+    const rY = UrlFetchApp.fetch(yUrl, { headers: { "User-Agent": "Mozilla/5.0" }, muteHttpExceptions: true });
+    if (rY.getResponseCode() === 200) {
+      const jY = JSON.parse(rY.getContentText());
+      const r0 = jY && jY.chart && jY.chart.result && jY.chart.result[0];
+      const ts = (r0 && r0.timestamp) || new Array();
+      const q = (r0 && r0.indicators && r0.indicators.quote && r0.indicators.quote[0]) || new Object();
+      const times = new Array(), opens = new Array(), highs = new Array(), lows = new Array(), closes = new Array(), volumes = new Array();
+      for (let i = 0; i < ts.length; i++) {
+        if (q.close && q.close[i] !== null && q.close[i] !== undefined) {
+          times.push(new Date(ts[i] * 1000).toISOString().slice(5, 16).replace("T", " "));
+          opens.push(Number(q.open[i] || q.close[i]));
+          highs.push(Number(q.high[i] || q.close[i]));
+          lows.push(Number(q.low[i] || q.close[i]));
+          closes.push(Number(q.close[i]));
+          volumes.push(Number((q.volume && q.volume[i]) || 0));
+        }
+      }
+      if (closes.length > 10) {
+        return { source_exchange: "YahooLive", times, opens, highs, lows, closes, volumes };
+      }
+    }
+  } catch (eFbY) {}
   return { debug_info: "WAITING_CLOUDFLARE_SYNC", closes: new Array() };
 }
 
