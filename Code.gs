@@ -94,10 +94,10 @@ function readStateJson(sh) {
       const mPack = JSON.parse(cellTxt);
       if (mPack && mPack.key && mPack.data) {
         root.charts_cache[mPack.key] = mPack.data;
-      }
-      if (mPack && mPack.live_chart && root.live_market) {
-        const chKeyMap = { BTC: "chart", GOLD: "gold_chart", OIL: "oil_chart", SP500: "sp500_chart", USDJPY: "usdjpy_chart" };
-        root.live_market[chKeyMap[mktOrder[m]]] = mPack.live_chart;
+        if (root.live_market) {
+          const chKeyMap = { BTC: "chart", GOLD: "gold_chart", OIL: "oil_chart", SP500: "sp500_chart", USDJPY: "usdjpy_chart" };
+          root.live_market[chKeyMap[mktOrder[m]]] = mPack.data;
+        }
       }
     } catch (eM) {}
   }
@@ -1072,6 +1072,7 @@ function doPost(e) {
     if (incoming.custom_chart_pack && incoming.custom_chart_pack.key && incoming.custom_chart_pack.data) {
       current.charts_cache = current.charts_cache || new Object();
       current.charts_cache[String(incoming.custom_chart_pack.key)] = incoming.custom_chart_pack.data;
+      delete current.custom_chart_req;
     }
     if (incoming.new_missed) {
       current.missed_signals = Array.isArray(current.missed_signals) ? current.missed_signals : Object.values(current.missed_signals || new Object());
